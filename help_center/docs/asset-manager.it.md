@@ -16,7 +16,7 @@ Le risorse sono elementi personalizzati utilizzati per rendere unica l'esperienz
 
 La colonna di sinistra contiene, dall'alto verso il basso:
 
-- L'elenco **Libreria**: **Tutti**, **Immagini**, **Set di immagini**, **Suoni**, **Set audio** e **Set di rotazioni personalizzate**, ciascuno con il proprio conteggio. Fai clic su una voce per mostrare solo quel tipo. Come gli elenchi dei salvati negli editor, si chiude su una riga.
+- L'elenco **Libreria**: **Tutti**, **Immagini**, **Set di immagini**, **Audio**, **Set audio** e **Set di rotazioni personalizzate**, ciascuno con il proprio conteggio. Fai clic su una voce per mostrare solo quel tipo. Come gli elenchi dei salvati negli editor, si chiude su una riga.
 - Lo spazio occupato nel database attivo, per tipo di risorsa.
 - L'area di caricamento e i pulsanti **Nuovo set di immagini**, **Nuovo set audio** e **Nuovo set di rotazioni personalizzate**.
 
@@ -73,7 +73,7 @@ La Gestione Risorse offre questi strumenti per trovare e organizzare le risorse:
   - **Tutti:** Mostra ogni risorsa memorizzata nel database.
   - **Immagini:** Singoli file grafici statici (`.png`, `.jpg`, `.svg`, ecc.).
   - **Set di immagini:** Animazioni e indicatori composti da più immagini.
-  - **Suoni:** Singoli file sonori (`.wav`, `.mp3`, `.ogg`).
+  - **Audio:** Singoli file audio (`.wav`, `.mp3`, `.ogg`).
   - **Set audio:** Raccolte sonore legate a soglie numeriche.
   - **Set di rotazioni personalizzate:** Schemi di rotazione delle corsie per le manche.
 - **Layout di visualizzazione (in cima alla libreria):** Passa tra **Vista a elenco**, **Miniature piccole**, **Miniature medie** e **Miniature grandi**.

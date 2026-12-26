@@ -6,7 +6,7 @@ Met **Assetbeheer** kunt u al uw digitale racemedia uploaden, organiseren en beh
 
 Assets zijn aanpasbare bestanden om de race-ervaring persoonlijk te maken:
 
-- **Geluidsbestanden:** Aangepaste audiomeldingen, startsignalen, finishhoorns en commentaren.
+- **Audiobestanden:** Aangepaste audiomeldingen, startsignalen, finishhoorns en commentaren.
 - **Audiosets:** Gecombineerde audiobronnen waarvan de items (geluidsclips of TTS-meldingen) geparametriseerd zijn met triggervariabelen zoals resterende/verstreken seconden, ronden of brandstofpercentage (`%`).
 - **Afbeeldingen:** Auto-afbeeldingen, coureursavatars, aangepaste vlaggen, sponsorlogo's en achtergronden. RC2 heeft wapperende vlaggen en drie extra sets startlichten (**Neon**, **Panel**, **Dial**). U kiest ze per race in de race-editor, bij de afbeeldingen.
 - **Afbeeldingensets:** Gecombineerde grafische bronnen uit meerdere frames (zoals brandstofmeters) die van `0%` tot `100%` zijn geparametriseerd.
@@ -16,7 +16,7 @@ Assets zijn aanpasbare bestanden om de race-ervaring persoonlijk te maken:
 
 De linkerkolom bevat, van boven naar beneden:
 
-- De lijst **Bibliotheek**: **Alle**, **Afbeeldingen**, **Beeldsets**, **Geluiden**, **Audiosets** en **Aangepaste rotatiesets**, elk met het aantal. Klik op een type om alleen dat type te tonen. Net als de opgeslagen lijsten in de editors klapt de lijst in tot één regel.
+- De lijst **Bibliotheek**: **Alle**, **Afbeeldingen**, **Beeldsets**, **Audio**, **Audiosets** en **Aangepaste rotatiesets**, elk met het aantal. Klik op een type om alleen dat type te tonen. Net als de opgeslagen lijsten in de editors klapt de lijst in tot één regel.
 - Het opslaggebruik van de actieve database, per assettype.
 - De uploadzone en de knoppen **Nieuwe afbeeldingenset**, **Nieuwe audioset** en **Nieuwe aangepaste rotatieset**.
 
@@ -73,7 +73,7 @@ Assetbeheer biedt deze functies om snel het juiste bestand te vinden:
   - **Alle:** Toont elk bestand in de database.
   - **Afbeeldingen:** Enkelvoudige statische afbeeldingen (`.png`, `.jpg`, `.svg`, enz.).
   - **Beeldsets:** Animaties en brandstofmeters bestaande uit meerdere afbeeldingen.
-  - **Geluiden:** Losse audioclips (`.wav`, `.mp3`, `.ogg`).
+  - **Audio:** Losse audiobestanden (`.wav`, `.mp3`, `.ogg`).
   - **Audiosets:** Geluidsverzamelingen gekoppeld aan numerieke drempelwaarden.
   - **Aangepaste rotatiesets:** Baanrotatieschema's voor heats.
 - **Weergave-indeling (bovenaan de bibliotheek):** Schakel tussen **Lijstweergave**, **Kleine miniaturen**, **Middelgrote miniaturen** en **Grote miniaturen**.

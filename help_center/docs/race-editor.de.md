@@ -96,7 +96,7 @@ Eine **Drift-Runde** ist eine Runde, die physisch registriert und gezählt wird,
 
 - **Physisches Ereignis**: Das Fahrzeug überquert die Ziellinie im Ausrollen ohne Bahnstrom.
 - **Visuelle Kennzeichnung**: Die Bahnspalte auf dem Hauptbildschirm des Renntags sowie der Rundeninspektionsdialog zeigen ein auffälliges **`DRIFT`**-Symbol neben der Rundenzeit an.
-- **Audio-Ansage**: Löst den konfigurierten **Drift-Runden-Sound** (`driftLapAudio`) des Fahrers als Sprachansage mit dringender Priorität (`urgent`) aus (z. B. *"Drift lap for {driver.nickname}"*).
+- **Audio-Ansage**: Löst den konfigurierten **Drift-Runden-Audio** (`driftLapAudio`) des Fahrers als Sprachansage mit dringender Priorität (`urgent`) aus (z. B. *"Drift lap for {driver.nickname}"*).
 - **Rundengutschrift**: Die Runde wird dem Rundenguthaben des Fahrers für den Lauf und die Gesamtwertung gutgeschrieben. Die erfasste Rundenzeit kombiniert die vor der Unterbrechung aufgelaufene Zeit mit dem Bruchteil des Ausrollens über den Sensor.
 - **Statistik**: Erhöht den Drift-Rundenzähler der Rennstatistik (`driftLapCount`). Automatisch berechnete Teilsegmente werden zurückgesetzt.
 
@@ -186,7 +186,7 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 | **Daten-Flag `isDrift`** | `false` | `true` | `false` |
 | **Interner Status `driftInvolved`** | `false` | `true` | `true` |
 | **Anzeige am Renntag** | Keine Sonderanzeige | **`DRIFT`**-Badge in der Bahnspalte | Keine Sonderanzeige |
-| **Audio-Rückmeldung** | Regulärer Runden-/Bestzeitsound | **Drift-Runden-Sound** (`driftLapAudio`, dringend) | Regulärer Rundensound (kein Drift-Sound) |
+| **Audio-Rückmeldung** | Regulärer Runden-/Bestzeitsound | **Drift-Runden-Audio** (`driftLapAudio`, dringend) | Regulärer Rundensound (kein Drift-Sound) |
 | **Zählt für Rundenzahl & Wertung** | **Ja** (volle Wertung) | **Ja** (volle Wertung) | **Ja** (volle Wertung) |
 | **Zählt für Rekorde (`adjust_drift_laps` = AUS)** | **Ja** | **Ja** (falls schneller) | **Ja** (falls schneller) |
 | **Zählt für Rekorde (`adjust_drift_laps` = EIN)** | **Ja** | **Ausgeschlossen / Nicht gewertet** | **Ausgeschlossen / Nicht gewertet** |
@@ -569,7 +569,7 @@ Der Bereich **Bilder** konfiguriert alle rennspezifischen Grafiken (Flaggen, Sta
 
 ## Audio {: #media-audio }
 
-Der Bereich **Audio** konfiguriert systemweite Rennsoundeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Renn-Audio-Slots auf einmal stummzuschalten.
+Der Bereich **Audio** konfiguriert systemweite Rennaudioeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Renn-Audio-Slots auf einmal stummzuschalten.
 
 ---
 

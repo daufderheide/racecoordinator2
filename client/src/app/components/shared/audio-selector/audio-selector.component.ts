@@ -271,7 +271,7 @@ export class AudioSelectorComponent implements OnChanges, OnDestroy {
       return (
         (this.translationService
           ? this.translationService.translate("AS_SELECT_SOUND")
-          : null) || "Select Sound..."
+          : null) || "Select Audio..."
       );
     }
 

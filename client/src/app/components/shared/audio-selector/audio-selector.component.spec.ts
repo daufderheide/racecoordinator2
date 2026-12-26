@@ -77,7 +77,7 @@ describe("AudioSelectorComponent", () => {
       "translate",
     ]);
     mockTranslationService.translate.and.callFake((k: string) => {
-      if (k === "AS_SELECT_SOUND") return "Select Sound...";
+      if (k === "AS_SELECT_SOUND") return "Select Audio...";
       if (k === "AS_OPTION_NONE") return "None";
       if (k === "AS_UNKNOWN_ASSET") return "Unknown Asset";
       return k;
@@ -1188,14 +1188,14 @@ describe("AudioSelectorComponent", () => {
       expect(component.selectedAssetName()).toBe("Lap Beep");
     });
 
-    it("should fallback to Select Sound... when no asset, default, or fallback matches", () => {
+    it("should fallback to Select Audio... when no asset, default, or fallback matches", () => {
       fixture.componentRef.setInput("type", "preset");
       fixture.componentRef.setInput("url", "unknown_sound");
       fixture.componentRef.setInput("fallbackName", undefined);
       fixture.componentRef.setInput("assets", []);
       fixture.detectChanges();
 
-      expect(component.selectedAssetName()).toBe("Select Sound...");
+      expect(component.selectedAssetName()).toBe("Select Audio...");
     });
 
     it("should display None in readonly mode when type is none and disable play button", () => {

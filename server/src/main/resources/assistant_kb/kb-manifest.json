@@ -1,47 +1,47 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T06:18:20.016Z",
+  "generatedAt": "2026-12-26T20:44:09.666Z",
   "appVersion": "2.0.0",
   "locales": {
     "en": {
       "file": "kb-en.json",
-      "sha256": "1957789e44b80375f3e242d1d94fe4b940ce7515887f0fc6ceaad1fe37845d4d",
+      "sha256": "f5fede383550cb24ca9c518429f8a807f1a5291d3f2b4b8221cc7b0e875c6c18",
       "chunkCount": 676,
       "recipeCount": 9
     },
     "de": {
       "file": "kb-de.json",
-      "sha256": "7e95a2520b95619fff1fde7e3c707dfda8002c1f6329dc4bdcd6d43cd18e6958",
+      "sha256": "095f0462ba0c76a95c4573f427c9de9ce5a6b1e62f79c131a96cbc54953d060c",
       "chunkCount": 613,
       "recipeCount": 9
     },
     "es": {
       "file": "kb-es.json",
-      "sha256": "4bbfbf0dd9097a69ac53ef5fd2eab38ae3ac36ce9790cacfde984b42362f4b9d",
+      "sha256": "4b7e58fd7e8d708cf4b28b0e05689971550b83a51b5215a6fda2ff0f7ffd5f73",
       "chunkCount": 614,
       "recipeCount": 9
     },
     "fr": {
       "file": "kb-fr.json",
-      "sha256": "0364d0c0f8455eb42c839b33ea245a8f8ab9989afc87dc3ee6be030489ef5e0d",
+      "sha256": "10cd31c7bb228483849fa9ecb310a05502d6f5b96ef5a54de0c93f125c89c864",
       "chunkCount": 613,
       "recipeCount": 9
     },
     "it": {
       "file": "kb-it.json",
-      "sha256": "6f511f3677d82973857b37bfaadbd827a3a1f5134a7b187e5805b383a9d08485",
+      "sha256": "a28e2035ed8c1da9210c011f69385ea707e88bc171618c3a38dd6b558bed5e41",
       "chunkCount": 613,
       "recipeCount": 9
     },
     "nl": {
       "file": "kb-nl.json",
-      "sha256": "646f9a9f4f93a1a98fe184a8ec4a465d9ccedd4d1901ab919781992c45b9aebb",
+      "sha256": "2e7312d0de00c57b9341c4c1408a560c30769f3fd1f026d8b888e5306c7e3c84",
       "chunkCount": 613,
       "recipeCount": 9
     },
     "pt": {
       "file": "kb-pt.json",
-      "sha256": "afd01eed83c6e0191daa3f3cbba5895c7f9480ecfb388582653de6f8c15cce8e",
+      "sha256": "068005988260eb496ad06eb0760f80149c7800532775d5607295ec355b4b395d",
       "chunkCount": 614,
       "recipeCount": 9
     }

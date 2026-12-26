@@ -17,9 +17,9 @@ The Driver Editor integrates driver selection and editing into a unified interfa
 The Driver Editor works like the [Race Editor](race-editor.md): the driver's name, the saved drivers and a section menu sit in the left column, and the settings are cards on the right, in two groups:
 
 - **Driver:** Profile, Labels and Club Sync.
-- **Sounds:** Personal Lap Sounds, Race Lap Sounds, Overall / Track Best Lap Sounds and Event Sounds.
+- **Audio:** Personal Lap Audio, Race Lap Audio, Overall / Track Best Lap Audio and Event Audio.
 
-Each card shows a one-line summary in its header, such as how many of its sounds are on ("3 of 5 on"). Click a card header to fold it open or closed. Click a section in the menu to open it and scroll to it; the **Find a section** box filters the menu.
+Each card shows a one-line summary in its header, such as how many of its audio slots are on ("3 of 5 on"). Click a card header to fold it open or closed. Click a section in the menu to open it and scroll to it; the **Find a section** box filters the menu.
 
 The **Saved Drivers** list under the name shows all your drivers. Click a driver to open it; if you have unsaved changes, you are asked first. With more than six drivers a filter box appears, and the list folds away to one line like the section menu.
 
@@ -59,20 +59,20 @@ The **Club Sync** card shows the driver's **Club Sync ID**. Every saved driver h
 
 The ID isn't a password: it's also in the synced race files. Only a director can link drivers, and only for their own club.
 
-## Audio Callouts & Sounds {: #audio-callouts-sounds }
+## Audio Callouts {: #audio-callouts-sounds }
 
-Configure personalized sound effects and Text-to-Speech (TTS) announcements for this driver across different racing events. The **Sounds** group has four cards; each header counts how many of its sounds are on. In Edit Mode, select **Set All to None** to mute every driver audio slot at once, and use **Undo** to restore previous settings in one step:
+Configure personalized audio effects and Text-to-Speech (TTS) announcements for this driver across different racing events. The **Audio** group has four cards; each header counts how many of its audio slots are on. In Edit Mode, select **Set All to None** to mute every driver audio slot at once, and use **Undo** to restore previous settings in one step:
 
-### What Is a Preset Sound? {: #preset-sound }
+### What Is Preset Audio? {: #preset-sound }
 
-**Preset Sound** plays **any single audio file stored in the Asset Manager**—including both default preset sounds (such as `Beep`, `Driveby`, or `Cheer`) **and** any custom `.wav`, `.mp3`, or `.ogg` audio files you have uploaded to the Asset Manager (or dragged directly onto the audio selector control).
+**Preset Audio** plays **any single audio file stored in the Asset Manager**—including both default preset audio files (such as `Beep`, `Driveby`, or `Cheer`) **and** any custom `.wav`, `.mp3`, or `.ogg` audio files you have uploaded to the Asset Manager (or dragged directly onto the audio selector control).
 
-### Personal Lap Sounds {: #personal-lap-sounds }
+### Personal Lap Audio {: #personal-lap-sounds }
 
-- **Lap Audio**: Played upon completing a standard lap when no higher-priority record or lead sound is triggered.
+- **Lap Audio**: Played upon completing a standard lap when no higher-priority record or lead audio is triggered.
 - **Personal Best Lap**: Played when the driver records their best lap time of the current heat or session.
 
-### Race Lap Sounds {: #race-lap-sounds }
+### Race Lap Audio {: #race-lap-sounds }
 
 - **Race Best Lap**: Played when the driver sets the fastest lap time of the active race across all lanes and competitors.
 - **Race Lane Best Lap**: Played when the driver sets the fastest lap time of the active race in their assigned lane.
@@ -80,15 +80,15 @@ Configure personalized sound effects and Text-to-Speech (TTS) announcements for 
 - **New Race Leader**: Played when this driver takes over 1st place in overall race standings.
 - **New Heat Leader**: Played when this driver takes over 1st place in the current heat.
 
-### Overall / Track Best Lap Sounds {: #overall-best-lap-sounds }
+### Overall / Track Best Lap Audio {: #overall-best-lap-sounds }
 
 - **Overall Best Lap**: Played when the driver breaks the all-time track record fastest lap across all historical races.
 - **Overall Lane Best Lap**: Played when the driver sets the all-time record fastest lap for a specific track lane across all historical races.
 
-### Event Sounds {: #event-sounds }
+### Event Audio {: #event-sounds }
 
 - **Pit In Audio**: Played when the driver enters pit lane and begins refueling.
-- **Fuel Level Sounds**: Verbal warnings or sound effects corresponding to driver fuel level thresholds (e.g. Warning, Low, Empty, Full).
+- **Fuel Level Audio**: Verbal warnings or audio effects corresponding to driver fuel level thresholds (e.g. Warning, Low, Empty, Full).
 - **False Start / Penalty Audio**: Played when a false start or jump start infraction is assessed against this driver.
 - **Drift Lap Audio**: Played when a car coasts across the finish sensor while track power is off within the drift time window.
 
@@ -129,7 +129,7 @@ The following columns and JSON fields are recognized:
 Audio values can use any of the following formats:
 - **`none`** or **`off`** / **`mute`**: Slot is muted (no audio).
 - **`tts:<text>`** or **`${nickname} takes the lead`**: Text-to-Speech announcement. Single braces `{nickname}` and `${driver}` are supported.
-- **`preset:<sound>`**: Selects any audio file stored in the Asset Manager—including default preset sounds or your custom uploaded sounds (e.g. `preset:beep`, `preset:driveby`, `preset:cheer`).
+- **`preset:<audio>`**: Selects any audio file stored in the Asset Manager—including default preset audio or your custom uploaded audio files (e.g. `preset:beep`, `preset:driveby`, `preset:cheer`).
 - **Filename (e.g. `cheer.wav`, `v8_rev.mp3`)**: Refers to a companion media file dropped with the import or bundled inside a ZIP.
 
 ### File Directives for Blank Audio
@@ -142,7 +142,7 @@ You can declare how blank audio slots should be handled directly in the file:
 
 ### Resource & Media Auto-Import
 
-When importing drivers with custom avatars or sound effects:
+When importing drivers with custom avatars or audio effects:
 1. **Multi-File Drag & Drop**: Drop your `.csv` or `.xlsx` file along with any `.wav`, `.mp3`, `.png`, or `.jpg` companion files simultaneously into the upload dropzone.
 2. **ZIP Bundle**: Place your data file and media assets into a `.zip` archive and upload the archive.
 3. **Automatic Registration**: The server ingests media into the internal Asset Manager, computes SHA-256 deduplication hashes, and automatically links the resulting assets to the respective driver avatars and audio slots.
@@ -176,7 +176,7 @@ When you click **Export Drivers** on the toolbar, you can select from three data
 
 ### Companion Audio & Media Bundling
 
-- All audio files and avatar images (both custom media and default preset sounds or helmets) referenced by the exported drivers are automatically collected and packaged into the ZIP archive alongside the data file (`drivers.csv`, `drivers.xlsx`, or `drivers.json`). Default assets are bundled to make the archive fully self-contained, guaranteeing a seamless import even if default assets were removed or altered on the target system.
-- **Deduplication**: If two or more drivers share the same sound effect or avatar image, the file is packaged **only once** inside the ZIP archive. Relative references in the export data file point to the shared asset name.
+- All audio files and avatar images (both custom media and default preset audio or helmets) referenced by the exported drivers are automatically collected and packaged into the ZIP archive alongside the data file (`drivers.csv`, `drivers.xlsx`, or `drivers.json`). Default assets are bundled to make the archive fully self-contained, guaranteeing a seamless import even if default assets were removed or altered on the target system.
+- **Deduplication**: If two or more drivers share the same audio effect or avatar image, the file is packaged **only once** inside the ZIP archive. Relative references in the export data file point to the shared asset name.
 - **Preserved Presets & TTS**: Muted slots and custom Text-to-Speech (TTS) callouts are preserved in the export file.
 - **Re-import Ready**: The resulting ZIP package is immediately ready to be dragged and dropped into the **Import Drivers** modal on any computer.

@@ -17,9 +17,9 @@ L'Editor Piloti integra la selezione e la modifica dei piloti in un'interfaccia 
 L'Editor Piloti funziona come l'[Editor di Gara](race-editor.md): il nome del pilota, i piloti salvati e un menu delle sezioni si trovano nella colonna di sinistra, e le impostazioni sono schede sulla destra, in due gruppi:
 
 - **Pilota:** Profilo, Etichette e Sincronizzazione club.
-- **Suoni:** Suoni Giro Personale, Suoni giro di gara, Suoni Miglior Giro Assoluto / Pista e Suoni Eventi.
+- **Audio:** Audio giro personale, Audio giro di gara, Audio miglior giro assoluto / pista e Audio eventi.
 
-Ogni scheda mostra un riepilogo di una riga nell'intestazione, ad esempio quanti dei suoi suoni sono attivi ("3 su 5 attivi"). Fai clic sull'intestazione di una scheda per aprirla o chiuderla. Fai clic su una sezione del menu per aprirla e andarci; la casella **Trova una sezione** filtra il menu.
+Ogni scheda mostra un riepilogo di una riga nell'intestazione, ad esempio quanti dei suoi slot audio sono attivi ("3 su 5 attivi"). Fai clic sull'intestazione di una scheda per aprirla o chiuderla. Fai clic su una sezione del menu per aprirla e andarci; la casella **Trova una sezione** filtra il menu.
 
 L'elenco **Piloti salvati** sotto il nome mostra tutti i tuoi piloti. Fai clic su un pilota per aprirlo; se ci sono modifiche non salvate, ti viene chiesto prima. Con più di sei piloti compare una casella di filtro, e l'elenco si chiude su una riga come il menu delle sezioni.
 
@@ -59,20 +59,20 @@ La scheda **Sincronizzazione club** mostra l'**ID Club Sync** del pilota. Ogni p
 
 L'ID non è una password: si trova anche nei file delle gare sincronizzate. Solo un direttore può collegare i piloti, e solo per il proprio club.
 
-## Annunci Audio e Suoni {: #audio-callouts-sounds }
+## Annunci Audio {: #audio-callouts-sounds }
 
-Configura effetti sonori o annunci vocali (TTS) per questo pilota. Il gruppo **Suoni** ha quattro schede; ogni intestazione conta quanti dei suoi suoni sono attivi. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio del pilota in una sola volta e usa **Annulla** per ripristinare le impostazioni precedenti in un solo passaggio:
+Configura effetti audio o annunci vocali (TTS) per questo pilota. Il gruppo **Audio** ha quattro schede; ogni intestazione conta quanti dei suoi slot audio sono attivi. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio del pilota in una sola volta e usa **Annulla** per ripristinare le impostazioni precedenti in un solo passaggio:
 
-### Cos'è un suono predefinito (Preset Sound)? {: #preset-sound }
+### Cos'è l'audio predefinito (Preset Audio)? {: #preset-sound }
 
-**Suono Predefinito (Preset Sound)** riproduce **qualsiasi singolo file audio salvato nella Gestione Risorse** — includendo sia i suoni predefiniti inclusi (come `Beep`, `Driveby` o `Cheer`) **sia** qualsiasi file audio personalizzato (`.wav`, `.mp3`, `.ogg`) caricato nella Gestione Risorse o trascinato direttamente sul selettore audio.
+**Audio Predefinito (Preset Audio)** riproduce **qualsiasi singolo file audio salvato nella Gestione Risorse** — includendo sia i suoni predefiniti inclusi (come `Beep`, `Driveby` o `Cheer`) **sia** qualsiasi file audio personalizzato (`.wav`, `.mp3`, `.ogg`) caricato nella Gestione Risorse o trascinato direttamente sul selettore audio.
 
-### Suoni giro personale {: #personal-lap-sounds }
+### Audio giro personale {: #personal-lap-sounds }
 
 - **Audio Giro**: Riprodotto al completamento di un giro normale quando non ci sono record prioritari.
 - **Miglior Giro Personale**: Riprodotto quando il pilota stabilisce il suo miglior tempo della sessione attuale.
 
-### Suoni giro di gara {: #race-lap-sounds }
+### Audio giro di gara {: #race-lap-sounds }
 
 - **Miglior Giro di Gara**: Riprodotto quando il pilota ottiene il giro più veloce dell'intera gara attiva.
 - **Miglior Giro Corsia Gara**: Riprodotto quando il pilota segna il miglior giro nella sua corsia assegnata.
@@ -80,12 +80,12 @@ Configura effetti sonori o annunci vocali (TTS) per questo pilota. Il gruppo **S
 - **Nuovo Leader di Gara**: Riprodotto quando questo pilota prende la testa della gara.
 - **Nuovo Leader di Manche**: Riprodotto quando questo pilota prende la testa della manche.
 
-### Suoni miglior giro assoluto / pista {: #overall-best-lap-sounds }
+### Audio miglior giro assoluto / pista {: #overall-best-lap-sounds }
 
 - **Miglior Giro Assoluto**: Riprodotto quando il pilota batte il record storico assoluto del tracciato.
 - **Miglior Giro Assoluto Corsia**: Riprodotto quando il pilota batte il record storico per una corsia specifica.
 
-### Suoni eventi {: #event-sounds }
+### Audio eventi {: #event-sounds }
 
 - **Ingresso ai Box**: Riprodotto quando il pilota entra nella corsia box per fare rifornimento.
 - **Livelli Carburante**: Avvisi vocali o suoni corrispondenti alle soglie carburante (Avviso, Basso, Vuoto, Pieno).

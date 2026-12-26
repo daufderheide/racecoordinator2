@@ -97,7 +97,7 @@ Un **Giro in Deriva** è un giro registrato fisicamente e conteggiato quando un'
 
 - **Evento Fisico**: L'auto supera il traguardo per sola inerzia a corrente staccata.
 - **Indicatore Visivo**: La colonna della corsia sul tabellone principale e la finestra di ispezione dei giri mostrano un contrassegno ben visibile **`DRIFT`** accanto al tempo sul giro.
-- **Annuncio Vocale**: Riproduce il **Suono giro in derapata** (`driftLapAudio`) del pilota con priorità urgente (`urgent`) (es. *"Drift lap for {driver.nickname}"*).
+- **Annuncio Vocale**: Riproduce il **Audio giro in derapata** (`driftLapAudio`) del pilota con priorità urgente (`urgent`) (es. *"Drift lap for {driver.nickname}"*).
 - **Accredito del Giro**: Il giro viene conteggiato nel totale dei giri del pilota per la manche e per la classifica generale. Il tempo sul giro memorizzato somma il tempo parziale maturato prima della pausa alla frazione di secondo di scivolamento sul sensore.
 - **Statistiche**: Incrementa il contatore dei giri in deriva nelle statistiche di gara (`driftLapCount`). I segmenti parziali automatici vengono azzerati.
 
@@ -187,7 +187,7 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 | **Flag nei Dati `isDrift`** | `false` | `true` | `false` |
 | **Stato Interno `driftInvolved`** | `false` | `true` | `true` |
 | **Contrassegno a Schermo** | Nessuno | Badge **`DRIFT`** nella colonna corsia | Nessuno |
-| **Notifica Sonora** | Suono giro / record standard | **Suono giro in derapata** (`urgent`) | Suono giro standard (nessun audio deriva) |
+| **Notifica Sonora** | Suono giro / record standard | **Audio giro in derapata** (`urgent`) | Suono giro standard (nessun audio deriva) |
 | **Valido per Totale Giri e Classifica** | **Sì** (valore pieno) | **Sì** (valore pieno) | **Sì** (valore pieno) |
 | **Valido per Record (`adjust_drift_laps` = DISATTIVATO)** | **Sì** | **Sì** (se più rapido del record) | **Sì** (se più rapido del record) |
 | **Valido per Record (`adjust_drift_laps` = ATTIVATO)** | **Sì** | **Escluso / Squalificato** | **Escluso / Squalificato** |

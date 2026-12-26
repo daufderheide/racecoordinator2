@@ -6,7 +6,7 @@ Der **Asset Manager** ermöglicht das Hochladen, Organisieren und Verwalten all 
 
 Assets sind anpassbare Ressourcen, mit denen das Rennerlebnis personalisiert wird:
 
-- **Sounddateien:** Benutzerdefinierte Audioansagen, Startsignale, Zielhörner und Kommentarausschnitte.
+- **Audiodateien:** Benutzerdefinierte Audioansagen, Startsignale, Zielhörner und Kommentarausschnitte.
 - **Audiosets:** Einheitliche Audio-Ressourcen, deren Einträge (Soundclips oder Text-to-Speech-Ansagen) durch Auslösevariablen wie verbleibende/verstrichene Sekunden, Runden oder den Kraftstoffprozentsatz (`%`) parametrisiert sind.
 - **Bilder:** Fahrzeuggrafiken, Fahrer-Avatare, Flaggen, Sponsorenlogos und Hintergrundbilder. RC2 enthält wehende Flaggen und drei zusätzliche Sätze Startlampen (**Neon**, **Panel**, **Dial**). Sie wählen sie pro Rennen im Renneditor im Bereich für Bilder.
 - **Bilderserien:** Einheitliche mehrstufige Grafikressourcen (z. B. Kraftstoffanzeigen), deren Einzelbilder von `0%` bis `100%` parametrisiert sind.
@@ -16,7 +16,7 @@ Assets sind anpassbare Ressourcen, mit denen das Rennerlebnis personalisiert wir
 
 Die linke Spalte enthält von oben nach unten:
 
-- Die Liste **Bibliothek**: **Alle**, **Bilder**, **Bildersets**, **Töne**, **Audio-Sets** und **Benutzerdefinierte Rotationssets**, jeweils mit ihrer Anzahl. Klicken Sie auf einen Eintrag, um nur diesen Typ anzuzeigen. Wie die gespeicherten Listen in den Editoren lässt sie sich auf eine Zeile einklappen.
+- Die Liste **Bibliothek**: **Alle**, **Bilder**, **Bildersets**, **Audio**, **Audio-Sets** und **Benutzerdefinierte Rotationssets**, jeweils mit ihrer Anzahl. Klicken Sie auf einen Eintrag, um nur diesen Typ anzuzeigen. Wie die gespeicherten Listen in den Editoren lässt sie sich auf eine Zeile einklappen.
 - Den Speicherverbrauch der aktiven Datenbank, je Asset-Typ.
 - Die Upload-Zone und die Schaltflächen **Neue Bilderserie**, **Neues Audio-Set** und **Neues benutzerdefiniertes Rotationsset**.
 
@@ -73,7 +73,7 @@ Der Asset Manager bietet diese Filter- und Ansichtssteuerelemente:
   - **Alle:** Zeigt jedes Asset in der Datenbank an.
   - **Bilder:** Zeigt nur einzelne statische Bilddateien an (`.png`, `.jpg`, `.svg` usw.).
   - **Bildersets:** Zeigt mehrstufige Bilderserien und Tankanzeigen an.
-  - **Töne:** Zeigt einzelne Sounddateien an (`.wav`, `.mp3`, `.ogg`).
+  - **Audio:** Zeigt einzelne Audiodateien an (`.wav`, `.mp3`, `.ogg`).
   - **Audio-Sets:** Zeigt schwellenwertgesteuerte Audiosammlungen an.
   - **Benutzerdefinierte Rotationssets:** Zeigt benutzerdefinierte Rotationsschemata an.
 - **Layout-Umschalter (oben in der Bibliothek):** Wechseln Sie zwischen **Listenansicht**, **Kleinen Miniaturansichten**, **Mittleren Miniaturansichten** und **Großen Miniaturansichten**.
@@ -96,7 +96,7 @@ Ein **Audioset** ermöglicht es Ihnen, eine Reihe von Tönen oder gesprochenen P
 
 *   **Zeit in Sekunden:** Wird in den Theme-Einstellungen für **Start-Countdown**, **Verbleibende Sekunden**, **Automatischer Start** und **Automatischer Durchlauf** verwendet.
 *   **Rundenzahl:** Wird in den Theme-Einstellungen für **Verbleibende Runden** verwendet (z. B. Ansagen bei `10`, `5`, `1` und `0` verbleibenden Runden des Führenden).
-*   **Kraftstoff-Prozentsatz (%):** Wird in den Fahrereinstellungen für **Kraftstoffstand-Töne** verwendet (z. B. bei `20%`, `10%`, `0%` leer oder `100%` voll).
+*   **Kraftstoff-Prozentsatz (%):** Wird in den Fahrereinstellungen für **Kraftstoffstand-Audio** verwendet (z. B. bei `20%`, `10%`, `0%` leer oder `100%` voll).
 
 ### Doppelte Auslöser-Modi: Verbleibend vs. Verstrichen
 
@@ -111,7 +111,7 @@ Jeder Eintrag in einem Audioset kann mit einem **Auslösemodus** konfiguriert we
 
 Nach dem Erstellen oder Hochladen stehen Ihre Assets in der gesamten Anwendung zur Verfügung:
 
-- Wählen Sie benutzerdefinierte Soundeffekte im [Renn-Editor](race-editor.de.md#media-audio) für Rundenzeiten, Führungswechsel und Start/Ziel-Signale.
+- Wählen Sie benutzerdefinierte Audioeffekte im [Renn-Editor](race-editor.de.md#media-audio) für Rundenzeiten, Führungswechsel und Start/Ziel-Signale.
 - Weisen Sie Grafiken im [Fahrer-Editor](driver-editor.de.md) für Fahrzeugbilder und Avatare zu.
 - Konfigurieren Sie visuelle Widgets und Instrumente im [Layout-Editor](layout-editor.de.md).
 - Verknüpfen Sie benutzerdefinierte Rotationssets im [Renn-Editor](race-editor.de.md).

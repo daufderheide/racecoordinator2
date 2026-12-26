@@ -17,9 +17,9 @@ L'Éditeur de Pilotes regroupe la sélection et la modification des pilotes dans
 L'Éditeur de Pilotes fonctionne comme l'[Éditeur de Course](race-editor.fr.md) : le nom du pilote, les pilotes enregistrés et un menu des sections se trouvent dans la colonne de gauche, et les réglages sont des cartes à droite, en deux groupes :
 
 - **Pilote :** Profil, Étiquettes et Synchro club.
-- **Sons :** Sons de tour personnel, Sons de tour de course, Sons du record général / piste et Sons d'événements.
+- **Audio :** Audio de tour personnel, Audio de tour de course, Audio du record général / piste et Audio d'événements.
 
-Chaque carte affiche un résumé d'une ligne dans son en-tête, par exemple le nombre de ses sons activés (« 3 sur 5 activés »). Cliquez sur l'en-tête d'une carte pour la déplier ou la replier. Cliquez sur une section du menu pour l'ouvrir et y aller ; la case **Trouver une section** filtre le menu.
+Chaque carte affiche un résumé d'une ligne dans son en-tête, par exemple le nombre d'emplacements audio activés (« 3 sur 5 activés »). Cliquez sur l'en-tête d'une carte pour la déplier ou la replier. Cliquez sur une section du menu pour l'ouvrir et y aller ; la case **Trouver une section** filtre le menu.
 
 La liste **Pilotes enregistrés** sous le nom affiche tous vos pilotes. Cliquez sur un pilote pour l'ouvrir ; si vous avez des modifications non enregistrées, une confirmation vous est d'abord demandée. Au-delà de six pilotes, une case de filtre apparaît, et la liste se replie sur une ligne comme le menu des sections.
 
@@ -59,20 +59,20 @@ La carte **Synchro club** affiche l'**ID Club Sync** du pilote. Chaque pilote en
 
 L'ID n'est pas un mot de passe : il figure aussi dans les fichiers de courses synchronisés. Seul un directeur peut lier des pilotes, et seulement pour son propre club.
 
-## Annonces audio et sons {: #audio-callouts-sounds }
+## Annonces audio {: #audio-callouts-sounds }
 
-Configurez des effets sonores ou des annonces vocales personnalisés pour ce pilote. Le groupe **Sons** comporte quatre cartes ; chaque en-tête indique combien de ses sons sont activés. En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements audio du pilote en une seule fois, et utilisez **Annuler** pour rétablir les réglages précédents en une seule étape :
+Configurez des effets audio ou des annonces vocales personnalisés pour ce pilote. Le groupe **Audio** comporte quatre cartes ; chaque en-tête indique combien de ses emplacements audio sont activés. En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements audio du pilote en une seule fois, et utilisez **Annuler** pour rétablir les réglages précédents en une seule étape :
 
-### Qu'est-ce qu'un son prédéfini (Preset Sound) ? {: #preset-sound }
+### Qu'est-ce que l'audio prédéfini (Preset Audio) ? {: #preset-sound }
 
-**Son prédéfini (Preset Sound)** joue **n'importe quel fichier audio enregistré dans le Gestionnaire de Ressources** — y compris les sons fournis par défaut (`Beep`, `Driveby`, `Cheer`, etc.) **ainsi que** tous les fichiers audio personnalisés (`.wav`, `.mp3`, `.ogg`) que vous avez importés dans le Gestionnaire de Ressources ou déposés directement sur le sélecteur audio.
+**Audio prédéfini (Preset Audio)** joue **n'importe quel fichier audio enregistré dans le Gestionnaire de Ressources** — y compris les sons fournis par défaut (`Beep`, `Driveby`, `Cheer`, etc.) **ainsi que** tous les fichiers audio personnalisés (`.wav`, `.mp3`, `.ogg`) que vous avez importés dans le Gestionnaire de Ressources ou déposés directement sur le sélecteur audio.
 
-### Sons de tour personnel {: #personal-lap-sounds }
+### Audio de tour personnel {: #personal-lap-sounds }
 
 - **Audio de tour** : Joué lors de la réalisation d'un tour standard lorsqu'aucun son de priorité supérieure n'est déclenché.
 - **Meilleur tour personnel** : Joué lorsque le pilote réalise son meilleur tour de la session en cours.
 
-### Sons de tour de course {: #race-lap-sounds }
+### Audio de tour de course {: #race-lap-sounds }
 
 - **Meilleur tour de course** : Joué lorsque le pilote réalise le tour le plus rapide de la course active.
 - **Meilleur tour en piste de course** : Joué lorsque le pilote réalise le meilleur tour sur sa piste assignée.
@@ -80,12 +80,12 @@ Configurez des effets sonores ou des annonces vocales personnalisés pour ce pil
 - **Nouveau leader de course** : Joué lorsque ce pilote prend la tête du classement général de la course.
 - **Nouveau leader de manche** : Joué lorsque ce pilote prend la tête de la manche.
 
-### Sons du record général / piste {: #overall-best-lap-sounds }
+### Audio du record général / piste {: #overall-best-lap-sounds }
 
 - **Meilleur tour absolu** : Joué lorsque le pilote bat le record historique absolu du circuit.
 - **Meilleur tour absolu en piste** : Joué lorsque le pilote bat le record historique sur une piste spécifique.
 
-### Sons d'événements et pénalités {: #event-sounds }
+### Audio d'événements et pénalités {: #event-sounds }
 
 - **Entrée aux stands** : Joué lorsque le pilote entre dans la voie des stands pour ravitailler.
 - **Niveaux de carburant** : Alertes vocales ou sons correspondant aux seuils de carburant (Alerte, Bas, Vide, Plein).

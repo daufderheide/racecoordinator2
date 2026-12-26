@@ -17,9 +17,9 @@ El Editor de Pilotos integra la selección y edición de pilotos en una interfaz
 El Editor de Pilotos funciona como el [Editor de Carreras](race-editor.es.md): el nombre del piloto, los pilotos guardados y un menú de secciones están en la columna izquierda, y los ajustes son tarjetas a la derecha, en dos grupos:
 
 - **Piloto:** Perfil, Etiquetas y Sincronización del club.
-- **Sonidos:** Sonidos de vuelta personal, Sonidos de vuelta de carrera, Sonidos de mejor vuelta general / pista y Sonidos de eventos.
+- **Audio:** Audio de vuelta personal, Audio de vuelta de carrera, Audio de mejor vuelta general / pista y Audio de eventos.
 
-Cada tarjeta muestra un resumen de una línea en su encabezado, como cuántos de sus sonidos están activados («3 de 5 activados»). Haga clic en el encabezado de una tarjeta para abrirla o cerrarla. Haga clic en una sección del menú para abrirla e ir a ella; el cuadro **Buscar una sección** filtra el menú.
+Cada tarjeta muestra un resumen de una línea en su encabezado, como cuántos de sus espacios de audio están activados («3 de 5 activados»). Haga clic en el encabezado de una tarjeta para abrirla o cerrarla. Haga clic en una sección del menú para abrirla e ir a ella; el cuadro **Buscar una sección** filtra el menú.
 
 La lista **Pilotos guardados** bajo el nombre muestra todos sus pilotos. Haga clic en un piloto para abrirlo; si tiene cambios sin guardar, se le pregunta primero. Con más de seis pilotos aparece un cuadro de filtro, y la lista se pliega en una línea como el menú de secciones.
 
@@ -59,20 +59,20 @@ La tarjeta **Sincronización del club** muestra el **ID de Club Sync** del pilot
 
 El ID no es una contraseña: también aparece en los archivos de carreras sincronizados. Solo un director puede vincular pilotos, y solo en su propio club.
 
-## Avisos de Audio y Sonidos {: #audio-callouts-sounds }
+## Avisos de Audio {: #audio-callouts-sounds }
 
-Configure efectos de sonido o anuncios de voz (TTS) para este piloto. El grupo **Sonidos** tiene cuatro tarjetas; cada encabezado indica cuántos de sus sonidos están activados. En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio del piloto a la vez y use **Deshacer** para restaurar la configuración anterior en un solo paso:
+Configure efectos de audio o anuncios de voz (TTS) para este piloto. El grupo **Audio** tiene cuatro tarjetas; cada encabezado indica cuántos de sus espacios de audio están activados. En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio del piloto a la vez y use **Deshacer** para restaurar la configuración anterior en un solo paso:
 
-### ¿Qué es un sonido predefinido (Preset Sound)? {: #preset-sound }
+### ¿Qué es el audio preestablecido (Preset Audio)? {: #preset-sound }
 
-**Sonido predefinido (Preset Sound)** reproduce **cualquier archivo de audio almacenado en el Gestor de Recursos** —incluyendo tanto los sonidos predeterminados de fábrica (como `Beep`, `Driveby` o `Cheer`) **como** cualquier archivo `.wav`, `.mp3` u `.ogg` personalizado que haya subido al Gestor de Recursos o arrastrado directamente al selector de audio.
+**Audio preestablecido (Preset Audio)** reproduce **cualquier archivo de audio almacenado en el Gestor de Recursos** —incluyendo tanto los sonidos predeterminados de fábrica (como `Beep`, `Driveby` o `Cheer`) **como** cualquier archivo `.wav`, `.mp3` u `.ogg` personalizado que haya subido al Gestor de Recursos o arrastrado directamente al selector de audio.
 
-### Sonidos de vuelta personal {: #personal-lap-sounds }
+### Audio de vuelta personal {: #personal-lap-sounds }
 
 - **Audio de Vuelta**: Se reproduce al completar una vuelta estándar cuando no hay un récord de mayor prioridad.
 - **Mejor Vuelta Personal**: Se reproduce cuando el piloto establece su mejor tiempo de vuelta de la sesión actual.
 
-### Sonidos de vuelta de carrera {: #race-lap-sounds }
+### Audio de vuelta de carrera {: #race-lap-sounds }
 
 - **Mejor Vuelta de Carrera**: Se reproduce cuando el piloto establece la vuelta más rápida de la carrera activa.
 - **Mejor Vuelta en Carril de Carrera**: Se reproduce cuando el piloto marca la vuelta más rápida en su carril asignado.
@@ -80,12 +80,12 @@ Configure efectos de sonido o anuncios de voz (TTS) para este piloto. El grupo *
 - **Nuevo Líder de Carrera**: Se reproduce cuando este piloto asume el liderato absoluto de la carrera.
 - **Nuevo Líder de Manga**: Se reproduce cuando este piloto toma el primer lugar en la manga.
 
-### Sonidos de mejor vuelta general / pista {: #overall-best-lap-sounds }
+### Audio de mejor vuelta general / pista {: #overall-best-lap-sounds }
 
 - **Mejor Vuelta General**: Se reproduce cuando el piloto rompe el récord histórico absoluto de la pista.
 - **Mejor Vuelta General de Carril**: Se reproduce cuando el piloto rompe el récord histórico de un carril específico.
 
-### Sonidos de eventos y penalizaciones {: #event-sounds }
+### Audio de eventos y penalizaciones {: #event-sounds }
 
 - **Entrada a Boxes**: Se reproduce cuando el piloto entra a boxes para repostar combustible.
 - **Nivel de Combustible**: Advertencias verbales o efectos correspondientes a los niveles de combustible (p. ej. Aviso, Bajo, Vacío, Lleno).

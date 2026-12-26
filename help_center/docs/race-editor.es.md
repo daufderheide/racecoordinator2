@@ -96,7 +96,7 @@ Una **Vuelta de Deriva** es una vuelta que se registra y contabiliza físicament
 
 - **Evento Físico**: El coche cruza la línea por pura inercia sin corriente en la pista.
 - **Indicador Visual**: La columna del carril en la pantalla principal de carrera y el diálogo de inspección de vueltas muestran una destacada insignia **`DRIFT`** junto al tiempo de vuelta.
-- **Locución de Audio**: Activa el **Sonido de Vuelta de Deriva** (`driftLapAudio`) configurado para el piloto como anuncio urgente (`urgent`) de voz (ej., *"Drift lap for {driver.nickname}"*).
+- **Locución de Audio**: Activa el **Audio de Vuelta de Deriva** (`driftLapAudio`) configurado para el piloto como anuncio urgente (`urgent`) de voz (ej., *"Drift lap for {driver.nickname}"*).
 - **Acreditación de Vuelta**: La vuelta se suma al total de vueltas del piloto para la manga y la clasificación general. El tiempo registrado combina el tiempo parcial previo al corte de corriente con la fracción de segundo rodando sobre el sensor.
 - **Estadísticas**: Incrementa el contador de vueltas de deriva en las estadísticas de la carrera (`driftLapCount`). Los segmentos parciales automáticos se restablecen.
 
@@ -186,7 +186,7 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 | **Indicador de Datos `isDrift`** | `false` | `true` | `false` |
 | **Estado Interno `driftInvolved`** | `false` | `true` | `true` |
 | **Insignia en Pantalla de Carrera** | Ninguna | Insignia **`DRIFT`** en columna de carril | Ninguna |
-| **Notificación de Audio** | Sonido estándar de vuelta/récord | **Sonido de Vuelta de Deriva** (`urgent`) | Sonido estándar (sin locución de deriva) |
+| **Notificación de Audio** | Audio estándar de vuelta/récord | **Audio de Vuelta de Deriva** (`driftLapAudio`, `urgent`) | Audio estándar (sin locución de deriva) |
 | **Cuenta para Vueltas y Clasificación** | **Sí** (crédito total) | **Sí** (crédito total) | **Sí** (crédito total) |
 | **Válida para Récords (`adjust_drift_laps` = Desactivado)** | **Sí** | **Sí** (si supera el mejor previo) | **Sí** (si supera el mejor previo) |
 | **Válida para Récords (`adjust_drift_laps` = Activado)** | **Sí** | **Excluida / Descalificada** | **Excluida / Descalificada** |
@@ -594,7 +594,7 @@ La sección **Imágenes** configura los gráficos de carrera (banderas, luces de
 
 ## Audio {: #media-audio }
 
-La sección **Audio** configura los sonidos de sistema, avisos por voz (TTS) y conjuntos de audio de la carrera. En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio de la carrera a la vez.
+La sección **Audio** configura los efectos de audio del sistema, avisos por voz (TTS) y conjuntos de audio de la carrera. En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio de la carrera a la vez.
 
 ---
 

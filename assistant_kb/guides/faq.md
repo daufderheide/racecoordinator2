@@ -116,7 +116,7 @@ Page: `raceday-setup`
 Open Race Day Setup: Manage > Drivers, or the Drivers button above the Available list.
 
 - Add: click Add (+) on the toolbar and type the name.
-- Rename or change details: select the driver and click Edit (pencil). You can change Name, Nickname, Driver Image and Labels. Each driver can also have personal sounds under AUDIO CONFIGURATION.
+- Rename or change details: select the driver and click Edit (pencil). You can change Name, Nickname, Driver Image and Labels. Each driver can also have personal audio under AUDIO CONFIGURATION.
 - Delete: select the driver and click Delete on the toolbar.
 
 Adding a driver here does not put them in a race. Choose who races on Race Day Setup.
@@ -125,7 +125,7 @@ Page: `driver-editor`
 
 ### How do I run a demo race without a track?
 
-Click Demo Race on Race Day Setup. RC2 pretends to be a track and drives pretend cars, so you can test a race format, your screens and sounds with no hardware.
+Click Demo Race on Race Day Setup. RC2 pretends to be a track and drives pretend cars, so you can test a race format, your screens and audio with no hardware.
 
 Pick the race and add drivers to Racing first, like a real race.
 
@@ -375,14 +375,14 @@ RC2 is available in English, German, Spanish, French, Italian, Dutch and Portugu
 
 Page: `raceday-setup`
 
-### How do I change voice callouts and sounds?
+### How do I change voice callouts and audio?
 
-Sounds are set in three places:
+Audio is set in three places:
 - Voice and volume for the whole app: Options > Customize UI > Audio Settings. Here you set Master Volume, Text-to-Speech Voice, Speech Speed, Speech Pitch, Voice Volume and Pause Between Announcements. Use Test Voice to hear it.
-- Sounds of one race (start, flags, finish and so on): Race Editor > Audio.
-- Personal sounds for a driver (lap sound, best lap and so on): Driver Editor > AUDIO CONFIGURATION.
+- Audio for one race (start, flags, finish and so on): Race Editor > Audio.
+- Personal audio for a driver (lap audio, best lap and so on): Driver Editor > AUDIO CONFIGURATION.
 
-Upload your own sound files in Manage > Assets first, then pick them in these editors.
+Upload your own audio files in Manage > Assets first, then pick them in these editors.
 
 Page: `ui-editor`
 
@@ -437,7 +437,7 @@ Page: `layout-editor`
 
 A layout is the design of a race screen: which widgets are shown (lane columns, leaderboard, timer, heat list, flags) and where. Every race uses one layout, chosen in the Race Editor under General > Track and look > LAYOUT, for example Race Day (RC2), Practice (RC2), Fuel (RC2) or one you made.
 
-Themes are gone. What a theme used to do is now split: the screen design is the layout (Manage > Layouts), and the flag, start lamp and fuel images and the race sounds are set per race in the Race Editor under Images and Audio.
+Themes are gone. What a theme used to do is now split: the screen design is the layout (Manage > Layouts), and the flag, start lamp and fuel images and the race audio are set per race in the Race Editor under Images and Audio.
 
 Page: `layout-editor`
 
@@ -461,7 +461,7 @@ Page: `track-editor`
 
 ### What exactly does Drift Time do?
 
-Drift Time (Race Editor > General, in seconds, 0.5 by default) is how long after the track power goes off (a pause, a yellow flag or the end of a heat) a car coasting over the start/finish sensor still gets its lap counted. Such a lap gets a DRIFT mark in the lap column and plays the drift sound. Make it longer if your cars often coast over the line just after the power is cut, shorter if laps are counted that shouldn't be.
+Drift Time (Race Editor > General, in seconds, 0.5 by default) is how long after the track power goes off (a pause, a yellow flag or the end of a heat) a car coasting over the start/finish sensor still gets its lap counted. Such a lap gets a DRIFT mark in the lap column and plays the drift audio. Make it longer if your cars often coast over the line just after the power is cut, shorter if laps are counted that shouldn't be.
 
 Page: `race-editor`
 

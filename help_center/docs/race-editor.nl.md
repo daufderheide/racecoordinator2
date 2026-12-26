@@ -96,7 +96,7 @@ Een **Drift-ronde** is een ronde die fysiek wordt geregistreerd en geteld wannee
 
 - **Fysieke Gebeurtenis**: De auto passeert de lijn puur op eigen uitrolsnelheid zonder baanstroom.
 - **Visuele Indicator**: De baankolom op het hoofdscherm van de racedag en het ronde-inspectievenster tonen een duidelijke **`DRIFT`**-badge naast de rondetijd.
-- **Gesproken Melding**: Triggert het ingestelde **Drift-ronde geluid** (`driftLapAudio`) van de coureur met de hoogste urgente prioriteit (`urgent`) (bijv. *"Drift lap for {driver.nickname}"*).
+- **Gesproken Melding**: Triggert het ingestelde **Drift-ronde-audio** (`driftLapAudio`) van de coureur met de hoogste urgente prioriteit (`urgent`) (bijv. *"Drift lap for {driver.nickname}"*).
 - **Rondetoekenning**: De ronde wordt toegekend aan het rondetotaal van de coureur voor de heat en het algemeen klassement. De geregistreerde rondetijd combineert de opgebouwde deeltijd van vóór de onderbreking met de fractie van de uitrol over de sensor.
 - **Statistieken**: Verhoogt de teller van drift-rondes in de racestatistieken (`driftLapCount`). Automatisch berekende deelsegmenten worden gereset.
 
@@ -186,7 +186,7 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 | **Data-vlag `isDrift`** | `false` | `true` | `false` |
 | **Interne Status `driftInvolved`** | `false` | `true` | `true` |
 | **Badge op Racedag-scherm** | Geen | **`DRIFT`**-badge in baankolom | Geen |
-| **Geluidsmelding** | Standaard ronde-/recordsound | **Drift-ronde geluid** (`urgent`) | Standaard geluid (geen drift-melding) |
+| **Geluidsmelding** | Standaard ronde-/recordsound | **Drift-ronde-audio** (`urgent`) | Standaard geluid (geen drift-melding) |
 | **Telt voor Rondetotaal & Klassement** | **Ja** (volledig) | **Ja** (volledig) | **Ja** (volledig) |
 | **Geldig voor Records (`adjust_drift_laps` = UIT)** | **Ja** | **Ja** (indien sneller) | **Ja** (indien sneller) |
 | **Geldig voor Records (`adjust_drift_laps` = AAN)** | **Ja** | **Uitgesloten / Gediskwalificeerd** | **Uitgesloten / Gediskwalificeerd** |
@@ -575,7 +575,7 @@ De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en aud
 
 ## Coureuraudio-overschrijvingen {: #media-driver-audio }
 
-De sectie **Coureuraudio-overschrijvingen** biedt exact dezelfde coureurspecifieke geluidsoverschrijvingen (ronden, records, koploperwisselingen, straffen, brandstof, drift) als de [Layout-editor](layout-editor.nl.md#driver-audio), op raceniveau:
+De sectie **Coureuraudio-overschrijvingen** biedt exact dezelfde coureurspecifieke audio-overschrijvingen (ronden, records, koploperwisselingen, straffen, brandstof, drift) als de [Layout-editor](layout-editor.nl.md#driver-audio), op raceniveau:
 
 - **Standaard overerven**: Lege slots erven automatisch het profiel uit de [Coureureditor](driver-editor.nl.md).
 - **Voorrangsregels (`Coureur < Race < Lay-out`)**: Race-overschrijvingen gelden voor de geopende lay-out en nevenvensters, tenzij die lay-out zelf een slot instelt; in dat geval heeft de lay-out per slot voorrang.

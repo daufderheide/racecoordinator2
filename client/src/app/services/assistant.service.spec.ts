@@ -574,7 +574,7 @@ describe("AssistantService", () => {
   });
 
   it("targets specific controls with answer content and section/tab expansion across non-race/track pages", async () => {
-    // Driver Editor: specific control + collapsed Personal Lap Sounds section header click
+    // Driver Editor: specific control + collapsed Event Audio section header click
     currentRouterUrl = "/driver-editor?id=7";
     const audioSectionEl = document.createElement("div");
     audioSectionEl.id = "driver-audio-section";
@@ -586,7 +586,7 @@ describe("AssistantService", () => {
     document.body.appendChild(audioSectionEl);
 
     try {
-      const p1 = service.ask("How do Personal Lap Sounds work?");
+      const p1 = service.ask("How does Event Audio work?");
       const req1 = httpMock.expectOne(
         "http://localhost:7070/api/assistant/ask",
       );
@@ -597,12 +597,12 @@ describe("AssistantService", () => {
       ).toBeTrue();
       expect(
         req1.request.body.uiTargets.some(
-          (t: any) => t.id === "driver-personal-lap-group",
+          (t: any) => t.id === "driver-event-sounds-group",
         ),
       ).toBeTrue();
       req1.flush({
         answer:
-          "Personal Lap Sounds play announcements for your laps and best laps.",
+          "Event Audio plays cues for track events like pit stops and false starts.",
         helpStepIds: [],
       });
       await p1;
@@ -613,9 +613,9 @@ describe("AssistantService", () => {
       const firstCallArgs =
         helpServiceSpy.startGuide.calls.mostRecent().args[0];
       expect(firstCallArgs.length).toBe(1);
-      expect(firstCallArgs[0].selector).toBe("#driver-personal-lap-group");
+      expect(firstCallArgs[0].selector).toBe("#driver-event-sounds-group");
       expect(firstCallArgs[0].content).toContain(
-        "Personal Lap Sounds play announcements",
+        "Event Audio plays cues for track events",
       );
       firstCallArgs[0].onEnter?.();
       expect(audioClickSpy).toHaveBeenCalledTimes(1);

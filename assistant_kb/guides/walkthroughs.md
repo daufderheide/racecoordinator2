@@ -145,7 +145,7 @@ Pages: `track-editor`, `raceday`
 ### How to add, edit and delete drivers
 1. Manage > Drivers (or the Drivers button above Available on Race Day Setup).
 2. Add: click Add (+) on the toolbar, type the Name (and Nickname if wanted), click Done Editing (check mark).
-3. Edit: pick the driver in the selector at the top, click Edit (pencil), change Name, Nickname, picture, Labels or AUDIO CONFIGURATION (their lap sounds and voice). Changes save as you go; click Done Editing.
+3. Edit: pick the driver in the selector at the top, click Edit (pencil), change Name, Nickname, picture, Labels or AUDIO CONFIGURATION (their lap audio and voice). Changes save as you go; click Done Editing.
 4. Delete: pick the driver, click DELETE (bin) and confirm. The driver is gone from this database.
 5. Many drivers at once: use the import and export buttons on the toolbar.
 6. Shortcut: on Race Day Setup Ctrl+click (Cmd+click on Mac) a driver to edit them.
@@ -224,7 +224,7 @@ A driver station is a screen for one lane.
 2. On the PC: Race Day > Windows > Drivers Station > Lane 1 (or another lane) opens that lane's screen.
 3. On a phone or tablet on the same network: open the web browser and go to the PC's address with /driver-station/ and the lane number, e.g. http://192.168.1.20:7070/driver-station/2 (7070 is the default port; use the address and port the RC2 page uses).
 4. If your race screen layout shows a lane QR code, scan it: it opens the same page.
-5. Tap the screen once so the phone may play sounds. On an iPhone turn off the silent switch.
+5. Tap the screen once so the phone may play audio. On an iPhone turn off the silent switch.
 6. Change the look in Manage > Layouts with the Driver Station template.
 Windows > Drivers View shows one driver instead of one lane.
 Pages: `driver-station`, `raceday`, `layout-editor`
