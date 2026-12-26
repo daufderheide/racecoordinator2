@@ -88,6 +88,10 @@ export class RacedayActionsMenuHelper {
     host.cdr?.markForCheck();
   }
 
+  static onLogLevelSelected(host: any): void {
+    RacedayActionsMenuHelper.onLanguageSelected(host);
+  }
+
   static navigateToUiEditor(host: any): void {
     const returnUrl = host.router.url.split("?")[0];
     host.router.navigate(["/ui-editor"], {

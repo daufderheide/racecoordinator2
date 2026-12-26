@@ -1,0 +1,57 @@
+app-log-level-selector {
+  display: block;
+}
+
+/* Submenu container basic properties */
+app-log-level-selector .menu-dropdown.submenu {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  z-index: 4000;
+  box-sizing: border-box;
+  background: #1e2430;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+  min-width: 200px;
+  margin-top: 0;
+  margin-left: 2px;
+  padding: 4px;
+}
+
+/* Submenu Arrow styling */
+app-log-level-selector .submenu-arrow {
+  font-size: 10px;
+  margin-left: auto;
+  padding-left: 12px;
+  opacity: 0.6;
+}
+
+/* Race Day page items */
+app-log-level-selector .menu-item {
+  color: #e2e8f0;
+  padding: 6px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  box-sizing: border-box;
+  font-family: inherit;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+/* Race Day Setup page items */
+app-log-level-selector .setup-menu-dropdown-item,
+app-log-level-selector .menu-dropdown-item {
+  padding: 6px 10px;
+  color: #e2e8f0;
+  cursor: pointer;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  font-family: inherit;
+  border-radius: 5px;
+  white-space: nowrap;
+}

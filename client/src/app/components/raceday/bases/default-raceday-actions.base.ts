@@ -556,6 +556,10 @@ export abstract class DefaultRacedayActionsBase extends DefaultRacedayAudioEvent
     RacedayActionsMenuHelper.onLanguageSelected(this);
   }
 
+  onLogLevelSelected(): void {
+    RacedayActionsMenuHelper.onLogLevelSelected(this);
+  }
+
   navigateToLayoutEditor(): void {
     RacedayActionsMenuHelper.navigateToLayoutEditor(this);
   }

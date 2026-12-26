@@ -15,15 +15,13 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router } from "@angular/router";
 import { filter } from "rxjs";
 import { LanguageSelectorComponent } from "@app/components/shared/language-selector/language-selector.component";
+import { LogLevelSelectorComponent } from "@app/components/shared/log-level-selector/log-level-selector.component";
 import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
 import { UpdateSelectorComponent } from "@app/components/shared/update-selector/update-selector.component";
-import { DataService } from "@app/data.service";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { BugReportService } from "@app/services/bug-report.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.service";
-import { LoggerService } from "@app/services/logger.service";
-import { SettingsService } from "@app/services/settings.service";
 
 import {
   MainMenuAction,
@@ -58,6 +56,7 @@ interface MainMenuItem {
   imports: [
     TranslatePipe,
     LanguageSelectorComponent,
+    LogLevelSelectorComponent,
     UpdateSelectorComponent,
     PreviewBadgeComponent,
   ],
@@ -67,9 +66,6 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly elementRef = inject(ElementRef);
   private readonly ngZone = inject(NgZone);
-  private readonly settingsService = inject(SettingsService);
-  private readonly dataService = inject(DataService);
-  private readonly logger = inject(LoggerService);
   private readonly helpLinkService = inject(HelpLinkService);
   private readonly bugReportService = inject(BugReportService, {
     optional: true,
@@ -107,8 +103,6 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     { id: "help", label: "MENU_HELP", tooltip: "MENU_TOOLTIP_HELP" },
   ];
 
-  readonly clientLogLevels = ["DEBUG", "INFO", "WARN", "ERROR"];
-  readonly serverLogLevels = ["TRACE", "DEBUG", "INFO", "WARN", "ERROR"];
   readonly quitShortcut =
     typeof navigator !== "undefined" &&
     /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || "")
@@ -129,11 +123,6 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
 
   openMenu: MainMenuId | null = null;
   private hoverOpenedMenu: MainMenuId | null = null;
-  isLogDropdownOpen = false;
-  isClientLogOpen = false;
-  isServerLogOpen = false;
-  currentClientLogLevel = "INFO";
-  currentServerLogLevel = "INFO";
 
   constructor() {
     if (typeof document !== "undefined") {
@@ -149,9 +138,6 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
         takeUntilDestroyed(inject(DestroyRef)),
       )
       .subscribe((e) => this.url.set((e as NavigationEnd).urlAfterRedirects));
-    const settings = this.settingsService.getSettings();
-    this.currentClientLogLevel = settings?.clientLogLevel || "INFO";
-    this.currentServerLogLevel = settings?.serverLogLevel || "INFO";
   }
 
   ngAfterViewInit(): void {
@@ -324,9 +310,6 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   closeAll(): void {
     this.openMenu = null;
     this.hoverOpenedMenu = null;
-    this.isLogDropdownOpen = false;
-    this.isClientLogOpen = false;
-    this.isServerLogOpen = false;
   }
 
   run(action: MainMenuAction): void {
@@ -362,51 +345,13 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     this.closeAll();
   }
 
+  onLogLevelSelected(): void {
+    this.closeAll();
+    this.cdr.detectChanges();
+  }
+
   onCheckForUpdates(): void {
     this.run("check-updates");
-  }
-
-  toggleLogDropdown(event: Event): void {
-    event.stopPropagation();
-    this.isLogDropdownOpen = !this.isLogDropdownOpen;
-    if (!this.isLogDropdownOpen) {
-      this.isClientLogOpen = false;
-      this.isServerLogOpen = false;
-    }
-  }
-
-  toggleClientLogDropdown(event: Event): void {
-    event.stopPropagation();
-    this.isClientLogOpen = !this.isClientLogOpen;
-    if (this.isClientLogOpen) this.isServerLogOpen = false;
-  }
-
-  toggleServerLogDropdown(event: Event): void {
-    event.stopPropagation();
-    this.isServerLogOpen = !this.isServerLogOpen;
-    if (this.isServerLogOpen) this.isClientLogOpen = false;
-  }
-
-  setClientLogLevel(level: string): void {
-    const settings = this.settingsService.getSettings();
-    settings.clientLogLevel = level;
-    this.settingsService.saveSettings(settings);
-    this.currentClientLogLevel = level;
-    this.logger.setLevel(level as any);
-    this.closeAll();
-  }
-
-  setServerLogLevel(level: string): void {
-    const settings = this.settingsService.getSettings();
-    settings.serverLogLevel = level;
-    this.settingsService.saveSettings(settings);
-    this.currentServerLogLevel = level;
-    this.dataService.setServerLogLevel(level).subscribe({
-      next: () => this.logger.info(`Server log level set to ${level}`),
-      error: (err: any) =>
-        this.logger.error("Failed to set server log level", err),
-    });
-    this.closeAll();
   }
 
   /**

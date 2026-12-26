@@ -297,20 +297,50 @@ describe("MainMenuComponent", () => {
     expect(component.openMenu).toBeNull();
   });
 
-  it("saves the client and server log levels", () => {
-    component.setClientLogLevel("DEBUG");
+  it("saves the client and server log levels through the log level selector", () => {
+    open("settings");
+    (
+      el().querySelector('[data-testid="menu-item-log-levels"]') as HTMLElement
+    ).click();
+    fixture.detectChanges();
+
+    (
+      el().querySelector(
+        '[data-testid="menu-item-client-log-level"]',
+      ) as HTMLElement
+    ).click();
+    fixture.detectChanges();
+    (
+      el().querySelector(
+        '[data-testid="client-log-level-debug"]',
+      ) as HTMLElement
+    ).click();
+    fixture.detectChanges();
     expect(settings.clientLogLevel).toBe("DEBUG");
-    expect(component.currentClientLogLevel).toBe("DEBUG");
-    component.setServerLogLevel("TRACE");
+    expect(component.openMenu).toBeNull();
+
+    open("settings");
+    (
+      el().querySelector('[data-testid="menu-item-log-levels"]') as HTMLElement
+    ).click();
+    fixture.detectChanges();
+    (
+      el().querySelector(
+        '[data-testid="menu-item-server-log-level"]',
+      ) as HTMLElement
+    ).click();
+    fixture.detectChanges();
+    (
+      el().querySelector(
+        '[data-testid="server-log-level-trace"]',
+      ) as HTMLElement
+    ).click();
+    fixture.detectChanges();
     expect(settings.serverLogLevel).toBe("TRACE");
     expect(TestBed.inject(DataService).setServerLogLevel).toHaveBeenCalledWith(
       "TRACE",
     );
-  });
-
-  it("reads the log levels from the settings", () => {
-    expect(component.currentClientLogLevel).toBe("WARN");
-    expect(component.currentServerLogLevel).toBe("INFO");
+    expect(component.openMenu).toBeNull();
   });
 
   it("shrinks the title font size when compacting is not enough and restores it when space frees up", () => {

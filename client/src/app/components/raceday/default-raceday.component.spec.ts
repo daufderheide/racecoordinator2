@@ -5506,6 +5506,18 @@ describe("DefaultRacedayComponent", () => {
 
       expect(component.isOptionsMenuOpen).toBeFalse();
     });
+
+    it("should close menus when onLogLevelSelected is called", () => {
+      component.isOptionsMenuOpen = true;
+      component.isFileMenuOpen = true;
+      component.isManageMenuOpen = true;
+
+      component.onLogLevelSelected();
+
+      expect(component.isOptionsMenuOpen).toBeFalse();
+      expect(component.isFileMenuOpen).toBeFalse();
+      expect(component.isManageMenuOpen).toBeFalse();
+    });
   });
 
   describe("recordData$ handling", () => {

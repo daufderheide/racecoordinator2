@@ -429,6 +429,12 @@
             itemClass="menu-item"
             (languageSelected)="onLanguageSelected()"
           ></app-language-selector>
+          <div class="menu-separator"></div>
+          <app-log-level-selector
+            wrapperClass="menu-item"
+            itemClass="menu-item"
+            (logLevelSelected)="onLogLevelSelected()"
+          ></app-log-level-selector>
         </div>
       }
     </div>

@@ -224,63 +224,11 @@
             {{ "RDS_MENU_IMPORT_SETTINGS" | translate }}
           </div>
           <hr class="setup-menu-dropdown-divider" />
-          <div
-            class="setup-menu-dropdown-item has-submenu"
-            (click)="toggleLogDropdown($event)"
-          >
-            <span>{{ "RDS_MENU_LOG_LEVELS" | translate }}</span>
-            <span class="setup-submenu-arrow">▶</span>
-            @if (isLogDropdownOpen) {
-              <div class="setup-menu-dropdown submenu">
-                <div
-                  class="setup-menu-dropdown-item has-submenu"
-                  (click)="toggleClientLogDropdown($event)"
-                >
-                  <span>{{ "RDS_LOG_CLIENT" | translate }}</span>
-                  <span class="setup-submenu-arrow">▶</span>
-                  @if (isClientLogOpen) {
-                    <div class="setup-menu-dropdown submenu">
-                      @for (level of clientLogLevels; track level) {
-                        <div
-                          class="setup-menu-dropdown-item"
-                          (click)="setClientLogLevel(level)"
-                          [class.selected]="currentClientLogLevel === level"
-                        >
-                          <span class="check-slot">{{
-                            currentClientLogLevel === level ? "✓" : ""
-                          }}</span>
-                          <span>{{ "LOG_LEVEL_" + level | translate }}</span>
-                        </div>
-                      }
-                    </div>
-                  }
-                </div>
-                <div
-                  class="setup-menu-dropdown-item has-submenu"
-                  (click)="toggleServerLogDropdown($event)"
-                >
-                  <span>{{ "RDS_LOG_SERVER" | translate }}</span>
-                  <span class="setup-submenu-arrow">▶</span>
-                  @if (isServerLogOpen) {
-                    <div class="setup-menu-dropdown submenu">
-                      @for (level of serverLogLevels; track level) {
-                        <div
-                          class="setup-menu-dropdown-item"
-                          (click)="setServerLogLevel(level)"
-                          [class.selected]="currentServerLogLevel === level"
-                        >
-                          <span class="check-slot">{{
-                            currentServerLogLevel === level ? "✓" : ""
-                          }}</span>
-                          <span>{{ "LOG_LEVEL_" + level | translate }}</span>
-                        </div>
-                      }
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-          </div>
+          <app-log-level-selector
+            wrapperClass="setup-menu-dropdown-item"
+            itemClass="setup-menu-dropdown-item"
+            (logLevelSelected)="onLogLevelSelected()"
+          ></app-log-level-selector>
         </div>
       }
       <!-- Help -->

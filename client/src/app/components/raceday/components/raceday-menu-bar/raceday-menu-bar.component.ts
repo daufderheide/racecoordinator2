@@ -13,6 +13,7 @@ import {
 import { toSignal } from "@angular/core/rxjs-interop";
 import { of } from "rxjs";
 import { LanguageSelectorComponent } from "@app/components/shared/language-selector/language-selector.component";
+import { LogLevelSelectorComponent } from "@app/components/shared/log-level-selector/log-level-selector.component";
 import { getCustomUiDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
 import { sortCustomUisForDisplay } from "@app/components/ui-editor/ui-editor-custom-ui.helper";
 import { DataService } from "@app/data.service";
@@ -48,6 +49,7 @@ import { TranslationService } from "@app/services/translation.service";
   imports: [
     CommonModule,
     LanguageSelectorComponent,
+    LogLevelSelectorComponent,
     PartTextStyleDirective,
     TranslatePipe,
   ],
@@ -158,6 +160,7 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   manageMenuSelect = output<string>();
   optionsMenuSelect = output<string>();
   languageSelected = output<void>();
+  logLevelSelected = output<void>();
 
   trackPowerMainSelect = output<boolean>();
   trackPowerLaneSelect = output<{ lane: number; on: boolean }>();
@@ -552,6 +555,11 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
 
   onLanguageSelected() {
     this.languageSelected.emit();
+    this.closeAll();
+  }
+
+  onLogLevelSelected() {
+    this.logLevelSelected.emit();
     this.closeAll();
   }
 

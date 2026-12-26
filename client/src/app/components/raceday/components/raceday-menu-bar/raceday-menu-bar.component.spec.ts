@@ -52,6 +52,9 @@ describe("RacedayMenuBarComponent", () => {
         }),
       getDrivers: jasmine.createSpy("getDrivers").and.returnValue(of([])),
       getCustomUIs: jasmine.createSpy("getCustomUIs").and.returnValue(of([])),
+      setServerLogLevel: jasmine
+        .createSpy("setServerLogLevel")
+        .and.returnValue(of({})),
     };
 
     mockAuthService = {
@@ -733,6 +736,22 @@ describe("RacedayMenuBarComponent", () => {
       const languageSelector = dropdown.querySelector("app-language-selector");
       expect(languageSelector).toBeTruthy();
 
+      const logLevelSelector = dropdown.querySelector("app-log-level-selector");
+      expect(logLevelSelector).toBeTruthy();
+
+      const order = Array.from(dropdown.children as HTMLCollection)
+        .map((el: any) =>
+          el.classList.contains("menu-separator")
+            ? "|"
+            : el.tagName.startsWith("APP-")
+              ? el.tagName.toLowerCase()
+              : el.textContent.trim(),
+        )
+        .join(" ");
+      expect(order).toBe(
+        "RD_MENU_CUSTOMIZE_UI app-language-selector | app-log-level-selector",
+      );
+
       // Verify automatic updates / update-selector is not present
       const updateSelector = dropdown.querySelector("app-update-selector");
       expect(updateSelector).toBeNull();
@@ -741,6 +760,36 @@ describe("RacedayMenuBarComponent", () => {
           text.includes("RDS_MENU_AUTOMATIC_UPDATES"),
         ),
       ).toBeFalse();
+    });
+
+    it("should emit logLevelSelected and close options menu when log level is selected", () => {
+      spyOn(component.logLevelSelected, "emit");
+      component.isOptionsMenuOpen = true;
+      fixture.detectChanges();
+
+      const dropdown = fixture.nativeElement.querySelector(".menu-dropdown");
+      (
+        dropdown.querySelector(
+          '[data-testid="menu-item-log-levels"]',
+        ) as HTMLElement
+      ).click();
+      fixture.detectChanges();
+      (
+        dropdown.querySelector(
+          '[data-testid="menu-item-server-log-level"]',
+        ) as HTMLElement
+      ).click();
+      fixture.detectChanges();
+      (
+        dropdown.querySelector(
+          '[data-testid="server-log-level-debug"]',
+        ) as HTMLElement
+      ).click();
+      fixture.detectChanges();
+
+      expect(mockDataService.setServerLogLevel).toHaveBeenCalledWith("DEBUG");
+      expect(component.logLevelSelected.emit).toHaveBeenCalled();
+      expect(component.isOptionsMenuOpen).toBeFalse();
     });
 
     it("should emit optionsMenuSelect with CUSTOMIZE_UI when Customize UI is clicked", () => {
