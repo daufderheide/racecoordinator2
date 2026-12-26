@@ -179,6 +179,13 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
           subtree: true,
         });
       }
+      if (typeof document !== "undefined" && document.fonts?.ready) {
+        void document.fonts.ready.then(() => {
+          if (!this.destroyed) {
+            this.scheduleFit();
+          }
+        });
+      }
     });
   }
 
@@ -236,6 +243,9 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
       if (naturalTitleCut || navOverflow) {
         this.logoSpace = (logo?.offsetWidth ?? 0) + 32;
         this.compact.set(true);
+        // Apply .compact immediately so .rc2-branding is hidden before measuring
+        // whether the title still overflows.
+        this.cdr.detectChanges();
         this.fitTitleFontSize(title);
       }
       return;
@@ -247,6 +257,7 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     const spare = nav.clientWidth - used;
     if (!naturalTitleCut && spare >= this.logoSpace) {
       this.compact.set(false);
+      this.cdr.detectChanges();
       return;
     }
     if (naturalTitleCut) {

@@ -61,11 +61,37 @@ test.describe("Car Stats Visuals", () => {
     );
     await page.locator("#car-stats-table").waitFor();
     await page.evaluate(() => document.fonts?.ready);
+    // Wait until header title sizing and main-menu compact layout stabilize across two frames.
     await page.evaluate(
       () =>
-        new Promise<void>((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-        ),
+        new Promise<void>((resolve) => {
+          const readSignature = () => {
+            const title = document.querySelector(
+              ".title-main",
+            ) as HTMLElement | null;
+            const nav = document.querySelector(
+              ".setup-menu-bar",
+            ) as HTMLElement | null;
+            return `${title?.style.fontSize || ""}|${nav?.classList.contains("compact") ? "1" : "0"}|${title?.getBoundingClientRect().width ?? 0}`;
+          };
+          let prev = readSignature();
+          let stableFrames = 0;
+          const step = () => {
+            const cur = readSignature();
+            if (cur === prev) {
+              stableFrames++;
+              if (stableFrames >= 2) {
+                resolve();
+                return;
+              }
+            } else {
+              prev = cur;
+              stableFrames = 0;
+            }
+            requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }),
     );
     await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);

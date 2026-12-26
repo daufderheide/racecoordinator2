@@ -1250,7 +1250,7 @@ export class TestSetupHelper {
             const text = node.textContent?.trim() || "";
             // If the text looks like one of our common localization keys, it hasn't been replaced yet.
             const prefixes =
-              /^(RD|DE|RE|RDS|AM|DBM|DM|AE|TEM|TE|TMM|TM|RM|UE|UI|ASSET|AS|GEN|HELP|HR|OR|IS|LOG|ACK|APP|CD|DR|RGB|TOOLBAR)_/;
+              /^(RD|DE|RE|RDS|AM|DBM|DM|AE|TEM|TE|TMM|TM|RM|UE|UI|ASSET|AS|GEN|HELP|HR|OR|IS|LOG|ACK|APP|CD|DR|RGB|TOOLBAR|CS|CE)_/;
             if (/^[A-Z][A-Z0-9_]+$/.test(text) && prefixes.test(text)) {
               return false;
             }

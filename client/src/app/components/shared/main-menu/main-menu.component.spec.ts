@@ -416,4 +416,40 @@ describe("MainMenuComponent", () => {
       (window as any).ResizeObserver = originalRO;
     }
   });
+
+  it("applies compact mode in the DOM before measuring title overflow", () => {
+    const host = el();
+    const row = host.parentElement!;
+    const styleEl = document.createElement("style");
+    styleEl.textContent =
+      "h1.page-title { font-size: 40px; } .setup-menu-bar.compact .rc2-branding { display: none; }";
+    document.head.appendChild(styleEl);
+
+    const title = document.createElement("h1");
+    title.className = "page-title";
+    title.textContent = "STATISTIQUES DES VOITURES";
+    row.prepend(title);
+
+    const nav = host.querySelector(".setup-menu-bar") as HTMLElement;
+    spyOnProperty(nav, "clientWidth", "get").and.returnValue(800);
+    // Nav overflows when logo is visible, fits once .compact hides .rc2-branding.
+    spyOnProperty(nav, "scrollWidth", "get").and.callFake(() =>
+      nav.classList.contains("compact") ? 720 : 880,
+    );
+    // Title fits once .compact hides .rc2-branding, overflows while logo is visible.
+    spyOnProperty(title, "clientWidth", "get").and.callFake(() =>
+      nav.classList.contains("compact") ? 550 : 400,
+    );
+    spyOnProperty(title, "scrollWidth", "get").and.returnValue(500);
+
+    try {
+      component.fit();
+      expect(component.compact()).toBeTrue();
+      expect(nav.classList.contains("compact")).toBeTrue();
+      expect(title.style.fontSize).toBe("");
+    } finally {
+      title.remove();
+      styleEl.remove();
+    }
+  });
 });
