@@ -14,8 +14,11 @@ import static org.mockito.Mockito.when;
 
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;
+import ch.qos.logback.classic.encoder.PatternLayoutEncoder;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.rolling.RollingFileAppender;
+import ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy;
+import ch.qos.logback.core.util.FileSize;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.awt.GraphicsEnvironment;
@@ -23,7 +26,9 @@ import java.io.File;
 import java.io.FileWriter;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.After;
@@ -151,6 +156,157 @@ public class AppTest {
                     name.startsWith("racecoordinator.") && name.endsWith("_session.log"));
     assertNotNull(rolledFiles);
     assertTrue("There should be exactly one rolled over file", rolledFiles.length == 1);
+  }
+
+  @Test
+  public void testTriggerLogRollover_RealRollingFileAppenderContinuesLogging() throws Exception {
+    Path logDir = Files.createTempDirectory("real_rollover_test_");
+    LoggerContext context = (LoggerContext) LoggerFactory.getILoggerFactory();
+    rootLogger.detachAppender(mockAppender);
+
+    RollingFileAppender<ILoggingEvent> realAppender = new RollingFileAppender<>();
+    realAppender.setContext(context);
+    realAppender.setName("TEST_FILE");
+    Path activeLogPath = logDir.resolve("racecoordinator.log");
+    realAppender.setFile(activeLogPath.toString());
+
+    SizeAndTimeBasedRollingPolicy<ILoggingEvent> policy = new SizeAndTimeBasedRollingPolicy<>();
+    policy.setContext(context);
+    policy.setParent(realAppender);
+    policy.setFileNamePattern(logDir.resolve("racecoordinator.%d{yyyy-MM-dd}_%i.log").toString());
+    policy.setMaxFileSize(FileSize.valueOf("10MB"));
+    policy.setMaxHistory(5);
+    policy.start();
+
+    PatternLayoutEncoder encoder = new PatternLayoutEncoder();
+    encoder.setContext(context);
+    encoder.setPattern("%msg%n");
+    encoder.start();
+
+    realAppender.setRollingPolicy(policy);
+    realAppender.setEncoder(encoder);
+    realAppender.start();
+    rootLogger.addAppender(realAppender);
+
+    try {
+      rootLogger.info("before rollover line");
+      assertTrue(Files.exists(activeLogPath));
+      assertTrue(Files.size(activeLogPath) > 0);
+
+      App.triggerLogRollover();
+
+      assertTrue(
+          "RollingFileAppender must remain started after rollover", realAppender.isStarted());
+      File[] rolledFiles =
+          logDir
+              .toFile()
+              .listFiles(
+                  (dir, name) ->
+                      name.startsWith("racecoordinator.") && name.endsWith("_session.log"));
+      assertNotNull(rolledFiles);
+      assertEquals(1, rolledFiles.length);
+      String rolledContent =
+          new String(Files.readAllBytes(rolledFiles[0].toPath()), StandardCharsets.UTF_8);
+      assertTrue(rolledContent.contains("before rollover line"));
+
+      rootLogger.info("after rollover line");
+      assertTrue("New active log file should exist", Files.exists(activeLogPath));
+      String activeContent = new String(Files.readAllBytes(activeLogPath), StandardCharsets.UTF_8);
+      assertTrue(activeContent.contains("after rollover line"));
+      assertFalse(activeContent.contains("before rollover line"));
+    } finally {
+      rootLogger.detachAppender(realAppender);
+      realAppender.stop();
+      File[] files = logDir.toFile().listFiles();
+      if (files != null) {
+        for (File f : files) {
+          f.delete();
+        }
+      }
+      logDir.toFile().delete();
+    }
+  }
+
+  @Test
+  public void testInitializeAppDataDir_WindowsWithProgramData_SetsPropertyAndMigrates()
+      throws Exception {
+    Path tempRoot = Files.createTempDirectory("app_init_win_");
+    Path programData = tempRoot.resolve("ProgramData");
+    Path legacyDir = programData.resolve("Race Coordinator AI");
+    Files.createDirectories(legacyDir);
+    Files.write(legacyDir.resolve("server_config.json"), "{}".getBytes(StandardCharsets.UTF_8));
+    Files.write(legacyDir.resolve("racecoordinator.log"), "old".getBytes(StandardCharsets.UTF_8));
+
+    String previous = System.getProperty("app.data.dir");
+    try {
+      System.clearProperty("app.data.dir");
+      App.initializeAppDataDir(
+          "Windows 11", programData.toString(), tempRoot.toString(), tempRoot.toString());
+
+      Path expectedTarget = programData.resolve("Race Coordinator 2");
+      assertEquals(expectedTarget.toString(), System.getProperty("app.data.dir"));
+      assertTrue(Files.exists(expectedTarget.resolve("server_config.json")));
+      assertTrue(Files.exists(expectedTarget.resolve("racecoordinator.log")));
+    } finally {
+      restoreProperty("app.data.dir", previous);
+    }
+  }
+
+  @Test
+  public void testInitializeAppDataDir_WindowsWithoutProgramData_FallsBackToHome()
+      throws Exception {
+    Path tempRoot = Files.createTempDirectory("app_init_win_home_");
+    Path legacyHome = tempRoot.resolve(".racecoordinator");
+    Files.createDirectories(legacyHome);
+    Files.write(legacyHome.resolve("server_config.json"), "{}".getBytes(StandardCharsets.UTF_8));
+
+    String previous = System.getProperty("app.data.dir");
+    try {
+      System.clearProperty("app.data.dir");
+      App.initializeAppDataDir("Windows 10", "", tempRoot.toString(), tempRoot.toString());
+
+      Path expectedTarget = tempRoot.resolve(".racecoordinator2");
+      assertEquals(expectedTarget.toString(), System.getProperty("app.data.dir"));
+      assertTrue(Files.exists(expectedTarget.resolve("server_config.json")));
+    } finally {
+      restoreProperty("app.data.dir", previous);
+    }
+  }
+
+  @Test
+  public void testInitializeAppDataDir_NonWindows_UsesAppDataSubdir() throws Exception {
+    Path tempRoot = Files.createTempDirectory("app_init_mac_");
+    String previous = System.getProperty("app.data.dir");
+    try {
+      System.clearProperty("app.data.dir");
+      App.initializeAppDataDir("Mac OS X", null, tempRoot.toString(), tempRoot.toString());
+
+      assertEquals(tempRoot.resolve("app_data").toString(), System.getProperty("app.data.dir"));
+    } finally {
+      restoreProperty("app.data.dir", previous);
+    }
+  }
+
+  @Test
+  public void testInitializeAppDataDir_PreservesExistingProperty() throws Exception {
+    Path tempRoot = Files.createTempDirectory("app_init_existing_");
+    Path programData = tempRoot.resolve("ProgramData");
+    Path legacyDir = programData.resolve("Race Coordinator AI");
+    Files.createDirectories(legacyDir);
+    Files.write(legacyDir.resolve("server_config.json"), "{}".getBytes(StandardCharsets.UTF_8));
+
+    String customDir = tempRoot.resolve("custom_data").toString();
+    String previous = System.getProperty("app.data.dir");
+    try {
+      System.setProperty("app.data.dir", customDir);
+      App.initializeAppDataDir(
+          "Windows 11", programData.toString(), tempRoot.toString(), tempRoot.toString());
+
+      assertEquals(customDir, System.getProperty("app.data.dir"));
+      assertFalse(Files.exists(programData.resolve("Race Coordinator 2")));
+    } finally {
+      restoreProperty("app.data.dir", previous);
+    }
   }
 
   @Test

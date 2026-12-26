@@ -67,32 +67,43 @@ public class App {
   private static TrayIcon currentTrayIcon = null;
 
   static {
+    initializeAppDataDir(
+        System.getProperty("os.name", ""),
+        System.getenv("ProgramData"),
+        System.getProperty("user.home", ""),
+        System.getProperty("user.dir", "."));
+  }
+
+  /**
+   * Resolves and sets {@code app.data.dir} before any SLF4J/Logback logger is initialized, then
+   * performs one-way legacy data-directory migration on Windows when needed.
+   */
+  static void initializeAppDataDir(
+      String osName, String programData, String userHome, String userDir) {
+    if (System.getProperty("app.data.dir") != null) {
+      return;
+    }
     String defaultDataDir;
-    String os = System.getProperty("os.name").toLowerCase();
+    Path legacyDir = null;
+    Path targetDir = null;
+    String os = osName != null ? osName.toLowerCase() : "";
     if (os.contains("win")) {
-      String programData = System.getenv("ProgramData");
       if (programData != null && !programData.isEmpty()) {
-        Path legacyDir = Paths.get(programData, LegacyRc2Migrator.LEGACY_DATA_DIR_NAME);
-        Path targetDir = Paths.get(programData, APP_DISPLAY_NAME);
-        if (System.getProperty("app.data.dir") == null) {
-          LegacyRc2Migrator.migrateDataDirectoryIfNeeded(legacyDir, targetDir);
-        }
+        legacyDir = Paths.get(programData, LegacyRc2Migrator.LEGACY_DATA_DIR_NAME);
+        targetDir = Paths.get(programData, APP_DISPLAY_NAME);
         defaultDataDir = targetDir.toString();
       } else {
-        Path legacyHome =
-            Paths.get(System.getProperty("user.home"), LegacyRc2Migrator.LEGACY_HOME_DIR_NAME);
-        Path targetHome = Paths.get(System.getProperty("user.home"), ".racecoordinator2");
-        if (System.getProperty("app.data.dir") == null) {
-          LegacyRc2Migrator.migrateDataDirectoryIfNeeded(legacyHome, targetHome);
-        }
-        defaultDataDir = targetHome.toString();
+        legacyDir = Paths.get(userHome, LegacyRc2Migrator.LEGACY_HOME_DIR_NAME);
+        targetDir = Paths.get(userHome, ".racecoordinator2");
+        defaultDataDir = targetDir.toString();
       }
     } else {
-      defaultDataDir = Paths.get(System.getProperty("user.dir"), "app_data").toString();
+      defaultDataDir = Paths.get(userDir, "app_data").toString();
     }
 
-    if (System.getProperty("app.data.dir") == null) {
-      System.setProperty("app.data.dir", defaultDataDir);
+    System.setProperty("app.data.dir", defaultDataDir);
+    if (legacyDir != null && targetDir != null) {
+      LegacyRc2Migrator.migrateDataDirectoryIfNeeded(legacyDir, targetDir);
     }
   }
 
@@ -459,6 +470,17 @@ public class App {
                   boolean renamed = activeLogFile.renameTo(rolledFile);
                   if (!renamed) {
                     System.err.println("Failed to rename log file during manual rollover.");
+                  }
+
+                  ch.qos.logback.core.rolling.RollingPolicy rollingPolicy = rfa.getRollingPolicy();
+                  if (rollingPolicy != null && !rollingPolicy.isStarted()) {
+                    rollingPolicy.start();
+                  }
+                  ch.qos.logback.core.rolling.TriggeringPolicy<
+                          ch.qos.logback.classic.spi.ILoggingEvent>
+                      triggeringPolicy = rfa.getTriggeringPolicy();
+                  if (triggeringPolicy != null && !triggeringPolicy.isStarted()) {
+                    triggeringPolicy.start();
                   }
 
                   rfa.start();

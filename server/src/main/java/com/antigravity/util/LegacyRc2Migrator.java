@@ -28,7 +28,9 @@ import org.slf4j.LoggerFactory;
  */
 public final class LegacyRc2Migrator {
 
-  private static final Logger logger = LoggerFactory.getLogger(LegacyRc2Migrator.class);
+  private static Logger getLogger() {
+    return LoggerFactory.getLogger(LegacyRc2Migrator.class);
+  }
 
   public static final String LEGACY_DATA_DIR_NAME = "Race Coordinator AI";
   public static final String LEGACY_HOME_DIR_NAME = ".racecoordinator";
@@ -114,11 +116,12 @@ public final class LegacyRc2Migrator {
         }
       }
       if (movedAny) {
-        logger.info("Migrated legacy data directory from {} to {}", legacyDir, targetDir);
+        getLogger().info("Migrated legacy data directory from {} to {}", legacyDir, targetDir);
       }
       return movedAny;
     } catch (IOException e) {
-      logger.warn("Failed to migrate legacy data directory from {} to {}", legacyDir, targetDir, e);
+      getLogger()
+          .warn("Failed to migrate legacy data directory from {} to {}", legacyDir, targetDir, e);
       return false;
     }
   }
@@ -174,15 +177,19 @@ public final class LegacyRc2Migrator {
       if (configService != null && LEGACY_DB_NAME.equals(configService.getLastActiveDatabase())) {
         configService.setLastActiveDatabase(DatabaseContext.DEFAULT_DB_NAME);
       }
-      logger.info(
-          "Migrated legacy database '{}' to '{}'", LEGACY_DB_NAME, DatabaseContext.DEFAULT_DB_NAME);
+      getLogger()
+          .info(
+              "Migrated legacy database '{}' to '{}'",
+              LEGACY_DB_NAME,
+              DatabaseContext.DEFAULT_DB_NAME);
       return true;
     } catch (IOException e) {
-      logger.warn(
-          "Failed to migrate legacy database '{}' to '{}'",
-          LEGACY_DB_NAME,
-          DatabaseContext.DEFAULT_DB_NAME,
-          e);
+      getLogger()
+          .warn(
+              "Failed to migrate legacy database '{}' to '{}'",
+              LEGACY_DB_NAME,
+              DatabaseContext.DEFAULT_DB_NAME,
+              e);
       return false;
     }
   }
@@ -204,10 +211,10 @@ public final class LegacyRc2Migrator {
       total += migrateDeletedDefaultKeys(conn);
       ctx.setSystemInfo(MIGRATED_KEY, "1");
       if (total > 0) {
-        logger.info("Migrated {} legacy built-in RC2 IDs", total);
+        getLogger().info("Migrated {} legacy built-in RC2 IDs", total);
       }
     } catch (SQLException e) {
-      logger.warn("Failed migrating legacy built-in RC2 IDs", e);
+      getLogger().warn("Failed migrating legacy built-in RC2 IDs", e);
     }
     return total;
   }
