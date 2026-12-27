@@ -98,53 +98,6 @@ public final class DriverImportParserHelper {
       case "defaultsound":
       case "sounddefault":
         return "default_audio";
-      case "lap":
-      case "lapsound":
-      case "lapaudio":
-        return "lap";
-      case "bestlap":
-      case "bestlapsound":
-      case "personalbest":
-      case "personalbestsound":
-        return "bestLap";
-      case "penalty":
-      case "penaltysound":
-      case "falsestart":
-      case "falsestartsound":
-        return "penalty";
-      case "racebestlap":
-      case "racebestlapsound":
-        return "raceBestLap";
-      case "racelanebestlap":
-      case "racelanebestlapsound":
-        return "raceLaneBestLap";
-      case "heatbestlap":
-      case "heatbestlapsound":
-        return "heatBestLap";
-      case "newraceleader":
-      case "newraceleadersound":
-        return "newRaceLeader";
-      case "newheatleader":
-      case "newheatleadersound":
-        return "newHeatLeader";
-      case "overallbestlap":
-      case "overallbestlapsound":
-        return "overallBestLap";
-      case "overalllanebestlap":
-      case "overalllanebestlapsound":
-        return "overallLaneBestLap";
-      case "pitin":
-      case "pitinsound":
-        return "pitIn";
-      case "fuel":
-      case "fuelsound":
-        return "fuel";
-      case "driftlap":
-      case "driftlapsound":
-      case "driftlapaudio":
-      case "driftaudio":
-      case "driftsound":
-        return "driftLap";
       case "labels":
       case "driverlabels":
       case "driverlabel":
@@ -154,10 +107,81 @@ public final class DriverImportParserHelper {
       case "driverglobalid":
         return "uid";
       default:
+        String audioSlot = normalizeAudioHeader(clean);
+        if (audioSlot != null) {
+          return audioSlot;
+        }
         if (clean.matches("^label\\d+$")) {
           return clean;
         }
         return header.trim();
+    }
+  }
+
+  private static String normalizeAudioHeader(String clean) {
+    switch (clean) {
+      case "lap":
+      case "lapsound":
+      case "lapaudio":
+        return "lap";
+      case "bestlap":
+      case "bestlapsound":
+      case "bestlapaudio":
+      case "personalbest":
+      case "personalbestsound":
+      case "personalbestaudio":
+        return "bestLap";
+      case "penalty":
+      case "penaltysound":
+      case "penaltyaudio":
+      case "falsestart":
+      case "falsestartsound":
+      case "falsestartaudio":
+        return "penalty";
+      case "racebestlap":
+      case "racebestlapsound":
+      case "racebestlapaudio":
+        return "raceBestLap";
+      case "racelanebestlap":
+      case "racelanebestlapsound":
+      case "racelanebestlapaudio":
+        return "raceLaneBestLap";
+      case "heatbestlap":
+      case "heatbestlapsound":
+      case "heatbestlapaudio":
+        return "heatBestLap";
+      case "newraceleader":
+      case "newraceleadersound":
+      case "newraceleaderaudio":
+        return "newRaceLeader";
+      case "newheatleader":
+      case "newheatleadersound":
+      case "newheatleaderaudio":
+        return "newHeatLeader";
+      case "overallbestlap":
+      case "overallbestlapsound":
+      case "overallbestlapaudio":
+        return "overallBestLap";
+      case "overalllanebestlap":
+      case "overalllanebestlapsound":
+      case "overalllanebestlapaudio":
+        return "overallLaneBestLap";
+      case "pitin":
+      case "pitinsound":
+      case "pitinaudio":
+        return "pitIn";
+      case "fuel":
+      case "fuelsound":
+      case "fuelaudio":
+        return "fuel";
+      case "driftlap":
+      case "driftlapsound":
+      case "driftlapaudio":
+      case "driftaudio":
+      case "driftsound":
+        return "driftLap";
+      default:
+        return null;
     }
   }
 

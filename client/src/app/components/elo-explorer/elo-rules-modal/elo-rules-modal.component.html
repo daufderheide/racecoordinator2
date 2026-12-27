@@ -155,17 +155,29 @@
           >
             {{ "ELO_RULES_BTN_PREVIEW" | translate }}
           </button>
-          @if (canSaveDefaults()) {
+          <span
+            [title]="
+              !canSaveDefaults()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
+            style="display: inline-flex"
+          >
             <button
               type="button"
               id="elo-rules-save-btn"
               class="btn-primary"
-              [disabled]="isSubmitting()"
+              [disabled]="!canSaveDefaults() || isSubmitting()"
+              [title]="
+                !canSaveDefaults()
+                  ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                  : ''
+              "
               (click)="onSave()"
             >
               {{ "ELO_RULES_BTN_SAVE_DEFAULTS" | translate }}
             </button>
-          }
+          </span>
         </div>
       </div>
     </div>

@@ -45,25 +45,36 @@
               </button>
             }
           </div>
-          @if (canEdit) {
+          <span
+            [title]="
+              !canEdit
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ('RHD_BTN_IMPORT_PACKAGE' | translate)
+            "
+            style="display: inline-flex"
+          >
             <button
               type="button"
               class="btn-import-package"
               (click)="packageFileInput.click()"
-              [disabled]="isImportingPackage"
-              [title]="'RHD_BTN_IMPORT_PACKAGE' | translate"
+              [disabled]="!canEdit || isImportingPackage"
+              [title]="
+                !canEdit
+                  ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                  : ('RHD_BTN_IMPORT_PACKAGE' | translate)
+              "
             >
               <span class="material-icons btn-icon">file_upload</span>
               <span>{{ "RHD_BTN_IMPORT_PACKAGE" | translate }}</span>
             </button>
-            <input
-              #packageFileInput
-              type="file"
-              accept=".rcpack,application/zip"
-              style="display: none"
-              (change)="onPackageFileSelected($event)"
-            />
-          }
+          </span>
+          <input
+            #packageFileInput
+            type="file"
+            accept=".rcpack,application/zip"
+            style="display: none"
+            (change)="onPackageFileSelected($event)"
+          />
         </div>
 
         <!-- Race List -->
@@ -195,21 +206,26 @@
                       <span class="material-icons btn-icon">edit_note</span>
                       <span>{{ "RHD_BTN_EDIT_LAPS" | translate }}</span>
                     </button>
-                    <button
-                      type="button"
-                      class="btn-action btn-reset-records danger"
-                      [disabled]="
-                        isLoadingDetails ||
-                        !isAdmin ||
-                        isResetting ||
-                        !getRaceEntityId(group)
-                      "
-                      (click)="onResetRecords(group)"
-                      [title]="getResetTooltip()"
+                    <span
+                      [title]="!isAdmin ? getResetTooltip() : ''"
+                      style="display: inline-flex"
                     >
-                      <span class="material-icons btn-icon">restart_alt</span>
-                      <span>{{ "RHD_BTN_RESET_RECORDS" | translate }}</span>
-                    </button>
+                      <button
+                        type="button"
+                        class="btn-action btn-reset-records danger"
+                        [disabled]="
+                          isLoadingDetails ||
+                          !isAdmin ||
+                          isResetting ||
+                          !getRaceEntityId(group)
+                        "
+                        (click)="onResetRecords(group)"
+                        [title]="getResetTooltip()"
+                      >
+                        <span class="material-icons btn-icon">restart_alt</span>
+                        <span>{{ "RHD_BTN_RESET_RECORDS" | translate }}</span>
+                      </button>
+                    </span>
                   </div>
                 </div>
               }

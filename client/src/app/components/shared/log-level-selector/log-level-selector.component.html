@@ -1,0 +1,68 @@
+<div
+  [class]="wrapperClass() + ' has-submenu'"
+  (click)="toggleLogDropdown($event)"
+  data-testid="menu-item-log-levels"
+>
+  <span>{{ "RDS_MENU_LOG_LEVELS" | translate }}</span>
+  <span class="submenu-arrow">▶</span>
+  @if (isLogDropdownOpen) {
+    <div class="menu-dropdown submenu" data-testid="submenu-log-levels">
+      <div
+        [class]="itemClass() + ' has-submenu'"
+        (click)="toggleClientLogDropdown($event)"
+        data-testid="menu-item-client-log-level"
+      >
+        <span>{{ "RDS_LOG_CLIENT" | translate }}</span>
+        <span class="submenu-arrow">▶</span>
+        @if (isClientLogOpen) {
+          <div
+            class="menu-dropdown submenu"
+            data-testid="submenu-client-log-level"
+          >
+            @for (level of clientLogLevels; track level) {
+              <div
+                [class]="itemClass()"
+                (click)="setClientLogLevel(level, $event)"
+                [class.selected]="currentClientLogLevel === level"
+                [attr.data-testid]="'client-log-level-' + level.toLowerCase()"
+              >
+                <span class="check-slot">{{
+                  currentClientLogLevel === level ? "✓" : ""
+                }}</span>
+                <span>{{ "LOG_LEVEL_" + level | translate }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+      <div
+        [class]="itemClass() + ' has-submenu'"
+        (click)="toggleServerLogDropdown($event)"
+        data-testid="menu-item-server-log-level"
+      >
+        <span>{{ "RDS_LOG_SERVER" | translate }}</span>
+        <span class="submenu-arrow">▶</span>
+        @if (isServerLogOpen) {
+          <div
+            class="menu-dropdown submenu"
+            data-testid="submenu-server-log-level"
+          >
+            @for (level of serverLogLevels; track level) {
+              <div
+                [class]="itemClass()"
+                (click)="setServerLogLevel(level, $event)"
+                [class.selected]="currentServerLogLevel === level"
+                [attr.data-testid]="'server-log-level-' + level.toLowerCase()"
+              >
+                <span class="check-slot">{{
+                  currentServerLogLevel === level ? "✓" : ""
+                }}</span>
+                <span>{{ "LOG_LEVEL_" + level | translate }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

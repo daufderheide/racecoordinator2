@@ -45,7 +45,6 @@ test.describe("Race Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("race-editor.png", {
       timeout: 15000,
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });
@@ -82,7 +81,6 @@ test.describe("Race Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("race-editor-fr.png", {
       timeout: 15000,
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });

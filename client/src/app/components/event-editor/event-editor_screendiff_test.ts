@@ -33,7 +33,6 @@ test.describe("Event Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("event-editor.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -56,7 +55,6 @@ test.describe("Event Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("event-editor-fr.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -74,7 +72,6 @@ test.describe("Event Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("event-editor-read-only.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -103,7 +100,6 @@ test.describe("Event Editor Visuals", () => {
 
     await expect(modal).toHaveScreenshot("event-editor-add-race-modal.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 });

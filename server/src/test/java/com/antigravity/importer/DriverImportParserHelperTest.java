@@ -60,6 +60,18 @@ public class DriverImportParserHelperTest {
     assertEquals(1, p2.getRows().size());
     assertEquals("Luigi", p2.getRows().get(0).get("name"));
     assertEquals("Weegee", p2.getRows().get(0).get("nickname"));
+
+    String csvAudioHeaders =
+        "Name,Lap Audio,Best Lap Audio,Penalty Audio,Race Best Lap Audio,Fuel Audio\n"
+            + "Test,beep.wav,best.wav,pen.wav,race.wav,fuel.wav\n";
+    ParsedDataFile p3 =
+        DriverImportParserHelper.parseCsv(
+            new ByteArrayInputStream(csvAudioHeaders.getBytes(StandardCharsets.UTF_8)));
+    assertEquals("beep.wav", p3.getRows().get(0).get("lap"));
+    assertEquals("best.wav", p3.getRows().get(0).get("bestLap"));
+    assertEquals("pen.wav", p3.getRows().get(0).get("penalty"));
+    assertEquals("race.wav", p3.getRows().get(0).get("raceBestLap"));
+    assertEquals("fuel.wav", p3.getRows().get(0).get("fuel"));
   }
 
   @Test

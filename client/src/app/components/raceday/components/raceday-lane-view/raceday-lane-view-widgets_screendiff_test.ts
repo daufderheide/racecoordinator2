@@ -143,11 +143,7 @@ test.describe("Raceday Lane Grid Widget Columns Visuals", () => {
 
     await expect(laneView).toHaveScreenshot(
       "raceday-lane-grid-telemetry-widgets.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -274,11 +270,7 @@ test.describe("Raceday Lane Grid Widget Columns Visuals", () => {
 
     await expect(laneView).toHaveScreenshot(
       "raceday-lane-grid-statistics-widgets.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -439,11 +431,7 @@ test.describe("Raceday Lane Grid Widget Columns Visuals", () => {
 
     await expect(laneView).toHaveScreenshot(
       "raceday-lane-grid-ghost-pacing-widgets.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -641,11 +629,7 @@ test.describe("Raceday Lane Grid Widget Columns Visuals", () => {
 
     await expect(laneView).toHaveScreenshot(
       "raceday-lane-grid-overall-ghost-pacing-widgets.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -790,11 +774,7 @@ test.describe("Raceday Lane Grid Widget Columns Visuals", () => {
 
     await expect(laneView).toHaveScreenshot(
       "raceday-lane-grid-media-identity-widgets.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -956,11 +936,7 @@ test.describe("Raceday Lane Grid Widget Columns Visuals", () => {
 
     await expect(laneView).toHaveScreenshot(
       "raceday-lane-grid-step-up-status.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 });

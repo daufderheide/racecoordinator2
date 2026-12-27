@@ -1495,17 +1495,17 @@ public class AssistantServiceTest {
     req.page = "driver-editor";
     req.locale = "en";
     req.appVersion = "1.2.0";
-    req.question = "What is a preset sound?";
+    req.question = "What is preset audio?";
 
     AssistantAskResponse resp = local.ask(req);
     assertEquals("LOCAL", resp.modeUsed);
     assertTrue(
-        "Preset sound answer should mention Asset Manager", resp.answer.contains("Asset Manager"));
+        "Preset audio answer should mention Asset Manager", resp.answer.contains("Asset Manager"));
     assertTrue(
-        "Preset sound answer should mention custom uploaded sounds",
+        "Preset audio answer should mention custom uploaded audio",
         resp.answer.toLowerCase().contains("custom"));
     assertFalse(
-        "Preset sound answer must not claim only built-in system sound",
+        "Preset audio answer must not claim only built-in system sound",
         resp.answer.toLowerCase().contains("built-in system sound"));
   }
 
@@ -1520,7 +1520,7 @@ public class AssistantServiceTest {
             buildInterfaceMainConfig(
                 "asset-upload-zone",
                 "asset-creation-actions",
-                "Upload Images or Sounds",
+                "Upload Images or Audio",
                 "upload drag drop file image png wav mp3"),
             buildInterfaceMainConfig(
                 "btn-new-image-set",

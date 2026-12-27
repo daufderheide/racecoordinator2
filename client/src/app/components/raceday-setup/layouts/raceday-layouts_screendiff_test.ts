@@ -30,7 +30,6 @@ test.describe("Race Day Setup page", () => {
   test("shows the Steps page", async ({ page }) => {
     await openSteps(page);
     await expect(page).toHaveScreenshot("raceday-layout-steps.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });
@@ -38,7 +37,6 @@ test.describe("Race Day Setup page", () => {
   test("fits the Steps page on a small screen", async ({ page }) => {
     await openSteps(page, { width: 1366, height: 768 });
     await expect(page).toHaveScreenshot("raceday-layout-steps-small.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });

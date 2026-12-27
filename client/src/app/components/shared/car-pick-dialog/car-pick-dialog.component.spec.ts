@@ -55,10 +55,10 @@ describe("CarPickDialogComponent (#1210)", () => {
     expect(el("#car-pick-dialog")).toBeNull();
   });
 
-  it("shows the entry, sorted cars and the preview badge", () => {
+  it("shows the entry and sorted cars without a preview badge", () => {
     open({ entryName: "Alice" });
     expect(el("#car-pick-entry")?.textContent).toContain("Alice");
-    expect(el("app-preview-badge")).not.toBeNull();
+    expect(el("app-preview-badge")).toBeNull();
     expect(component.sortedCars().map((c) => c.name)).toEqual([
       "audi R8",
       "Ford GT40",

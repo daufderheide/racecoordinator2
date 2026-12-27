@@ -138,7 +138,6 @@ test.describe("Race Package Import Dialog Visuals", () => {
     await expect(dialog.locator(".rpm-driver-row")).toHaveCount(4);
 
     await expect(dialog).toHaveScreenshot("race-package-modal-new-race.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });
@@ -161,7 +160,6 @@ test.describe("Race Package Import Dialog Visuals", () => {
     await expect(dialog.locator(".rpm-driver-row")).toHaveCount(4);
 
     await expect(dialog).toHaveScreenshot("race-package-modal-fr.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });
@@ -186,7 +184,7 @@ test.describe("Race Package Import Dialog Visuals", () => {
     ]);
     await expect(page).toHaveScreenshot(
       "race-package-modal-driver-picker.png",
-      { clip, maxDiffPixelRatio: 0.05, animations: "disabled" },
+      { clip, animations: "disabled" },
     );
   });
 
@@ -198,7 +196,6 @@ test.describe("Race Package Import Dialog Visuals", () => {
     await expect(dialog.locator(".rpm-driver-row")).toHaveCount(0);
 
     await expect(dialog).toHaveScreenshot("race-package-modal-same-race.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });

@@ -1,0 +1,15 @@
+<div
+  class="raceday-role-badge-widget"
+  [style.background-color]="effectiveBackgroundColor()"
+  [style.font-family]="widget()?.fontFamily || null"
+  [style.font-size.px]="widget()?.fontSize || null"
+  [style.color]="widget()?.textColor || null"
+  [appPartTextStyle]="widget()"
+  [partOffset]="false"
+>
+  <app-role-badge
+    variant="widget"
+    [previewMode]="isEditor()"
+    [showForAdmin]="showForAdmin()"
+  ></app-role-badge>
+</div>

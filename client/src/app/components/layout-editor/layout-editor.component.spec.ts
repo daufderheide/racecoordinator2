@@ -3257,10 +3257,10 @@ describe("LayoutEditorComponent", () => {
       it("should keep constant modal width and avoid squeezing or overlapping override headers", () => {
         const translations: Record<string, string> = {
           DAC_OVERRIDE_ENABLED: "Layout Override",
-          DE_LABEL_LAP_SOUND: "Lap Sound",
-          DE_LABEL_PERSONAL_BEST_LAP_SOUND: "Personal Best Lap Sound",
-          DE_LABEL_OVERALL_LANE_BEST_LAP_SOUND: "Overall Lane Best Lap Sound",
-          AS_OPTION_PRESET: "Preset Sound",
+          DE_LABEL_LAP_SOUND: "Lap Audio",
+          DE_LABEL_PERSONAL_BEST_LAP_SOUND: "Personal Best Lap Audio",
+          DE_LABEL_OVERALL_LANE_BEST_LAP_SOUND: "Overall Lane Best Lap Audio",
+          AS_OPTION_PRESET: "Preset Audio",
           AS_OPTION_AUDIO_SET: "Audio Set",
           AS_OPTION_TTS: "Text to Speech",
           AS_OPTION_NONE: "None",

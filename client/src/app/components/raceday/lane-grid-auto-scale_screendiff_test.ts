@@ -353,11 +353,7 @@ test.describe("Lane Grid Auto-Scale to Fit Visuals", () => {
 
     await expect(gridContainer).toHaveScreenshot(
       "raceday-grid-auto-scale-to-fit.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -678,11 +674,7 @@ test.describe("Lane Grid Auto-Scale to Fit Visuals", () => {
 
     await expect(gridContainer).toHaveScreenshot(
       "raceday-grid-left-headers-and-label.png",
-      {
-        maxDiffPixelRatio: 0.01,
-        maxDiffPixels: 500,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 });

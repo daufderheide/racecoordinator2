@@ -18,6 +18,7 @@ import { slideInAnimation } from "@app/utils/animations";
 
 import { AnalyticsService } from "./analytics.service";
 import { LockOverlayComponent } from "./components/lock-overlay/lock-overlay.component";
+import { LoginDialogComponent } from "./components/login-dialog/login-dialog.component";
 import { AssistantDrawerComponent } from "./components/shared/assistant-drawer/assistant-drawer.component";
 import { AudioUnlockPromptComponent } from "./components/shared/audio-unlock-prompt/audio-unlock-prompt.component";
 import { BugReportModalComponent } from "./components/shared/bug-report-modal/bug-report-modal.component";
@@ -32,6 +33,7 @@ import { CustomUiService } from "./services/custom-ui.service";
 import { DemoConfigService } from "./services/demo-config.service";
 import { FileSystemService } from "./services/file-system.service";
 import { LoggerService } from "./services/logger.service";
+import { LoginDialogService } from "./services/login-dialog.service";
 import { NavigationService } from "./services/navigation.service";
 import { SettingsService } from "./services/settings.service";
 
@@ -55,6 +57,10 @@ import { SettingsService } from "./services/settings.service";
       (confirm)="demoConfigService.save($event)"
       (cancel)="demoConfigService.close()"
     ></app-demo-config-modal>
+    <app-login-dialog
+      [visible]="loginDialogService.isOpen()"
+      (close)="loginDialogService.close()"
+    ></app-login-dialog>
   `,
   animations: [slideInAnimation],
   styles: [
@@ -75,6 +81,7 @@ import { SettingsService } from "./services/settings.service";
     HelpOverlayComponent,
     AssistantDrawerComponent,
     LockOverlayComponent,
+    LoginDialogComponent,
     ReplayStatusComponent,
     AudioUnlockPromptComponent,
     ShortcutsSheetComponent,
@@ -91,6 +98,7 @@ export class AppComponent implements OnInit {
   });
   private customUiService = inject(CustomUiService, { optional: true });
   protected demoConfigService = inject(DemoConfigService);
+  protected loginDialogService = inject(LoginDialogService);
 
   constructor(
     private contexts: ChildrenOutletContexts,

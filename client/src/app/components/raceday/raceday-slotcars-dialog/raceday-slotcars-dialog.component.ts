@@ -12,7 +12,6 @@ import {
   carLabel,
   CarPickDialogComponent,
 } from "@app/components/shared/car-pick-dialog/car-pick-dialog.component";
-import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
 import { Car } from "@app/models/car";
 import { CarChoice, emptyCarChoice } from "@app/models/car-choice";
 import { Track } from "@app/models/track";
@@ -48,7 +47,7 @@ interface LaneRow {
     "../../shared/car-pick-dialog/car-pick-dialog.component.css",
     "./raceday-slotcars-dialog.component.css",
   ],
-  imports: [TranslatePipe, PreviewBadgeComponent, CarPickDialogComponent],
+  imports: [TranslatePipe, CarPickDialogComponent],
 })
 export class RacedaySlotcarsDialogComponent {
   /** Dark or light lane number, readable on any lane color. */

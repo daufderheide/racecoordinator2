@@ -390,8 +390,11 @@ public class ClientSubscriptionManager {
   }
 
   public synchronized void removeSession(WsContext ctx) {
-    sessions.remove(ctx);
-    raceDataSubscribers.remove(ctx);
+    boolean removed = sessions.remove(ctx);
+    boolean wasSubscriber = raceDataSubscribers.remove(ctx);
+    if (!removed && !wasSubscriber) {
+      return;
+    }
     checkAutoShutdown();
     logger.info(
         "WebSocket session removed. Total sessions: {}, Subscribers: {}",
@@ -461,8 +464,11 @@ public class ClientSubscriptionManager {
   }
 
   public synchronized void removeInterfaceSession(WsContext ctx) {
-    sessions.remove(ctx);
-    interfaceSubscribers.remove(ctx);
+    boolean removed = sessions.remove(ctx);
+    boolean wasSubscriber = interfaceSubscribers.remove(ctx);
+    if (!removed && !wasSubscriber) {
+      return;
+    }
     checkAutoShutdown();
     logger.info(
         "Interface WebSocket session removed. Total sessions: {}, Interface Subscribers: {}",

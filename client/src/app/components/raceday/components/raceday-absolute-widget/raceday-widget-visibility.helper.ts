@@ -1,5 +1,6 @@
 import { isOverallOrSeedDataSource } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column-driver.helper";
 import { LaneGridReplicationHelper } from "@app/components/raceday/utils/lane-grid-replication.helper";
+import { Role } from "@app/models/role";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 
 /**
@@ -7,6 +8,17 @@ import { AbsoluteWidgetNode } from "@app/models/settings";
  * for RacedayAbsoluteWidgetComponent.
  */
 export class RacedayWidgetVisibilityHelper {
+  static isRoleBadgeHidden(
+    isEditorMode: boolean,
+    widget: AbsoluteWidgetNode | undefined,
+    role: Role | undefined,
+  ): boolean {
+    if (isEditorMode) return false;
+    if (widget?.widgetType !== "role-badge") return false;
+    if (widget?.customSettings?.["showForAdmin"] === true) return false;
+    return role === Role.ADMIN;
+  }
+
   static isFuelWidgetHidden(
     isEditorMode: boolean,
     widget: AbsoluteWidgetNode | undefined,

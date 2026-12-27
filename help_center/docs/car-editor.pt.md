@@ -5,8 +5,6 @@ O **editor de carros slot** mantém uma lista dos seus carros slot: o que são, 
 !!! note
     Escolha um carro para cada piloto no Race Day Setup e troque carros entre as baterias. Cada bateria guarda o carro como estava na pista, então os resultados mantêm o carro certo mesmo depois de você editá-lo.
 
-    O selo **Prévia** ao lado do título indica que esta função ainda está tomando forma. Ela pode mudar muito, ou até ser removida, enquanto recolhemos opiniões. Conte o que acha no GitHub ou no SlotForum.
-
 ## Visão geral
 
 O editor de carros slot funciona como o editor de equipes:

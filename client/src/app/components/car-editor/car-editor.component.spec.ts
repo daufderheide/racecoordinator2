@@ -210,11 +210,11 @@ describe("CarEditorComponent", () => {
       ).toBeNull();
     });
 
-    it("marks the editor as a preview feature", () => {
+    it("does not mark the editor as a preview feature", () => {
       const title = fixture.debugElement.query(
         By.directive(MockEditorTitleComponent),
       ).componentInstance as MockEditorTitleComponent;
-      expect(title.showPreviewBadge()).toBeTrue();
+      expect(title.showPreviewBadge()).toBeFalse();
     });
 
     it("lists the cars sorted by name", () => {

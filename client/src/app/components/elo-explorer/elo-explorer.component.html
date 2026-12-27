@@ -6,8 +6,10 @@
     [showExport]="true"
     [exportTitleKey]="'ELO_EXPLORER_BTN_EXPORT_CSV'"
     [disabledExport]="!data() || (data()?.rankings?.length || 0) === 0"
-    [showReset]="isDirector()"
+    [showReset]="true"
+    [disabledReset]="!isDirector()"
     [resetTitleKey]="'ELO_EXPLORER_BTN_RESET'"
+    [resetDisabledTooltipKey]="'RD_MENU_DIRECTOR_REQUIRED_TOOLTIP'"
     [showHelp]="true"
     [showHelpCenter]="true"
     [helpCenterTitleKey]="'ELO_BTN_HELP'"
@@ -1099,26 +1101,46 @@
                             </p>
                           </div>
 
-                          @if (isDirector() && ledger.can_toggle_exclusion) {
-                            <button
-                              type="button"
-                              id="ledger-toggle-exclusion-btn"
-                              class="action-btn secondary"
-                              [disabled]="isMutating()"
-                              (click)="toggleRaceExclusion(ledger)"
+                          @if (ledger.can_toggle_exclusion) {
+                            <span
+                              [title]="
+                                !isDirector()
+                                  ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP'
+                                    | translate)
+                                  : ''
+                              "
+                              style="display: inline-flex"
                             >
-                              <span class="material-icons" aria-hidden="true">{{
-                                ledger.excluded_by_setting
-                                  ? "visibility"
-                                  : "visibility_off"
-                              }}</span>
-                              <span>{{
-                                (ledger.excluded_by_setting
-                                  ? "ELO_LEDGER_BTN_INCLUDE"
-                                  : "ELO_LEDGER_BTN_EXCLUDE"
-                                ) | translate
-                              }}</span>
-                            </button>
+                              <button
+                                type="button"
+                                id="ledger-toggle-exclusion-btn"
+                                class="action-btn secondary"
+                                [disabled]="!isDirector() || isMutating()"
+                                [title]="
+                                  !isDirector()
+                                    ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP'
+                                      | translate)
+                                    : ''
+                                "
+                                (click)="toggleRaceExclusion(ledger)"
+                              >
+                                <span
+                                  class="material-icons"
+                                  aria-hidden="true"
+                                  >{{
+                                    ledger.excluded_by_setting
+                                      ? "visibility"
+                                      : "visibility_off"
+                                  }}</span
+                                >
+                                <span>{{
+                                  (ledger.excluded_by_setting
+                                    ? "ELO_LEDGER_BTN_INCLUDE"
+                                    : "ELO_LEDGER_BTN_EXCLUDE"
+                                  ) | translate
+                                }}</span>
+                              </button>
+                            </span>
                           }
                         </div>
 

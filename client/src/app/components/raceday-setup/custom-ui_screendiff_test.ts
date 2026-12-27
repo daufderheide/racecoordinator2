@@ -46,7 +46,6 @@ test.describe("Custom Raceday Setup UI", () => {
 
     // Take screenshot
     await expect(page).toHaveScreenshot("custom-ui-hello-world.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });

@@ -6,8 +6,8 @@ The **Asset Manager** allows you to upload, organize, and manage all your digita
 
 Assets are custom resources used across the application to personalize the race experience. These include:
 
-- **Sound Files:** Custom audio callouts, start beeps, finish horns, and commentary clips.
-- **Audio Sets:** Single unified audio resources whose entries (sound clips or Text-to-Speech phrases) are parameterized by trigger variables such as seconds remaining/elapsed, remaining/elapsed laps, or fuel percentage (`%`).
+- **Audio Files:** Custom audio callouts, start beeps, finish horns, and commentary clips.
+- **Audio Sets:** Single unified audio resources whose entries (audio clips or Text-to-Speech phrases) are parameterized by trigger variables such as seconds remaining/elapsed, remaining/elapsed laps, or fuel percentage (`%`).
 - **Images:** Car graphics, driver avatars, custom flags, sponsor logos, and background images. RC2 includes flags that wave and three extra sets of start lights (**Neon**, **Panel**, **Dial**). Choose them per race in the Race Editor under **Images**.
 - **Image Sets:** Single unified multi-frame visual resources (such as progressive fuel gauges) whose image frames are parameterized from `0%` to `100%`.
 - **Custom Rotation Sets:** User-defined heat rotation set assets parameterized by driver count and heat/step sequences for custom rotation schemes.
@@ -16,7 +16,7 @@ Assets are custom resources used across the application to personalize the race 
 
 The left column holds, from top to bottom:
 
-- The **Library** list: **All**, **Images**, **Image Sets**, **Sounds**, **Audio Sets** and **Custom Rotation Sets**, each with its count. Click one to show only that type. Like the saved lists in the editors, it folds away to one line.
+- The **Library** list: **All**, **Images**, **Image Sets**, **Audio**, **Audio Sets** and **Custom Rotation Sets**, each with its count. Click one to show only that type. Like the saved lists in the editors, it folds away to one line.
 - The storage use of the active database, per asset type.
 - The upload area and the **New Image Set**, **New Audio Set** and **New Custom Rotation Set** buttons.
 
@@ -26,7 +26,7 @@ The assets of the chosen type are shown on the right, under a band with the type
 
 ## What Is an Asset Set? {: #asset-sets }
 
-An **Asset Set** bundles related items (audio clips, TTS callouts, images, or rotation schedules) into **one single resource**. Each entry inside the set is **parameterized** by runtime variables (seconds, laps, fuel `%`, trigger mode, or driver count). You assign that one Asset Set in Race, Driver, or Layout settings, and RC2 reads live race state to automatically pick the matching sound, image frame, or rotation:
+An **Asset Set** bundles related items (audio clips, TTS callouts, images, or rotation schedules) into **one single resource**. Each entry inside the set is **parameterized** by runtime variables (seconds, laps, fuel `%`, trigger mode, or driver count). You assign that one Asset Set in Race, Driver, or Layout settings, and RC2 reads live race state to automatically pick the matching audio, image frame, or rotation:
 
 *   **Race Timer (`Audio Set`):**
     *   **Countdown (`Default Countdown`):** Parameterizes 6 clips at `5`–`0`s (`Remaining`). Assigning this one set plays each countdown cue in order.
@@ -56,7 +56,7 @@ The bottom of the left column provides four controls to add new assets to your l
 The library on the right displays the visual and audio assets stored in your database.
 
 Hovering over any asset card in the library reveals quick-action controls:
-- **Audio Playback:** Click the play button on audio cards to preview sound effects and audio sets directly without opening an editor.
+- **Audio Playback:** Click the play button on audio cards to preview audio effects and audio sets directly without opening an editor.
 - **Image Preview:** Displays full-resolution previews of graphic assets and frame progressions for image sets.
 - **Inline Rename:** Click the asset name or edit action to quickly rename the asset directly in the grid.
 - **Delete Asset:** Click the trashcan icon to remove an unused asset from the database.
@@ -73,7 +73,7 @@ The Asset Manager provides these controls to find and display assets:
   - **All:** Displays every asset in the database.
   - **Images:** Shows only individual static image files (`.png`, `.jpg`, `.svg`, etc.).
   - **Image Sets:** Shows only grouped multi-frame image animations and fuel gauge sequences.
-  - **Sounds:** Shows only individual audio clips (`.wav`, `.mp3`, `.ogg`).
+  - **Audio:** Shows only individual audio clips (`.wav`, `.mp3`, `.ogg`).
   - **Audio Sets:** Shows only multi-cue threshold-triggered audio collections.
   - **Custom Rotation Sets:** Shows only custom lane rotation set schemes.
 - **View Layout Switcher (top of the library):** Switch between **List View**, **Small Thumbnails**, **Medium Thumbnails**, and **Large Thumbnails** to fit more assets on screen or inspect detailed image previews.
@@ -92,11 +92,11 @@ An **Image Set** groups multiple image frames into a single resource where each 
 
 ## Audio Sets & Trigger Values {: #audio-sets }
 
-An **Audio Set** allows you to configure a series of sounds or spoken phrases triggered at specific numerical thresholds. Depending on where the audio set is assigned in Race Coordinator 2, its entry values represent different units:
+An **Audio Set** allows you to configure a series of audio clips or spoken phrases triggered at specific numerical thresholds. Depending on where the audio set is assigned in Race Coordinator 2, its entry values represent different units:
 
 *   **Time in Seconds:** Used in Race Audio settings for **Start Countdown**, **Remaining Seconds**, **Auto-Start**, and **Auto-Advance** announcements. For example, entries at `5`, `4`, `3`, `2`, `1`, and `0` seconds.
 *   **Lap Count:** Used in Race Audio settings for **Laps Left** announcements. Entries define callouts when the heat leader reaches specific remaining lap counts (e.g., `10`, `5`, `1`, and `0` laps remaining).
-*   **Fuel Percentage (%):** Used in Driver settings for **Fuel Level Sounds**. Entries define callouts when the driver's fuel level hits warning, critical, or full thresholds (e.g., `20%`, `10%`, `0%` empty, or `100%` refueled).
+*   **Fuel Percentage (%):** Used in Driver settings for **Fuel Level Audio**. Entries define callouts when the driver's fuel level hits warning, critical, or full thresholds (e.g., `20%`, `10%`, `0%` empty, or `100%` refueled).
 
 Within the **Audio Set Editor**, you can add entries, select preset audio files or write TTS phrases (with template variable substitutions like `{driver.nickname}`), set trigger values, and use the **Auto-Extract Values from Names** button to automatically populate values from numbered audio filenames (e.g. `10.mp3`, `5.mp3`).
 
@@ -113,7 +113,7 @@ Race Coordinator 2 supports configuring two entries with the exact same numerica
 - Another entry configured as **Remaining** will play as the race nears completion (e.g. when only 10 laps remain).
 
 #### Natural Race Progression Preview
-When previewing or auto-playing an Audio Set in the Asset Manager or Audio Selector, sounds play in natural race progression order:
+When previewing or auto-playing an Audio Set in the Asset Manager or Audio Selector, audio entries play in natural race progression order:
 1. All **Elapsed** entries play first in ascending count-up order (0 → N).
 2. All **Remaining** entries play next in descending countdown order (N → 0).
 
@@ -123,7 +123,7 @@ When previewing or auto-playing an Audio Set in the Asset Manager or Audio Selec
 
 Once uploaded or created, your assets become immediately available across the application:
 
-- Select custom sound effects in the [Race Editor](race-editor.md#media-audio) for lap callouts, leader changes, countdown cues, and finish fanfare.
+- Select custom audio effects in the [Race Editor](race-editor.md#media-audio) for lap callouts, leader changes, countdown cues, and finish fanfare.
 - Assign custom graphics in the [Driver Editor](driver-editor.md) for car images, driver avatars, and nicknames.
 - Configure visual widgets and gauge animations in the [Layout Editor](layout-editor.md).
 - Link custom rotation set files within the [Race Editor](race-editor.md) for advanced heat rotations.

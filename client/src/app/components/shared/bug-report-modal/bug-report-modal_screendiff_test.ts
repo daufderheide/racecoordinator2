@@ -71,7 +71,6 @@ test.describe("Bug Report Modal", () => {
     const dialog = await openBugReportDialog(page);
 
     await expect(dialog).toHaveScreenshot("bug-report-modal-initial.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });
@@ -94,7 +93,6 @@ test.describe("Bug Report Modal", () => {
     await TestSetupHelper.blurActiveElement(page);
 
     await expect(dialog).toHaveScreenshot("bug-report-modal-logs-preview.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });
@@ -114,7 +112,6 @@ test.describe("Bug Report Modal", () => {
     await TestSetupHelper.blurActiveElement(page);
 
     await expect(dialog).toHaveScreenshot("bug-report-modal-success.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });

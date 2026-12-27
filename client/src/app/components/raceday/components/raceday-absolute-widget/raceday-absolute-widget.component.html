@@ -22,6 +22,7 @@
     !isCountdownActive ||
     isOverallNoDataRow ||
     isFuelWidgetHidden ||
+    isRoleBadgeHidden ||
     isHiddenByGridCollapse
       ? 'none'
       : null
@@ -166,6 +167,7 @@
             (manageMenuSelect)="parentComponent().onManageSelect($event)"
             (optionsMenuSelect)="parentComponent().onOptionsSelect($event)"
             (languageSelected)="parentComponent().onLanguageSelected()"
+            (logLevelSelected)="parentComponent().onLogLevelSelected?.()"
             (trackPowerMainSelect)="
               parentComponent().onTrackPowerMainSelect($event)
             "
@@ -211,6 +213,12 @@
         }
         @case ("branding") {
           <app-raceday-branding></app-raceday-branding>
+        }
+        @case ("role-badge") {
+          <app-raceday-role-badge
+            [widget]="widget()"
+            [isEditor]="isEditorMode"
+          ></app-raceday-role-badge>
         }
         @case ("qr") {
           <app-raceday-qr

@@ -38,10 +38,7 @@ test.describe("BART Editor Component Visuals", () => {
     const harness = new BartEditorHarnessE2e(editor);
     expect(await harness.getDeviceName()).toBe("BART_0001");
 
-    await expect(editor).toHaveScreenshot("bart-editor-all-opened.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("bart-editor-all-opened.png");
   });
 
   test("should display bart editor in read-only mode", async ({ page }) => {
@@ -58,10 +55,7 @@ test.describe("BART Editor Component Visuals", () => {
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(editor).toHaveScreenshot("bart-editor-read-only.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("bart-editor-read-only.png");
   });
 
   test("should toggle sections correctly", async ({ page }) => {
@@ -79,8 +73,6 @@ test.describe("BART Editor Component Visuals", () => {
     const harness = new BartEditorHarnessE2e(editor);
     await harness.toggleSection("main");
 
-    await expect(editor).toHaveScreenshot("bart-editor-main-collapsed.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(editor).toHaveScreenshot("bart-editor-main-collapsed.png");
   });
 });

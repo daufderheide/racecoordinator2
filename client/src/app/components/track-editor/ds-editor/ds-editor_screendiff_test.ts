@@ -52,10 +52,7 @@ test.describe("DS Editor Component Visuals", () => {
     await enterEditMode(page);
     await waitForBoardImage(editor);
 
-    await expect(editor).toHaveScreenshot("ds-editor-all-opened.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("ds-editor-all-opened.png");
   });
 
   test("should display ds editor in read-only mode", async ({ page }) => {
@@ -73,10 +70,7 @@ test.describe("DS Editor Component Visuals", () => {
     await TestSetupHelper.disableAnimations(page);
     await waitForBoardImage(editor);
 
-    await expect(editor).toHaveScreenshot("ds-editor-read-only.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("ds-editor-read-only.png");
   });
 
   test("should display ds editor with main config section collapsed", async ({
@@ -98,10 +92,7 @@ test.describe("DS Editor Component Visuals", () => {
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(editor).toHaveScreenshot("ds-editor-main-collapsed.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("ds-editor-main-collapsed.png");
   });
 
   test("should display ds editor with lane sensors section collapsed", async ({
@@ -124,10 +115,7 @@ test.describe("DS Editor Component Visuals", () => {
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(editor).toHaveScreenshot("ds-editor-lanes-collapsed.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("ds-editor-lanes-collapsed.png");
   });
 
   test("should display ds editor with board type dropdown opened", async ({
@@ -150,9 +138,6 @@ test.describe("DS Editor Component Visuals", () => {
     await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(editor).toHaveScreenshot("ds-editor-type-dropdown-open.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("ds-editor-type-dropdown-open.png");
   });
 });

@@ -304,9 +304,16 @@ public class DriverImporterTest {
   public void testTemplates() throws Exception {
     String csv = importer.generateCsvTemplate();
     assertTrue(csv.contains("Name,Nickname"));
+    assertTrue(csv.contains("Lap Audio,Best Lap Audio,Penalty Audio"));
 
     byte[] xlsx = importer.generateXlsxTemplate();
     assertTrue(xlsx.length > 0);
+    try (ByteArrayInputStream bais = new ByteArrayInputStream(xlsx)) {
+      DriverImportParserHelper.ParsedDataFile parsed = DriverImportParserHelper.parseExcel(bais);
+      assertTrue(parsed.getRows().get(0).containsKey("lap"));
+      assertTrue(parsed.getRows().get(0).containsKey("bestLap"));
+      assertTrue(parsed.getRows().get(0).containsKey("penalty"));
+    }
 
     String json = importer.generateJsonTemplate();
     assertTrue(json.contains("\"drivers\""));

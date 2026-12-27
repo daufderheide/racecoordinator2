@@ -238,6 +238,11 @@ export const RC2_TOOLBOX_SUBGROUPS: {
       { type: "image", icon: "", labelKey: "UE_WIDGET_TYPE_IMAGE" },
       { type: "menu-bar", icon: "", labelKey: "UE_WIDGET_TYPE_MENU_BAR" },
       { type: "qr", icon: "", labelKey: "UE_WIDGET_TYPE_QR" },
+      {
+        type: "role-badge",
+        icon: "admin_panel_settings",
+        labelKey: "UE_WIDGET_TYPE_ROLE_BADGE",
+      },
     ],
   },
   {

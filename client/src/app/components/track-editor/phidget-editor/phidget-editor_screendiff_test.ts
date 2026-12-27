@@ -59,10 +59,7 @@ test.describe("Phidget Editor Component Visuals", () => {
 
     await enterEditMode(page);
 
-    await expect(editor).toHaveScreenshot("phidget-editor-all-opened.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("phidget-editor-all-opened.png");
   });
 
   test("should display phidget editor in read-only mode", async ({ page }) => {
@@ -80,10 +77,7 @@ test.describe("Phidget Editor Component Visuals", () => {
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(editor).toHaveScreenshot("phidget-editor-read-only.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("phidget-editor-read-only.png");
   });
 
   test("should display phidget editor with main config collapsed", async ({
@@ -107,10 +101,7 @@ test.describe("Phidget Editor Component Visuals", () => {
       .locator(".main-section-content")
       .waitFor({ state: "detached" });
 
-    await expect(editor).toHaveScreenshot("phidget-editor-main-collapsed.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("phidget-editor-main-collapsed.png");
   });
 
   test("should display phidget editor with digital inputs collapsed", async ({
@@ -142,10 +133,6 @@ test.describe("Phidget Editor Component Visuals", () => {
 
     await expect(editor).toHaveScreenshot(
       "phidget-editor-digital-in-collapsed.png",
-      {
-        maxDiffPixels: 200,
-        threshold: 0.2,
-      },
     );
   });
 });

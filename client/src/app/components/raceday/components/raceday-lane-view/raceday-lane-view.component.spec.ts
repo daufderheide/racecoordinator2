@@ -1255,7 +1255,7 @@ describe("RacedayLaneViewComponent", () => {
     expect(resetLaneBtns.length).toBe(2);
 
     const spans = fixture.nativeElement.querySelectorAll(
-      ".body-cell .anchor-center-center span",
+      ".body-cell .anchor-center-center > span:not(.reset-lane-tooltip-wrap)",
     );
     expect(spans.length).toBe(2);
     expect(spans[0].textContent.trim()).toBe("1");

@@ -126,10 +126,13 @@ test.describe("Drift Lap Indicator Visuals", () => {
     // Stabilization: move mouse away to avoid hover effects and ensure no layout shifts
     await page.mouse.move(0, 0);
 
-    // Take screenshot for visual regression
-    await expect(page.locator(".scalable-content")).toHaveScreenshot(
-      "drift-lap-indicator.png",
-      { maxDiffPixelRatio: 0.1, animations: "disabled" },
-    );
+    // Take screenshot of the lane grid only for visual regression
+    const laneGrid = page
+      .locator(".raceday-grid-container, app-raceday-lane-view")
+      .first();
+    await expect(laneGrid).toBeVisible();
+    await expect(laneGrid).toHaveScreenshot("drift-lap-indicator.png", {
+      animations: "disabled",
+    });
   });
 });

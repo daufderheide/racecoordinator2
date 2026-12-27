@@ -13,7 +13,6 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
-import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
 import { Car } from "@app/models/car";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { getContrastColor } from "@app/utils/color.utils";
@@ -37,12 +36,7 @@ export interface LaneCarLane {
     "../car-pick-dialog/car-pick-dialog.component.css",
     "./lane-cars-dialog.component.css",
   ],
-  imports: [
-    TranslatePipe,
-    CustomSelectComponent,
-    CustomOptionComponent,
-    PreviewBadgeComponent,
-  ],
+  imports: [TranslatePipe, CustomSelectComponent, CustomOptionComponent],
 })
 export class LaneCarsDialogComponent {
   /** Dark or light lane number, readable on any lane color. */

@@ -220,11 +220,7 @@ test.describe("Raceday Lane Column Font Scaling Range Visuals", () => {
 
     await expect(card).toHaveScreenshot(
       "raceday-lane-column-name-wrapping.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -241,11 +237,7 @@ test.describe("Raceday Lane Column Font Scaling Range Visuals", () => {
 
     await expect(card).toHaveScreenshot(
       "raceday-lane-column-name-truncating.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -262,11 +254,7 @@ test.describe("Raceday Lane Column Font Scaling Range Visuals", () => {
 
     await expect(card).toHaveScreenshot(
       "raceday-lane-column-lap-count-clipping.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -283,11 +271,7 @@ test.describe("Raceday Lane Column Font Scaling Range Visuals", () => {
 
     await expect(card).toHaveScreenshot(
       "raceday-lane-column-lap-time-clipping.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -301,11 +285,7 @@ test.describe("Raceday Lane Column Font Scaling Range Visuals", () => {
 
     await expect(dashboard).toHaveScreenshot(
       "raceday-lane-column-font-scaling-overview.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 });

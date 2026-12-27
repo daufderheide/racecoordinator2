@@ -109,10 +109,6 @@ test.describe("Add Lap Sections Dialog Visuals", () => {
 
     await expect(dialogContent).toHaveScreenshot(
       "add-lap-sections-dialog-open.png",
-      {
-        maxDiffPixelRatio: 0.001,
-        maxDiffPixels: 0,
-      },
     );
   });
 
@@ -201,10 +197,6 @@ test.describe("Add Lap Sections Dialog Visuals", () => {
 
     await expect(dialogContent).toHaveScreenshot(
       "add-lap-sections-dialog-open-auto-segments.png",
-      {
-        maxDiffPixelRatio: 0.001,
-        maxDiffPixels: 0,
-      },
     );
   });
 
@@ -292,7 +284,7 @@ test.describe("Add Lap Sections Dialog Visuals", () => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ role: "DIRECTOR" }),
+        body: JSON.stringify({ role: "ADMIN" }),
       });
     });
 
@@ -330,10 +322,6 @@ test.describe("Add Lap Sections Dialog Visuals", () => {
 
     await expect(dialogContent).toHaveScreenshot(
       "add-lap-sections-dialog-open-menu-mode.png",
-      {
-        maxDiffPixelRatio: 0.001,
-        maxDiffPixels: 0,
-      },
     );
   });
 
@@ -380,7 +368,7 @@ test.describe("Add Lap Sections Dialog Visuals", () => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ role: "DIRECTOR" }),
+        body: JSON.stringify({ role: "ADMIN" }),
       });
     });
 
@@ -412,10 +400,6 @@ test.describe("Add Lap Sections Dialog Visuals", () => {
 
     await expect(dialogContent).toHaveScreenshot(
       "add-lap-sections-dialog-open-no-heats.png",
-      {
-        maxDiffPixelRatio: 0.001,
-        maxDiffPixels: 0,
-      },
     );
   });
 });

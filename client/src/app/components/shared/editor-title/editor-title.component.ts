@@ -19,6 +19,7 @@ import {
 } from "@app/components/shared/custom-select/custom-select.component";
 import { MainMenuComponent } from "@app/components/shared/main-menu/main-menu.component";
 import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
+import { RoleBadgeComponent } from "@app/components/shared/role-badge/role-badge.component";
 import { ToolbarComponent } from "@app/components/shared/toolbar/toolbar.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { Settings } from "@app/models/settings";
@@ -44,6 +45,7 @@ export const EDITOR_PICKER_SEARCH_THRESHOLD = 6;
     CustomSelectComponent,
     CustomOptionComponent,
     PreviewBadgeComponent,
+    RoleBadgeComponent,
     MainMenuComponent,
     NgTemplateOutlet,
   ],
@@ -129,6 +131,7 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
   showImport = input(false);
   showExport = input(false);
   importTitleKey = input("DBM_BTN_IMPORT");
+  importDisabledTooltipKey = input("");
   importHelpTitleKey = input("TOOLBAR_HELP_IMPORT_TITLE");
   importHelpContentKey = input("TOOLBAR_HELP_IMPORT_CONTENT");
   importRc1TitleKey = input("AM_BTN_IMPORT_RC1_ROTATION");

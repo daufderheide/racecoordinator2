@@ -3,7 +3,7 @@
 The **Customize UI** page allows you to configure system-wide interface settings, directory locations for custom UI files and modular custom widgets, post-race Excel export templates, screen transition animations, and master audio and Text-to-Speech (TTS) parameters.
 
 > [!NOTE]
-> To visually design custom raceday screens and leaderboards, visit the [Layout Editor](layout-editor.md). To configure visual flag, countdown, and fuel gauge image sets or race sound effects, configure **Images** and **Audio** directly inside the [Race Editor](race-editor.md#media-images).
+> To visually design custom raceday screens and leaderboards, visit the [Layout Editor](layout-editor.md). To configure visual flag, countdown, and fuel gauge image sets or race audio effects, configure **Images** and **Audio** directly inside the [Race Editor](race-editor.md#media-images).
 
 ---
 
@@ -97,7 +97,7 @@ The **Audio** card manages system-wide master volume levels, dispatcher queue be
 
 ### Master Volume
 
-Controls the overall master volume level (0% to 100%) for all audio output in Race Coordinator 2. Adjusting this slider scales all sound effects, countdown beeps, warning horns, and voice announcements simultaneously.
+Controls the overall master volume level (0% to 100%) for all audio output in Race Coordinator 2. Adjusting this slider scales all audio effects, countdown beeps, warning horns, and voice announcements simultaneously.
 
 ### Urgent Queue Timeout
 
@@ -135,7 +135,7 @@ Controls the vocal pitch/frequency of Text-to-Speech announcements via a slider 
 
 ### Voice Volume
 
-Independent volume slider (0% to 100%) specifically controlling Text-to-Speech voice announcements. This allows you to fine-tune the volume of spoken commentary relative to master sound effects and countdown horns.
+Independent volume slider (0% to 100%) specifically controlling Text-to-Speech voice announcements. This allows you to fine-tune the volume of spoken commentary relative to master audio effects and countdown horns.
 
 ### Test Voice
 

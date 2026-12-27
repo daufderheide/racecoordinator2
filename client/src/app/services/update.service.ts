@@ -1,6 +1,7 @@
 import { HttpClient } from "@angular/common/http";
-import { Injectable } from "@angular/core";
+import { Injectable, Optional } from "@angular/core";
 import { Observable } from "rxjs";
+import { DataService } from "@app/data.service";
 
 export interface UpdateCheckResult {
   updateAvailable: boolean;
@@ -207,13 +208,26 @@ export function isDowngrade(
   providedIn: "root",
 })
 export class UpdateService {
-  private apiUrl = "http://localhost:7070/api/update";
+  constructor(
+    private http: HttpClient,
+    @Optional() private dataService?: DataService,
+  ) {}
 
-  constructor(private http: HttpClient) {
-    const currentOrigin = window.location.origin;
-    if (currentOrigin && !currentOrigin.includes("localhost:4200")) {
-      this.apiUrl = `${currentOrigin}/api/update`;
+  private get apiUrl(): string {
+    if (this.dataService?.serverUrl) {
+      return `${this.dataService.serverUrl}/api/update`;
     }
+    if (typeof window !== "undefined" && window.location) {
+      if (window.location.port === "4200") {
+        const protocol =
+          window.location.protocol === "https:" ? "https:" : "http:";
+        return `${protocol}//${window.location.hostname || "localhost"}:7070/api/update`;
+      }
+      if (window.location.origin) {
+        return `${window.location.origin}/api/update`;
+      }
+    }
+    return "http://localhost:7070/api/update";
   }
 
   getUpdateConfig(): Observable<UpdateConfig> {

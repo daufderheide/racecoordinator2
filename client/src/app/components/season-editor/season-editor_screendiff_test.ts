@@ -38,7 +38,6 @@ test.describe("Season Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("season-editor-no-races.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -56,7 +55,6 @@ test.describe("Season Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("season-editor-read-only.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -80,10 +78,7 @@ test.describe("Season Editor Visuals", () => {
 
     await expect(page.locator(".preview-panel")).toHaveScreenshot(
       "season-editor-races-run.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -106,7 +101,6 @@ test.describe("Season Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("season-editor-fr.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -138,10 +132,7 @@ test.describe("Season Editor Visuals", () => {
 
     await expect(modal).toHaveScreenshot(
       "season-editor-add-finished-race-modal.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 });

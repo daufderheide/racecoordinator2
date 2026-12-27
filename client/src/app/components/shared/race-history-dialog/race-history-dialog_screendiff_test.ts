@@ -64,7 +64,6 @@ test.describe("Race History Page Visuals", () => {
     ).toContainText("2");
 
     await expect(historyPage).toHaveScreenshot("race-history-dialog.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });
@@ -80,10 +79,7 @@ test.describe("Race History Page Visuals", () => {
 
     await expect(historyPage).toHaveScreenshot(
       "race-history-dialog-filtered.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -101,10 +97,7 @@ test.describe("Race History Page Visuals", () => {
 
     await expect(historyPage).toHaveScreenshot(
       "race-history-dialog-expanded.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 });
@@ -138,7 +131,6 @@ test.describe("Race History Page Visuals - German Locale", () => {
     ).not.toHaveCount(0);
 
     await expect(historyPage).toHaveScreenshot("race-history-dialog-de.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });

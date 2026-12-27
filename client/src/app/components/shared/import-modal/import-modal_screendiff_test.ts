@@ -136,7 +136,6 @@ test.describe("Driver Import Modal Visuals", () => {
 
     await expect(harness.dialog).toHaveScreenshot("import-modal-upload.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -148,10 +147,7 @@ test.describe("Driver Import Modal Visuals", () => {
 
     await expect(harness.dialog).toHaveScreenshot(
       "import-modal-file-selected.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -164,10 +160,7 @@ test.describe("Driver Import Modal Visuals", () => {
 
     await expect(harness.dialog).toHaveScreenshot(
       "import-modal-preview-conflicts.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -184,10 +177,7 @@ test.describe("Driver Import Modal Visuals", () => {
 
     await expect(harness.dialog).toHaveScreenshot(
       "import-modal-preview-partially-resolved.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -204,10 +194,7 @@ test.describe("Driver Import Modal Visuals", () => {
 
     await expect(harness.assetsDialog).toHaveScreenshot(
       "import-modal-assets-dialog.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -225,7 +212,6 @@ test.describe("Driver Import Modal Visuals", () => {
 
     await expect(harness.dialog).toHaveScreenshot("import-modal-summary.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 });

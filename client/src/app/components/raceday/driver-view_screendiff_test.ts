@@ -110,9 +110,7 @@ test.describe("Driver View Visuals", () => {
       );
     }).toPass();
 
-    await expect(page).toHaveScreenshot("driver-view-on-deck.png", {
-      maxDiffPixelRatio: 0.1,
-    });
+    await expect(page).toHaveScreenshot("driver-view-on-deck.png");
   });
 
   const buildRacingDriverViewRaceData = () => ({
@@ -215,9 +213,7 @@ test.describe("Driver View Visuals", () => {
       expect(await page.locator(".scalable-content").isVisible()).toBe(true);
     }).toPass();
 
-    await expect(page).toHaveScreenshot("driver-view-racing.png", {
-      maxDiffPixelRatio: 0.1,
-    });
+    await expect(page).toHaveScreenshot("driver-view-racing.png");
   });
 
   test("should display driver view racing screen in French stress locale", async ({
@@ -236,9 +232,7 @@ test.describe("Driver View Visuals", () => {
       expect(await page.locator(".scalable-content").isVisible()).toBe(true);
     }).toPass();
 
-    await expect(page).toHaveScreenshot("driver-view-racing-fr.png", {
-      maxDiffPixelRatio: 0.1,
-    });
+    await expect(page).toHaveScreenshot("driver-view-racing-fr.png");
   });
 
   test("should display tap to enable audio banner on mobile driver station page", async ({
@@ -353,9 +347,6 @@ test.describe("Driver View Visuals", () => {
 
     await expect(page).toHaveScreenshot(
       "driver-station-audio-unlock-banner.png",
-      {
-        maxDiffPixelRatio: 0.1,
-      },
     );
   });
 });

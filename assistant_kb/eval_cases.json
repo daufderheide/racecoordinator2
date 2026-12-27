@@ -362,8 +362,8 @@
     "id": "driver-what-is-preset-sound",
     "page": "driver-editor",
     "locale": "en",
-    "question": "What is a preset sound?",
-    "topKbChunksInclude": ["Asset Manager", "custom", "Preset Sound"],
+    "question": "What is preset audio?",
+    "topKbChunksInclude": ["Asset Manager", "custom", "Preset Audio"],
     "expectedNavigateTo": null,
     "answerMustContainAny": ["Asset Manager", "custom"]
   },

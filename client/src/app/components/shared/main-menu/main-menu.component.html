@@ -40,8 +40,14 @@
           <hr class="setup-menu-dropdown-divider" />
           <div
             [class.current]="isCurrent('resume-saved-race')"
+            [class.disabled]="isActionDisabled('resume-saved-race')"
             class="setup-menu-dropdown-item"
             [attr.data-testid]="'menu-resume-saved-race'"
+            [title]="
+              isActionDisabled('resume-saved-race')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="run('resume-saved-race')"
           >
             {{ "MENU_RESUME_SAVED_RACE" | translate }}
@@ -49,8 +55,14 @@
           <hr class="setup-menu-dropdown-divider" />
           <div
             [class.current]="isCurrent('quit')"
+            [class.disabled]="isActionDisabled('quit')"
             class="setup-menu-dropdown-item has-shortcut"
             [attr.data-testid]="'menu-quit'"
+            [title]="
+              isActionDisabled('quit')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="run('quit')"
           >
             <span>{{ "RDS_MENU_QUIT" | translate }}</span>
@@ -63,16 +75,28 @@
         <div class="setup-menu-dropdown">
           <div
             [class.current]="isCurrent('drivers')"
+            [class.disabled]="isActionDisabled('drivers')"
             class="setup-menu-dropdown-item"
             [attr.data-testid]="'menu-drivers'"
+            [title]="
+              isActionDisabled('drivers')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="run('drivers')"
           >
             {{ "RDS_MENU_DRIVER_MANAGER" | translate }}
           </div>
           <div
             [class.current]="isCurrent('teams')"
+            [class.disabled]="isActionDisabled('teams')"
             class="setup-menu-dropdown-item"
             [attr.data-testid]="'menu-teams'"
+            [title]="
+              isActionDisabled('teams')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="run('teams')"
           >
             {{ "RDS_MENU_TEAM_MANAGER" | translate }}
@@ -80,12 +104,17 @@
           <div
             id="setup-menu-slotcars"
             [class.current]="isCurrent('cars')"
-            class="setup-menu-dropdown-item has-preview-badge"
+            [class.disabled]="isActionDisabled('cars')"
+            class="setup-menu-dropdown-item"
             [attr.data-testid]="'menu-cars'"
+            [title]="
+              isActionDisabled('cars')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="run('cars')"
           >
             {{ "RDS_MENU_CAR_MANAGER" | translate }}
-            <app-preview-badge></app-preview-badge>
           </div>
         </div>
       }
@@ -94,8 +123,14 @@
         <div class="setup-menu-dropdown">
           <div
             [class.current]="isCurrent('track')"
+            [class.disabled]="isActionDisabled('track')"
             class="setup-menu-dropdown-item"
             [attr.data-testid]="'menu-track'"
+            [title]="
+              isActionDisabled('track')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="run('track')"
           >
             {{ "RDS_MENU_TRACK" | translate }}
@@ -103,24 +138,42 @@
           <hr class="setup-menu-dropdown-divider" />
           <div
             [class.current]="isCurrent('race-formats')"
+            [class.disabled]="isActionDisabled('race-formats')"
             class="setup-menu-dropdown-item"
             [attr.data-testid]="'menu-race-formats'"
+            [title]="
+              isActionDisabled('race-formats')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="run('race-formats')"
           >
             {{ "MENU_RACE_FORMATS" | translate }}
           </div>
           <div
             [class.current]="isCurrent('events')"
+            [class.disabled]="isActionDisabled('events')"
             class="setup-menu-dropdown-item"
             [attr.data-testid]="'menu-events'"
+            [title]="
+              isActionDisabled('events')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="run('events')"
           >
             {{ "RDS_MENU_EVENT" | translate }}
           </div>
           <div
             [class.current]="isCurrent('seasons')"
+            [class.disabled]="isActionDisabled('seasons')"
             class="setup-menu-dropdown-item"
             [attr.data-testid]="'menu-seasons'"
+            [title]="
+              isActionDisabled('seasons')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="run('seasons')"
           >
             {{ "RDS_MENU_SEASON" | translate }}
@@ -158,8 +211,14 @@
           <hr class="setup-menu-dropdown-divider" />
           <div
             [class.current]="isCurrent('assets')"
+            [class.disabled]="isActionDisabled('assets')"
             class="setup-menu-dropdown-item"
             [attr.data-testid]="'menu-assets'"
+            [title]="
+              isActionDisabled('assets')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="run('assets')"
           >
             {{ "RDS_MENU_ASSETS" | translate }}
@@ -193,8 +252,14 @@
           </div>
           <div
             [class.current]="isCurrent('databases')"
+            [class.disabled]="isActionDisabled('databases')"
             class="setup-menu-dropdown-item"
             [attr.data-testid]="'menu-databases'"
+            [title]="
+              isActionDisabled('databases')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="run('databases')"
           >
             {{ "RDS_MENU_DATABASES" | translate }}
@@ -209,78 +274,38 @@
           <hr class="setup-menu-dropdown-divider" />
           <div
             [class.current]="isCurrent('export-settings')"
+            [class.disabled]="isActionDisabled('export-settings')"
             class="setup-menu-dropdown-item"
             [attr.data-testid]="'menu-export-settings'"
+            [title]="
+              isActionDisabled('export-settings')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="run('export-settings')"
           >
             {{ "RDS_MENU_EXPORT_SETTINGS" | translate }}
           </div>
           <div
             [class.current]="isCurrent('import-settings')"
+            [class.disabled]="isActionDisabled('import-settings')"
             class="setup-menu-dropdown-item"
             [attr.data-testid]="'menu-import-settings'"
+            [title]="
+              isActionDisabled('import-settings')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="run('import-settings')"
           >
             {{ "RDS_MENU_IMPORT_SETTINGS" | translate }}
           </div>
           <hr class="setup-menu-dropdown-divider" />
-          <div
-            class="setup-menu-dropdown-item has-submenu"
-            (click)="toggleLogDropdown($event)"
-          >
-            <span>{{ "RDS_MENU_LOG_LEVELS" | translate }}</span>
-            <span class="setup-submenu-arrow">▶</span>
-            @if (isLogDropdownOpen) {
-              <div class="setup-menu-dropdown submenu">
-                <div
-                  class="setup-menu-dropdown-item has-submenu"
-                  (click)="toggleClientLogDropdown($event)"
-                >
-                  <span>{{ "RDS_LOG_CLIENT" | translate }}</span>
-                  <span class="setup-submenu-arrow">▶</span>
-                  @if (isClientLogOpen) {
-                    <div class="setup-menu-dropdown submenu">
-                      @for (level of clientLogLevels; track level) {
-                        <div
-                          class="setup-menu-dropdown-item"
-                          (click)="setClientLogLevel(level)"
-                          [class.selected]="currentClientLogLevel === level"
-                        >
-                          <span class="check-slot">{{
-                            currentClientLogLevel === level ? "✓" : ""
-                          }}</span>
-                          <span>{{ "LOG_LEVEL_" + level | translate }}</span>
-                        </div>
-                      }
-                    </div>
-                  }
-                </div>
-                <div
-                  class="setup-menu-dropdown-item has-submenu"
-                  (click)="toggleServerLogDropdown($event)"
-                >
-                  <span>{{ "RDS_LOG_SERVER" | translate }}</span>
-                  <span class="setup-submenu-arrow">▶</span>
-                  @if (isServerLogOpen) {
-                    <div class="setup-menu-dropdown submenu">
-                      @for (level of serverLogLevels; track level) {
-                        <div
-                          class="setup-menu-dropdown-item"
-                          (click)="setServerLogLevel(level)"
-                          [class.selected]="currentServerLogLevel === level"
-                        >
-                          <span class="check-slot">{{
-                            currentServerLogLevel === level ? "✓" : ""
-                          }}</span>
-                          <span>{{ "LOG_LEVEL_" + level | translate }}</span>
-                        </div>
-                      }
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-          </div>
+          <app-log-level-selector
+            wrapperClass="setup-menu-dropdown-item"
+            itemClass="setup-menu-dropdown-item"
+            (logLevelSelected)="onLogLevelSelected()"
+          ></app-log-level-selector>
         </div>
       }
       <!-- Help -->

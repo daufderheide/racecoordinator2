@@ -685,7 +685,7 @@ public final class BundledMediaHelper {
       int slash = Math.max(zipEntry.lastIndexOf('/'), zipEntry.lastIndexOf('\\'));
       return slash >= 0 ? zipEntry.substring(slash + 1) : zipEntry;
     }
-    return "audio".equals(normalizedType) ? "Imported Sound" : "Imported Image";
+    return "audio".equals(normalizedType) ? "Imported Audio" : "Imported Image";
   }
 
   private static String normalizeEntryName(String name) {

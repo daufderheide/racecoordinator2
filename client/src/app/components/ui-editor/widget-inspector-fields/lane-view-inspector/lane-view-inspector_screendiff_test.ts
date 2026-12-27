@@ -86,11 +86,7 @@ test.describe("Lane View Inspector Visuals", () => {
     // Take screenshot of the inspector panel
     await expect(kit.panel).toHaveScreenshot(
       "lane-view-inspector-options.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.1,
-        maxDiffPixels: 10000,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -174,11 +170,7 @@ test.describe("Lane View Inspector Visuals", () => {
 
     await expect(kit.panel).toHaveScreenshot(
       "lane-view-inspector-last-lap-indicator.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.1,
-        maxDiffPixels: 10000,
-      },
+      { animations: "disabled" },
     );
   });
 });

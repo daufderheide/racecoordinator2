@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NavigationEnd, Router } from "@angular/router";
 import { of, Subject } from "rxjs";
 import { DataService } from "@app/data.service";
+import { Role } from "@app/models/role";
 import { BugReportService } from "@app/services/bug-report.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.service";
@@ -42,7 +43,7 @@ describe("MainMenuComponent", () => {
     await TestBed.configureTestingModule({
       imports: [MainMenuComponent],
       providers: [
-        provideMockAuthService(),
+        provideMockAuthService(Role.DIRECTOR),
         { provide: MainMenuService, useValue: menuService },
         { provide: HelpLinkService, useValue: helpLink },
         { provide: BugReportService, useValue: bugReport },
@@ -159,14 +160,14 @@ describe("MainMenuComponent", () => {
     expect(setup).toContain("RDS_MENU_ELO_EXPLORER");
   });
 
-  it("marks only Slotcars as a preview", () => {
+  it("does not show a preview badge on Slotcars or other menu items", () => {
     open("racers");
     const item = el().querySelector("#setup-menu-slotcars")!;
-    expect(item.querySelector("app-preview-badge")).not.toBeNull();
+    expect(item.querySelector("app-preview-badge")).toBeNull();
     expect(
       el().querySelectorAll(".setup-menu-dropdown-item app-preview-badge")
         .length,
-    ).toBe(1);
+    ).toBe(0);
   });
 
   it("opens the Slotcar editor through the menu service and closes the menu", () => {
@@ -297,20 +298,50 @@ describe("MainMenuComponent", () => {
     expect(component.openMenu).toBeNull();
   });
 
-  it("saves the client and server log levels", () => {
-    component.setClientLogLevel("DEBUG");
+  it("saves the client and server log levels through the log level selector", () => {
+    open("settings");
+    (
+      el().querySelector('[data-testid="menu-item-log-levels"]') as HTMLElement
+    ).click();
+    fixture.detectChanges();
+
+    (
+      el().querySelector(
+        '[data-testid="menu-item-client-log-level"]',
+      ) as HTMLElement
+    ).click();
+    fixture.detectChanges();
+    (
+      el().querySelector(
+        '[data-testid="client-log-level-debug"]',
+      ) as HTMLElement
+    ).click();
+    fixture.detectChanges();
     expect(settings.clientLogLevel).toBe("DEBUG");
-    expect(component.currentClientLogLevel).toBe("DEBUG");
-    component.setServerLogLevel("TRACE");
+    expect(component.openMenu).toBeNull();
+
+    open("settings");
+    (
+      el().querySelector('[data-testid="menu-item-log-levels"]') as HTMLElement
+    ).click();
+    fixture.detectChanges();
+    (
+      el().querySelector(
+        '[data-testid="menu-item-server-log-level"]',
+      ) as HTMLElement
+    ).click();
+    fixture.detectChanges();
+    (
+      el().querySelector(
+        '[data-testid="server-log-level-trace"]',
+      ) as HTMLElement
+    ).click();
+    fixture.detectChanges();
     expect(settings.serverLogLevel).toBe("TRACE");
     expect(TestBed.inject(DataService).setServerLogLevel).toHaveBeenCalledWith(
       "TRACE",
     );
-  });
-
-  it("reads the log levels from the settings", () => {
-    expect(component.currentClientLogLevel).toBe("WARN");
-    expect(component.currentServerLogLevel).toBe("INFO");
+    expect(component.openMenu).toBeNull();
   });
 
   it("shrinks the title font size when compacting is not enough and restores it when space frees up", () => {
@@ -367,11 +398,14 @@ describe("MainMenuComponent", () => {
   it("defers ResizeObserver-triggered fit via requestAnimationFrame and cancels pending frame on destroy", () => {
     const originalRO = window.ResizeObserver;
     let observerCallback: ResizeObserverCallback | null = null;
+    const observed: Element[] = [];
     class MockResizeObserver {
       constructor(cb: ResizeObserverCallback) {
         observerCallback = cb;
       }
-      observe(): void {}
+      observe(target: Element): void {
+        observed.push(target);
+      }
       unobserve(): void {}
       disconnect(): void {}
     }
@@ -389,6 +423,7 @@ describe("MainMenuComponent", () => {
     (window as any).ResizeObserver = MockResizeObserver;
     try {
       component.ngAfterViewInit();
+      expect(observed).toContain(el().querySelector(".setup-menu-bar")!);
       // Initial layout runs synchronously once during ngAfterViewInit.
       expect(fitSpy).toHaveBeenCalledTimes(1);
       fitSpy.calls.reset();
@@ -415,5 +450,160 @@ describe("MainMenuComponent", () => {
     } finally {
       (window as any).ResizeObserver = originalRO;
     }
+  });
+
+  it("applies compact mode in the DOM before measuring title overflow", () => {
+    const host = el();
+    const row = host.parentElement!;
+    const styleEl = document.createElement("style");
+    styleEl.textContent =
+      "h1.page-title { font-size: 40px; } .setup-menu-bar.compact .rc2-branding { display: none; }";
+    document.head.appendChild(styleEl);
+
+    const title = document.createElement("h1");
+    title.className = "page-title";
+    title.textContent = "STATISTIQUES DES VOITURES";
+    row.prepend(title);
+
+    const nav = host.querySelector(".setup-menu-bar") as HTMLElement;
+    spyOnProperty(nav, "clientWidth", "get").and.returnValue(800);
+    // Nav overflows when logo is visible, fits once .compact hides .rc2-branding.
+    spyOnProperty(nav, "scrollWidth", "get").and.callFake(() =>
+      nav.classList.contains("compact") ? 720 : 880,
+    );
+    // Title fits once .compact hides .rc2-branding, overflows while logo is visible.
+    spyOnProperty(title, "clientWidth", "get").and.callFake(() =>
+      nav.classList.contains("compact") ? 550 : 400,
+    );
+    spyOnProperty(title, "scrollWidth", "get").and.returnValue(500);
+
+    try {
+      component.fit();
+      expect(component.compact()).toBeTrue();
+      expect(nav.classList.contains("compact")).toBeTrue();
+      expect(title.style.fontSize).toBe("");
+    } finally {
+      title.remove();
+      styleEl.remove();
+    }
+  });
+
+  it("recovers from a transient compact state once live layout fits without overflow", () => {
+    const host = el();
+    const row = host.parentElement!;
+    const title = document.createElement("h1");
+    title.className = "page-title";
+    title.textContent = "RANKINGS EXPLORER";
+    row.prepend(title);
+
+    const nav = host.querySelector(".setup-menu-bar") as HTMLElement;
+    const logo = host.querySelector(".rc2-branding") as HTMLElement;
+    // Simulate a transient untranslated/pre-font state where logo is wider and nav overflows.
+    let loaded = false;
+    spyOnProperty(logo, "offsetWidth", "get").and.callFake(() =>
+      loaded ? 182 : 210,
+    );
+    spyOnProperty(nav, "clientWidth", "get").and.returnValue(759);
+    spyOnProperty(nav, "scrollWidth", "get").and.callFake(() => {
+      if (nav.classList.contains("compact")) return 759;
+      return loaded ? 759 : 820;
+    });
+    spyOnProperty(title, "clientWidth", "get").and.returnValue(445);
+    spyOnProperty(title, "scrollWidth", "get").and.returnValue(445);
+
+    try {
+      component.fit();
+      expect(component.compact()).toBeTrue();
+
+      // Once translations and fonts finish loading, nav fits without overflow.
+      loaded = true;
+      component.fit();
+      expect(component.compact()).toBeFalse();
+      expect(nav.classList.contains("compact")).toBeFalse();
+    } finally {
+      title.remove();
+    }
+  });
+
+  it("disables director-only menu items with tooltip when role is VIEWER", () => {
+    TestBed.resetTestingModule();
+    // Re-create with VIEWER role
+    const viewerRouter: any = {
+      url: "/race-history",
+      events: new Subject(),
+      navigate: jasmine.createSpy(),
+    };
+    const viewerMenuService = jasmine.createSpyObj("MainMenuService", ["run"]);
+    TestBed.configureTestingModule({
+      imports: [MainMenuComponent],
+      providers: [
+        provideMockAuthService(Role.VIEWER),
+        { provide: MainMenuService, useValue: viewerMenuService },
+        { provide: HelpLinkService, useValue: helpLink },
+        { provide: BugReportService, useValue: bugReport },
+        { provide: KeyboardShortcutsService, useValue: shortcuts },
+        { provide: Router, useValue: viewerRouter },
+        {
+          provide: SettingsService,
+          useValue: {
+            getSettings: () => settings,
+            saveSettings: jasmine.createSpy("saveSettings"),
+          },
+        },
+        {
+          provide: DataService,
+          useValue: {
+            serverUrl: "",
+            setServerLogLevel: jasmine
+              .createSpy("setServerLogLevel")
+              .and.returnValue(of({})),
+          },
+        },
+        {
+          provide: TranslationService,
+          useValue: {
+            translate: (k: string) => k,
+            getTranslationsLoaded: () => of(true),
+            getCurrentLanguage: () => "en",
+            getSupportedLanguages: () => ["en"],
+            setLanguage: () => undefined,
+          },
+        },
+      ],
+    });
+    const viewerFixture = TestBed.createComponent(MainMenuComponent);
+    viewerFixture.detectChanges();
+
+    (
+      viewerFixture.nativeElement.querySelector(
+        '[data-testid="setup-menu-racers"]',
+      ) as HTMLElement
+    ).click();
+    viewerFixture.detectChanges();
+
+    const driversItem = viewerFixture.nativeElement.querySelector(
+      '[data-testid="menu-drivers"]',
+    ) as HTMLElement;
+    expect(driversItem.classList.contains("disabled")).toBeTrue();
+    expect(driversItem.getAttribute("title")).toBe(
+      "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
+    );
+    driversItem.click();
+    expect(viewerMenuService.run).not.toHaveBeenCalled();
+
+    (
+      viewerFixture.nativeElement.querySelector(
+        '[data-testid="setup-menu-setup"]',
+      ) as HTMLElement
+    ).click();
+    viewerFixture.detectChanges();
+
+    const historyItem = viewerFixture.nativeElement.querySelector(
+      '[data-testid="menu-race-history"]',
+    ) as HTMLElement;
+    expect(historyItem.classList.contains("disabled")).toBeFalse();
+    historyItem.click();
+    expect(viewerMenuService.run).toHaveBeenCalledWith("race-history");
+    viewerFixture.destroy();
   });
 });

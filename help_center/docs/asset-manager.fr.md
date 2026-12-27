@@ -16,7 +16,7 @@ Les ressources sont des fichiers personnalisés utilisés pour enrichir l'expér
 
 La colonne de gauche contient, de haut en bas :
 
-- La liste **Bibliothèque** : **Tous**, **Images**, **Ensembles d'images**, **Sons**, **Ensembles audio** et **Ensembles de rotations personnalisées**, chacun avec son nombre. Cliquez sur l'un d'eux pour n'afficher que ce type. Comme les listes d'éléments enregistrés des éditeurs, elle se replie sur une ligne.
+- La liste **Bibliothèque** : **Tous**, **Images**, **Ensembles d'images**, **Audio**, **Ensembles audio** et **Ensembles de rotations personnalisées**, chacun avec son nombre. Cliquez sur l'un d'eux pour n'afficher que ce type. Comme les listes d'éléments enregistrés des éditeurs, elle se replie sur une ligne.
 - L'espace utilisé par la base de données active, par type de ressource.
 - La zone de téléversement et les boutons **Nouvel ensemble d'images**, **Nouvel ensemble audio** et **Nouvel ensemble de rotations personnalisées**.
 
@@ -73,7 +73,7 @@ Le Gestionnaire de Ressources met à disposition des outils pour retrouver vos �
   - **Tous :** Présente l'intégralité des ressources enregistrées.
   - **Images :** Fichiers images statiques (`.png`, `.jpg`, `.svg`, etc.).
   - **Ensembles d'images :** Animations et jauges composées de plusieurs images.
-  - **Sons :** Fichiers audio individuels (`.wav`, `.mp3`, `.ogg`).
+  - **Audio :** Fichiers audio individuels (`.wav`, `.mp3`, `.ogg`).
   - **Ensembles audio :** Collections sonores liées à des seuils numériques.
   - **Ensembles de rotations personnalisées :** Schémas de rotation de voies des manches.
 - **Disposition d'affichage (en haut de la bibliothèque) :** Basculez entre **Vue en liste**, **Petites miniatures**, **Miniatures moyennes** et **Grandes miniatures**.

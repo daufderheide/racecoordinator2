@@ -109,8 +109,6 @@ test.describe("Raceday Label Widget Visuals", () => {
     await labelWidget.waitFor({ state: "visible" });
 
     await expect(labelWidget).toHaveScreenshot("raceday-label-horizontal.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
       animations: "disabled",
     });
   });
@@ -149,11 +147,7 @@ test.describe("Raceday Label Widget Visuals", () => {
 
     await expect(verticalWidget).toHaveScreenshot(
       "raceday-label-vertical.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 

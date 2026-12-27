@@ -51,7 +51,6 @@ for (const lang of initialStateLanguages) {
     test("Initial state", async ({ page }) => {
       await page.waitForSelector("#rdl-racing-list");
       await expect(page).toHaveScreenshot(`initial-state-${lang}.png`, {
-        maxDiffPixelRatio: 0.05,
         animations: "disabled",
         timeout: 10000,
       });
@@ -243,11 +242,7 @@ test.describe("Raceday Setup Functional - en", () => {
 
     await expect(modalContent).toHaveScreenshot(
       "raceday-setup-up-to-date-modal-en.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-        timeout: 10000,
-      },
+      { animations: "disabled", timeout: 10000 },
     );
   });
 
@@ -288,7 +283,6 @@ test.describe("Raceday Setup Functional - en", () => {
     await modal.waitFor({ state: "visible" });
 
     await expect(modal).toHaveScreenshot("load-saved-race-modal-en.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
       timeout: 10000,
     });
@@ -317,11 +311,7 @@ test.describe("Raceday Setup Functional - en", () => {
 
     await expect(modal).toHaveScreenshot(
       "load-saved-race-inline-rename-en.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-        timeout: 10000,
-      },
+      { animations: "disabled", timeout: 10000 },
     );
   });
 

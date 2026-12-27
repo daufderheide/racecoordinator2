@@ -1144,7 +1144,7 @@ public class DriverImporter {
 
   public String generateCsvTemplate() {
     return "# default-audio: system\n"
-        + "Name,Nickname,Avatar,Label 1,Label 2,Lap Sound,Best Lap Sound,Penalty Sound\n"
+        + "Name,Nickname,Avatar,Label 1,Label 2,Lap Audio,Best Lap Audio,Penalty Audio\n"
         + "Mario Rossi,Mario,,Club 1,Novice,default_beep,default_driveby,default_penalty\n"
         + "Luigi Verdi,Luigi,,Club 2,,none,tts:Great lap by {driver.name}!,none\n";
   }
@@ -1161,10 +1161,10 @@ public class DriverImporter {
         "Label 1",
         "Label 2",
         "Default Audio",
-        "Lap Sound",
-        "Best Lap Sound",
-        "Penalty Sound",
-        "Race Best Lap Sound"
+        "Lap Audio",
+        "Best Lap Audio",
+        "Penalty Audio",
+        "Race Best Lap Audio"
       };
       for (int i = 0; i < headers.length; i++) {
         headerRow.createCell(i).setCellValue(headers[i]);

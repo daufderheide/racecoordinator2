@@ -38,8 +38,6 @@ test.describe("UI Editor Visuals", () => {
     await page.mouse.move(0, 0);
 
     await expect(page).toHaveScreenshot("ui-editor-page.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 15000,
       animations: "disabled",
     });
   });
@@ -66,8 +64,6 @@ test.describe("UI Editor Visuals", () => {
     await page.mouse.move(0, 0);
 
     await expect(page).toHaveScreenshot("ui-editor-fr.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 15000,
       animations: "disabled",
     });
   });
@@ -94,11 +90,7 @@ test.describe("UI Editor Visuals", () => {
 
     await expect(customUisSection).toHaveScreenshot(
       "ui-editor-custom-uis-section.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -123,8 +115,6 @@ test.describe("UI Editor Visuals", () => {
     await page.mouse.move(0, 0);
 
     await expect(page).toHaveScreenshot("ui-editor-fullscreen.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 10000,
       animations: "disabled",
     });
   });
@@ -149,11 +139,7 @@ test.describe("UI Editor Visuals", () => {
 
     await expect(configSection).toHaveScreenshot(
       "ui-editor-customize-ui-settings.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -180,11 +166,7 @@ test.describe("UI Editor Visuals", () => {
 
     await expect(audioSettingsSection).toHaveScreenshot(
       "ui-editor-audio-settings.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 });

@@ -172,9 +172,7 @@ test.describe("Raceday Action Button Visuals", () => {
     await TestSetupHelper.mockRaceData(page, raceData);
 
     const dashboard = page.locator(".dashboard-wrapper");
-    await expect(dashboard).toHaveScreenshot("raceday-action-buttons.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(dashboard).toHaveScreenshot("raceday-action-buttons.png");
   });
 
   test("should display action back button widget", async ({ page }) => {
@@ -211,9 +209,7 @@ test.describe("Raceday Action Button Visuals", () => {
     await page.evaluate(() => document.fonts.ready);
     await page.mouse.move(0, 0);
 
-    await expect(backBtn).toHaveScreenshot("raceday-action-back-button.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(backBtn).toHaveScreenshot("raceday-action-back-button.png");
   });
 
   test("should display action back button widget hovered", async ({ page }) => {
@@ -252,9 +248,6 @@ test.describe("Raceday Action Button Visuals", () => {
 
     await expect(backBtn).toHaveScreenshot(
       "raceday-action-back-button-hover.png",
-      {
-        maxDiffPixelRatio: 0.05,
-      },
     );
   });
 
@@ -292,9 +285,6 @@ test.describe("Raceday Action Button Visuals", () => {
 
     await expect(backBtn).toHaveScreenshot(
       "raceday-action-back-button-disabled.png",
-      {
-        maxDiffPixelRatio: 0.05,
-      },
     );
   });
 });

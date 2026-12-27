@@ -17,9 +17,9 @@ De Coureureditor combineert het selecteren en bewerken van coureurs in één ove
 De Coureureditor werkt net als de [Race-editor](race-editor.md): de naam van de coureur, de opgeslagen coureurs en een onderdelenmenu staan in de linkerkolom, en de instellingen zijn kaarten aan de rechterkant, in twee groepen:
 
 - **Coureur:** Profiel, Labels en Clubsync.
-- **Geluiden:** Persoonlijke Ronde Geluiden, Race ronde geluiden, Algemeen / Baan Beste Ronde Geluiden en Evenement Geluiden.
+- **Audio:** Persoonlijke ronde-audio, Race ronde-audio, Algemeen / Baan Beste Ronde-audio en Evenement-audio.
 
-Elke kaart toont in de kop een samenvatting van één regel, bijvoorbeeld hoeveel van de geluiden aan staan ("3 van 5 aan"). Klik op de kop van een kaart om die open of dicht te klappen. Klik op een onderdeel in het menu om het te openen en ernaartoe te scrollen; het vak **Onderdeel zoeken** filtert het menu.
+Elke kaart toont in de kop een samenvatting van één regel, bijvoorbeeld hoeveel van de audio-slots aan staan ("3 van 5 aan"). Klik op de kop van een kaart om die open of dicht te klappen. Klik op een onderdeel in het menu om het te openen en ernaartoe te scrollen; het vak **Onderdeel zoeken** filtert het menu.
 
 De lijst **Opgeslagen coureurs** onder de naam toont al uw coureurs. Klik op een coureur om die te openen; heeft u niet-opgeslagen wijzigingen, dan wordt u eerst iets gevraagd. Bij meer dan zes coureurs verschijnt een filtervak, en de lijst klapt net als het onderdelenmenu in tot één regel.
 
@@ -59,20 +59,20 @@ De kaart **Clubsync** toont de **Club Sync-ID** van de coureur. Elke opgeslagen 
 
 De ID is geen wachtwoord: hij staat ook in de gesynchroniseerde racebestanden. Alleen een director kan coureurs koppelen, en alleen voor zijn eigen club.
 
-## Audiomeldingen & Geluiden {: #audio-callouts-sounds }
+## Audiomeldingen {: #audio-callouts-sounds }
 
-Configureer aangepaste geluidseffecten of TTS-meldingen voor deze coureur. De groep **Geluiden** heeft vier kaarten; elke kop telt hoeveel van de geluiden aan staan. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle audio-slots van de coureur in één keer te dempen en gebruik **Ongedaan maken** om eerdere instellingen in één stap te herstellen:
+Configureer aangepaste audio-effecten of TTS-meldingen voor deze coureur. De groep **Audio** heeft vier kaarten; elke kop telt hoeveel van de audio-slots aan staan. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle audio-slots van de coureur in één keer te dempen en gebruik **Ongedaan maken** om eerdere instellingen in één stap te herstellen:
 
-### Wat is een vooraf ingesteld geluid (Preset Sound)? {: #preset-sound }
+### Wat is vooraf ingestelde audio (Preset Audio)? {: #preset-sound }
 
-**Vooraf ingesteld geluid (Preset Sound)** speelt **elk willekeurig los geluidsbestand uit Assetbeheer** af — zowel de standaard meegeleverde geluiden (zoals `Beep`, `Driveby` of `Cheer`) **als** eigen geüploade `.wav`-, `.mp3`- of `.ogg`-bestanden in Assetbeheer (of rechtstreeks naar de audiokiezer gesleept).
+**Vooraf ingestelde audio (Preset Audio)** speelt **elk willekeurig los audiobestand uit Assetbeheer** af — zowel de standaard meegeleverde geluiden (zoals `Beep`, `Driveby` of `Cheer`) **als** eigen geüploade `.wav`-, `.mp3`- of `.ogg`-bestanden in Assetbeheer (of rechtstreeks naar de audiokiezer gesleept).
 
-### Persoonlijke Ronde Geluiden {: #personal-lap-sounds }
+### Persoonlijke ronde-audio {: #personal-lap-sounds }
 
 - **Rondemelding**: Wordt afgespeeld bij het voltooien van een standaardronde wanneer er geen prioriteitsrecord is.
 - **Persoonlijk ronderecord**: Wordt afgespeeld wanneer de coureur zijn beste ronde van de huidige sessie rijdt.
 
-### Race- en heat-rondegeluiden {: #race-lap-sounds }
+### Race- en heat-ronde-audio {: #race-lap-sounds }
 
 - **Race ronderecord**: Wordt afgespeeld wanneer de coureur de snelste ronde van de actieve race rijdt.
 - **Baanvak ronderecord in race**: Wordt afgespeeld wanneer de coureur de snelste ronde op zijn baanvak neerzet.
@@ -80,12 +80,12 @@ Configureer aangepaste geluidseffecten of TTS-meldingen voor deze coureur. De gr
 - **Nieuwe raceleider**: Wordt afgespeeld wanneer de coureur de leiding in het algemeen klassement overneemt.
 - **Nieuwe heatleider**: Wordt afgespeeld wanneer de coureur de leiding in de heat pakt.
 
-### Algemeen / Baan Beste Ronde Geluiden {: #overall-best-lap-sounds }
+### Algemeen / Baan Beste Ronde-audio {: #overall-best-lap-sounds }
 
 - **Algemeen baanrecord**: Wordt afgespeeld wanneer de coureur het all-time baanrecord verbreekt.
 - **Algemeen baanvakrecord**: Wordt afgespeeld wanneer de coureur het all-time record voor een specifiek baanvak verbreekt.
 
-### Evenement Geluiden {: #event-sounds }
+### Evenement-audio {: #event-sounds }
 
 - **Pitstraat in**: Wordt afgespeeld wanneer de coureur de pitstraat binnenrijdt om bij te tanken.
 - **Brandstofniveau**: Gesproken waarschuwingen of geluiden voor brandstofniveaus (bv. Waarschuwing, Laag, Leeg, Vol).

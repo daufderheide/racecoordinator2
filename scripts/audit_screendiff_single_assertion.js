@@ -73,10 +73,13 @@ function auditScreendiffCode(code, filename = 'test.ts') {
     const violations = [];
     const disabledTests = [];
     const waitForTimeoutCalls = [];
+    const thresholdOverrides = [];
     const pngPatterns = {
         exact: new Set(),
         regexes: [],
     };
+
+    const THRESHOLD_OPTION_KEYS = new Set(['maxDiffPixels', 'maxDiffPixelRatio', 'threshold']);
 
     traverse(ast, (node) => {
         if (node.type === 'Literal' && typeof node.value === 'string' && node.value.endsWith('.png')) {
@@ -90,6 +93,32 @@ function auditScreendiffCode(code, filename = 'test.ts') {
         }
 
         if (node.type === 'CallExpression') {
+            if (
+                node.callee &&
+                node.callee.type === 'MemberExpression' &&
+                node.callee.property &&
+                node.callee.property.name === 'toHaveScreenshot' &&
+                node.arguments &&
+                node.arguments.length >= 2 &&
+                node.arguments[1].type === 'ObjectExpression'
+            ) {
+                const matchedKeys = node.arguments[1].properties
+                    .filter(
+                        (p) =>
+                            p.type === 'Property' &&
+                            p.key &&
+                            THRESHOLD_OPTION_KEYS.has(p.key.name || p.key.value)
+                    )
+                    .map((p) => p.key.name || p.key.value);
+                if (matchedKeys.length > 0) {
+                    thresholdOverrides.push({
+                        file: filename,
+                        line: node.loc ? node.loc.start.line : 0,
+                        keys: matchedKeys,
+                    });
+                }
+            }
+
             if (
                 node.callee &&
                 node.callee.type === 'MemberExpression' &&
@@ -178,6 +207,7 @@ function auditScreendiffCode(code, filename = 'test.ts') {
         violations,
         disabledTests,
         waitForTimeoutCalls,
+        thresholdOverrides,
         pngPatterns,
     };
 }
@@ -226,6 +256,7 @@ function auditScreendiffDirectory(dir) {
     const allViolations = [];
     const allDisabledTests = [];
     const allWaitForTimeoutCalls = [];
+    const allThresholdOverrides = [];
     const patternsBySpec = new Map();
 
     for (const file of files) {
@@ -236,12 +267,14 @@ function auditScreendiffDirectory(dir) {
                 violations,
                 disabledTests,
                 waitForTimeoutCalls,
+                thresholdOverrides,
                 pngPatterns,
             } = auditScreendiffCode(code, file);
             allTests.push(...testCases);
             allViolations.push(...violations);
             allDisabledTests.push(...disabledTests);
             allWaitForTimeoutCalls.push(...waitForTimeoutCalls);
+            allThresholdOverrides.push(...thresholdOverrides);
             patternsBySpec.set(file, pngPatterns);
         } catch (err) {
             console.error(`Failed to parse ${file}: ${err.message}`);
@@ -262,6 +295,7 @@ function auditScreendiffDirectory(dir) {
         violations: allViolations,
         disabledTests: allDisabledTests,
         waitForTimeoutCalls: allWaitForTimeoutCalls,
+        thresholdOverrides: allThresholdOverrides,
         orphanedSnapshotDirs,
         nonLinuxSnapshots,
         unusedSnapshots,
@@ -279,6 +313,7 @@ function main() {
         violations,
         disabledTests,
         waitForTimeoutCalls,
+        thresholdOverrides,
         orphanedSnapshotDirs,
         nonLinuxSnapshots,
         unusedSnapshots,
@@ -289,6 +324,7 @@ function main() {
     console.log(`Tests with > 1 screenshot assertions: ${violations.length}`);
     console.log(`Skipped/focused tests (test.skip/only/fixme): ${disabledTests.length}`);
     console.log(`Arbitrary waitForTimeout() calls: ${waitForTimeoutCalls.length}`);
+    console.log(`Per-test screenshot threshold overrides: ${thresholdOverrides.length}`);
     console.log(`Orphaned *-snapshots directories: ${orphanedSnapshotDirs.length}`);
     console.log(`Non-Linux snapshot files: ${nonLinuxSnapshots.length}`);
     console.log(`Unused snapshot PNG files: ${unusedSnapshots.length}`);
@@ -297,6 +333,7 @@ function main() {
         violations.length > 0 ||
         disabledTests.length > 0 ||
         waitForTimeoutCalls.length > 0 ||
+        thresholdOverrides.length > 0 ||
         orphanedSnapshotDirs.length > 0 ||
         nonLinuxSnapshots.length > 0 ||
         unusedSnapshots.length > 0;
@@ -317,6 +354,10 @@ function main() {
         for (const w of waitForTimeoutCalls) {
             const relFile = path.relative(rootDir, w.file);
             console.error(`Disallowed waitForTimeout(): ${relFile}:${w.line}`);
+        }
+        for (const o of thresholdOverrides) {
+            const relFile = path.relative(rootDir, o.file);
+            console.error(`Disallowed per-test threshold override (${o.keys.join(', ')}): ${relFile}:${o.line}`);
         }
         for (const d of orphanedSnapshotDirs) {
             console.error(`Orphaned snapshot directory: ${path.relative(rootDir, d)}`);

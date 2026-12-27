@@ -3,20 +3,61 @@ import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 import { EloExplorerHelper } from "./testing/elo-explorer_helper";
 
+async function waitForExplorerSettled(page: Page): Promise<void> {
+  await page.locator(".explorer-table").waitFor({ state: "visible" });
+  await page.locator("app-elo-history-graph svg").waitFor({ state: "visible" });
+  await TestSetupHelper.waitForImagesLoaded(page.locator(".dashboard-wrapper"));
+  await page.evaluate(() => document.fonts?.ready);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const readSignature = () => {
+          const title = document.querySelector(
+            ".title-main",
+          ) as HTMLElement | null;
+          const nav = document.querySelector(
+            ".setup-menu-bar",
+          ) as HTMLElement | null;
+          const table = document.querySelector(
+            ".explorer-table",
+          ) as HTMLElement | null;
+          return `${title?.style.fontSize || ""}|${nav?.classList.contains("compact") ? "1" : "0"}|${title?.getBoundingClientRect().width ?? 0}|${table?.getBoundingClientRect().height ?? 0}`;
+        };
+        let prev = readSignature();
+        let stableFrames = 0;
+        const step = () => {
+          const cur = readSignature();
+          if (cur === prev) {
+            stableFrames++;
+            if (stableFrames >= 2) {
+              resolve();
+              return;
+            }
+          } else {
+            prev = cur;
+            stableFrames = 0;
+          }
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }),
+  );
+  await TestSetupHelper.disableAnimations(page);
+  await TestSetupHelper.blurActiveElement(page);
+  await page.mouse.move(0, 0);
+}
+
 async function captureExplorerContentSplit(
   page: Page,
   snapshotName: string,
 ): Promise<void> {
-  await TestSetupHelper.disableAnimations(page);
-  await TestSetupHelper.blurActiveElement(page);
-  await page.mouse.move(0, 0);
+  await waitForExplorerSettled(page);
   await TestSetupHelper.hideElements(page, ["app-editor-title"]);
   const clip = await TestSetupHelper.getClipForLocators(page, [
     page.locator(".content-split"),
   ]);
   await expect(page).toHaveScreenshot(snapshotName, {
     clip,
-    maxDiffPixelRatio: 0.05,
     animations: "disabled",
   });
 }
@@ -38,14 +79,10 @@ test.describe("ELO Explorer Visuals", () => {
       page.goto("/elo-explorer"),
     );
 
-    await page.locator(".explorer-table").waitFor({ state: "visible" });
-    await page.locator("app-elo-history-graph").waitFor({ state: "visible" });
-    await TestSetupHelper.disableAnimations(page);
-    await TestSetupHelper.blurActiveElement(page);
-    await page.mouse.move(0, 0);
+    await waitForExplorerSettled(page);
 
     await expect(page).toHaveScreenshot("elo-explorer-overall.png", {
-      maxDiffPixelRatio: 0.05,
+      animations: "disabled",
     });
   });
 
@@ -59,14 +96,10 @@ test.describe("ELO Explorer Visuals", () => {
       page.goto("/elo-explorer"),
     );
 
-    await page.locator(".explorer-table").waitFor({ state: "visible" });
-    await page.locator("app-elo-history-graph").waitFor({ state: "visible" });
-    await TestSetupHelper.disableAnimations(page);
-    await TestSetupHelper.blurActiveElement(page);
-    await page.mouse.move(0, 0);
+    await waitForExplorerSettled(page);
 
     await expect(page).toHaveScreenshot("elo-explorer-overall-fr.png", {
-      maxDiffPixelRatio: 0.05,
+      animations: "disabled",
     });
   });
 
@@ -116,7 +149,6 @@ test.describe("ELO Explorer Visuals", () => {
 
     await expect(page.locator(".preview-panel")).toHaveScreenshot(
       "elo-explorer-driver-breakdown.png",
-      { maxDiffPixelRatio: 0.05 },
     );
   });
 
@@ -140,7 +172,6 @@ test.describe("ELO Explorer Visuals", () => {
 
     await expect(page.locator(".preview-panel")).toHaveScreenshot(
       "elo-explorer-race-ledger.png",
-      { maxDiffPixelRatio: 0.05 },
     );
   });
 
@@ -158,7 +189,6 @@ test.describe("ELO Explorer Visuals", () => {
 
     await expect(page.locator("#elo-simulator-card")).toHaveScreenshot(
       "elo-explorer-simulator.png",
-      { maxDiffPixelRatio: 0.05 },
     );
   });
 });

@@ -22,6 +22,7 @@ export enum ColumnVisibility {
 
 export type WidgetType =
   | "menu-bar"
+  | "role-badge"
   | "race-name"
   | "event-name"
   | "season-name"

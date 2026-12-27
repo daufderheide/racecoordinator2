@@ -63,11 +63,7 @@ test.describe("Audio Selector Modes Visuals", () => {
     // Take screenshot — the image validates that Preset, TTS, None are shown and Audio Set is not
     await expect(yellowFlagSelector).toHaveScreenshot(
       "audio-selector-single-mode.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 10000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -83,11 +79,7 @@ test.describe("Audio Selector Modes Visuals", () => {
     // Take screenshot — the image validates that Audio Set and None are shown, Preset and TTS are not
     await expect(countdownSelector).toHaveScreenshot(
       "audio-selector-set-mode.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 10000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 });

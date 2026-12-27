@@ -454,7 +454,7 @@
                     getInsetValue("top-left")
                   }}</span>
                   @if (
-                    isTeamDriverSwapActive &&
+                    (isTeamDriverSwapActive || isTeamDriverSwapVisible) &&
                     targetDriver?.participant?.team?.name
                   ) {
                     <span
@@ -585,7 +585,7 @@
                     getInsetValue("top-center")
                   }}</span>
                   @if (
-                    isTeamDriverSwapActive &&
+                    (isTeamDriverSwapActive || isTeamDriverSwapVisible) &&
                     targetDriver?.participant?.team?.name
                   ) {
                     <span
@@ -714,7 +714,7 @@
                     getInsetValue("top-right")
                   }}</span>
                   @if (
-                    isTeamDriverSwapActive &&
+                    (isTeamDriverSwapActive || isTeamDriverSwapVisible) &&
                     targetDriver?.participant?.team?.name
                   ) {
                     <span
@@ -1165,7 +1165,7 @@
               }
               @if (
                 (isTeamColumn || isCenterTeamName) &&
-                isTeamDriverSwapActive &&
+                (isTeamDriverSwapActive || isTeamDriverSwapVisible) &&
                 targetTeamName
               ) {
                 <span
@@ -1188,7 +1188,7 @@
                   [style.top.px]="valueVerticalOffset"
                 >
                   <span class="team-name-text">{{ targetTeamName }}</span>
-                  @if (isTeamDriverSwapActive) {
+                  @if (isTeamDriverSwapActive || isTeamDriverSwapVisible) {
                     <span
                       class="team-pulldown-indicator"
                       [style.background-image]="
@@ -1201,7 +1201,7 @@
             </div>
 
             <!-- Teammate Driver Swap Overlay -->
-            @if (isTeamDriverSwapActive) {
+            @if (isTeamDriverSwapActive || isTeamDriverSwapVisible) {
               <app-custom-select
                 class="teammate-select"
                 [style.background-image]="
@@ -1212,7 +1212,14 @@
                 [style.background-position]="
                   parent()?.race?.practice ? 'right top' : 'right center'
                 "
-                [disabled]="parent()?.isDriverSwapDisabled?.(targetDriver)"
+                [disabled]="
+                  isViewer || parent()?.isDriverSwapDisabled?.(targetDriver)
+                "
+                [title]="
+                  isViewer
+                    ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                    : ''
+                "
                 [ngModel]="
                   targetDriver?.actualDriver?.entity_id ||
                   targetDriver?.driver?.entity_id ||
@@ -1248,14 +1255,31 @@
             }
 
             <!-- Practice Mode Lane Reset Button -->
-            @if (isPracticeLaneResetActive) {
-              <button
-                class="material-icons reset-lane-btn lane-col-reset-btn"
-                title="{{ 'RD_RESET_LANE_TOOLTIP' | translate }}"
-                (click)="onResetLane($event)"
+            @if (isPracticeLaneResetActive || isPracticeLaneResetVisible) {
+              <span
+                class="lane-col-reset-wrap"
+                [class.is-disabled]="isViewer"
+                [title]="
+                  (isViewer
+                    ? 'RD_MENU_DIRECTOR_REQUIRED_TOOLTIP'
+                    : 'RD_RESET_LANE_TOOLTIP'
+                  ) | translate
+                "
               >
-                refresh
-              </button>
+                <button
+                  class="material-icons reset-lane-btn lane-col-reset-btn"
+                  [disabled]="isViewer"
+                  [title]="
+                    (isViewer
+                      ? 'RD_MENU_DIRECTOR_REQUIRED_TOOLTIP'
+                      : 'RD_RESET_LANE_TOOLTIP'
+                    ) | translate
+                  "
+                  (click)="onResetLane($event)"
+                >
+                  refresh
+                </button>
+              </span>
             }
           }
         </div>
@@ -1518,7 +1542,7 @@
                     getInsetValue("bottom-left")
                   }}</span>
                   @if (
-                    isTeamDriverSwapActive &&
+                    (isTeamDriverSwapActive || isTeamDriverSwapVisible) &&
                     targetDriver?.participant?.team?.name
                   ) {
                     <span
@@ -1651,7 +1675,7 @@
                     getInsetValue("bottom-center")
                   }}</span>
                   @if (
-                    isTeamDriverSwapActive &&
+                    (isTeamDriverSwapActive || isTeamDriverSwapVisible) &&
                     targetDriver?.participant?.team?.name
                   ) {
                     <span
@@ -1784,7 +1808,7 @@
                     getInsetValue("bottom-right")
                   }}</span>
                   @if (
-                    isTeamDriverSwapActive &&
+                    (isTeamDriverSwapActive || isTeamDriverSwapVisible) &&
                     targetDriver?.participant?.team?.name
                   ) {
                     <span

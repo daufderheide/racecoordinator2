@@ -28,6 +28,7 @@ import { LastLapIndicatorComponent } from "@app/components/shared/last-lap-indic
 import { TechFlagIconComponent } from "@app/components/shared/tech-flag-icon/tech-flag-icon.component";
 import { DataService } from "@app/data.service";
 import { PartTextStyleDirective } from "@app/directives/part-text-style.directive";
+import { Role } from "@app/models/role";
 import {
   AbsoluteWidgetNode,
   HighlightLapStyle,
@@ -90,7 +91,9 @@ import {
   isLaneColumnInsetLapCount,
   isLaneColumnLapCountClickable,
   isLaneColumnPracticeLaneResetActive,
+  isLaneColumnPracticeLaneResetVisible,
   isLaneColumnTeamDriverSwapActive,
+  isLaneColumnTeamDriverSwapVisible,
   isNameOrNicknameProperty,
   isTeamProperty,
   LaneColumnAvatarHelper,
@@ -465,6 +468,26 @@ export class RacedayLaneColumnComponent
     });
   }
 
+  get isViewer(): boolean {
+    return this.parent()?.authService?.currentRole === Role.VIEWER;
+  }
+
+  get isTeamDriverSwapVisible(): boolean {
+    return this.passMemo.get("isTeamDriverSwapVisible", () => {
+      return (
+        !this.isExtraGridRow &&
+        isLaneColumnTeamDriverSwapVisible(
+          this.parent(),
+          this.targetDriver,
+          this.columnKey,
+          this.isUIEditorMode,
+          this.settings.insets,
+          this.settings.rowClickAction,
+        )
+      );
+    });
+  }
+
   get isTeamDriverSwapActive(): boolean {
     return this.passMemo.get("isTeamDriverSwapActive", () => {
       return (
@@ -528,13 +551,26 @@ export class RacedayLaneColumnComponent
   }
 
   get hasTeamPulldownIndicator(): boolean {
-    if (!this.isTeamDriverSwapActive) return false;
+    if (!this.isTeamDriverSwapVisible && !this.isTeamDriverSwapActive) {
+      return false;
+    }
     if (!this.targetTeamName) return false;
     return (
       this.hasTeamName ||
       this.isCenterTeamName ||
       this.isTeamColumn ||
       this.hasTeamNameInset
+    );
+  }
+
+  get isPracticeLaneResetVisible(): boolean {
+    return (
+      !this.isExtraGridRow &&
+      isLaneColumnPracticeLaneResetVisible(
+        this.parent(),
+        this.columnKey,
+        this.isUIEditorMode,
+      )
     );
   }
 
@@ -558,6 +594,7 @@ export class RacedayLaneColumnComponent
         this.isTeamDriverSwapActive,
         this.parent(),
         this.isUIEditorMode,
+        this.isTeamDriverSwapVisible,
       );
     });
   }

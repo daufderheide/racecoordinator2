@@ -60,8 +60,6 @@ test.describe("ELO Sync Modal Visuals", () => {
     await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
-    await expect(modal).toHaveScreenshot("elo-sync-modal.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(modal).toHaveScreenshot("elo-sync-modal.png");
   });
 });

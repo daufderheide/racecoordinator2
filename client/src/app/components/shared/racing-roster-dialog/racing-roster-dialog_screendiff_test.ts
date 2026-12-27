@@ -167,7 +167,6 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await expect(
       page.locator("app-racing-roster-dialog .roster-dialog-container"),
     ).toHaveScreenshot("racing-roster-dialog-drivers.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
       timeout: 10000,
     });
@@ -195,7 +194,6 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await expect(
       page.locator("app-racing-roster-dialog .roster-dialog-container"),
     ).toHaveScreenshot("racing-roster-dialog-fr.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
       timeout: 10000,
     });
@@ -214,7 +212,6 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await expect(
       page.locator("app-racing-roster-dialog .roster-dialog-container"),
     ).toHaveScreenshot("racing-roster-dialog-empty.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
       timeout: 10000,
     });
@@ -233,7 +230,6 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await expect(
       page.locator("app-racing-roster-dialog .roster-dialog-container"),
     ).toHaveScreenshot("racing-roster-dialog-all-drivers.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
       timeout: 10000,
     });
@@ -251,7 +247,6 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await expect(
       page.locator("app-racing-roster-dialog .roster-dialog-container"),
     ).toHaveScreenshot("racing-roster-dialog-all-drivers-alphabetical.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
       timeout: 10000,
     });
@@ -269,7 +264,6 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await expect(
       page.locator("app-racing-roster-dialog .roster-dialog-container"),
     ).toHaveScreenshot("racing-roster-dialog-all-drivers-driver-name.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
       timeout: 10000,
     });
@@ -298,7 +292,6 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await expect(
       page.locator("app-racing-roster-dialog .roster-dialog-container"),
     ).toHaveScreenshot("racing-roster-dialog-team-labels.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
       timeout: 10000,
     });
@@ -382,7 +375,6 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await expect(
       page.locator("app-racing-roster-dialog .roster-dialog-container"),
     ).toHaveScreenshot("racing-roster-dialog-labels-overflow-dots.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
       timeout: 10000,
     });

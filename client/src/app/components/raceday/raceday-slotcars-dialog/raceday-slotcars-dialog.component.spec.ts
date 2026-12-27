@@ -67,9 +67,7 @@ describe("RacedaySlotcarsDialogComponent (#1210)", () => {
     expect(
       fixture.nativeElement.querySelector("#slotcars-lane-1"),
     ).not.toBeNull();
-    expect(
-      fixture.nativeElement.querySelector("app-preview-badge"),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector("app-preview-badge")).toBeNull();
   });
 
   it("swaps a car straight away", () => {

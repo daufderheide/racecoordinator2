@@ -1468,4 +1468,66 @@ public class ClientSubscriptionManagerTest {
         "Startup watchdog future should be cancelled and null after disabling auto-shutdown",
         watchdogFutureField.get(manager));
   }
+
+  @Test
+  public void testDuplicateRemoveSessionIsNoOp() throws Exception {
+    WsContext mockContext = mock(WsContext.class);
+    org.eclipse.jetty.websocket.api.Session mockSession =
+        mock(org.eclipse.jetty.websocket.api.Session.class);
+    Field sessionField = WsContext.class.getDeclaredField("session");
+    sessionField.setAccessible(true);
+    sessionField.set(mockContext, mockSession);
+
+    manager.addSession(mockContext);
+
+    java.util.concurrent.atomic.AtomicInteger shutdownCount =
+        new java.util.concurrent.atomic.AtomicInteger(0);
+    manager.setAutoShutdownEnabled(true);
+    manager.setAutoShutdownDelaySeconds(0);
+    manager.setAutoShutdownAction(shutdownCount::incrementAndGet);
+
+    // Simulate onError followed by onClose for the same session
+    manager.removeSession(mockContext);
+    Thread.sleep(150);
+    manager.removeSession(mockContext);
+    Thread.sleep(150);
+
+    assertEquals(
+        "Auto-shutdown should only be triggered once for duplicate removal",
+        1,
+        shutdownCount.get());
+  }
+
+  @Test
+  public void testDuplicateRemoveInterfaceSessionIsNoOp() throws Exception {
+    ProtocolDelegate mockProtocol = mock(ProtocolDelegate.class);
+    manager.setProtocol(mockProtocol);
+
+    java.util.concurrent.atomic.AtomicInteger shutdownCount =
+        new java.util.concurrent.atomic.AtomicInteger(0);
+    manager.setAutoShutdownEnabled(true);
+    manager.setAutoShutdownDelaySeconds(0);
+    manager.setAutoShutdownAction(shutdownCount::incrementAndGet);
+
+    WsContext mockContext = mock(WsContext.class);
+    org.eclipse.jetty.websocket.api.Session mockSession =
+        mock(org.eclipse.jetty.websocket.api.Session.class);
+    Field sessionField = WsContext.class.getDeclaredField("session");
+    sessionField.setAccessible(true);
+    sessionField.set(mockContext, mockSession);
+
+    manager.addInterfaceSession(mockContext);
+
+    // Simulate onError followed by onClose for the same interface session
+    manager.removeInterfaceSession(mockContext);
+    Thread.sleep(150);
+    manager.removeInterfaceSession(mockContext);
+    Thread.sleep(150);
+
+    verify(mockProtocol, org.mockito.Mockito.times(1)).close();
+    assertEquals(
+        "Auto-shutdown should only be triggered once for duplicate interface removal",
+        1,
+        shutdownCount.get());
+  }
 }

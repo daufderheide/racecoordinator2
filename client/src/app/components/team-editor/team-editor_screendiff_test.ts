@@ -36,7 +36,6 @@ test.describe("Team Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("team-editor-initial.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -57,7 +56,6 @@ test.describe("Team Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("team-editor-fr.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -75,7 +73,6 @@ test.describe("Team Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("team-editor-read-only.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -108,10 +105,7 @@ test.describe("Team Editor Visuals", () => {
 
     await expect(page.locator(".content-split")).toHaveScreenshot(
       "team-editor-new.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -137,7 +131,6 @@ test.describe("Team Editor Visuals", () => {
 
     await expect(modal).toHaveScreenshot("team-editor-avatar-selector.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -162,10 +155,7 @@ test.describe("Team Editor Visuals", () => {
 
     await expect(page.locator("#team-members-card")).toHaveScreenshot(
       "team-editor-driver-added.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -206,10 +196,7 @@ test.describe("Team Editor Visuals", () => {
 
     await expect(page.locator("#team-labels-card")).toHaveScreenshot(
       "team-editor-with-labels.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -319,11 +306,7 @@ test.describe("Team Editor Visuals", () => {
     ]);
     await expect(page).toHaveScreenshot(
       "team-editor-labels-overflow-dots.png",
-      {
-        clip,
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { clip, animations: "disabled" },
     );
   });
 });

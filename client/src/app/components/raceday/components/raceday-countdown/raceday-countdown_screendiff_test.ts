@@ -95,8 +95,6 @@ test.describe("Raceday Countdown Widget Visuals", () => {
     await widget.locator(".start-lamp").first().waitFor({ state: "visible" });
 
     await expect(widget).toHaveScreenshot("raceday-countdown-horizontal.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
       animations: "disabled",
     });
   });
@@ -151,11 +149,7 @@ test.describe("Raceday Countdown Widget Visuals", () => {
 
     await expect(verticalWidget).toHaveScreenshot(
       "raceday-countdown-vertical.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 });

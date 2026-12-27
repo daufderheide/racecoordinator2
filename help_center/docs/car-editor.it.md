@@ -5,8 +5,6 @@ L'**editor auto slot** tiene un elenco delle tue auto slot: cosa sono, la classe
 !!! note
     Scegli un'auto per ogni pilota in Race Day Setup e cambia le auto tra una manche e l'altra. Ogni manche salva l'auto così com'era in pista, quindi i risultati mantengono l'auto giusta anche se la modifichi dopo.
 
-    Il badge **Anteprima** accanto al titolo indica che questa funzione è ancora in via di definizione. Potrebbe cambiare molto, o persino essere rimossa, mentre raccogliamo i pareri. Dicci cosa ne pensi su GitHub o SlotForum.
-
 ## Panoramica
 
 L'editor auto slot funziona come l'editor delle squadre:

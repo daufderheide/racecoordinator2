@@ -155,26 +155,67 @@
             @if (
               (parent().isNameProperty(col.propertyName) ||
                 col.propertyName === "laneNumber") &&
-              parent().race?.practice &&
-              (parent().authService.currentRole$ | async) !==
-                parent().Role.VIEWER
+              parent().race?.practice
             ) {
-              <button
-                class="material-icons reset-all-btn"
-                title="{{ 'RD_RESET_ALL_LANES_TOOLTIP' | translate }}"
-                style="
-                  background: none;
-                  border: none;
-                  color: inherit;
-                  font-size: 16px;
-                  cursor: pointer;
-                  margin-left: 8px;
-                  padding: 0;
+              <span
+                class="reset-btn-tooltip-wrap"
+                [title]="
+                  ((parent().authService.currentRole$ | async) ===
+                  parent().Role.VIEWER
+                    ? 'RD_MENU_DIRECTOR_REQUIRED_TOOLTIP'
+                    : 'RD_RESET_ALL_LANES_TOOLTIP'
+                  ) | translate
                 "
-                (click)="parent().resetAllLanes($event)"
+                [style.cursor]="
+                  (parent().authService.currentRole$ | async) ===
+                  parent().Role.VIEWER
+                    ? 'not-allowed'
+                    : null
+                "
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  margin-left: 8px;
+                "
               >
-                refresh
-              </button>
+                <button
+                  class="material-icons reset-all-btn"
+                  [disabled]="
+                    (parent().authService.currentRole$ | async) ===
+                    parent().Role.VIEWER
+                  "
+                  [title]="
+                    ((parent().authService.currentRole$ | async) ===
+                    parent().Role.VIEWER
+                      ? 'RD_MENU_DIRECTOR_REQUIRED_TOOLTIP'
+                      : 'RD_RESET_ALL_LANES_TOOLTIP'
+                    ) | translate
+                  "
+                  [style.opacity]="
+                    (parent().authService.currentRole$ | async) ===
+                    parent().Role.VIEWER
+                      ? 0.45
+                      : null
+                  "
+                  [style.pointer-events]="
+                    (parent().authService.currentRole$ | async) ===
+                    parent().Role.VIEWER
+                      ? 'none'
+                      : null
+                  "
+                  style="
+                    background: none;
+                    border: none;
+                    color: inherit;
+                    font-size: 16px;
+                    cursor: pointer;
+                    padding: 0;
+                  "
+                  (click)="parent().resetAllLanes($event)"
+                >
+                  refresh
+                </button>
+              </span>
             }
           </div>
         </div>
@@ -381,8 +422,6 @@
                             parent().getLaneColor(hd, 'foreground_color')
                           "
                           [style.background-image]="
-                            (parent().authService.currentRole$ | async) ===
-                              parent().Role.VIEWER ||
                             parent().isDriverSwapDisabled(hd)
                               ? 'none'
                               : parent().getDropdownArrowBg(hd)
@@ -393,24 +432,27 @@
                               : 'right 4px center'
                           "
                           [style.padding-right]="
-                            (parent().authService.currentRole$ | async) ===
-                              parent().Role.VIEWER ||
-                            parent().isDriverSwapDisabled(hd)
-                              ? '0px'
-                              : '28px'
+                            parent().isDriverSwapDisabled(hd) ? '0px' : '28px'
                           "
                           style="background-repeat: no-repeat"
                         >
                           {{ getTeammateDisplayName(hd, entry.property) }}
                         </span>
-                        @if (
-                          (parent().authService.currentRole$ | async) !==
-                            parent().Role.VIEWER &&
-                          !parent().isDriverSwapDisabled(hd)
-                        ) {
+                        @if (!parent().isDriverSwapDisabled(hd)) {
                           <app-custom-select
                             class="teammate-select"
-                            [disabled]="parent().isDriverSwapDisabled(hd)"
+                            [disabled]="
+                              (parent().authService.currentRole$ | async) ===
+                                parent().Role.VIEWER ||
+                              parent().isDriverSwapDisabled(hd)
+                            "
+                            [title]="
+                              (parent().authService.currentRole$ | async) ===
+                              parent().Role.VIEWER
+                                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP'
+                                  | translate)
+                                : ''
+                            "
                             [ngModel]="
                               hd.actualDriver?.entity_id ||
                               hd.driver?.entity_id ||
@@ -768,9 +810,7 @@
                         "
                         [style.padding-right]="
                           parent().race?.practice &&
-                          isNameProperty(entry.property) &&
-                          (parent().authService.currentRole$ | async) !==
-                            parent().Role.VIEWER
+                          isNameProperty(entry.property)
                             ? '44px'
                             : '0px'
                         "
@@ -787,30 +827,70 @@
                       @if (
                         parent().race?.practice &&
                         (isNameProperty(entry.property) ||
-                          entry.property === "laneNumber") &&
-                        (parent().authService.currentRole$ | async) !==
-                          parent().Role.VIEWER
+                          entry.property === "laneNumber")
                       ) {
-                        <button
-                          class="material-icons reset-lane-btn"
-                          title="{{ 'RD_RESET_LANE_TOOLTIP' | translate }}"
+                        <span
+                          class="reset-lane-tooltip-wrap"
+                          [title]="
+                            ((parent().authService.currentRole$ | async) ===
+                            parent().Role.VIEWER
+                              ? 'RD_MENU_DIRECTOR_REQUIRED_TOOLTIP'
+                              : 'RD_RESET_LANE_TOOLTIP'
+                            ) | translate
+                          "
+                          [style.cursor]="
+                            (parent().authService.currentRole$ | async) ===
+                            parent().Role.VIEWER
+                              ? 'not-allowed'
+                              : null
+                          "
                           style="
                             position: absolute;
                             right: 4px;
                             bottom: 0;
-                            background: none;
-                            border: none;
-                            color: inherit;
-                            font-size: 36px;
-                            cursor: pointer;
-                            margin: 0;
-                            padding: 0;
                             z-index: 10;
+                            display: inline-flex;
                           "
-                          (click)="parent().resetLane(hd.laneIndex, $event)"
                         >
-                          refresh
-                        </button>
+                          <button
+                            class="material-icons reset-lane-btn"
+                            [disabled]="
+                              (parent().authService.currentRole$ | async) ===
+                              parent().Role.VIEWER
+                            "
+                            [title]="
+                              ((parent().authService.currentRole$ | async) ===
+                              parent().Role.VIEWER
+                                ? 'RD_MENU_DIRECTOR_REQUIRED_TOOLTIP'
+                                : 'RD_RESET_LANE_TOOLTIP'
+                              ) | translate
+                            "
+                            [style.opacity]="
+                              (parent().authService.currentRole$ | async) ===
+                              parent().Role.VIEWER
+                                ? 0.45
+                                : null
+                            "
+                            [style.pointer-events]="
+                              (parent().authService.currentRole$ | async) ===
+                              parent().Role.VIEWER
+                                ? 'none'
+                                : null
+                            "
+                            style="
+                              background: none;
+                              border: none;
+                              color: inherit;
+                              font-size: 36px;
+                              cursor: pointer;
+                              margin: 0;
+                              padding: 0;
+                            "
+                            (click)="parent().resetLane(hd.laneIndex, $event)"
+                          >
+                            refresh
+                          </button>
+                        </span>
                       }
                     }
                   </div>

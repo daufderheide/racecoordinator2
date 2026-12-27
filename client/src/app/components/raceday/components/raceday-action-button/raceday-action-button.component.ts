@@ -165,6 +165,29 @@ export class RacedayActionButtonComponent {
     }
   }
 
+  get isDisabledByRole(): boolean {
+    if (
+      typeof this.parent().isUIEditorMode === "function" &&
+      this.parent().isUIEditorMode()
+    ) {
+      return false;
+    }
+    if (this.authService.currentRole !== Role.VIEWER) {
+      return false;
+    }
+    return (
+      this.isActionDisabled &&
+      this.widget().widgetType !== "action-back" &&
+      this.widget().widgetType !== "action-forward"
+    );
+  }
+
+  get actionTooltipKey(): string {
+    return this.isDisabledByRole
+      ? "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP"
+      : this.actionLabelKey;
+  }
+
   get actionLabelKey(): string {
     switch (this.widget().widgetType) {
       case "action-start-resume":

@@ -17,9 +17,9 @@ O Editor de Pilotos unifica a seleção e a edição de pilotos numa interface c
 O Editor de Pilotos funciona como o [Editor de Corridas](race-editor.md): o nome do piloto, os pilotos salvos e um menu de secções ficam na coluna da esquerda, e as definições são cartões à direita, em dois grupos:
 
 - **Piloto:** Perfil, Etiquetas e Sincronização do clube.
-- **Sons:** Sons de Volta Pessoal, Sons de volta da corrida, Sons de Melhor Volta Geral / Pista e Sons de Eventos.
+- **Áudio:** Áudio de Volta Pessoal, Áudio de volta da corrida, Áudio de Melhor Volta Geral / Pista e Áudio de Eventos.
 
-Cada cartão mostra um resumo de uma linha no cabeçalho, como quantos dos seus sons estão ligados ("3 de 5 ativados"). Clique no cabeçalho de um cartão para o abrir ou fechar. Clique numa secção do menu para a abrir e ir até ela; a caixa **Encontrar uma secção** filtra o menu.
+Cada cartão mostra um resumo de uma linha no cabeçalho, como quantos dos seus slots de áudio estão ligados ("3 de 5 ativados"). Clique no cabeçalho de um cartão para o abrir ou fechar. Clique numa secção do menu para a abrir e ir até ela; a caixa **Encontrar uma secção** filtra o menu.
 
 A lista **Pilotos salvos** sob o nome mostra todos os seus pilotos. Clique num piloto para o abrir; se tiver alterações por salvar, é-lhe perguntado primeiro. Com mais de seis pilotos aparece uma caixa de filtro, e a lista recolhe-se numa linha tal como o menu de secções.
 
@@ -59,20 +59,20 @@ O cartão **Sincronização do clube** mostra o **ID do Club Sync** do piloto. C
 
 O ID não é uma palavra-passe: também está nos arquivos de corridas sincronizados. Só um diretor pode vincular pilotos, e só no seu próprio clube.
 
-## Avisos de Áudio e Sons {: #audio-callouts-sounds }
+## Avisos de Áudio {: #audio-callouts-sounds }
 
-Configure efeitos sonoros ou anúncios de voz (TTS) para este piloto. O grupo **Sons** tem quatro cartões; cada cabeçalho conta quantos dos seus sons estão ligados. No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio do piloto de uma só vez e use **Desfazer** para restaurar as configurações anteriores em uma única etapa:
+Configure efeitos de áudio ou anúncios de voz (TTS) para este piloto. O grupo **Áudio** tem quatro cartões; cada cabeçalho conta quantos dos seus slots de áudio estão ligados. No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio do piloto de uma só vez e use **Desfazer** para restaurar as configurações anteriores em uma única etapa:
 
-### O que é um som predefinido (Preset Sound)? {: #preset-sound }
+### O que é áudio predefinido (Preset Audio)? {: #preset-sound }
 
-**Som Predefinido (Preset Sound)** reproduz **qualquer ficheiro de áudio individual armazenado no Gestor de Recursos** — incluindo tanto os sons predefinidos de fábrica (como `Beep`, `Driveby` ou `Cheer`) **como** quaisquer ficheiros `.wav`, `.mp3` ou `.ogg` personalizados carregados para o Gestor de Recursos ou arrastados diretamente para o seletor de áudio.
+**Áudio Predefinido (Preset Audio)** reproduz **qualquer ficheiro de áudio individual armazenado no Gestor de Recursos** — incluindo tanto os sons predefinidos de fábrica (como `Beep`, `Driveby` ou `Cheer`) **como** quaisquer ficheiros `.wav`, `.mp3` ou `.ogg` personalizados carregados para o Gestor de Recursos ou arrastados diretamente para o seletor de áudio.
 
-### Sons de Volta Pessoal {: #personal-lap-sounds }
+### Áudio de Volta Pessoal {: #personal-lap-sounds }
 
 - **Áudio de Volta**: Tocado ao completar uma volta padrão quando não há recorde prioritário.
 - **Melhor Volta Pessoal**: Tocado quando o piloto faz sua melhor volta da sessão atual.
 
-### Sons de volta da corrida {: #race-lap-sounds }
+### Áudio de volta da corrida {: #race-lap-sounds }
 
 - **Melhor Volta da Corrida**: Tocado quando o piloto estabelece a volta mais rápida da corrida ativa.
 - **Melhor Volta da Pista na Corrida**: Tocado quando o piloto marca a volta mais rápida em sua pista atribuída.
@@ -80,12 +80,12 @@ Configure efeitos sonoros ou anúncios de voz (TTS) para este piloto. O grupo **
 - **Novo Líder da Corrida**: Tocado quando este piloto assume a liderança geral da corrida.
 - **Novo Líder da Bateria**: Tocado quando este piloto assume a liderança da bateria.
 
-### Sons de Melhor Volta Geral / Pista {: #overall-best-lap-sounds }
+### Áudio de Melhor Volta Geral / Pista {: #overall-best-lap-sounds }
 
 - **Melhor Volta Geral**: Tocado quando o piloto quebra o recorde histórico absoluto da pista.
 - **Melhor Volta Geral por Pista**: Tocado quando o piloto quebra o recorde histórico de uma pista específica.
 
-### Sons de Eventos {: #event-sounds }
+### Áudio de Eventos {: #event-sounds }
 
 - **Entrada nos Boxes**: Tocado quando o piloto entra nos boxes para reabastecer.
 - **Níveis de Combustível**: Alertas verbais ou sons correspondentes aos níveis de combustível (Alerta, Baixo, Vazio, Cheio).

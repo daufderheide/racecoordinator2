@@ -42,10 +42,12 @@ import java.awt.SystemTray;
 import java.awt.TrayIcon;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.URI;
+import java.nio.channels.ClosedChannelException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -54,6 +56,7 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.eclipse.jetty.io.EofException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -67,32 +70,43 @@ public class App {
   private static TrayIcon currentTrayIcon = null;
 
   static {
+    initializeAppDataDir(
+        System.getProperty("os.name", ""),
+        System.getenv("ProgramData"),
+        System.getProperty("user.home", ""),
+        System.getProperty("user.dir", "."));
+  }
+
+  /**
+   * Resolves and sets {@code app.data.dir} before any SLF4J/Logback logger is initialized, then
+   * performs one-way legacy data-directory migration on Windows when needed.
+   */
+  static void initializeAppDataDir(
+      String osName, String programData, String userHome, String userDir) {
+    if (System.getProperty("app.data.dir") != null) {
+      return;
+    }
     String defaultDataDir;
-    String os = System.getProperty("os.name").toLowerCase();
+    Path legacyDir = null;
+    Path targetDir = null;
+    String os = osName != null ? osName.toLowerCase() : "";
     if (os.contains("win")) {
-      String programData = System.getenv("ProgramData");
       if (programData != null && !programData.isEmpty()) {
-        Path legacyDir = Paths.get(programData, LegacyRc2Migrator.LEGACY_DATA_DIR_NAME);
-        Path targetDir = Paths.get(programData, APP_DISPLAY_NAME);
-        if (System.getProperty("app.data.dir") == null) {
-          LegacyRc2Migrator.migrateDataDirectoryIfNeeded(legacyDir, targetDir);
-        }
+        legacyDir = Paths.get(programData, LegacyRc2Migrator.LEGACY_DATA_DIR_NAME);
+        targetDir = Paths.get(programData, APP_DISPLAY_NAME);
         defaultDataDir = targetDir.toString();
       } else {
-        Path legacyHome =
-            Paths.get(System.getProperty("user.home"), LegacyRc2Migrator.LEGACY_HOME_DIR_NAME);
-        Path targetHome = Paths.get(System.getProperty("user.home"), ".racecoordinator2");
-        if (System.getProperty("app.data.dir") == null) {
-          LegacyRc2Migrator.migrateDataDirectoryIfNeeded(legacyHome, targetHome);
-        }
-        defaultDataDir = targetHome.toString();
+        legacyDir = Paths.get(userHome, LegacyRc2Migrator.LEGACY_HOME_DIR_NAME);
+        targetDir = Paths.get(userHome, ".racecoordinator2");
+        defaultDataDir = targetDir.toString();
       }
     } else {
-      defaultDataDir = Paths.get(System.getProperty("user.dir"), "app_data").toString();
+      defaultDataDir = Paths.get(userDir, "app_data").toString();
     }
 
-    if (System.getProperty("app.data.dir") == null) {
-      System.setProperty("app.data.dir", defaultDataDir);
+    System.setProperty("app.data.dir", defaultDataDir);
+    if (legacyDir != null && targetDir != null) {
+      LegacyRc2Migrator.migrateDataDirectoryIfNeeded(legacyDir, targetDir);
     }
   }
 
@@ -461,6 +475,17 @@ public class App {
                     System.err.println("Failed to rename log file during manual rollover.");
                   }
 
+                  ch.qos.logback.core.rolling.RollingPolicy rollingPolicy = rfa.getRollingPolicy();
+                  if (rollingPolicy != null && !rollingPolicy.isStarted()) {
+                    rollingPolicy.start();
+                  }
+                  ch.qos.logback.core.rolling.TriggeringPolicy<
+                          ch.qos.logback.classic.spi.ILoggingEvent>
+                      triggeringPolicy = rfa.getTriggeringPolicy();
+                  if (triggeringPolicy != null && !triggeringPolicy.isStarted()) {
+                    triggeringPolicy.start();
+                  }
+
                   rfa.start();
                 }
               }
@@ -780,8 +805,7 @@ public class App {
               });
           ws.onError(
               ctx -> {
-                logger.debug(
-                    "Race data WebSocket error on session {}: {}", ctx.getSessionId(), ctx.error());
+                logWebSocketError("Race data", ctx.getSessionId(), ctx.error());
                 ClientSubscriptionManager.getInstance().removeSession(ctx);
               });
           ws.onBinaryMessage(
@@ -808,11 +832,36 @@ public class App {
               });
           ws.onError(
               ctx -> {
-                logger.debug(
-                    "Interface WebSocket error on session {}: {}", ctx.getSessionId(), ctx.error());
+                logWebSocketError("Interface", ctx.getSessionId(), ctx.error());
                 ClientSubscriptionManager.getInstance().removeInterfaceSession(ctx);
               });
         });
+  }
+
+  static boolean isClientDisconnect(Throwable error) {
+    Throwable current = error;
+    while (current != null) {
+      if (current instanceof EofException || current instanceof ClosedChannelException) {
+        return true;
+      }
+      if (current instanceof IOException) {
+        String msg = current.getMessage();
+        if (msg != null && (msg.contains("Broken pipe") || msg.contains("Connection reset"))) {
+          return true;
+        }
+      }
+      current = current.getCause();
+    }
+    return false;
+  }
+
+  private static void logWebSocketError(String channel, String sessionId, Throwable error) {
+    if (isClientDisconnect(error)) {
+      logger.debug(
+          "{} WebSocket disconnected on session {}: {}", channel, sessionId, error.getMessage());
+    } else {
+      logger.debug("{} WebSocket error on session {}: {}", channel, sessionId, error);
+    }
   }
 
   private static void registerCoreTaskHandlers(

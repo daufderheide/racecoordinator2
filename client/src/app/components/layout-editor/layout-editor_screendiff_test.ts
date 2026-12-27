@@ -42,8 +42,6 @@ test.describe("Layout Editor Visuals", () => {
     await page.mouse.move(0, 0);
 
     await expect(page).toHaveScreenshot("layout-editor-default-view.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 15000,
       animations: "disabled",
     });
   });
@@ -72,8 +70,6 @@ test.describe("Layout Editor Visuals", () => {
     await page.mouse.move(0, 0);
 
     await expect(page).toHaveScreenshot("layout-editor-edit-mode.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 15000,
       animations: "disabled",
     });
   });
@@ -107,13 +103,29 @@ test.describe("Layout Editor Visuals", () => {
     await page.mouse.move(0, 0);
 
     await expect(page).toHaveScreenshot("layout-editor-fr.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 15000,
       animations: "disabled",
     });
   });
 
   test("should display practice layout in view mode", async ({ page }) => {
+    await page.addInitScript(() => {
+      const OrigDate = window.Date;
+      const fixedMs = new OrigDate(2026, 11, 26, 14, 5, 9, 250).getTime();
+      function FixedDate(this: Date, ...args: unknown[]) {
+        if (!(this instanceof FixedDate)) {
+          return new OrigDate(fixedMs).toString();
+        }
+        return args.length === 0
+          ? new OrigDate(fixedMs)
+          : Reflect.construct(OrigDate, args);
+      }
+      FixedDate.prototype = OrigDate.prototype;
+      FixedDate.now = () => fixedMs;
+      FixedDate.parse = OrigDate.parse;
+      FixedDate.UTC = OrigDate.UTC;
+      window.Date = FixedDate as unknown as DateConstructor;
+    });
+
     await TestSetupHelper.waitForLocalization(
       page,
       "en",
@@ -132,11 +144,7 @@ test.describe("Layout Editor Visuals", () => {
 
     await expect(container).toHaveScreenshot(
       "layout-editor-practice-layout.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 15000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -161,11 +169,7 @@ test.describe("Layout Editor Visuals", () => {
 
     await expect(container).toHaveScreenshot(
       "layout-editor-driver-station-layout.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 15000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -194,17 +198,50 @@ test.describe("Layout Editor Visuals", () => {
     await inspector.waitFor({ state: "visible" });
 
     await TestSetupHelper.waitForImagesLoaded(container);
-    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
-    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await page.evaluate(() => document.fonts?.ready);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const readSignature = () => {
+            const preview = document.querySelector(
+              ".raceday-preview-container",
+            ) as HTMLElement | null;
+            const scalable = document.querySelector(
+              ".scalable-content",
+            ) as HTMLElement | null;
+            const panel = document.querySelector(
+              ".widget-inspector-panel",
+            ) as HTMLElement | null;
+            const pRect = preview?.getBoundingClientRect();
+            const iRect = panel?.getBoundingClientRect();
+            return `${pRect?.width ?? 0}x${pRect?.height ?? 0}|${scalable?.style.transform || ""}|${iRect?.width ?? 0}x${iRect?.height ?? 0}`;
+          };
+          let prev = readSignature();
+          let stableFrames = 0;
+          const step = () => {
+            const cur = readSignature();
+            if (cur === prev) {
+              stableFrames++;
+              if (stableFrames >= 2) {
+                resolve();
+                return;
+              }
+            } else {
+              prev = cur;
+              stableFrames = 0;
+            }
+            requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }),
+    );
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
     await expect(container).toHaveScreenshot(
       "layout-editor-widget-inspector.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 15000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -323,8 +360,6 @@ test.describe("Layout Editor Visuals", () => {
     await page.mouse.move(0, 0);
 
     await expect(container).toHaveScreenshot("layout-editor-dark-panels.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 15000,
       animations: "disabled",
     });
   });

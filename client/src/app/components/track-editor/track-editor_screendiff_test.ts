@@ -44,7 +44,6 @@ test.describe("Track Editor Visuals", () => {
 
     // Arduino Config
     await expect(page).toHaveScreenshot("track-editor-existing.png", {
-      maxDiffPixelRatio: 0.1,
       animations: "disabled",
     });
   });
@@ -64,7 +63,6 @@ test.describe("Track Editor Visuals", () => {
     await enterEditMode(page);
 
     await expect(page).toHaveScreenshot("track-editor-fr.png", {
-      maxDiffPixelRatio: 0.1,
       animations: "disabled",
     });
   });
@@ -84,7 +82,6 @@ test.describe("Track Editor Visuals", () => {
     await TestSetupHelper.disableAnimations(page);
 
     await expect(page).toHaveScreenshot("track-editor-read-only.png", {
-      maxDiffPixelRatio: 0.1,
       animations: "disabled",
     });
   });
@@ -119,10 +116,7 @@ test.describe("Track Editor Visuals", () => {
 
     await expect(page.locator(".content-split")).toHaveScreenshot(
       "track-editor-new.png",
-      {
-        maxDiffPixelRatio: 0.1,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -157,10 +151,7 @@ test.describe("Track Editor Visuals", () => {
 
     await expect(digitalSection).toHaveScreenshot(
       "track-editor-pins-grid.png",
-      {
-        maxDiffPixelRatio: 0.1,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -183,7 +174,7 @@ test.describe("Track Editor Visuals", () => {
 
     await expect(page.locator("#track-name-section")).toHaveScreenshot(
       "track-editor-duplicate-name-error.png",
-      { maxDiffPixelRatio: 0.1, animations: "disabled" },
+      { animations: "disabled" },
     );
   });
 });

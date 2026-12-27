@@ -282,7 +282,6 @@ test.describe("Raceday Lane Column Standalone Widget Visuals", () => {
       "raceday-lane-column-bold-regular.png",
       {
         clip: { x: 60, y: 80, width: 720, height: 220 },
-        maxDiffPixelRatio: 0.05,
         animations: "disabled",
       },
     );
@@ -298,11 +297,7 @@ test.describe("Raceday Lane Column Standalone Widget Visuals", () => {
 
     await expect(columnCard).toHaveScreenshot(
       "raceday-lane-column-standalone.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -316,11 +311,7 @@ test.describe("Raceday Lane Column Standalone Widget Visuals", () => {
 
     await expect(columnCard).toHaveScreenshot(
       "raceday-lane-column-last-laps-separator.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -334,11 +325,7 @@ test.describe("Raceday Lane Column Standalone Widget Visuals", () => {
 
     await expect(columnCard).toHaveScreenshot(
       "raceday-lane-column-last-laps-box.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -354,11 +341,7 @@ test.describe("Raceday Lane Column Standalone Widget Visuals", () => {
 
     await expect(columnCard).toHaveScreenshot(
       "raceday-lane-column-step-up-status.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 });
@@ -572,11 +555,7 @@ test.describe("Raceday Lane Column Team Driver Visuals", () => {
 
     await expect(columnCard).toHaveScreenshot(
       "raceday-lane-column-team-name-under-driver.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -593,11 +572,7 @@ test.describe("Raceday Lane Column Team Driver Visuals", () => {
 
     await expect(columnCard).toHaveScreenshot(
       "raceday-lane-column-team-name-inset.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -614,11 +589,7 @@ test.describe("Raceday Lane Column Team Driver Visuals", () => {
 
     await expect(columnCard).toHaveScreenshot(
       "raceday-lane-column-team-name-center.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -640,11 +611,7 @@ test.describe("Raceday Lane Column Team Driver Visuals", () => {
 
     await expect(columnCard).toHaveScreenshot(
       "raceday-lane-column-team-pulldown-hidden-on-track.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -666,11 +633,7 @@ test.describe("Raceday Lane Column Team Driver Visuals", () => {
 
     await expect(columnCard).toHaveScreenshot(
       "raceday-lane-column-team-pulldown-visible-in-pit.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 });
@@ -853,11 +816,7 @@ test.describe("Raceday Lane Column Inset Image Scaling Visuals", () => {
     const columnCard = page.locator("app-raceday-lane-column").first();
     await expect(columnCard).toHaveScreenshot(
       "raceday-lane-column-drift-insets-all-8.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -880,11 +839,7 @@ test.describe("Raceday Lane Column Inset Image Scaling Visuals", () => {
     const columnCard = page.locator("app-raceday-lane-column").first();
     await expect(columnCard).toHaveScreenshot(
       "raceday-lane-column-image-insets-all-8.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -905,11 +860,7 @@ test.describe("Raceday Lane Column Inset Image Scaling Visuals", () => {
     const columnCard = page.locator("app-raceday-lane-column").first();
     await expect(columnCard).toHaveScreenshot(
       "raceday-lane-column-static-image-insets-all-8.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 });

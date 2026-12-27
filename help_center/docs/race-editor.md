@@ -94,7 +94,7 @@ A **Drift Lap** is a lap that is physically registered and counted when a car cr
 
 - **Physical Event**: The car crosses the line while coasting with zero track power.
 - **Visual Indicator**: The lane column on the main Raceday display and the lap inspection dialog display a prominent **`DRIFT`** badge next to the lap time.
-- **Audio Announcement**: Triggers the driver's configured **Drift Lap Sound** (`driftLapAudio`) as an urgent priority voice announcement (e.g., *"Drift lap for {driver.nickname}"*).
+- **Audio Announcement**: Triggers the driver's configured **Drift Lap Audio** (`driftLapAudio`) as an urgent priority voice announcement (e.g., *"Drift lap for {driver.nickname}"*).
 - **Lap Crediting**: The lap is credited to the driver's total lap count for the heat and overall standings. The lap time recorded combines any partial time accumulated prior to the power cut with the fractional coasting duration across the sensor.
 - **Statistics**: Increments the race statistics drift lap counter (`driftLapCount`). Auto-calculated partial segments are cleared.
 
@@ -184,7 +184,7 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 | **`isDrift` Data Flag** | `false` | `true` | `false` |
 | **`driftInvolved` Internal State** | `false` | `true` | `true` |
 | **Raceday UI Badge** | None | **`DRIFT`** badge on lane column | None |
-| **Audio Notification** | Standard lap / best lap sound | **Drift Lap Sound** (`driftLapAudio`, urgent priority) | Standard lap sound (no drift callout) |
+| **Audio Notification** | Standard lap / best lap audio | **Drift Lap Audio** (`driftLapAudio`, urgent priority) | Standard lap audio (no drift callout) |
 | **Counts Toward Lap Total & Standings** | **Yes** (full credit) | **Yes** (full credit) | **Yes** (full credit) |
 | **Qualifies for Records (`adjust_drift_laps` = OFF)** | **Yes** | **Yes** (if faster than prior best) | **Yes** (if faster than prior best) |
 | **Qualifies for Records (`adjust_drift_laps` = ON)** | **Yes** | **Excluded / Disqualified** | **Excluded / Disqualified** |
@@ -662,14 +662,14 @@ The **Images** section configures all race-level visual assets used by Race Day 
 
 ## Audio {: #media-audio }
 
-The **Audio** section configures system-wide race sound effects, TTS callouts, and audio sets played during the race (start countdown, green lamp GO, yellow flag, auto-start/auto-advance, seconds left, halfway, laps left, heat/race over, and minimum lap time). Select **Set All to None** in Edit Mode to mute every race audio slot at once. Opened secondary windows inherit this race's audio automatically.
+The **Audio** section configures system-wide race audio effects, TTS callouts, and audio sets played during the race (start countdown, green lamp GO, yellow flag, auto-start/auto-advance, seconds left, halfway, laps left, heat/race over, and minimum lap time). Select **Set All to None** in Edit Mode to mute every race audio slot at once. Opened secondary windows inherit this race's audio automatically.
 
 ---
 
 ## Driver Audio Overrides {: #media-driver-audio }
 
-The **Driver Audio Overrides** section configures the same driver-specific sound overrides (laps, records, leader changes, penalties, fuel, drift) available in the [Layout Editor](layout-editor.md#driver-audio), scoped to this race:
+The **Driver Audio Overrides** section configures the same driver-specific audio overrides (laps, records, leader changes, penalties, fuel, drift) available in the [Layout Editor](layout-editor.md#driver-audio), scoped to this race:
 
-- **Default Inherit Behavior**: Unset slots inherit each driver's configured sound profile from the [Driver Editor](driver-editor.md).
+- **Default Inherit Behavior**: Unset slots inherit each driver's configured audio profile from the [Driver Editor](driver-editor.md).
 - **Precedence (`Driver < Race < Layout`)**: Race-level overrides apply to the opened layout and secondary windows unless that layout explicitly configures the same slot, in which case the layout override takes precedence per slot.
 - **Bulk Actions**: In Edit Mode, select **Set All to None** to override and mute all driver audio slots for the race, or **Reset Driver Overrides** to clear every override back to inheriting each driver's profile.

@@ -61,11 +61,37 @@ test.describe("Car Stats Visuals", () => {
     );
     await page.locator("#car-stats-table").waitFor();
     await page.evaluate(() => document.fonts?.ready);
+    // Wait until header title sizing and main-menu compact layout stabilize across two frames.
     await page.evaluate(
       () =>
-        new Promise<void>((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-        ),
+        new Promise<void>((resolve) => {
+          const readSignature = () => {
+            const title = document.querySelector(
+              ".title-main",
+            ) as HTMLElement | null;
+            const nav = document.querySelector(
+              ".setup-menu-bar",
+            ) as HTMLElement | null;
+            return `${title?.style.fontSize || ""}|${nav?.classList.contains("compact") ? "1" : "0"}|${title?.getBoundingClientRect().width ?? 0}`;
+          };
+          let prev = readSignature();
+          let stableFrames = 0;
+          const step = () => {
+            const cur = readSignature();
+            if (cur === prev) {
+              stableFrames++;
+              if (stableFrames >= 2) {
+                resolve();
+                return;
+              }
+            } else {
+              prev = cur;
+              stableFrames = 0;
+            }
+            requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }),
     );
     await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
@@ -77,7 +103,6 @@ test.describe("Car Stats Visuals", () => {
 
     await expect(page).toHaveScreenshot("car-stats-per-car.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -89,7 +114,6 @@ test.describe("Car Stats Visuals", () => {
 
     await expect(page).toHaveScreenshot("car-stats-fr.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -103,11 +127,20 @@ test.describe("Car Stats Visuals", () => {
     await expect(page.locator("#car-stats-table th").first()).toHaveText(
       /class/i,
     );
+    await expect(page.locator("#cs-loading")).toHaveCount(0);
+    await expect(page.locator(".cs-row").first()).toContainText("GT3");
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
     await expect(page.locator("#car-stats-results")).toHaveScreenshot(
       "car-stats-per-class.png",
-      { animations: "disabled", maxDiffPixelRatio: 0.05 },
+      { animations: "disabled" },
     );
   });
 });

@@ -11,19 +11,18 @@ import {
   OnDestroy,
   signal,
 } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router } from "@angular/router";
-import { filter } from "rxjs";
+import { filter, of } from "rxjs";
 import { LanguageSelectorComponent } from "@app/components/shared/language-selector/language-selector.component";
-import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
+import { LogLevelSelectorComponent } from "@app/components/shared/log-level-selector/log-level-selector.component";
 import { UpdateSelectorComponent } from "@app/components/shared/update-selector/update-selector.component";
-import { DataService } from "@app/data.service";
+import { Role } from "@app/models/role";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AuthService } from "@app/services/auth.service";
 import { BugReportService } from "@app/services/bug-report.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.service";
-import { LoggerService } from "@app/services/logger.service";
-import { SettingsService } from "@app/services/settings.service";
 
 import {
   MainMenuAction,
@@ -58,8 +57,8 @@ interface MainMenuItem {
   imports: [
     TranslatePipe,
     LanguageSelectorComponent,
+    LogLevelSelectorComponent,
     UpdateSelectorComponent,
-    PreviewBadgeComponent,
   ],
 })
 export class MainMenuComponent implements AfterViewInit, OnDestroy {
@@ -67,15 +66,41 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly elementRef = inject(ElementRef);
   private readonly ngZone = inject(NgZone);
-  private readonly settingsService = inject(SettingsService);
-  private readonly dataService = inject(DataService);
-  private readonly logger = inject(LoggerService);
   private readonly helpLinkService = inject(HelpLinkService);
   private readonly bugReportService = inject(BugReportService, {
     optional: true,
   });
   private readonly router = inject(Router);
   private readonly shortcuts = inject(KeyboardShortcutsService);
+  private readonly authService = inject(AuthService, { optional: true });
+
+  readonly currentRole = toSignal(
+    this.authService?.currentRole$ || of(Role.ADMIN),
+    { initialValue: this.authService?.currentRole ?? Role.ADMIN },
+  );
+
+  private static readonly DIRECTOR_ACTIONS = new Set<MainMenuAction>([
+    "resume-saved-race",
+    "quit",
+    "drivers",
+    "teams",
+    "cars",
+    "track",
+    "race-formats",
+    "events",
+    "seasons",
+    "assets",
+    "databases",
+    "export-settings",
+    "import-settings",
+  ]);
+
+  isActionDisabled(action: MainMenuAction): boolean {
+    return (
+      this.currentRole() === Role.VIEWER &&
+      MainMenuComponent.DIRECTOR_ACTIONS.has(action)
+    );
+  }
 
   /** The URL of the page this menu sits on. */
   private readonly url = signal(this.router.url);
@@ -107,8 +132,6 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     { id: "help", label: "MENU_HELP", tooltip: "MENU_TOOLTIP_HELP" },
   ];
 
-  readonly clientLogLevels = ["DEBUG", "INFO", "WARN", "ERROR"];
-  readonly serverLogLevels = ["TRACE", "DEBUG", "INFO", "WARN", "ERROR"];
   readonly quitShortcut =
     typeof navigator !== "undefined" &&
     /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || "")
@@ -121,7 +144,6 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
    * without truncating.
    */
   readonly compact = signal(false);
-  private logoSpace = 0;
   private resizeObserver: ResizeObserver | null = null;
   private titleObserver: MutationObserver | null = null;
   private rafId: number | null = null;
@@ -129,11 +151,6 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
 
   openMenu: MainMenuId | null = null;
   private hoverOpenedMenu: MainMenuId | null = null;
-  isLogDropdownOpen = false;
-  isClientLogOpen = false;
-  isServerLogOpen = false;
-  currentClientLogLevel = "INFO";
-  currentServerLogLevel = "INFO";
 
   constructor() {
     if (typeof document !== "undefined") {
@@ -149,9 +166,6 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
         takeUntilDestroyed(inject(DestroyRef)),
       )
       .subscribe((e) => this.url.set((e as NavigationEnd).urlAfterRedirects));
-    const settings = this.settingsService.getSettings();
-    this.currentClientLogLevel = settings?.clientLogLevel || "INFO";
-    this.currentServerLogLevel = settings?.serverLogLevel || "INFO";
   }
 
   ngAfterViewInit(): void {
@@ -164,6 +178,10 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
       if (typeof ResizeObserver !== "undefined") {
         this.resizeObserver = new ResizeObserver(() => this.scheduleFit());
         this.resizeObserver.observe(row);
+        const nav = host.querySelector(".setup-menu-bar");
+        if (nav) {
+          this.resizeObserver.observe(nav);
+        }
         host
           .querySelectorAll(".setup-menu-item")
           .forEach((el) => this.resizeObserver!.observe(el));
@@ -177,6 +195,13 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
           characterData: true,
           childList: true,
           subtree: true,
+        });
+      }
+      if (typeof document !== "undefined" && document.fonts?.ready) {
+        void document.fonts.ready.then(() => {
+          if (!this.destroyed) {
+            this.scheduleFit();
+          }
         });
       }
     });
@@ -226,30 +251,27 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     if (!title || !nav) return;
 
     title.style.removeProperty("font-size");
-    const naturalTitleCut =
+    const isTitleCut = (): boolean =>
       title.clientWidth > 0 && title.scrollWidth > title.clientWidth + 1;
 
-    if (!this.compact()) {
-      const logo = host.querySelector(".rc2-branding") as HTMLElement | null;
-      const navOverflow =
-        nav.clientWidth > 0 && nav.scrollWidth > nav.clientWidth + 1;
-      if (naturalTitleCut || navOverflow) {
-        this.logoSpace = (logo?.offsetWidth ?? 0) + 32;
-        this.compact.set(true);
+    if (this.compact()) {
+      if (isTitleCut()) {
         this.fitTitleFontSize(title);
+        return;
       }
-      return;
+      // Re-test with the branding visible using live font and translation metrics
+      // so a transient compact state during initial load always recovers cleanly.
+      this.compact.set(false);
+      this.cdr.detectChanges();
     }
 
-    const items = host.querySelectorAll(".setup-menu-item-wrapper");
-    const last = items[items.length - 1] as HTMLElement | undefined;
-    const used = last ? last.offsetLeft + last.offsetWidth : 0;
-    const spare = nav.clientWidth - used;
-    if (!naturalTitleCut && spare >= this.logoSpace) {
-      this.compact.set(false);
-      return;
-    }
-    if (naturalTitleCut) {
+    const navOverflow =
+      nav.clientWidth > 0 && nav.scrollWidth > nav.clientWidth + 1;
+    if (isTitleCut() || navOverflow) {
+      this.compact.set(true);
+      // Apply .compact immediately so .rc2-branding is hidden before measuring
+      // whether the title still overflows.
+      this.cdr.detectChanges();
       this.fitTitleFontSize(title);
     }
   }
@@ -313,12 +335,12 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   closeAll(): void {
     this.openMenu = null;
     this.hoverOpenedMenu = null;
-    this.isLogDropdownOpen = false;
-    this.isClientLogOpen = false;
-    this.isServerLogOpen = false;
   }
 
   run(action: MainMenuAction): void {
+    if (this.isActionDisabled(action)) {
+      return;
+    }
     this.closeAll();
     this.cdr.detectChanges();
     if (action === "help-center") {
@@ -351,51 +373,13 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     this.closeAll();
   }
 
+  onLogLevelSelected(): void {
+    this.closeAll();
+    this.cdr.detectChanges();
+  }
+
   onCheckForUpdates(): void {
     this.run("check-updates");
-  }
-
-  toggleLogDropdown(event: Event): void {
-    event.stopPropagation();
-    this.isLogDropdownOpen = !this.isLogDropdownOpen;
-    if (!this.isLogDropdownOpen) {
-      this.isClientLogOpen = false;
-      this.isServerLogOpen = false;
-    }
-  }
-
-  toggleClientLogDropdown(event: Event): void {
-    event.stopPropagation();
-    this.isClientLogOpen = !this.isClientLogOpen;
-    if (this.isClientLogOpen) this.isServerLogOpen = false;
-  }
-
-  toggleServerLogDropdown(event: Event): void {
-    event.stopPropagation();
-    this.isServerLogOpen = !this.isServerLogOpen;
-    if (this.isServerLogOpen) this.isClientLogOpen = false;
-  }
-
-  setClientLogLevel(level: string): void {
-    const settings = this.settingsService.getSettings();
-    settings.clientLogLevel = level;
-    this.settingsService.saveSettings(settings);
-    this.currentClientLogLevel = level;
-    this.logger.setLevel(level as any);
-    this.closeAll();
-  }
-
-  setServerLogLevel(level: string): void {
-    const settings = this.settingsService.getSettings();
-    settings.serverLogLevel = level;
-    this.settingsService.saveSettings(settings);
-    this.currentServerLogLevel = level;
-    this.dataService.setServerLogLevel(level).subscribe({
-      next: () => this.logger.info(`Server log level set to ${level}`),
-      error: (err: any) =>
-        this.logger.error("Failed to set server log level", err),
-    });
-    this.closeAll();
   }
 
   /**

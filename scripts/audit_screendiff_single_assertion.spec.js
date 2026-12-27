@@ -75,6 +75,26 @@ describe('audit_screendiff_single_assertion', () => {
         assert.strictEqual(waitForTimeoutCalls.length, 1);
     });
 
+    it('should detect per-test screenshot threshold overrides', () => {
+        const sampleCode = `
+            import { test, expect } from '@playwright/test';
+            test('override test', async ({ page }) => {
+                await expect(page).toHaveScreenshot('override.png', {
+                    maxDiffPixels: 5000,
+                    maxDiffPixelRatio: 0.05,
+                    threshold: 0.2,
+                });
+            });
+        `;
+        const { thresholdOverrides } = auditScreendiffCode(sampleCode, 'sample.ts');
+        assert.strictEqual(thresholdOverrides.length, 1);
+        assert.deepStrictEqual(thresholdOverrides[0].keys, [
+            'maxDiffPixels',
+            'maxDiffPixelRatio',
+            'threshold',
+        ]);
+    });
+
     it('should detect orphaned snapshot dirs, non-linux baselines, and unused PNGs while matching template literals', () => {
         const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'screendiff-audit-'));
         try {
@@ -125,6 +145,7 @@ describe('audit_screendiff_single_assertion', () => {
             violations,
             disabledTests,
             waitForTimeoutCalls,
+            thresholdOverrides,
             orphanedSnapshotDirs,
             nonLinuxSnapshots,
             unusedSnapshots,
@@ -134,6 +155,7 @@ describe('audit_screendiff_single_assertion', () => {
         assert.strictEqual(violations.length, 0, `Expected 0 multi-screenshot violations but found ${violations.length}`);
         assert.strictEqual(disabledTests.length, 0, `Expected 0 skipped/focused tests but found ${disabledTests.length}`);
         assert.strictEqual(waitForTimeoutCalls.length, 0, `Expected 0 waitForTimeout calls but found ${waitForTimeoutCalls.length}`);
+        assert.strictEqual(thresholdOverrides.length, 0, `Expected 0 per-test threshold overrides but found ${thresholdOverrides.length}`);
         assert.strictEqual(orphanedSnapshotDirs.length, 0, `Expected 0 orphaned snapshot dirs but found ${orphanedSnapshotDirs.length}`);
         assert.strictEqual(nonLinuxSnapshots.length, 0, `Expected 0 non-Linux snapshots but found ${nonLinuxSnapshots.length}`);
         assert.strictEqual(unusedSnapshots.length, 0, `Expected 0 unused snapshots but found ${unusedSnapshots.length}`);

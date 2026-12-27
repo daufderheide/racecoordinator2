@@ -43,6 +43,7 @@ export class RacedayToolboxHelper {
   public static getUnusedWidgets(host: any): WidgetType[] {
     const allTypes: WidgetType[] = [
       "menu-bar",
+      "role-badge",
       "race-name",
       "event-name",
       "season-name",

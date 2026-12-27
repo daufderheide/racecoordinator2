@@ -9,7 +9,6 @@ import {
   untracked,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
 import { Car } from "@app/models/car";
 import { CarChoice, emptyCarChoice } from "@app/models/car-choice";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -43,7 +42,7 @@ const SEARCH_FROM = 7;
   selector: "app-car-pick-dialog",
   templateUrl: "./car-pick-dialog.component.html",
   styleUrls: ["./car-pick-dialog.component.css"],
-  imports: [FormsModule, TranslatePipe, PreviewBadgeComponent],
+  imports: [FormsModule, TranslatePipe],
 })
 export class CarPickDialogComponent {
   visible = input(false);

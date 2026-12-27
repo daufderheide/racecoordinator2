@@ -699,5 +699,15 @@ describe("EditorTitleComponent", () => {
       expect(q(".header-right #utility-toolbar-container")).toBeTruthy();
       expect(q(".header-right .toolbar-container")).toBeNull();
     });
+
+    it("renders app-role-badge inside header-right only when showMainMenu is true", () => {
+      fixture.componentRef.setInput("showMainMenu", true);
+      fixture.detectChanges();
+      expect(q(".header-right app-role-badge")).toBeTruthy();
+
+      fixture.componentRef.setInput("showMainMenu", false);
+      fixture.detectChanges();
+      expect(q(".header-right app-role-badge")).toBeNull();
+    });
   });
 });
