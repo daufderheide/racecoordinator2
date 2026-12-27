@@ -143,7 +143,7 @@ test.describe("Last Lap Time Indicator Visuals", () => {
 
     await expect(page.locator(".scalable-content")).toHaveScreenshot(
       "last-lap-indicator-heat-lane-view.png",
-      { maxDiffPixelRatio: 0.05, animations: "disabled" },
+      { animations: "disabled" },
     );
   });
 
@@ -318,7 +318,7 @@ test.describe("Last Lap Time Indicator Visuals", () => {
 
     await expect(page.locator(".scalable-content")).toHaveScreenshot(
       "last-lap-indicator-widgets-overall-inverted.png",
-      { maxDiffPixelRatio: 0.05, animations: "disabled" },
+      { animations: "disabled" },
     );
   });
 

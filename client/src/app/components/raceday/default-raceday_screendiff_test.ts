@@ -933,10 +933,7 @@ test.describe("Raceday Visuals for Fuel", () => {
       .waitFor({ state: "visible" });
     await page.evaluate(() => new Promise(requestAnimationFrame));
 
-    await expect(page).toHaveScreenshot("default-practice-layout.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
-    });
+    await expect(page).toHaveScreenshot("default-practice-layout.png");
   });
 
   test("should display PDF print preview correctly", async ({ page }) => {
@@ -1011,7 +1008,6 @@ test.describe("Raceday Visuals for Fuel", () => {
     await page.mouse.move(0, 0);
 
     await expect(page).toHaveScreenshot("raceday-pdf-print-preview.png", {
-      maxDiffPixelRatio: 0.05,
       fullPage: true,
     });
   });
@@ -1091,10 +1087,7 @@ test.describe("Raceday Visuals for Fuel", () => {
 
     await expect(page).toHaveScreenshot(
       "raceday-pdf-no-background-print-preview.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        fullPage: true,
-      },
+      { fullPage: true },
     );
   });
 
@@ -1112,9 +1105,7 @@ test.describe("Raceday Visuals for Fuel", () => {
     await page.evaluate(() => document.fonts.ready);
     await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot("raceday-fullscreen.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(page).toHaveScreenshot("raceday-fullscreen.png");
   });
 
   test("should display default raceday layout in French stress locale", async ({
@@ -1217,7 +1208,6 @@ test.describe("Raceday Visuals for Fuel", () => {
     await page.mouse.move(0, 0);
 
     await expect(page).toHaveScreenshot("default-raceday-fr.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });

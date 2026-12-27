@@ -84,8 +84,6 @@ test.describe("Connection Loss Visuals", () => {
         page.locator(".version-container"),
         page.locator(".spinner"),
       ],
-      maxDiffPixelRatio: 0.1,
-      threshold: 0.2,
     });
   });
 });

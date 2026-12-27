@@ -65,10 +65,7 @@ test.describe("Raceday Modals Visuals", () => {
 
     await expect(modalContent).toHaveScreenshot(
       "raceday-save-race-dialog.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 });

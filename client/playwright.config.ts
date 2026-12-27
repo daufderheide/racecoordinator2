@@ -79,8 +79,8 @@ export default defineConfig({
     /* Visual regression settings */
     toHaveScreenshot: {
       animations: "disabled",
-      maxDiffPixels: 150,
-      maxDiffPixelRatio: 0.0005,
+      maxDiffPixels: 75,
+      maxDiffPixelRatio: 0.01,
     },
   },
 });

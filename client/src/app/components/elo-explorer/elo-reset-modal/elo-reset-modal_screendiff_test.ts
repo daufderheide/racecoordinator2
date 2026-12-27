@@ -26,8 +26,6 @@ test.describe("ELO Reset Modal Visuals", () => {
     await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
-    await expect(modal).toHaveScreenshot("elo-reset-modal.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(modal).toHaveScreenshot("elo-reset-modal.png");
   });
 });

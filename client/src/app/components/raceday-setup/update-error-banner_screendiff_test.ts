@@ -74,11 +74,7 @@ test.describe("Raceday Setup Update Error Banner", () => {
     // Strict single screenshot assertion per test (project rule)
     await expect(errorBanner).toHaveScreenshot(
       "raceday-setup-update-check-error-banner-en.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-        timeout: 10000,
-      },
+      { animations: "disabled", timeout: 10000 },
     );
   });
 
@@ -135,11 +131,7 @@ test.describe("Raceday Setup Update Error Banner", () => {
     // Strict single screenshot assertion per test (project rule)
     await expect(errorBanner).toHaveScreenshot(
       "raceday-setup-update-install-error-banner-en.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-        timeout: 10000,
-      },
+      { animations: "disabled", timeout: 10000 },
     );
   });
 });

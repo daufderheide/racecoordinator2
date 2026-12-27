@@ -41,7 +41,6 @@ test.describe("Slot Car Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("car-editor-read-only.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -52,7 +51,6 @@ test.describe("Slot Car Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("car-editor-edit-mode.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -70,7 +68,6 @@ test.describe("Slot Car Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("car-editor-fr.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -80,10 +77,7 @@ test.describe("Slot Car Editor Visuals", () => {
 
     await expect(page.locator(".sections-wrapper")).toHaveScreenshot(
       "car-editor-stock-car.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -96,10 +90,7 @@ test.describe("Slot Car Editor Visuals", () => {
 
     await expect(page.locator("#car-name-section")).toHaveScreenshot(
       "car-editor-name-taken.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -124,10 +115,7 @@ test.describe("Slot Car Editor Visuals", () => {
 
     await expect(page.locator(".content-split")).toHaveScreenshot(
       "car-editor-new-car.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -140,7 +128,6 @@ test.describe("Slot Car Editor Visuals", () => {
 
     await expect(dialog).toHaveScreenshot("car-export-dialog.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -153,7 +140,6 @@ test.describe("Slot Car Editor Visuals", () => {
 
     await expect(dialog).toHaveScreenshot("car-import-upload.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -225,7 +211,6 @@ test.describe("Slot Car Editor Visuals", () => {
 
     await expect(dialog).toHaveScreenshot("car-import-preview.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 });
@@ -259,7 +244,6 @@ test.describe("Slot Cars in the Manage menu", () => {
     await expect(page).toHaveScreenshot("car-editor-manage-menu.png", {
       clip,
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 });

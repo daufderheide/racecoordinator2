@@ -65,10 +65,7 @@ test.describe("Arduino Editor Component Visuals", () => {
 
     // Board type checked visually
     // Take snapshot of the editor area
-    await expect(editor).toHaveScreenshot("arduino-editor-component.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("arduino-editor-component.png");
   });
 
   test("should display arduino editor in read-only mode", async ({ page }) => {
@@ -86,10 +83,7 @@ test.describe("Arduino Editor Component Visuals", () => {
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(editor).toHaveScreenshot("arduino-editor-read-only.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("arduino-editor-read-only.png");
   });
 
   test("should display reserved pins section with open pin pulldown", async ({
@@ -329,9 +323,7 @@ test.describe("Arduino Editor Section Expander States", () => {
 
     // Section expansion checked visually
 
-    await expect(editor).toHaveScreenshot("arduino-editor-all-expanded.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(editor).toHaveScreenshot("arduino-editor-all-expanded.png");
   });
 
   test("should collapse main section when header is clicked", async ({
@@ -343,9 +335,7 @@ test.describe("Arduino Editor Section Expander States", () => {
     await harness.toggleSection("main");
     // Expansion state checked visually
 
-    await expect(editor).toHaveScreenshot("arduino-editor-main-collapsed.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(editor).toHaveScreenshot("arduino-editor-main-collapsed.png");
   });
 
   test("should collapse digital pins section when header is clicked", async ({
@@ -359,7 +349,6 @@ test.describe("Arduino Editor Section Expander States", () => {
 
     await expect(editor).toHaveScreenshot(
       "arduino-editor-digital-collapsed.png",
-      { maxDiffPixelRatio: 0.05 },
     );
   });
 
@@ -374,7 +363,6 @@ test.describe("Arduino Editor Section Expander States", () => {
 
     await expect(editor).toHaveScreenshot(
       "arduino-editor-analog-collapsed.png",
-      { maxDiffPixelRatio: 0.05 },
     );
   });
 });

@@ -42,10 +42,7 @@ test.describe("Driver Export Modal Visuals", () => {
 
     await expect(harness.dialog).toHaveScreenshot(
       "driver-export-modal-default-csv.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -60,10 +57,7 @@ test.describe("Driver Export Modal Visuals", () => {
 
     await expect(harness.dialog).toHaveScreenshot(
       "driver-export-modal-format-xlsx.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -78,10 +72,7 @@ test.describe("Driver Export Modal Visuals", () => {
 
     await expect(harness.dialog).toHaveScreenshot(
       "driver-export-modal-format-json.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -105,10 +96,7 @@ test.describe("Driver Export Modal Visuals", () => {
 
     await expect(harness.dialog).toHaveScreenshot(
       "driver-export-modal-error.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 });

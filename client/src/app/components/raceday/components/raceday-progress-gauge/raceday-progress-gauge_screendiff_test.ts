@@ -119,11 +119,7 @@ test.describe("Raceday Progress Gauge Widget Visuals", () => {
 
     await expect(thermometer).toHaveScreenshot(
       "raceday-progress-gauge-thermometer.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -188,8 +184,6 @@ test.describe("Raceday Progress Gauge Widget Visuals", () => {
     await barGauge.waitFor({ state: "visible" });
 
     await expect(barGauge).toHaveScreenshot("raceday-progress-gauge-bar.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
       animations: "disabled",
     });
   });

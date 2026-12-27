@@ -47,7 +47,6 @@ test.describe("Season Summary Visuals", () => {
 
     await expect(summaryHost).toHaveScreenshot("season-summary-no-races.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -64,7 +63,6 @@ test.describe("Season Summary Visuals", () => {
 
     await expect(summaryHost).toHaveScreenshot("season-summary-races-run.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 });

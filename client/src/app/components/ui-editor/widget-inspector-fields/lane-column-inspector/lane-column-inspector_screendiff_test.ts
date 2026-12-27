@@ -592,11 +592,7 @@ test.describe("Lane Column and Grid Inspector Visuals", () => {
 
     await expect(previewContainer).toHaveScreenshot(
       "ui-editor-grid-canvas.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 10000,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -647,11 +643,7 @@ test.describe("Lane Column and Grid Inspector Visuals", () => {
 
     await expect(previewContainer).toHaveScreenshot(
       "ui-editor-grid-header-top.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 10000,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -703,11 +695,7 @@ test.describe("Lane Column and Grid Inspector Visuals", () => {
 
     await expect(previewContainer).toHaveScreenshot(
       "ui-editor-grid-header-none.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 10000,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -786,11 +774,7 @@ test.describe("Lane Column and Grid Inspector Visuals", () => {
 
     await expect(previewContainer).toHaveScreenshot(
       "ui-editor-grid-header-switched-none.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 10000,
-      },
+      { animations: "disabled" },
     );
   });
 

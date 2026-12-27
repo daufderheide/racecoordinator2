@@ -74,7 +74,6 @@ test.describe("Action Button Inspector Visuals", () => {
 
     await expect(kit.panel).toHaveScreenshot("action-button-inspector.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -97,10 +96,7 @@ test.describe("Action Button Inspector Visuals", () => {
 
     await expect(kit.panel).toHaveScreenshot(
       "action-back-button-inspector.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 });

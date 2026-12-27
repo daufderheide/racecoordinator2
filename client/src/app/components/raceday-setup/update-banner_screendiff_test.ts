@@ -63,11 +63,7 @@ test.describe("Raceday Setup Update Available Banner", () => {
     // Strict single screenshot assertion per test (project rule)
     await expect(banner).toHaveScreenshot(
       "raceday-setup-update-banner-en.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-        timeout: 10000,
-      },
+      { animations: "disabled", timeout: 10000 },
     );
   });
 });

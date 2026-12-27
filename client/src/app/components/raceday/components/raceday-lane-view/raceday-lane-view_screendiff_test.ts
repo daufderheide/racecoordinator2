@@ -965,11 +965,7 @@ test.describe("Raceday Lane View Visuals", () => {
 
     await expect(laneView).toHaveScreenshot(
       "raceday-lane-view-insets-all-8.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 

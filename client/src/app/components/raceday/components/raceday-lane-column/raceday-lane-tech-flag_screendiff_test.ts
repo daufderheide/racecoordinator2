@@ -83,16 +83,13 @@ test.describe("Raceday lane tech flag", () => {
       },
     });
 
-    await expect(page.locator('[data-testid="lane-tech-flag"]')).toHaveCount(
-      1,
-    );
+    await expect(page.locator('[data-testid="lane-tech-flag"]')).toHaveCount(1);
     const laneView = page.locator(
       ".raceday-grid-container, app-raceday-lane-view",
     );
     await page.mouse.move(0, 0);
     await expect(laneView.first()).toHaveScreenshot(
       "raceday-lane-tech-flag.png",
-      { maxDiffPixelRatio: 0.05 },
     );
   });
 });

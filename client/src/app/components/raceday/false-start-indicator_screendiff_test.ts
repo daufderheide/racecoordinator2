@@ -123,7 +123,7 @@ test.describe("False Start Indicator Visuals", () => {
 
     await expect(page.locator(".scalable-content")).toHaveScreenshot(
       "false-start-indicator-lane-view.png",
-      { maxDiffPixelRatio: 0.05, animations: "disabled" },
+      { animations: "disabled" },
     );
   });
 
@@ -258,7 +258,7 @@ test.describe("False Start Indicator Visuals", () => {
 
     await expect(page.locator(".scalable-content")).toHaveScreenshot(
       "false-start-indicator-standalone-styles.png",
-      { maxDiffPixelRatio: 0.05, animations: "disabled" },
+      { animations: "disabled" },
     );
   });
 
@@ -326,7 +326,7 @@ test.describe("False Start Indicator Visuals", () => {
 
     await expect(inspectorPanel).toHaveScreenshot(
       "false-start-indicator-inspector.png",
-      { maxDiffPixelRatio: 0.05, animations: "disabled" },
+      { animations: "disabled" },
     );
   });
 });

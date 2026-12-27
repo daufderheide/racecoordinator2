@@ -91,10 +91,7 @@ test.describe("Trakmate Editor Component Visuals", () => {
       });
     }
 
-    await expect(editor).toHaveScreenshot("trakmate-editor-all-opened.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("trakmate-editor-all-opened.png");
   });
 
   test("should display trakmate editor in read-only mode", async ({ page }) => {
@@ -125,10 +122,7 @@ test.describe("Trakmate Editor Component Visuals", () => {
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(editor).toHaveScreenshot("trakmate-editor-read-only.png", {
-      maxDiffPixels: 200,
-      threshold: 0.2,
-    });
+    await expect(editor).toHaveScreenshot("trakmate-editor-read-only.png");
   });
 
   test("should toggle sections correctly", async ({ page }) => {
@@ -147,11 +141,6 @@ test.describe("Trakmate Editor Component Visuals", () => {
     const mainHeader = editor.locator(".section-header").nth(0);
     await mainHeader.click();
 
-    await expect(editor).toHaveScreenshot(
-      "trakmate-editor-main-collapsed.png",
-      {
-        maxDiffPixelRatio: 0.05,
-      },
-    );
+    await expect(editor).toHaveScreenshot("trakmate-editor-main-collapsed.png");
   });
 });

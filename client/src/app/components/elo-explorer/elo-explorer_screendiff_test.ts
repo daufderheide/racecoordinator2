@@ -16,7 +16,6 @@ async function captureExplorerContentSplit(
   ]);
   await expect(page).toHaveScreenshot(snapshotName, {
     clip,
-    maxDiffPixelRatio: 0.05,
     animations: "disabled",
   });
 }
@@ -44,9 +43,7 @@ test.describe("ELO Explorer Visuals", () => {
     await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot("elo-explorer-overall.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(page).toHaveScreenshot("elo-explorer-overall.png");
   });
 
   test("should render overall ELO explorer in French stress locale", async ({
@@ -65,9 +62,7 @@ test.describe("ELO Explorer Visuals", () => {
     await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot("elo-explorer-overall-fr.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(page).toHaveScreenshot("elo-explorer-overall-fr.png");
   });
 
   test("should clearly mark the demo ranking as demo data", async ({
@@ -116,7 +111,6 @@ test.describe("ELO Explorer Visuals", () => {
 
     await expect(page.locator(".preview-panel")).toHaveScreenshot(
       "elo-explorer-driver-breakdown.png",
-      { maxDiffPixelRatio: 0.05 },
     );
   });
 
@@ -140,7 +134,6 @@ test.describe("ELO Explorer Visuals", () => {
 
     await expect(page.locator(".preview-panel")).toHaveScreenshot(
       "elo-explorer-race-ledger.png",
-      { maxDiffPixelRatio: 0.05 },
     );
   });
 
@@ -158,7 +151,6 @@ test.describe("ELO Explorer Visuals", () => {
 
     await expect(page.locator("#elo-simulator-card")).toHaveScreenshot(
       "elo-explorer-simulator.png",
-      { maxDiffPixelRatio: 0.05 },
     );
   });
 });

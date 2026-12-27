@@ -53,7 +53,6 @@ test.describe("Driver Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("driver-editor-loaded.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -74,7 +73,6 @@ test.describe("Driver Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("driver-editor-fr.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -91,7 +89,6 @@ test.describe("Driver Editor Visuals", () => {
 
     await expect(page).toHaveScreenshot("driver-editor-read-only.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -144,10 +141,7 @@ test.describe("Driver Editor Visuals", () => {
 
     await expect(page.locator(".content-split")).toHaveScreenshot(
       "driver-editor-new.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -179,10 +173,7 @@ test.describe("Driver Editor Visuals", () => {
 
     await expect(page.locator("#driver-name-section")).toHaveScreenshot(
       "driver-editor-validation-error.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -206,10 +197,7 @@ test.describe("Driver Editor Visuals", () => {
 
     await expect(page.locator("#driver-profile-card")).toHaveScreenshot(
       "driver-editor-blank-nickname-error.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -244,10 +232,7 @@ test.describe("Driver Editor Visuals", () => {
 
     await expect(page.locator("#driver-profile-card")).toHaveScreenshot(
       "driver-editor-duplicate-nickname-error.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -290,10 +275,7 @@ test.describe("Driver Editor Visuals", () => {
 
     await expect(page.locator("#driver-labels-card")).toHaveScreenshot(
       "driver-editor-labels-read-only.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -337,10 +319,7 @@ test.describe("Driver Editor Visuals", () => {
 
     await expect(page.locator("#driver-labels-card")).toHaveScreenshot(
       "driver-editor-labels-edit-mode.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -406,7 +385,6 @@ test.describe("Driver Editor Visuals", () => {
 
     await expect(panel).toHaveScreenshot("driver-editor-club-sync-id.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 });

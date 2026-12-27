@@ -46,10 +46,7 @@ test.describe("Default Results & Data Windows Visuals", () => {
 
   test("should render Heat Results default window", async ({ page }) => {
     await openResultsWindow(page, "/heat-results", "app-raceday-lap-bar-chart");
-    await expect(page).toHaveScreenshot("heat-results-window.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
-    });
+    await expect(page).toHaveScreenshot("heat-results-window.png");
   });
 
   test("should render Heat Results scrolled to bottom graphs", async ({
@@ -57,18 +54,12 @@ test.describe("Default Results & Data Windows Visuals", () => {
   }) => {
     await openResultsWindow(page, "/heat-results", ".graph-svg");
     await scrollBodyToBottom(page);
-    await expect(page).toHaveScreenshot("heat-results-scrolled.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
-    });
+    await expect(page).toHaveScreenshot("heat-results-scrolled.png");
   });
 
   test("should render Race Results default window", async ({ page }) => {
     await openResultsWindow(page, "/race-results", "app-raceday-lane-column");
-    await expect(page).toHaveScreenshot("race-results-window.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
-    });
+    await expect(page).toHaveScreenshot("race-results-window.png");
   });
 
   test("should render Race Results scrolled to track records", async ({
@@ -76,10 +67,7 @@ test.describe("Default Results & Data Windows Visuals", () => {
   }) => {
     await openResultsWindow(page, "/race-results", "app-raceday-track-records");
     await scrollBodyToBottom(page);
-    await expect(page).toHaveScreenshot("race-results-scrolled.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
-    });
+    await expect(page).toHaveScreenshot("race-results-scrolled.png");
   });
 
   test("should render Season Results default window", async ({ page }) => {
@@ -88,10 +76,7 @@ test.describe("Default Results & Data Windows Visuals", () => {
       "/season-results?id=s_active",
       "app-raceday-season-race-breakdown .breakdown-race-card",
     );
-    await expect(page).toHaveScreenshot("season-results-window.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
-    });
+    await expect(page).toHaveScreenshot("season-results-window.png");
   });
 
   test("should render Prediction Results default window", async ({ page }) => {
@@ -100,10 +85,7 @@ test.describe("Default Results & Data Windows Visuals", () => {
       "/prediction-results",
       "app-raceday-prediction-table .prediction-table tbody tr",
     );
-    await expect(page).toHaveScreenshot("prediction-results-window.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
-    });
+    await expect(page).toHaveScreenshot("prediction-results-window.png");
   });
 
   test("should render ELO Rankings default window", async ({ page }) => {
@@ -112,10 +94,7 @@ test.describe("Default Results & Data Windows Visuals", () => {
       "/elo-rankings",
       "app-raceday-elo-table table.elo-table tbody tr",
     );
-    await expect(page).toHaveScreenshot("elo-rankings-window.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
-    });
+    await expect(page).toHaveScreenshot("elo-rankings-window.png");
   });
 
   test("should render Driver Results default window", async ({ page }) => {
@@ -124,10 +103,7 @@ test.describe("Default Results & Data Windows Visuals", () => {
       "/driver-results/d1",
       "app-raceday-driver-heat-participations",
     );
-    await expect(page).toHaveScreenshot("driver-results-window.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
-    });
+    await expect(page).toHaveScreenshot("driver-results-window.png");
   });
 
   test("should render Heat Results default window in French stress locale", async ({
@@ -139,9 +115,6 @@ test.describe("Default Results & Data Windows Visuals", () => {
       "app-raceday-lap-bar-chart",
       "fr",
     );
-    await expect(page).toHaveScreenshot("heat-results-window-fr.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
-    });
+    await expect(page).toHaveScreenshot("heat-results-window-fr.png");
   });
 });

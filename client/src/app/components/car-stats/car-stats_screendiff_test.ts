@@ -103,7 +103,6 @@ test.describe("Car Stats Visuals", () => {
 
     await expect(page).toHaveScreenshot("car-stats-per-car.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -115,7 +114,6 @@ test.describe("Car Stats Visuals", () => {
 
     await expect(page).toHaveScreenshot("car-stats-fr.png", {
       animations: "disabled",
-      maxDiffPixelRatio: 0.05,
     });
   });
 
@@ -133,7 +131,7 @@ test.describe("Car Stats Visuals", () => {
 
     await expect(page.locator("#car-stats-results")).toHaveScreenshot(
       "car-stats-per-class.png",
-      { animations: "disabled", maxDiffPixelRatio: 0.05 },
+      { animations: "disabled" },
     );
   });
 });

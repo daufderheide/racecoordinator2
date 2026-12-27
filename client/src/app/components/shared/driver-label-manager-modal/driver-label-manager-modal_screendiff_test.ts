@@ -47,10 +47,7 @@ test.describe("Driver Label Manager Modal Visuals", () => {
 
     await expect(dialog).toHaveScreenshot(
       "driver-label-manager-modal-list.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 
@@ -69,10 +66,7 @@ test.describe("Driver Label Manager Modal Visuals", () => {
 
     await expect(dialog).toHaveScreenshot(
       "driver-label-manager-modal-create.png",
-      {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.05,
-      },
+      { animations: "disabled" },
     );
   });
 });

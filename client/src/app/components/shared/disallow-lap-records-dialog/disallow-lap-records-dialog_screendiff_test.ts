@@ -64,7 +64,6 @@ test.describe("Disallow Lap Records Dialog Visuals", () => {
     const dialog = await openDisallowDialog(page);
 
     await expect(dialog).toHaveScreenshot("disallow-lap-records-dialog.png", {
-      maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });
@@ -80,10 +79,7 @@ test.describe("Disallow Lap Records Dialog Visuals", () => {
 
     await expect(dialog).toHaveScreenshot(
       "disallow-lap-records-dialog-sorted-status.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 });
@@ -116,10 +112,7 @@ test.describe("Disallow Lap Records Dialog Visuals - Australian Locale", () => {
 
     await expect(dialog).toHaveScreenshot(
       "disallow-lap-records-dialog-en-au.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-      },
+      { animations: "disabled" },
     );
   });
 });

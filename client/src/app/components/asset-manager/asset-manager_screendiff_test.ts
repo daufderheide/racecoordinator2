@@ -51,10 +51,7 @@ test.describe("Asset Manager Visuals", () => {
     await TestSetupHelper.disableAnimations(page);
     await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot("asset-manager-list.png", {
-      maxDiffPixelRatio: 0.1,
-      threshold: 0.2,
-    });
+    await expect(page).toHaveScreenshot("asset-manager-list.png");
   });
 
   test("should display asset manager in French stress locale", async ({
@@ -64,10 +61,7 @@ test.describe("Asset Manager Visuals", () => {
     await TestSetupHelper.disableAnimations(page);
     await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot("asset-manager-fr.png", {
-      maxDiffPixelRatio: 0.1,
-      threshold: 0.2,
-    });
+    await expect(page).toHaveScreenshot("asset-manager-fr.png");
   });
 
   test("should display asset manager in list layout", async ({ page }) => {
@@ -85,10 +79,6 @@ test.describe("Asset Manager Visuals", () => {
     await TestSetupHelper.blurActiveElement(page);
     await expect(page.locator("#asset-library-panel")).toHaveScreenshot(
       "asset-manager-layout-list.png",
-      {
-        maxDiffPixelRatio: 0.1,
-        threshold: 0.2,
-      },
     );
   });
 
@@ -108,10 +98,6 @@ test.describe("Asset Manager Visuals", () => {
     await TestSetupHelper.blurActiveElement(page);
     await expect(page.locator("#asset-library-panel")).toHaveScreenshot(
       "asset-manager-layout-small.png",
-      {
-        maxDiffPixelRatio: 0.1,
-        threshold: 0.2,
-      },
     );
   });
 
@@ -131,10 +117,6 @@ test.describe("Asset Manager Visuals", () => {
     await TestSetupHelper.blurActiveElement(page);
     await expect(page.locator("#asset-library-panel")).toHaveScreenshot(
       "asset-manager-layout-large.png",
-      {
-        maxDiffPixelRatio: 0.1,
-        threshold: 0.2,
-      },
     );
   });
 
@@ -145,9 +127,6 @@ test.describe("Asset Manager Visuals", () => {
     await TestSetupHelper.blurActiveElement(page);
     await expect(page.locator("#asset-library-panel")).toHaveScreenshot(
       "asset-manager-filtered-images.png",
-      {
-        maxDiffPixelRatio: 0.05,
-      },
     );
   });
 

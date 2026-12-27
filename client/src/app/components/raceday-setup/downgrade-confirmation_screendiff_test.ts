@@ -78,11 +78,7 @@ test.describe("Raceday Setup Downgrade Confirmation Dialog", () => {
     // Single screenshot assertion per test (strict project rule!)
     await expect(modalContent).toHaveScreenshot(
       "raceday-setup-downgrade-confirmation-modal-en.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-        timeout: 10000,
-      },
+      { animations: "disabled", timeout: 10000 },
     );
   });
 });
