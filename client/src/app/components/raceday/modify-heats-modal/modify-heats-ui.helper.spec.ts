@@ -792,5 +792,48 @@ describe("modify-heats-ui.helper", () => {
       expect(controller.isHeatSwapHighlight(1, heat2, () => false)).toBeFalse();
       expect(controller.isHeatSwapHighlight(0, heat1, () => true)).toBeFalse();
     });
+
+    it("should cache heat card bounds during an active drag and clear on invalidateBounds/onDragEnded", () => {
+      const cardEl = document.createElement("div");
+      cardEl.className = "heat-card";
+      cardEl.setAttribute("data-heat-idx", "0");
+      spyOn(cardEl, "getBoundingClientRect").and.returnValue({
+        left: 0,
+        right: 400,
+        top: 0,
+        bottom: 100,
+        width: 400,
+        height: 100,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      });
+      const querySpy = spyOn(document, "querySelectorAll").and.returnValue([
+        cardEl,
+      ] as any);
+
+      const heats = [createHeat(1, 0, 1)];
+      controller.onDragStarted();
+
+      controller.updatePointHover(200, 50, heats, -1, () => false);
+      expect(controller.heatDropAction).toEqual({
+        type: "swap",
+        targetIndex: 0,
+      });
+      expect(querySpy).toHaveBeenCalledTimes(1);
+
+      controller.updatePointHover(200, 5, heats, -1, () => false);
+      expect(controller.heatDropAction).toEqual({
+        type: "insert",
+        slotIndex: 0,
+      });
+      expect(querySpy).toHaveBeenCalledTimes(1);
+
+      controller.invalidateBounds();
+      controller.updatePointHover(200, 50, heats, -1, () => false);
+      expect(querySpy).toHaveBeenCalledTimes(2);
+
+      controller.onDragEnded();
+    });
   });
 });

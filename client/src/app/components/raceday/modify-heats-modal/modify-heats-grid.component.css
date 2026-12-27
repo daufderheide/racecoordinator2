@@ -571,6 +571,13 @@
   opacity: 0.3;
 }
 
+.heat-sits-out-chip.cdk-drag-preview,
+.heats-grid.heat-rows .driver-item.cdk-drag-preview,
+.heats-grid.heat-rows .heat-card.cdk-drag-preview {
+  transition: none !important;
+  pointer-events: none;
+}
+
 .heat-sits-out-chip:hover {
   border-color: rgba(56, 189, 248, 0.45);
   color: #fff;

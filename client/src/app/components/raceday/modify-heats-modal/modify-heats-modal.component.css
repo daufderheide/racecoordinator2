@@ -190,7 +190,7 @@
   border: 1px solid rgba(56, 189, 248, 0.2);
   border-radius: 6px;
   cursor: grab;
-  transition: all 0.2s ease-in-out;
+  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out, transform 0.2s ease-in-out;
   min-height: 48px;
   box-sizing: border-box;
 }
@@ -389,7 +389,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: all 0.2s ease-in-out;
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out, background-color 0.2s ease-in-out;
   position: relative;
   width: 290px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
@@ -904,11 +904,20 @@
   display: none !important;
 }
 
+.cdk-drag-preview,
+.driver-item.cdk-drag-preview,
+.queue-item.cdk-drag-preview {
+  transition: none !important;
+  pointer-events: none;
+}
+
 .heat-card.cdk-drag-preview {
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
   opacity: 0.9;
   border-color: #38bdf8;
   z-index: 6000 !important;
+  transition: none !important;
+  pointer-events: none;
 }
 
 /* Error Toast */
@@ -990,13 +999,13 @@
   filter: grayscale(0.5);
   pointer-events: none;
   border-color: rgba(239, 68, 68, 0.3) !important;
-  transition: all 0.2s ease;
+  transition: opacity 0.2s ease, filter 0.2s ease, border-color 0.2s ease;
 }
 
 .heat-card.heat-compatible {
   border-color: rgba(56, 189, 248, 0.8) !important;
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.35) !important;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .heat-card.has-warning {
@@ -2183,7 +2192,7 @@
   border-radius: 8px;
   background: rgba(15, 23, 42, 0.5);
   border: 1px solid transparent;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
   user-select: none;
 }
 

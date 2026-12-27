@@ -1189,7 +1189,6 @@
             [cdkDropListSortingDisabled]="true"
             [cdkDropListEnterPredicate]="canEnterHeatsGrid"
             (cdkDropListDropped)="onHeatDrop($event)"
-            (mousemove)="onGridMouseMove($event)"
             [style.zoom]="zoomLevel / 100"
           >
             <!-- Lane header: one column per lane, in the track's colours -->
@@ -1243,8 +1242,6 @@
                 (cdkDragStarted)="onHeatDragStarted()"
                 (cdkDragMoved)="onHeatDragMoved($event)"
                 (cdkDragEnded)="onHeatDragEnded()"
-                (mouseenter)="onHeatMouseEnter(hIdx, $event)"
-                (mousemove)="onHeatMouseMove(hIdx, $event)"
               >
                 <!-- Highlight Overlay -->
                 @if (isHeatSwapHighlight(hIdx, heat)) {
