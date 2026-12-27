@@ -306,7 +306,8 @@ describe("Race Day layout parts", () => {
     it("starts a real or demo race when ready", () => {
       const host = makeHost({
         selectedParticipants: [{ entity_id: "d1" }],
-        selectedRace: race("r1"),
+        selectedRace: race("r1", { track_entity_id: "t1" }),
+        tracks: [{ entity_id: "t1", name: "T1", arduino_configs: [{}] }],
       });
       const f = create(RdlStartComponent, host);
       const start = f.nativeElement.querySelector(
@@ -323,6 +324,50 @@ describe("Race Day layout parts", () => {
       expect(host.startDemo).toHaveBeenCalled();
       expect(host.startRace).not.toHaveBeenCalledWith(true);
       expect(host.openDemoSettings).not.toHaveBeenCalled();
+    });
+
+    it("disables Start with tooltip when track has no interface, keeping Demo enabled", () => {
+      const host = makeHost({
+        selectedParticipants: [{ entity_id: "d1" }],
+        selectedRace: race("r1", { track_entity_id: "t1" }),
+        tracks: [{ entity_id: "t1", name: "T1", arduino_configs: [] }],
+      });
+      const f = create(RdlStartComponent, host);
+      const start = f.nativeElement.querySelector(
+        "#start-race-btn",
+      ) as HTMLButtonElement;
+      const demo = f.nativeElement.querySelector(
+        "#demo-race-btn",
+      ) as HTMLButtonElement;
+      expect(start.disabled).toBeTrue();
+      expect(start.title).toBe("RDL_WHY_NO_INTERFACE");
+      expect(demo.disabled).toBeFalse();
+      expect(demo.title).toBe("RDS_TOOLTIP_DEMO_RACE");
+      expect(f.nativeElement.querySelector(".rdl-why").textContent.trim()).toBe(
+        "RDL_WHY_NO_INTERFACE",
+      );
+    });
+
+    it("disables Start and Demo with tooltip when no valid track is configured", () => {
+      const host = makeHost({
+        selectedParticipants: [{ entity_id: "d1" }],
+        selectedRace: race("r1", { track_entity_id: "missing" }),
+        tracks: [{ entity_id: "t1", name: "T1", arduino_configs: [{}] }],
+      });
+      const f = create(RdlStartComponent, host);
+      const start = f.nativeElement.querySelector(
+        "#start-race-btn",
+      ) as HTMLButtonElement;
+      const demo = f.nativeElement.querySelector(
+        "#demo-race-btn",
+      ) as HTMLButtonElement;
+      expect(start.disabled).toBeTrue();
+      expect(start.title).toBe("RDL_WHY_NO_TRACK");
+      expect(demo.disabled).toBeTrue();
+      expect(demo.title).toBe("RDL_WHY_NO_TRACK");
+      expect(f.nativeElement.querySelector(".rdl-why").textContent.trim()).toBe(
+        "RDL_WHY_NO_TRACK",
+      );
     });
 
     it("opens the demo settings from the gear next to Demo Race", () => {
@@ -365,7 +410,8 @@ describe("Race Day layout parts", () => {
         RdlStartComponent,
         makeHost({
           selectedParticipants: [{ entity_id: "d1" }],
-          selectedRace: race("r1"),
+          selectedRace: race("r1", { track_entity_id: "t1" }),
+          tracks: [{ entity_id: "t1", name: "T1", arduino_configs: [{}] }],
         }),
       );
       f.nativeElement.style.width = "480px";

@@ -1323,6 +1323,8 @@
   "RDL_CHECK_NO_DRIVERS": "Añade pilotos disponibles para empezar a correr",
   "RDL_CHECK_CARS_MISSING": "{{count}} sin coche (opcional)",
   "RDL_WHY_NO_DRIVERS": "Añade al menos 1 piloto para empezar",
+  "RDL_WHY_NO_TRACK": "Configura una pista válida para iniciar esta carrera",
+  "RDL_WHY_NO_INTERFACE": "No hay interfaz de pista configurada. Añade una interfaz de hardware en el Editor de Pista para empezar.",
   "RDS_TOOLTIP_ADD_ALL": "Agregar todos los pilotos disponibles a la lista de carrera.",
   "RDS_TOOLTIP_DEMO_RACE": "Inicie una carrera simulada sin sensores para probar la configuración y las pantallas.",
   "RDS_TOOLTIP_DRIVER_MANAGER": "Abra el Gestor de Pilotos para crear, editar o ver pilotos.",

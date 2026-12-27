@@ -1055,6 +1055,8 @@
   "RDL_CHECK_NO_DRIVERS": "Verfügbare Fahrer hinzufügen, um das Rennen zu starten",
   "RDL_CHECK_CARS_MISSING": "{{count}} ohne Auto (optional)",
   "RDL_WHY_NO_DRIVERS": "Mindestens 1 Fahrer hinzufügen, um zu starten",
+  "RDL_WHY_NO_TRACK": "Konfigurieren Sie eine gültige Strecke für dieses Rennen, um zu starten",
+  "RDL_WHY_NO_INTERFACE": "Keine Streckenschnittstelle konfiguriert. Fügen Sie im Streckeneditor eine Hardware-Schnittstelle hinzu, um zu starten.",
   "RDS_TRACK_EDITOR_TITLE": "Streckeneditor",
   "RDS_UPDATE_ADMIN_REQUIRED": "Für die Änderung der Update-Kanäle sind Administratorrechte erforderlich.",
   "RDS_UPDATE_AVAILABLE": "Ein neues Update ({{version}}) ist verfügbar!",

@@ -21,6 +21,7 @@ import { TranslationService } from "@app/services/translation.service";
 
 import {
   activeRace,
+  demoBlocker,
   eventFacts,
   RacedayLayoutHost,
   raceDetails,
@@ -334,8 +335,10 @@ export class RdlRaceBoxComponent {
             type="button"
             class="rdl-demo"
             id="demo-race-btn"
-            [disabled]="!!blocker()"
-            [title]="'RDS_TOOLTIP_DEMO_RACE' | translate"
+            [disabled]="!!demoDisabledReason()"
+            [title]="
+              demoDisabledReason() || ('RDS_TOOLTIP_DEMO_RACE' | translate)
+            "
             (click)="host().startDemo()"
           >
             {{ "RDS_BTN_DEMO_RACE" | translate }}
@@ -361,6 +364,10 @@ export class RdlStartComponent {
 
   blocker(): string {
     return startBlocker(this.host(), this.t);
+  }
+
+  demoDisabledReason(): string {
+    return demoBlocker(this.host(), this.t);
   }
 
   /** The reason to show; none while a race runs (then it's Join / End). */

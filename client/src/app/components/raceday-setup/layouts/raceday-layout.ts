@@ -166,10 +166,57 @@ export function activeRace(host: TrackHost): Race | undefined {
   return id ? host.races?.find((r) => r.entity_id === id) : undefined;
 }
 
+/** Whether a track has at least one hardware interface assigned. */
+export function trackHasInterface(track: Track | undefined | null): boolean {
+  if (!track) return false;
+  const t = track as any;
+  const lists = [
+    t.arduino_configs ?? t.arduinoConfigs,
+    t.trackmate_configs ?? t.trackmateConfigs,
+    t.phidget_configs ?? t.phidgetConfigs,
+    t.bart_configs ?? t.bartConfigs,
+    t.ds_configs ?? t.dsConfigs,
+  ];
+  return lists.some((list) => Array.isArray(list) && list.length > 0);
+}
+
+/** Resolves the configured track for a race from the loaded track list. */
+function trackForRace(
+  race: any,
+  tracks: Track[] | undefined,
+): Track | undefined {
+  if (!race || !tracks) return undefined;
+  const id = race.track_entity_id || race.track?.entity_id;
+  if (!id) return undefined;
+  return tracks.find((t) => t.entity_id === id);
+}
+
+/** Resolves the tracks for the selected race or all races in the selected event. */
+function configuredTracks(host: RacedayLayoutHost): {
+  valid: boolean;
+  tracks: Track[];
+} {
+  if (host.isEventMode) {
+    const items = host.selectedEvent?.races ?? [];
+    const resolved: Track[] = [];
+    for (const item of items) {
+      const raceId = getItemRaceId(item);
+      const race = host.races?.find((r) => r.entity_id === raceId);
+      const track = trackForRace(race, host.tracks);
+      if (!track) return { valid: false, tracks: [] };
+      resolved.push(track);
+    }
+    return { valid: resolved.length > 0, tracks: resolved };
+  }
+  const track = trackForRace(host.selectedRace, host.tracks);
+  return track
+    ? { valid: true, tracks: [track] }
+    : { valid: false, tracks: [] };
+}
+
 /** The selected race's (or event's first race's) track, if any. */
 export function trackOf(host: TrackHost): Track | undefined {
-  const id = (activeRace(host) as any)?.track_entity_id;
-  return host.tracks.find((t) => t.entity_id === id);
+  return trackForRace(activeRace(host), host.tracks);
 }
 
 /** How many lanes the selected race's track has (4 when unknown). */
@@ -366,8 +413,8 @@ export function eventFacts(
   return facts;
 }
 
-/** Why Start is greyed out, or "" when it can start. */
-export function startBlocker(
+/** Why Demo Race is greyed out, or "" when a simulated race can start. */
+export function demoBlocker(
   host: RacedayLayoutHost,
   t: TranslationService,
 ): string {
@@ -387,6 +434,25 @@ export function startBlocker(
     (host.selectedRace as any)?.compatibility?.can_run === false
   ) {
     return t.translate("RD_MSG_CANNOT_RUN_INCOMPATIBLE");
+  }
+  if (!configuredTracks(host).valid) {
+    return t.translate("RDL_WHY_NO_TRACK");
+  }
+  return "";
+}
+
+/** Why Start is greyed out, or "" when an official race can start. */
+export function startBlocker(
+  host: RacedayLayoutHost,
+  t: TranslationService,
+): string {
+  const baseBlocker = demoBlocker(host, t);
+  if (baseBlocker) {
+    return baseBlocker;
+  }
+  const { tracks } = configuredTracks(host);
+  if (!tracks.every((track) => trackHasInterface(track))) {
+    return t.translate("RDL_WHY_NO_INTERFACE");
   }
   return "";
 }

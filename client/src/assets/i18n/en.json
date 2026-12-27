@@ -1055,6 +1055,8 @@
   "RDL_CHECK_NO_DRIVERS": "Add available drivers to start racing",
   "RDL_CHECK_CARS_MISSING": "{{count}} without a car (optional)",
   "RDL_WHY_NO_DRIVERS": "Add at least 1 driver to start",
+  "RDL_WHY_NO_TRACK": "Configure a valid track for this race to start",
+  "RDL_WHY_NO_INTERFACE": "No track interface configured. Add a hardware interface in the Track Editor to start.",
   "RDS_TRACK_EDITOR_TITLE": "Track Editor",
   "RDS_UPDATE_ADMIN_REQUIRED": "Administrator access is required to change update channels.",
   "RDS_UPDATE_AVAILABLE": "A new update ({{version}}) is available!",

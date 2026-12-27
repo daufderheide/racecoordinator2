@@ -1323,6 +1323,8 @@
   "RDL_CHECK_NO_DRIVERS": "Voeg beschikbare coureurs toe om te beginnen met racen",
   "RDL_CHECK_CARS_MISSING": "{{count}} zonder auto (niet verplicht)",
   "RDL_WHY_NO_DRIVERS": "Voeg minstens 1 coureur toe om te starten",
+  "RDL_WHY_NO_TRACK": "Configureer een geldige baan voor deze race om te starten",
+  "RDL_WHY_NO_INTERFACE": "Geen baaninterface geconfigureerd. Voeg een hardware-interface toe in de Baan Editor om te starten.",
   "RDS_TOOLTIP_ADD_ALL": "Voeg alle beschikbare coureurs toe aan de startlijst.",
   "RDS_TOOLTIP_DEMO_RACE": "Start een gesimuleerde demorace zonder baanhardware om je race-instellingen en schermen te testen.",
   "RDS_TOOLTIP_DRIVER_MANAGER": "Open Coureur Beheer om coureurs aan te maken, te bewerken of te bekijken.",
