@@ -225,11 +225,7 @@ export class DriverEditorComponent
 
   /** One line for the Profile card. */
   get profileSummary(): string {
-    return driverProfileSummary(
-      this.translationService,
-      this.editingDriver,
-      this.isNameNicknameLinked,
-    );
+    return driverProfileSummary(this.translationService, this.editingDriver);
   }
 
   /** One line for the Labels card. */

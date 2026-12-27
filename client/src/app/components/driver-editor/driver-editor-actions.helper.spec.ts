@@ -12,6 +12,7 @@ import {
   navigateNewDriver,
   prepareDriverForSaveAsNew,
   processImportedAssets,
+  removeDriverFromList,
   resolveInitialDriverId,
   resolveTargetDriverIdAfterImport,
   saveExpanderState,
@@ -75,23 +76,53 @@ describe("driver-editor-actions.helper", () => {
   });
 
   describe("buildDriverSelectItems", () => {
-    it("should sort drivers naturally by name", () => {
+    it("should display nicknames and sort drivers naturally by nickname", () => {
       const drivers = [
-        new Driver("d2", "Driver 10", "d10"),
-        new Driver("d1", "Driver 2", "d2"),
-        new Driver("d3", "Driver 1", "d1"),
+        new Driver("d2", "Alpha", "Driver 10"),
+        new Driver("d1", "Charlie", "Driver 2"),
+        new Driver("d3", "Bravo", "Driver 1"),
       ];
       const items = buildDriverSelectItems(drivers);
-      expect(items.map((i) => i.name)).toEqual([
-        "Driver 1",
-        "Driver 2",
-        "Driver 10",
+      expect(items).toEqual([
+        { id: "d3", name: "Driver 1" },
+        { id: "d1", name: "Driver 2" },
+        { id: "d2", name: "Driver 10" },
+      ]);
+    });
+
+    it("should fallback to name when nickname is empty", () => {
+      const drivers = [
+        new Driver("d1", "Zoe", ""),
+        new Driver("d2", "Abby", "Rocket"),
+      ];
+      const items = buildDriverSelectItems(drivers);
+      expect(items).toEqual([
+        { id: "d2", name: "Rocket" },
+        { id: "d1", name: "Zoe" },
       ]);
     });
 
     it("should handle empty or null driver list", () => {
       expect(buildDriverSelectItems([])).toEqual([]);
       expect(buildDriverSelectItems(null as any)).toEqual([]);
+    });
+  });
+
+  describe("removeDriverFromList", () => {
+    it("should select the next driver in nickname order after deletion", () => {
+      const d1 = new Driver("d1", "Zoe", "Alpha");
+      const d2 = new Driver("d2", "Alice", "Beta");
+      const d3 = new Driver("d3", "Bob", "Gamma");
+
+      const afterBeta = removeDriverFromList([d1, d2, d3], "d2");
+      expect(afterBeta.nextDriver).toBe(d3);
+      expect(afterBeta.updatedDrivers.map((d) => d.entity_id)).toEqual([
+        "d1",
+        "d3",
+      ]);
+
+      const afterGamma = removeDriverFromList([d1, d2, d3], "d3");
+      expect(afterGamma.nextDriver).toBe(d2);
     });
   });
 
@@ -221,16 +252,16 @@ describe("driver-editor-actions.helper", () => {
       expect(res.target).toBeNull();
     });
 
-    it("should open on the first driver by name, as the switcher lists them", () => {
+    it("should open on the first driver by nickname, as the switcher lists them", () => {
       const list = [
-        { entity_id: "z", name: "Zoe" },
-        { entity_id: "a", name: "Abby" },
+        { entity_id: "z", name: "Zoe", nickname: "Alpha" },
+        { entity_id: "a", name: "Abby", nickname: "Zebra" },
       ] as any;
       expect(resolveInitialDriverId(list, null, null, null).target).toBe(
-        list[1],
+        list[0],
       );
       expect(resolveInitialDriverId(list, "gone", null, null).target).toBe(
-        list[1],
+        list[0],
       );
     });
 

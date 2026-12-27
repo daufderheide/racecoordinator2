@@ -84,8 +84,32 @@
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3) !important;
 }
 
-#driver-name-section {
-  margin-bottom: 20px;
+#driver-profile-panel #driver-name-section {
+  margin: 28px 0 10px;
+}
+
+#driver-profile-panel .name-nickname-link-divider {
+  flex-shrink: 0;
+  margin: 0 0 10px;
+}
+
+#driver-profile-panel #driver-nickname-section {
+  flex-shrink: 0;
+  gap: 14px;
+  margin: 0 0 20px;
+}
+
+#driver-profile-panel #driver-nickname-section > .section-label {
+  margin: 0;
+  font: 700 15px/1.2 var(--app-font-family);
+}
+
+#driver-profile-panel #driver-nickname-section > input[type="text"] {
+  height: 40px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 1rem;
 }
 
 .name-nickname-link-divider {
@@ -410,23 +434,12 @@
   margin-bottom: 0;
 }
 
-/* Profile card: the avatar on the left, the link toggle and the nickname beside it. */
+/* Profile card: the avatar. */
 .profile-layout {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 16px 28px;
   align-items: center;
-}
-
-.profile-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 460px;
-}
-
-.profile-fields .name-nickname-link-divider {
-  margin-bottom: 0;
 }
 
 /* Labels card: the pills, then Manage Labels under them. */
