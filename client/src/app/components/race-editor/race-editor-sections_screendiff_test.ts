@@ -257,6 +257,51 @@ test.describe("Race Editor Sections Visuals", () => {
     );
   });
 
+  test("should display Groups section with custom rotation notice and disabled options", async ({
+    page,
+  }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/race-editor?id=r1&driverCount=4"),
+    );
+    await expect(page.locator(".editor-panel")).toBeAttached({
+      timeout: 10000,
+    });
+
+    await enterRaceEditorEditMode(page);
+    await ensureRaceEditorSectionState(page, "Heats", true);
+
+    const rotationSelect = page.locator("#heat-rotation-select");
+    await rotationSelect.scrollIntoViewIfNeeded();
+    await rotationSelect.click();
+    await page.locator(".custom-select-option[data-value='Custom']").click();
+
+    await ensureRaceEditorSectionState(page, "General", false);
+    await ensureRaceEditorSectionState(page, "Scoring", false);
+    await ensureRaceEditorSectionState(page, "Analog Fuel", false);
+    await ensureRaceEditorSectionState(page, "Digital Fuel", false);
+    await ensureRaceEditorSectionState(page, "Teams", false);
+    await ensureRaceEditorSectionState(page, "Heats", false);
+    await ensureRaceEditorSectionState(page, "Groups", true);
+
+    const groupEnabledLabel = page.locator("#groups-enabled-input");
+    await groupEnabledLabel.scrollIntoViewIfNeeded();
+    await groupEnabledLabel.click();
+    await page
+      .locator("#groups-custom-rotation-notice")
+      .waitFor({ state: "visible", timeout: 5000 });
+
+    const groupSection = page.locator("#group-section");
+    await groupSection.scrollIntoViewIfNeeded();
+    await settleRaceEditor(page);
+
+    await expect(groupSection).toHaveScreenshot(
+      "race-editor-groups-custom-rotation.png",
+      { timeout: 15000, animations: "disabled" },
+    );
+  });
+
   test("should display Groups Heats card with Rotate Group Heats enabled", async ({
     page,
   }) => {

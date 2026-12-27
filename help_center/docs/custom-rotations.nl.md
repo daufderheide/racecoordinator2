@@ -238,5 +238,6 @@ Nadat uw aangepaste rotatieset-asset is opgeslagen:
 4. Pas de race-instellingen naar wens aan:
    - **Volledige Heatcycli:** Herhaalt de gehele aangepaste rotatiereeks $N$ keer (uitgeschakeld bij step up races).
    - **Heats Omkeren:** Keert de heatvolgorde om (uitgeschakeld bij step up races).
+   - **Groepen:** Omdat uw aangepaste rotatieset al rijders, lege banen, heatvolgorde en groepsnummers vastlegt, zijn **Max. Groepen**, **Seeds balanceren**, **Leere banen toestaan**, **Veelvoud van maximum forceren** en **Groepsheats afwisselen** uitgeschakeld. U kunt **Groepen inschakelen** nog steeds aan- of uitzetten (wanneer uit, worden groepsnummers in de rotatie genegeerd) en **Min. Doorstroming** en **Groepsnamen** instellen.
 5. **Integratie met Step Up:** Bevat uw aangepaste rotatieset promotiegrenzen en promotiecoureurs, dan verzorgt Race Coordinator 2 de promoties tijdens de wedstrijd geheel automatisch. In het **Live Heatoverzicht** tonen de begintreden de regulier geplaatste rijders, terwijl hogere treden promotiefiches bevatten die op de wedstrijddag dynamisch worden ingevuld.
 6. Gebruik de schuifregelaar voor het **Voorbeeld Aantal Rijders** en inspecteer het **Live Heatoverzicht** in het rechterpaneel om de baantoewijzingen vóór de racedag te controleren.

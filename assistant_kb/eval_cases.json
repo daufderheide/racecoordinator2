@@ -586,5 +586,14 @@
     "question": "Why does a race show a lock or warning badge and disable Start Race?",
     "answerMustContainAny": ["Duplicate to Run", "duplicate", "Read-Only"],
     "expectedNavigateTo": null
+  },
+  {
+    "id": "race-custom-rotation-group-options-disabled",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Why are some group options disabled when using a custom rotation?",
+    "topKbChunksInclude": ["Custom Rotation Set", "Enable Groups", "Min Advancing"],
+    "answerMustContainAny": ["Custom Rotation", "custom rotation", "Enable Groups", "Min Advancing"],
+    "expectedNavigateTo": null
   }
 ]

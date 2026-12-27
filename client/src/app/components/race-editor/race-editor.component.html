@@ -1069,6 +1069,34 @@
               [(expanded)]="sectionsExpanded.groups"
               (toggle)="toggleSection('groups', $event)"
             >
+              @if (
+                editingRace?.heat_rotation_type === "Custom" &&
+                !diffReview.isReviewing
+              ) {
+                <span
+                  header-badge
+                  class="groups-custom-rotation-badge"
+                  id="groups-custom-rotation-badge"
+                  data-testid="groups-custom-rotation-badge"
+                  [title]="'RE_GROUPS_CUSTOM_ROTATION_NOTICE' | translate"
+                  >{{ "RE_GROUPS_CUSTOM_ROTATION_BADGE" | translate }}</span
+                >
+              }
+              @if (
+                editingRace?.heat_rotation_type === "Custom" &&
+                !diffReview.isReviewing
+              ) {
+                <div
+                  class="groups-custom-rotation-notice"
+                  id="groups-custom-rotation-notice"
+                  data-testid="groups-custom-rotation-notice"
+                >
+                  <span class="material-icons" aria-hidden="true">info</span>
+                  <span>{{
+                    "RE_GROUPS_CUSTOM_ROTATION_NOTICE" | translate
+                  }}</span>
+                </div>
+              }
               <div class="card-grid groups-card-grid">
                 @if (diffReview.hasField("group_options.enabled")) {
                   <app-editor-diff-control

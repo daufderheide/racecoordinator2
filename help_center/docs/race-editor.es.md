@@ -420,6 +420,14 @@ La sección **Grupos** divide a los pilotos en grupos de carrera independientes 
 - **Intercalar Mangas de Grupo**: Alterna las tandas entre distintos grupos en lugar de completar un grupo antes de comenzar el siguiente.
 - **Nombres de grupo**: Asigna nombres personalizados a cada grupo (por ejemplo, Pro, Semipro, Grupo A/B/C).
 
+### Grupos con Conjuntos de Rotaciones Personalizadas {: #groups-with-custom-rotations }
+
+Cuando la **Rotación de Heats** se establece en **Conjunto de rotaciones personalizadas**, su activo de rotación ya define qué pilotos corren en cada manga, los carriles vacíos, el orden de las mangas y el número de grupo de cada manga. Como la rotación personalizada controla el calendario directamente:
+
+- **Opciones desactivadas**: **Máximo de Grupos**, **Equilibrar Semillas**, **Permitir Carriles Vacíos**, **Forzar Múltiplo del Máximo** e **Intercalar Mangas de Grupo** se desactivan porque solo se aplican cuando Race Coordinator 2 divide los grupos y ordena las mangas automáticamente.
+- **Habilitar Grupos**: Sigue disponible para elegir si desea ejecutar la carrera por grupos. Si se desactiva **Habilitar Grupos**, se ignoran los números de grupo guardados en la rotación personalizada y todos los pilotos compiten juntos.
+- **Mín. Avanzando y Nombres de grupos**: Siguen activos cuando **Habilitar Grupos** está encendido y se aplican a los grupos definidos en la rotación personalizada.
+
 ---
 
 ## Métodos de salida {: #start-methods }

@@ -412,6 +412,14 @@ Het onderdeel **Groepen** verdeelt coureurs in afzonderlijke racegroepen (bijvoo
 - **Groepsheats afwisselen**: Wisselt heats tussen verschillende groepen af in plaats van eerst één groep volledig af te ronden.
 - **Groepsnamen**: Wijst aangepaste namen toe aan elke groep (bijv. Pro, Semi-Pro, Groep A/B/C).
 
+### Groepen met Aangepaste Rotatiesets {: #groups-with-custom-rotations }
+
+Wanneer **Heatrotatie** is ingesteld op **Aangepaste rotatieset**, bepaalt uw rotatieset al welke coureurs in elke heat rijden, eventuele lege banen, de heatvolgorde en het groepsnummer per heat. Omdat de aangepaste rotatie het schema rechtstreeks vastlegt:
+
+- **Uitgeschakelde opties**: **Max. Groepen**, **Seeds balanceren**, **Leere banen toestaan**, **Veelvoud van maximum forceren** en **Groepsheats afwisselen** zijn uitgeschakeld omdat deze alleen gelden wanneer Race Coordinator 2 de groepsindeling en heatvolgorde automatisch berekent.
+- **Groepen inschakelen**: Blijft beschikbaar zodat u kunt kiezen of de race als groepsrace wordt verreden. Als **Groepen inschakelen** uit staat, worden de groepsnummers in de aangepaste rotatie genegeerd en rijden alle coureurs samen.
+- **Min. Doorstroming en Groepsnamen**: Blijven actief zodra **Groepen inschakelen** aan staat en gelden voor de groepen uit uw aangepaste rotatie.
+
 ---
 
 ## Startmethoden {: #start-methods }

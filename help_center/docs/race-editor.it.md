@@ -413,6 +413,14 @@ La sezione **Gruppi** divide i piloti in gruppi di gara indipendenti (ad esempio
 - **Interleave Heats di Gruppo**: Alterna le manche tra i diversi gruppi anziché completare un intero gruppo prima di passare al successivo.
 - **Nomi dei gruppi**: Assegna nomi personalizzati a ciascun gruppo (es. Pro, Semi-Pro, Gruppo A/B/C).
 
+### Gruppi con Set di Rotazioni Personalizzate {: #groups-with-custom-rotations }
+
+Quando **Rotazione Manche** è impostato su **Set di rotazioni personalizzate**, la risorsa di rotazione definisce già quali piloti corrono in ciascuna manche, le corsie vuote, l'ordine delle manche e il numero di gruppo di ogni manche. Poiché la rotazione personalizzata controlla direttamente il programma:
+
+- **Opzioni disabilitate**: **Max Gruppi**, **Bilancia Teste di Serie**, **Consenti Corsie Vuote**, **Forza Multiplo del Massimo** e **Interleave Heats di Gruppo** sono disabilitati perché si applicano solo quando Race Coordinator 2 genera automaticamente gruppi e ordine delle manche.
+- **Abilita Gruppi**: Resta utilizzabile per scegliere se disputare la gara a gruppi. Disattivando **Abilita Gruppi**, gli eventuali numeri di gruppo salvati nella rotazione personalizzata vengono ignorati e tutti i piloti gareggiano insieme.
+- **Min. Avanzamento e Nomi dei gruppi**: Restano attivi quando **Abilita Gruppi** è attivato e si applicano ai gruppi definiti nella rotazione personalizzata.
+
 ---
 
 ## Metodi di partenza {: #start-methods }
