@@ -5,8 +5,6 @@ El **editor de coches de slot** lleva una lista de tus coches de slot: qué son,
 !!! note
     Elige un coche para cada piloto en Race Day Setup y cambia coches entre mangas. Cada manga guarda el coche tal como estaba en la pista, así que los resultados conservan el coche correcto aunque lo edites después.
 
-    La insignia **Vista previa** junto al título indica que esta función aún está tomando forma. Puede cambiar mucho, o incluso desaparecer, mientras recogemos opiniones. Dinos lo que piensas en GitHub o SlotForum.
-
 ## Resumen
 
 El editor de coches de slot funciona como el editor de equipos:

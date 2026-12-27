@@ -5,8 +5,6 @@ The **Slot Car Editor** keeps a list of your slot cars: what they are, the class
 !!! note
     Pick a car for each racer in Race Day Setup, and swap cars between heats. Each heat saves the car as it was on the track, so results keep the right car even after you edit it.
 
-    The **Preview** badge next to the title means this feature is still taking shape. It may change a lot, or even be removed, while we collect feedback. Tell us what you think on GitHub or SlotForum.
-
 ## Overview
 
 The Slot Car Editor works like the Team Editor:

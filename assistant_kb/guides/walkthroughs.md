@@ -153,7 +153,7 @@ Choosing who races today is not done here: move drivers to Racing on Race Day Se
 Pages: `driver-editor`, `raceday-setup`
 
 ### How to add a slotcar and give it to a racer
-1. Manage > Slotcars (marked Preview).
+1. Manage > Slot Cars.
 2. Click Add (+). Fill in Name, Brand / maker, Class, Scale and Setup; add your own fields with Manage fields. Click Done Editing (check mark).
 3. On Race Day Setup, once at least one car exists, each racer in Racing shows a car icon (Pick a slotcar).
 4. Click the icon, choose the car and click Save. For a team pick One car for the team or A car per driver. No car clears it.

@@ -5,8 +5,6 @@ L'**éditeur de voitures slot** tient la liste de vos voitures slot : ce qu'elle
 !!! note
     Choisissez une voiture pour chaque pilote dans Race Day Setup et échangez les voitures entre les séries. Chaque série enregistre la voiture telle qu'elle était sur la piste : les résultats gardent la bonne voiture, même après une modification.
 
-    Le badge **Aperçu** à côté du titre signifie que cette fonction est encore en cours d'élaboration. Elle peut encore beaucoup changer, voire être retirée, pendant que nous recueillons vos retours. Donnez-nous votre avis sur GitHub ou SlotForum.
-
 ## Vue d'ensemble
 
 L'éditeur de voitures slot fonctionne comme l'éditeur d'équipes :

@@ -5,8 +5,6 @@ Der **Slotcar-Editor** führt eine Liste Ihrer Slotcars: was sie sind, in welche
 !!! note
     Wählen Sie in Race Day Setup für jeden Fahrer ein Auto und tauschen Sie Autos zwischen den Läufen. Jeder Lauf speichert das Auto so, wie es auf der Strecke war, sodass die Ergebnisse auch nach einer Änderung das richtige Auto behalten.
 
-    Das Abzeichen **Vorschau** neben dem Titel bedeutet, dass diese Funktion noch in Arbeit ist. Sie kann sich noch stark ändern oder sogar wieder entfernt werden, während wir Feedback sammeln. Sagen Sie uns Ihre Meinung auf GitHub oder SlotForum.
-
 ## Übersicht
 
 Der Slotcar-Editor funktioniert wie der Team-Editor:

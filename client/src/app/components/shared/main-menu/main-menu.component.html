@@ -105,7 +105,7 @@
             id="setup-menu-slotcars"
             [class.current]="isCurrent('cars')"
             [class.disabled]="isActionDisabled('cars')"
-            class="setup-menu-dropdown-item has-preview-badge"
+            class="setup-menu-dropdown-item"
             [attr.data-testid]="'menu-cars'"
             [title]="
               isActionDisabled('cars')
@@ -115,7 +115,6 @@
             (click)="run('cars')"
           >
             {{ "RDS_MENU_CAR_MANAGER" | translate }}
-            <app-preview-badge></app-preview-badge>
           </div>
         </div>
       }

@@ -160,14 +160,14 @@ describe("MainMenuComponent", () => {
     expect(setup).toContain("RDS_MENU_ELO_EXPLORER");
   });
 
-  it("marks only Slotcars as a preview", () => {
+  it("does not show a preview badge on Slotcars or other menu items", () => {
     open("racers");
     const item = el().querySelector("#setup-menu-slotcars")!;
-    expect(item.querySelector("app-preview-badge")).not.toBeNull();
+    expect(item.querySelector("app-preview-badge")).toBeNull();
     expect(
       el().querySelectorAll(".setup-menu-dropdown-item app-preview-badge")
         .length,
-    ).toBe(1);
+    ).toBe(0);
   });
 
   it("opens the Slotcar editor through the menu service and closes the menu", () => {
@@ -398,11 +398,14 @@ describe("MainMenuComponent", () => {
   it("defers ResizeObserver-triggered fit via requestAnimationFrame and cancels pending frame on destroy", () => {
     const originalRO = window.ResizeObserver;
     let observerCallback: ResizeObserverCallback | null = null;
+    const observed: Element[] = [];
     class MockResizeObserver {
       constructor(cb: ResizeObserverCallback) {
         observerCallback = cb;
       }
-      observe(): void {}
+      observe(target: Element): void {
+        observed.push(target);
+      }
       unobserve(): void {}
       disconnect(): void {}
     }
@@ -420,6 +423,7 @@ describe("MainMenuComponent", () => {
     (window as any).ResizeObserver = MockResizeObserver;
     try {
       component.ngAfterViewInit();
+      expect(observed).toContain(el().querySelector(".setup-menu-bar")!);
       // Initial layout runs synchronously once during ngAfterViewInit.
       expect(fitSpy).toHaveBeenCalledTimes(1);
       fitSpy.calls.reset();
@@ -481,6 +485,43 @@ describe("MainMenuComponent", () => {
     } finally {
       title.remove();
       styleEl.remove();
+    }
+  });
+
+  it("recovers from a transient compact state once live layout fits without overflow", () => {
+    const host = el();
+    const row = host.parentElement!;
+    const title = document.createElement("h1");
+    title.className = "page-title";
+    title.textContent = "RANKINGS EXPLORER";
+    row.prepend(title);
+
+    const nav = host.querySelector(".setup-menu-bar") as HTMLElement;
+    const logo = host.querySelector(".rc2-branding") as HTMLElement;
+    // Simulate a transient untranslated/pre-font state where logo is wider and nav overflows.
+    let loaded = false;
+    spyOnProperty(logo, "offsetWidth", "get").and.callFake(() =>
+      loaded ? 182 : 210,
+    );
+    spyOnProperty(nav, "clientWidth", "get").and.returnValue(759);
+    spyOnProperty(nav, "scrollWidth", "get").and.callFake(() => {
+      if (nav.classList.contains("compact")) return 759;
+      return loaded ? 759 : 820;
+    });
+    spyOnProperty(title, "clientWidth", "get").and.returnValue(445);
+    spyOnProperty(title, "scrollWidth", "get").and.returnValue(445);
+
+    try {
+      component.fit();
+      expect(component.compact()).toBeTrue();
+
+      // Once translations and fonts finish loading, nav fits without overflow.
+      loaded = true;
+      component.fit();
+      expect(component.compact()).toBeFalse();
+      expect(nav.classList.contains("compact")).toBeFalse();
+    } finally {
+      title.remove();
     }
   });
 

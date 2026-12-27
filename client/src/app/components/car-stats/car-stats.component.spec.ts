@@ -1,5 +1,6 @@
 import { Component, input } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { ActivatedRoute } from "@angular/router";
 import { of, throwError } from "rxjs";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
@@ -205,5 +206,13 @@ describe("CarStatsComponent (#1210)", () => {
     expect(steps.length).toBe(3);
     expect(steps[1].selector).toBe("#car-stats-filters");
     expect(steps[2].selector).toBe("#car-stats-results");
+  });
+
+  it("does not mark Car Stats as a preview feature", async () => {
+    await setUp();
+    const title = fixture.debugElement.query(
+      By.directive(MockEditorTitleComponent),
+    ).componentInstance as MockEditorTitleComponent;
+    expect(title.showPreviewBadge()).toBeFalse();
   });
 });

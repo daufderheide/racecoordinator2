@@ -5,8 +5,6 @@ De **Slotcar-editor** houdt een lijst bij van je slotcars: wat ze zijn, in welke
 !!! note
     Kies in Race Day Setup een auto voor elke coureur en wissel auto's tussen de heats. Elke heat bewaart de auto zoals hij op de baan stond, dus de uitslagen houden de juiste auto, ook als je hem later aanpast.
 
-    Het label **Preview** naast de titel betekent dat deze functie nog vorm krijgt. Ze kan nog flink veranderen, of zelfs verdwijnen, terwijl we feedback verzamelen. Laat ons weten wat je ervan vindt op GitHub of SlotForum.
-
 ## Overzicht
 
 De Slotcar-editor werkt zoals de Team Editor:

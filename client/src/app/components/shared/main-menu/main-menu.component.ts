@@ -16,7 +16,6 @@ import { NavigationEnd, Router } from "@angular/router";
 import { filter, of } from "rxjs";
 import { LanguageSelectorComponent } from "@app/components/shared/language-selector/language-selector.component";
 import { LogLevelSelectorComponent } from "@app/components/shared/log-level-selector/log-level-selector.component";
-import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
 import { UpdateSelectorComponent } from "@app/components/shared/update-selector/update-selector.component";
 import { Role } from "@app/models/role";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -60,7 +59,6 @@ interface MainMenuItem {
     LanguageSelectorComponent,
     LogLevelSelectorComponent,
     UpdateSelectorComponent,
-    PreviewBadgeComponent,
   ],
 })
 export class MainMenuComponent implements AfterViewInit, OnDestroy {
@@ -146,7 +144,6 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
    * without truncating.
    */
   readonly compact = signal(false);
-  private logoSpace = 0;
   private resizeObserver: ResizeObserver | null = null;
   private titleObserver: MutationObserver | null = null;
   private rafId: number | null = null;
@@ -181,6 +178,10 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
       if (typeof ResizeObserver !== "undefined") {
         this.resizeObserver = new ResizeObserver(() => this.scheduleFit());
         this.resizeObserver.observe(row);
+        const nav = host.querySelector(".setup-menu-bar");
+        if (nav) {
+          this.resizeObserver.observe(nav);
+        }
         host
           .querySelectorAll(".setup-menu-item")
           .forEach((el) => this.resizeObserver!.observe(el));
@@ -250,34 +251,27 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     if (!title || !nav) return;
 
     title.style.removeProperty("font-size");
-    const naturalTitleCut =
+    const isTitleCut = (): boolean =>
       title.clientWidth > 0 && title.scrollWidth > title.clientWidth + 1;
 
-    if (!this.compact()) {
-      const logo = host.querySelector(".rc2-branding") as HTMLElement | null;
-      const navOverflow =
-        nav.clientWidth > 0 && nav.scrollWidth > nav.clientWidth + 1;
-      if (naturalTitleCut || navOverflow) {
-        this.logoSpace = (logo?.offsetWidth ?? 0) + 32;
-        this.compact.set(true);
-        // Apply .compact immediately so .rc2-branding is hidden before measuring
-        // whether the title still overflows.
-        this.cdr.detectChanges();
+    if (this.compact()) {
+      if (isTitleCut()) {
         this.fitTitleFontSize(title);
+        return;
       }
-      return;
-    }
-
-    const items = host.querySelectorAll(".setup-menu-item-wrapper");
-    const last = items[items.length - 1] as HTMLElement | undefined;
-    const used = last ? last.offsetLeft + last.offsetWidth : 0;
-    const spare = nav.clientWidth - used;
-    if (!naturalTitleCut && spare >= this.logoSpace) {
+      // Re-test with the branding visible using live font and translation metrics
+      // so a transient compact state during initial load always recovers cleanly.
       this.compact.set(false);
       this.cdr.detectChanges();
-      return;
     }
-    if (naturalTitleCut) {
+
+    const navOverflow =
+      nav.clientWidth > 0 && nav.scrollWidth > nav.clientWidth + 1;
+    if (isTitleCut() || navOverflow) {
+      this.compact.set(true);
+      // Apply .compact immediately so .rc2-branding is hidden before measuring
+      // whether the title still overflows.
+      this.cdr.detectChanges();
       this.fitTitleFontSize(title);
     }
   }

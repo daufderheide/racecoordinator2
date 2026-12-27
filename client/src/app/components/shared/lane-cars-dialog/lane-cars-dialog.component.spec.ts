@@ -60,6 +60,7 @@ describe("LaneCarsDialogComponent (IROC, #1210)", () => {
 
   it("shows one row per lane with its number, colour and name", () => {
     open();
+    expect(el("app-preview-badge")).toBeNull();
     expect(el("#lane-cars-lane-0")).not.toBeNull();
     expect(el("#lane-cars-lane-2")).not.toBeNull();
     const chip = el("#lane-cars-lane-0 .lcd-lane") as HTMLElement;
