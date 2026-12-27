@@ -2,28 +2,11 @@
   class="header"
   [class.has-zoom]="showZoom()"
   [class.has-main-menu]="showMainMenu()"
-  [style.margin-top.px]="marginTop()"
+  [style.margin-top.px]="showMainMenu() ? 0 : marginTop()"
   [style.margin-bottom.px]="marginBottom()"
 >
-  <div class="header-row">
-    <div class="header-left">
-      <app-browser-navigation></app-browser-navigation>
-      <h1 class="page-title">
-        <span class="title-main" [title]="titleKey() | translate">{{
-          titleKey() | translate
-        }}</span>
-        @if (showPreviewBadge()) {
-          <app-preview-badge
-            id="editor-preview-badge"
-            size="large"
-          ></app-preview-badge>
-        }
-        @if (!showMainMenu()) {
-          <ng-container *ngTemplateOutlet="itemNav"></ng-container>
-        }
-      </h1>
-    </div>
-    @if (showMainMenu()) {
+  @if (showMainMenu()) {
+    <div class="header-row header-menu-row">
       <app-main-menu class="header-main-menu"></app-main-menu>
       <div class="header-right">
         <app-role-badge></app-role-badge>
@@ -31,35 +14,66 @@
           *ngTemplateOutlet="toolbarTpl; context: { $implicit: 'utility' }"
         ></ng-container>
       </div>
-    } @else {
-      <div class="header-right">
-        <div class="header-custom-actions">
-          <ng-container *ngTemplateOutlet="titleActions"></ng-container>
-        </div>
-        <ng-container
-          *ngTemplateOutlet="toolbarTpl; context: { $implicit: 'all' }"
-        ></ng-container>
-      </div>
-    }
-  </div>
-  @if (showMainMenu()) {
-    <div class="header-tools-row" id="editor-tools-row">
-      @if (showItemNav()) {
-        <div class="header-tools-left page-title">
+    </div>
+    <div
+      class="header-tools-row"
+      id="editor-tools-row"
+      [style.margin-top.px]="marginTop()"
+    >
+      <div class="header-tools-left">
+        <app-browser-navigation></app-browser-navigation>
+        <h1 class="page-title">
+          <span class="title-main" [title]="titleKey() | translate">{{
+            titleKey() | translate
+          }}</span>
+          @if (showPreviewBadge()) {
+            <app-preview-badge
+              id="editor-preview-badge"
+              size="large"
+            ></app-preview-badge>
+          }
+        </h1>
+        @if (showItemNav()) {
           @if (activeLabelKey() && (items().length > 0 || trimmedItemName())) {
             <span class="editing-label" id="editor-editing-label">{{
               activeLabelKey() | translate
             }}</span>
           }
           <ng-container *ngTemplateOutlet="itemNav"></ng-container>
-        </div>
-      }
+        }
+      </div>
       <div class="header-tools-right">
         <div class="header-custom-actions">
           <ng-container *ngTemplateOutlet="titleActions"></ng-container>
         </div>
         <ng-container
           *ngTemplateOutlet="toolbarTpl; context: { $implicit: 'tools' }"
+        ></ng-container>
+      </div>
+    </div>
+  } @else {
+    <div class="header-row">
+      <div class="header-left">
+        <app-browser-navigation></app-browser-navigation>
+        <h1 class="page-title">
+          <span class="title-main" [title]="titleKey() | translate">{{
+            titleKey() | translate
+          }}</span>
+          @if (showPreviewBadge()) {
+            <app-preview-badge
+              id="editor-preview-badge"
+              size="large"
+            ></app-preview-badge>
+          }
+          <ng-container *ngTemplateOutlet="itemNav"></ng-container>
+        </h1>
+      </div>
+      <div class="header-right">
+        <div class="header-custom-actions">
+          <ng-container *ngTemplateOutlet="titleActions"></ng-container>
+        </div>
+        <ng-container
+          *ngTemplateOutlet="toolbarTpl; context: { $implicit: 'all' }"
         ></ng-container>
       </div>
     </div>

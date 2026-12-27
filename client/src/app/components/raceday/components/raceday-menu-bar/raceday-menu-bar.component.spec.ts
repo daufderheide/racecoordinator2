@@ -95,7 +95,7 @@ describe("RacedayMenuBarComponent", () => {
   it("should open File menu when File button is clicked via harness", async () => {
     expect(component.isFileMenuOpen).toBeFalse();
 
-    await harness.clickMenuButton("MENU_HOME");
+    await harness.clickMenuButton("MENU_FILE");
     expect(component.isFileMenuOpen).toBeTrue();
   });
 
@@ -103,7 +103,7 @@ describe("RacedayMenuBarComponent", () => {
     spyOn(component.fileMenuSelect, "emit");
 
     // Open File Menu
-    await harness.clickMenuButton("MENU_HOME");
+    await harness.clickMenuButton("MENU_FILE");
     fixture.detectChanges();
 
     // Click "Save"
@@ -113,8 +113,16 @@ describe("RacedayMenuBarComponent", () => {
   });
 
   it("should conditionally render items based on role (Director vs Viewer)", async () => {
-    // With DIRECTOR role, "Disallow Lap Records" is in Race Control and the badge offers Log out
+    // With DIRECTOR role, "Disallow Lap Records" is in Edit and Race Control offers Log out
     await harness.clickMenuButton("MENU_RACE_CONTROL");
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector(
+        '[data-testid="raceday-menu-logout"]',
+      ),
+    ).toBeTruthy();
+
+    await harness.clickMenuButton("MENU_EDIT");
     fixture.detectChanges();
 
     let items = await fixture.nativeElement.querySelectorAll(".menu-item");
@@ -122,27 +130,26 @@ describe("RacedayMenuBarComponent", () => {
       .map((el: any) => el.innerText.trim())
       .find((t) => t.includes("RD_MENU_DISALLOW_LAP_RECORDS"));
     expect(disallowBtnText).toBeDefined();
-    expect(
-      fixture.nativeElement.querySelector(
-        '[data-testid="raceday-menu-logout"]',
-      ),
-    ).toBeTruthy();
 
-    // Close menu
-    component.toggleMenu();
+    // Close Edit menu
+    component.toggleEditMenu();
     fixture.detectChanges();
 
     // Change role to VIEWER
     roleSubject.next(Role.VIEWER);
     fixture.detectChanges();
 
-    // With VIEWER role, Race Control offers Log in and "Disallow Lap Records" is disabled
+    // With VIEWER role, Race Control offers Log in
     await harness.clickMenuButton("MENU_RACE_CONTROL");
     fixture.detectChanges();
 
     expect(
       fixture.nativeElement.querySelector('[data-testid="raceday-menu-login"]'),
     ).toBeTruthy();
+
+    // And "Disallow Lap Records" in Edit is disabled
+    await harness.clickMenuButton("MENU_EDIT");
+    fixture.detectChanges();
 
     const newItems = await fixture.nativeElement.querySelectorAll(".menu-item");
     const viewerDisallow = Array.from(newItems).find((el: any) =>
@@ -155,9 +162,9 @@ describe("RacedayMenuBarComponent", () => {
     );
   });
 
-  it("should emit fileMenuSelect with RACE_HISTORY when Race History menu item is clicked", async () => {
+  it("should emit fileMenuSelect with RACE_HISTORY when Race History menu item is clicked in View menu", async () => {
     spyOn(component.fileMenuSelect, "emit");
-    await harness.clickMenuButton("MENU_HOME");
+    await harness.clickMenuButton("MENU_VIEW");
     fixture.detectChanges();
 
     await harness.clickMenuItem("RD_MENU_RACE_HISTORY");
@@ -168,7 +175,7 @@ describe("RacedayMenuBarComponent", () => {
   it("should grey out Race Again and ignore clicks while it is disabled", async () => {
     roleSubject.next(Role.DIRECTOR);
     spyOn(component.fileMenuSelect, "emit");
-    await harness.clickMenuButton("MENU_HOME");
+    await harness.clickMenuButton("MENU_RACE_CONTROL");
     fixture.detectChanges();
 
     const item = fixture.nativeElement.querySelector(".race-again-item");
@@ -177,11 +184,11 @@ describe("RacedayMenuBarComponent", () => {
     expect(component.fileMenuSelect.emit).not.toHaveBeenCalled();
   });
 
-  it("should emit RACE_AGAIN when Race Again is enabled", async () => {
+  it("should emit RACE_AGAIN when Race Again is enabled in Race Control menu", async () => {
     roleSubject.next(Role.DIRECTOR);
     fixture.componentRef.setInput("isRaceAgainDisabled", false);
     spyOn(component.fileMenuSelect, "emit");
-    await harness.clickMenuButton("MENU_HOME");
+    await harness.clickMenuButton("MENU_RACE_CONTROL");
     fixture.detectChanges();
 
     const item = fixture.nativeElement.querySelector(".race-again-item");
@@ -193,7 +200,7 @@ describe("RacedayMenuBarComponent", () => {
   it("should emit menuSelect with DISALLOW_LAP_RECORDS when Disallow Lap Records item is clicked", async () => {
     roleSubject.next(Role.DIRECTOR);
     spyOn(component.menuSelect, "emit");
-    await harness.clickMenuButton("MENU_RACE_CONTROL");
+    await harness.clickMenuButton("MENU_EDIT");
     fixture.detectChanges();
 
     await harness.clickMenuItem("RD_MENU_DISALLOW_LAP_RECORDS");
@@ -202,11 +209,11 @@ describe("RacedayMenuBarComponent", () => {
     );
   });
 
-  it("should render Slot Cars at the bottom of Race Control above the auth section with separators when hasSlotcars is true", async () => {
+  it("should render Slot Cars in Edit menu above Layout Editor and Customize UI when hasSlotcars is true", async () => {
     roleSubject.next(Role.DIRECTOR);
     fixture.componentRef.setInput("hasSlotcars", true);
     spyOn(component.menuSelect, "emit");
-    await harness.clickMenuButton("MENU_RACE_CONTROL");
+    await harness.clickMenuButton("MENU_EDIT");
     fixture.detectChanges();
 
     const dropdown = fixture.nativeElement.querySelector(
@@ -214,27 +221,18 @@ describe("RacedayMenuBarComponent", () => {
     ) as HTMLElement;
     const children = Array.from(dropdown.children);
     const slotcarsItem = dropdown.querySelector("#rd-menu-slotcars");
-    const logoutItem = dropdown.querySelector(
-      '[data-testid="raceday-menu-logout"]',
-    );
     expect(slotcarsItem).not.toBeNull();
-    expect(children[children.length - 1]).toBe(logoutItem!);
-    expect(
-      children[children.length - 2].classList.contains("menu-separator"),
-    ).toBeTrue();
-    expect(children[children.length - 3]).toBe(slotcarsItem!);
-    expect(
-      children[children.length - 4].classList.contains("menu-separator"),
-    ).toBeTrue();
+    expect(children[3]).toBe(slotcarsItem!);
+    expect(children[4].classList.contains("menu-separator")).toBeTrue();
 
     await harness.clickMenuItem("RD_MENU_SLOTCARS");
     expect(component.menuSelect.emit).toHaveBeenCalledWith("SLOTCARS");
   });
 
-  it("should not show Slot Cars or a trailing separator when hasSlotcars is false", async () => {
+  it("should not show Slot Cars in Edit menu when hasSlotcars is false", async () => {
     roleSubject.next(Role.DIRECTOR);
     fixture.componentRef.setInput("hasSlotcars", false);
-    await harness.clickMenuButton("MENU_RACE_CONTROL");
+    await harness.clickMenuButton("MENU_EDIT");
     fixture.detectChanges();
 
     const dropdown = fixture.nativeElement.querySelector(
@@ -526,7 +524,11 @@ describe("RacedayMenuBarComponent", () => {
       const items = Array.from(
         fixture.nativeElement.querySelectorAll(".top-dropdown > .menu-item"),
       ).map((el: any) => el.textContent.trim());
-      expect(items).toEqual(["Final Standings", "Pit Wall Board"]);
+      expect(items).toEqual([
+        "Final Standings",
+        "Pit Wall Board",
+        "RD_MENU_RACE_HISTORY",
+      ]);
 
       const raceEntry = fixture.nativeElement.querySelector(
         ".top-dropdown > .menu-item",
@@ -600,10 +602,12 @@ describe("RacedayMenuBarComponent", () => {
         "RD_WIN_HEAT_RESULTS",
         "---",
         "RD_WIN_RACE_RESULTS",
+        "---",
+        "RD_MENU_RACE_HISTORY",
       ]);
     });
 
-    it("should render no entries when configured windowsMenuItems is explicitly empty", () => {
+    it("should render only Race History when configured windowsMenuItems is explicitly empty", () => {
       fixture.componentRef.setInput("widget", {
         id: "menu",
         widgetType: "menu-bar",
@@ -617,7 +621,10 @@ describe("RacedayMenuBarComponent", () => {
       const dropdown = fixture.nativeElement.querySelector(
         ".top-dropdown",
       ) as HTMLElement;
-      expect(dropdown.children.length).toBe(0);
+      const children = Array.from(dropdown.children).map((el: any) =>
+        el.classList.contains("menu-separator") ? "---" : el.textContent.trim(),
+      );
+      expect(children).toEqual(["RD_MENU_RACE_HISTORY"]);
     });
   });
 
@@ -671,14 +678,14 @@ describe("RacedayMenuBarComponent", () => {
     });
   });
 
-  describe("Customization Menu", () => {
-    it("should toggle customization menu and render Layout Editor, Theme Editor and Customize UI", () => {
-      expect(component.isManageMenuOpen).toBeFalse();
+  describe("Edit Menu", () => {
+    it("should toggle Edit menu and render lap/heat adjustments, Layout Editor, and Customize UI", () => {
+      expect(component.isEditMenuOpen).toBeFalse();
 
-      component.toggleManageMenu();
+      component.toggleEditMenu();
       fixture.detectChanges();
 
-      expect(component.isManageMenuOpen).toBeTrue();
+      expect(component.isEditMenuOpen).toBeTrue();
 
       const dropdown = fixture.nativeElement.querySelector(".menu-dropdown");
       expect(dropdown).toBeTruthy();
@@ -688,7 +695,16 @@ describe("RacedayMenuBarComponent", () => {
       );
 
       expect(
+        items.some((text: string) => text.includes("RD_MENU_ADD_LAP")),
+      ).toBeTrue();
+      expect(
+        items.some((text: string) => text.includes("RD_MENU_MODIFY")),
+      ).toBeTrue();
+      expect(
         items.some((text: string) => text.includes("MENU_LAYOUT_EDITOR")),
+      ).toBeTrue();
+      expect(
+        items.some((text: string) => text.includes("RD_MENU_CUSTOMIZE_UI")),
       ).toBeTrue();
       expect(
         items.some((text: string) => text.includes("RDS_MENU_THEME_EDITOR")),
@@ -697,7 +713,7 @@ describe("RacedayMenuBarComponent", () => {
 
     it("should emit manageMenuSelect with LAYOUT_EDITOR when Layout Editor is clicked", () => {
       spyOn(component.manageMenuSelect, "emit");
-      component.isManageMenuOpen = true;
+      component.isEditMenuOpen = true;
       fixture.detectChanges();
 
       const layoutItem = Array.from(
@@ -712,12 +728,32 @@ describe("RacedayMenuBarComponent", () => {
       expect(component.manageMenuSelect.emit).toHaveBeenCalledWith(
         "LAYOUT_EDITOR",
       );
-      expect(component.isManageMenuOpen).toBeFalse();
+      expect(component.isEditMenuOpen).toBeFalse();
+    });
+
+    it("should emit optionsMenuSelect with CUSTOMIZE_UI when Customize UI is clicked", () => {
+      spyOn(component.optionsMenuSelect, "emit");
+      component.isEditMenuOpen = true;
+      fixture.detectChanges();
+
+      const customizeItem = Array.from(
+        fixture.nativeElement.querySelectorAll(".menu-item"),
+      ).find((el: any) =>
+        el.textContent.includes("RD_MENU_CUSTOMIZE_UI"),
+      ) as HTMLElement;
+
+      expect(customizeItem).toBeTruthy();
+      customizeItem.click();
+
+      expect(component.optionsMenuSelect.emit).toHaveBeenCalledWith(
+        "CUSTOMIZE_UI",
+      );
+      expect(component.isEditMenuOpen).toBeFalse();
     });
   });
 
   describe("Options Menu", () => {
-    it("should toggle options menu and render customize UI and language selector without automatic updates, layout, or theme editors", () => {
+    it("should toggle options menu and render language selector and log level selector", () => {
       expect(component.isOptionsMenuOpen).toBeFalse();
 
       component.toggleOptionsMenu();
@@ -734,7 +770,7 @@ describe("RacedayMenuBarComponent", () => {
 
       expect(
         items.some((text: string) => text.includes("RD_MENU_CUSTOMIZE_UI")),
-      ).toBeTrue();
+      ).toBeFalse();
       expect(
         items.some((text: string) => text.includes("RDS_MENU_LAYOUT_EDITOR")),
       ).toBeFalse();
@@ -760,9 +796,7 @@ describe("RacedayMenuBarComponent", () => {
               : el.textContent.trim(),
         )
         .join(" ");
-      expect(order).toBe(
-        "RD_MENU_CUSTOMIZE_UI app-language-selector | app-log-level-selector",
-      );
+      expect(order).toBe("app-language-selector | app-log-level-selector");
 
       // Verify automatic updates / update-selector is not present
       const updateSelector = dropdown.querySelector("app-update-selector");
@@ -801,26 +835,6 @@ describe("RacedayMenuBarComponent", () => {
 
       expect(mockDataService.setServerLogLevel).toHaveBeenCalledWith("DEBUG");
       expect(component.logLevelSelected.emit).toHaveBeenCalled();
-      expect(component.isOptionsMenuOpen).toBeFalse();
-    });
-
-    it("should emit optionsMenuSelect with CUSTOMIZE_UI when Customize UI is clicked", () => {
-      spyOn(component.optionsMenuSelect, "emit");
-      component.isOptionsMenuOpen = true;
-      fixture.detectChanges();
-
-      const customizeItem = Array.from(
-        fixture.nativeElement.querySelectorAll(".menu-item"),
-      ).find((el: any) =>
-        el.textContent.includes("RD_MENU_CUSTOMIZE_UI"),
-      ) as HTMLElement;
-
-      expect(customizeItem).toBeTruthy();
-      customizeItem.click();
-
-      expect(component.optionsMenuSelect.emit).toHaveBeenCalledWith(
-        "CUSTOMIZE_UI",
-      );
       expect(component.isOptionsMenuOpen).toBeFalse();
     });
 
@@ -908,28 +922,18 @@ describe("RacedayMenuBarComponent", () => {
       component.toggleMenu();
       fixture.detectChanges();
 
-      const items = Array.from(
+      const raceItems = Array.from(
         fixture.nativeElement.querySelectorAll(".menu-item"),
       ) as HTMLElement[];
-      const trackPower = items.find((el) =>
+      const trackPower = raceItems.find((el) =>
         el.textContent?.includes("RD_MENU_TRACK_POWER"),
-      );
-      const disallow = items.find((el) =>
-        el.textContent?.includes("RD_MENU_DISALLOW_LAP_RECORDS"),
       );
       expect(trackPower).toBeTruthy();
       expect(trackPower?.classList.contains("disabled")).toBeTrue();
       expect(trackPower?.getAttribute("title")).toBe(
         "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
       );
-      expect(disallow).toBeTruthy();
-      expect(disallow?.classList.contains("disabled")).toBeTrue();
-      expect(disallow?.getAttribute("title")).toBe(
-        "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
-      );
 
-      component.toggleFileMenu();
-      fixture.detectChanges();
       const raceAgain = fixture.nativeElement.querySelector(
         ".race-again-item",
       ) as HTMLElement;
@@ -938,11 +942,25 @@ describe("RacedayMenuBarComponent", () => {
       expect(raceAgain.getAttribute("title")).toBe(
         "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
       );
+
+      component.toggleEditMenu();
+      fixture.detectChanges();
+      const editItems = Array.from(
+        fixture.nativeElement.querySelectorAll(".menu-item"),
+      ) as HTMLElement[];
+      const disallow = editItems.find((el) =>
+        el.textContent?.includes("RD_MENU_DISALLOW_LAP_RECORDS"),
+      );
+      expect(disallow).toBeTruthy();
+      expect(disallow?.classList.contains("disabled")).toBeTrue();
+      expect(disallow?.getAttribute("title")).toBe(
+        "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
+      );
     });
   });
 
   describe("Race Control order", () => {
-    it("groups heat controls, track power, skips, corrections, and login/logout", () => {
+    it("groups heat controls, track power, skips/race again, and login/logout", () => {
       roleSubject.next(Role.DIRECTOR);
       component.toggleMenu();
       fixture.detectChanges();
@@ -957,35 +975,55 @@ describe("RacedayMenuBarComponent", () => {
         )
         .join(" ");
       expect(order).toBe(
-        "RD_MENU_START_RESUME RD_MENU_PAUSE RD_MENU_NEXT_HEAT RD_MENU_RESTART | RD_MENU_TRACK_POWER | RD_MENU_DEFER RD_MENU_SKIP_HEAT RD_MENU_SKIP_RACE | RD_MENU_ADD_LAP RD_MENU_MODIFY RD_MENU_DISALLOW_LAP_RECORDS | RD_MENU_LOGOUT",
+        "RD_MENU_START_RESUME RD_MENU_PAUSE RD_MENU_NEXT_HEAT RD_MENU_RESTART | RD_MENU_TRACK_POWER | RD_MENU_DEFER RD_MENU_SKIP_HEAT RD_MENU_SKIP_RACE RD_MENU_RACE_AGAIN | RD_MENU_LOGOUT",
       );
     });
   });
 
-  describe("Home menu", () => {
-    it("puts Back to Setup first and labels the PDF export", () => {
+  describe("File menu", () => {
+    it("puts Save Race, Export submenu, and Back to Setup in order", () => {
       component.toggleFileMenu();
       fixture.detectChanges();
       const items = Array.from(
         fixture.nativeElement.querySelectorAll(".menu-dropdown .menu-item"),
       ).map((el: any) => el.textContent.trim());
-      expect(items[0]).toBe("MENU_BACK_TO_SETUP");
-      expect(items).toContain("RD_MENU_EXPORT_PDF");
+      expect(items[0]).toBe("MENU_SAVE_RACE");
+      expect(items[items.length - 1]).toBe("MENU_BACK_TO_SETUP");
+
+      const exportSubmenuTrigger = Array.from(
+        fixture.nativeElement.querySelectorAll(".menu-dropdown .menu-item"),
+      ).find((el: any) =>
+        el.textContent.includes("MENU_EXPORT"),
+      ) as HTMLElement;
+      exportSubmenuTrigger.click();
+      fixture.detectChanges();
+
+      const expandedItems = Array.from(
+        fixture.nativeElement.querySelectorAll(".menu-dropdown .menu-item"),
+      ).map((el: any) => el.textContent.trim());
+      expect(expandedItems).toContain("RD_MENU_EXPORT_CSV");
+      expect(expandedItems).toContain("RD_MENU_EXPORT_XLS");
+      expect(expandedItems).toContain("RD_MENU_EXPORT_PDF");
     });
   });
 
   describe("Menu Order", () => {
-    it("should render top-level menu buttons in order: HOME, RACE CONTROL, VIEW, CUSTOMIZATION, SETTINGS, HELP", () => {
+    it("should render home icon button and top-level menu buttons in order: FILE, EDIT, VIEW, RACE CONTROL, SETTINGS, HELP", () => {
       fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector(
+          '[data-testid="raceday-menu-home-btn"]',
+        ),
+      ).toBeTruthy();
       const menuButtons = Array.from(
         fixture.nativeElement.querySelectorAll(".menu-button-top"),
       ).map((btn: any) => btn.textContent.trim());
 
       expect(menuButtons).toEqual([
-        "MENU_HOME",
-        "MENU_RACE_CONTROL",
+        "MENU_FILE",
+        "MENU_EDIT",
         "MENU_VIEW",
-        "MENU_CUSTOMIZATION",
+        "MENU_RACE_CONTROL",
         "MENU_SETTINGS",
         "MENU_HELP",
       ]);
@@ -1105,12 +1143,12 @@ describe("RacedayMenuBarComponent", () => {
     it("should switch active menu onMenuItemHover when a menu is already open", () => {
       component.isFileMenuOpen = true;
 
-      component.onMenuItemHover("manage");
+      component.onMenuItemHover("edit");
       expect(component.isFileMenuOpen).toBeFalse();
-      expect(component.isManageMenuOpen).toBeTrue();
+      expect(component.isEditMenuOpen).toBeTrue();
 
       component.onMenuItemHover("options");
-      expect(component.isManageMenuOpen).toBeFalse();
+      expect(component.isEditMenuOpen).toBeFalse();
       expect(component.isOptionsMenuOpen).toBeTrue();
 
       component.onMenuItemHover("windows");
@@ -1192,12 +1230,17 @@ describe("RacedayMenuBarComponent", () => {
         ) as NodeListOf<HTMLElement>,
       ).map((el) => el.textContent?.trim() || "");
 
-    it("shows all six menu options by default when widget or customSettings are omitted", () => {
+    it("shows all six dropdown menus and the home icon button by default when widget or customSettings are omitted", () => {
+      expect(
+        fixture.nativeElement.querySelector(
+          '[data-testid="raceday-menu-home-btn"]',
+        ),
+      ).toBeTruthy();
       expect(getButtonTexts()).toEqual([
-        "MENU_HOME",
-        "MENU_RACE_CONTROL",
+        "MENU_FILE",
+        "MENU_EDIT",
         "MENU_VIEW",
-        "MENU_CUSTOMIZATION",
+        "MENU_RACE_CONTROL",
         "MENU_SETTINGS",
         "MENU_HELP",
       ]);
@@ -1214,11 +1257,16 @@ describe("RacedayMenuBarComponent", () => {
       } as any);
       fixture.detectChanges();
 
+      expect(
+        fixture.nativeElement.querySelector(
+          '[data-testid="raceday-menu-home-btn"]',
+        ),
+      ).toBeTruthy();
       expect(getButtonTexts()).toEqual([
-        "MENU_HOME",
-        "MENU_RACE_CONTROL",
+        "MENU_FILE",
+        "MENU_EDIT",
         "MENU_VIEW",
-        "MENU_CUSTOMIZATION",
+        "MENU_RACE_CONTROL",
         "MENU_SETTINGS",
         "MENU_HELP",
       ]);
@@ -1226,11 +1274,11 @@ describe("RacedayMenuBarComponent", () => {
 
     it("hides individual optional menu buttons when disabled and always keeps Help visible", () => {
       const cases: [string, string][] = [
-        ["showFile", "MENU_HOME"],
-        ["showRaceDirector", "MENU_RACE_CONTROL"],
-        ["showManage", "MENU_CUSTOMIZATION"],
-        ["showOptions", "MENU_SETTINGS"],
+        ["showFile", "MENU_FILE"],
+        ["showEdit", "MENU_EDIT"],
         ["showWindows", "MENU_VIEW"],
+        ["showRaceDirector", "MENU_RACE_CONTROL"],
+        ["showOptions", "MENU_SETTINGS"],
       ];
 
       for (const [key, label] of cases) {
@@ -1251,6 +1299,51 @@ describe("RacedayMenuBarComponent", () => {
         expect(texts).toContain("MENU_HELP");
         expect(texts.length).toBe(5);
       }
+
+      fixture.componentRef.setInput("widget", {
+        id: "menu-1",
+        widgetType: "menu-bar",
+        x: 0,
+        y: 0,
+        width: 800,
+        height: 40,
+        zIndex: 1,
+        customSettings: { showHome: false },
+      } as any);
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector(
+          '[data-testid="raceday-menu-home-btn"]',
+        ),
+      ).toBeNull();
+      expect(getButtonTexts().length).toBe(6);
+    });
+
+    it("supports legacy showManage: false fallback to hide Edit when showEdit is omitted", () => {
+      fixture.componentRef.setInput("widget", {
+        id: "menu-1",
+        widgetType: "menu-bar",
+        x: 0,
+        y: 0,
+        width: 800,
+        height: 40,
+        zIndex: 1,
+        customSettings: { showManage: false },
+      } as any);
+      fixture.detectChanges();
+      expect(getButtonTexts()).not.toContain("MENU_EDIT");
+    });
+
+    it("emits BACK when the optional home icon button is clicked and enabled", () => {
+      canGoBackSubject.next(true);
+      fixture.detectChanges();
+      spyOn(component.fileMenuSelect, "emit");
+      const homeBtn = fixture.nativeElement.querySelector(
+        '[data-testid="raceday-menu-home-btn"]',
+      ) as HTMLButtonElement;
+      expect(homeBtn.disabled).toBeFalse();
+      homeBtn.click();
+      expect(component.fileMenuSelect.emit).toHaveBeenCalledWith("BACK");
     });
 
     it("keeps Help visible when all optional menus are disabled and blocks opening hidden menus", () => {
@@ -1263,18 +1356,25 @@ describe("RacedayMenuBarComponent", () => {
         height: 40,
         zIndex: 1,
         customSettings: {
+          showHome: false,
           showFile: false,
+          showEdit: false,
           showRaceDirector: false,
-          showManage: false,
           showOptions: false,
           showWindows: false,
         },
       } as any);
       fixture.detectChanges();
 
+      expect(
+        fixture.nativeElement.querySelector(
+          '[data-testid="raceday-menu-home-btn"]',
+        ),
+      ).toBeNull();
       expect(getButtonTexts()).toEqual(["MENU_HELP"]);
 
       component.toggleFileMenu();
+      component.toggleEditMenu();
       component.toggleMenu();
       component.toggleManageMenu();
       component.toggleOptionsMenu();
@@ -1285,6 +1385,8 @@ describe("RacedayMenuBarComponent", () => {
       expect(component.isHelpMenuOpen).toBeTrue();
       component.onMenuItemHover("file");
       expect(component.isFileMenuOpen).toBeFalse();
+      component.onMenuItemHover("edit");
+      expect(component.isEditMenuOpen).toBeFalse();
       component.onMenuItemHover("race");
       expect(component.isMenuOpen).toBeFalse();
       component.onMenuItemHover("manage");

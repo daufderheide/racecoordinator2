@@ -65,6 +65,48 @@
   position: relative;
 }
 
+.setup-menu-home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 6px;
+  color: #94a3b8;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.setup-menu-home-btn .material-icons {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.setup-menu-home-btn:hover,
+.setup-menu-home-btn.current {
+  color: #38bdf8;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
+.setup-menu-home-btn:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.setup-menu-home-btn.current::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: -4px;
+  height: 2px;
+  border-radius: 1px;
+  background: #38bdf8;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
+}
+
 .setup-menu-item {
   cursor: pointer;
   font-size: 0.95rem;

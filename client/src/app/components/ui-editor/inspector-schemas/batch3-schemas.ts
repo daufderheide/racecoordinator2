@@ -268,12 +268,38 @@ const menuBarSchema: InspectorSchema = {
         {
           fields: [
             {
+              id: "showHome",
+              type: "switch",
+              key: "showHome",
+              labelKey: "MENU_HOME",
+              default: true,
+              searchTerms: "menu home back setup icon",
+            },
+            {
               id: "showFile",
               type: "switch",
               key: "showFile",
-              labelKey: "MENU_HOME",
+              labelKey: "MENU_FILE",
               default: true,
-              searchTerms: "menu home file save export history back setup",
+              searchTerms: "menu file save export back setup",
+            },
+            {
+              id: "showEdit",
+              type: "switch",
+              key: "showEdit",
+              labelKey: "MENU_EDIT",
+              default: true,
+              searchTerms:
+                "menu edit laps heats records slotcars layout customize ui",
+            },
+            {
+              id: "showWindows",
+              type: "switch",
+              key: "showWindows",
+              labelKey: "MENU_VIEW",
+              default: true,
+              searchTerms:
+                "menu view windows results rankings history drivers themes",
             },
             {
               id: "showRaceDirector",
@@ -282,24 +308,7 @@ const menuBarSchema: InspectorSchema = {
               labelKey: "MENU_RACE_CONTROL",
               default: true,
               searchTerms:
-                "menu race control director start pause heat power login",
-            },
-            {
-              id: "showWindows",
-              type: "switch",
-              key: "showWindows",
-              labelKey: "MENU_VIEW",
-              default: true,
-              searchTerms: "menu view windows results rankings drivers themes",
-            },
-            {
-              id: "showManage",
-              type: "switch",
-              key: "showManage",
-              labelKey: "MENU_CUSTOMIZATION",
-              default: true,
-              searchTerms:
-                "menu customization manage layout theme editor customize ui",
+                "menu race control director start pause heat power again login",
             },
             {
               id: "showOptions",
@@ -307,7 +316,7 @@ const menuBarSchema: InspectorSchema = {
               key: "showOptions",
               labelKey: "MENU_SETTINGS",
               default: true,
-              searchTerms: "menu settings options language",
+              searchTerms: "menu settings options language logs",
             },
             {
               id: "helpAlwaysShown",

@@ -62,11 +62,37 @@ describe("MainMenuService", () => {
   });
 
   it("knows which menu each page belongs to", () => {
+    expect(mainMenuPlace("/raceday-setup")?.menu).toBe("home");
     expect(mainMenuPlace("/track-editor?id=t1")?.menu).toBe("setup");
     expect(mainMenuPlace("/car-editor")?.action).toBe("cars");
-    expect(mainMenuPlace("/layout-editor#x")?.menu).toBe("customize");
-    expect(mainMenuPlace("/ui-editor")?.menu).toBe("settings");
+    expect(mainMenuPlace("/race-history")?.menu).toBe("view");
+    expect(mainMenuPlace("/layout-editor#x")?.menu).toBe("edit");
+    expect(mainMenuPlace("/ui-editor")?.menu).toBe("edit");
     expect(mainMenuPlace("/ui-editor")?.action).toBe("customize-ui");
+    expect(mainMenuPlace("/database-manager")?.menu).toBe("settings");
     expect(mainMenuPlace("/unknown")).toBeNull();
+  });
+
+  it("registers an active UndoManager and delegates undo/redo safely", () => {
+    expect(service.canUndo()).toBeFalse();
+    expect(service.canRedo()).toBeFalse();
+
+    const undoManager = {
+      canUndo: jasmine.createSpy("canUndo").and.returnValue(true),
+      canRedo: jasmine.createSpy("canRedo").and.returnValue(false),
+      undo: jasmine.createSpy("undo"),
+      redo: jasmine.createSpy("redo"),
+    } as any;
+
+    const unregister = service.registerUndoManager(undoManager);
+    expect(service.canUndo()).toBeTrue();
+    expect(service.canRedo()).toBeFalse();
+    service.undo();
+    service.redo();
+    expect(undoManager.undo).toHaveBeenCalledTimes(1);
+    expect(undoManager.redo).toHaveBeenCalledTimes(1);
+
+    unregister();
+    expect(service.canUndo()).toBeFalse();
   });
 });

@@ -11,15 +11,18 @@ async function openPdfExportDialog(page: Page, lang = "en") {
     page.goto("/default-raceday"),
   );
 
-  const fileMenuBtn = page
-    .locator("app-raceday-menu-bar .menu-wrapper")
-    .first()
-    .locator("button.menu-button-top");
+  const fileMenuBtn = page.locator("app-raceday-menu-bar #file-menu-button");
   await expect(fileMenuBtn).toBeVisible();
   await fileMenuBtn.click();
 
+  const exportSubmenu = page
+    .locator("app-raceday-menu-bar .menu-dropdown .menu-item.has-submenu")
+    .first();
+  await expect(exportSubmenu).toBeVisible();
+  await exportSubmenu.click();
+
   const pdfMenuItem = page
-    .locator("app-raceday-menu-bar .menu-dropdown .menu-item")
+    .locator("app-raceday-menu-bar .menu-dropdown.submenu .menu-item")
     .filter({ hasText: "PDF" });
   await expect(pdfMenuItem).toBeVisible();
   await pdfMenuItem.click();

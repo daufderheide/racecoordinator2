@@ -1,11 +1,5 @@
 <div class="header">
-  <div class="header-row">
-    <div class="header-left">
-      <app-browser-navigation></app-browser-navigation>
-      <h1 class="page-title" [title]="title() | translate">
-        {{ title() | translate }}
-      </h1>
-    </div>
+  <div class="header-row header-menu-row">
     <app-main-menu class="header-main-menu"></app-main-menu>
     <div class="header-right">
       <app-role-badge></app-role-badge>
@@ -14,15 +8,21 @@
       ></ng-container>
     </div>
   </div>
-  @if (showActions()) {
-    <div class="header-tools-row">
+  <div class="header-tools-row">
+    <div class="header-left">
+      <app-browser-navigation></app-browser-navigation>
+      <h1 class="page-title" [title]="title() | translate">
+        {{ title() | translate }}
+      </h1>
+    </div>
+    @if (showActions()) {
       <div class="header-actions">
         <ng-container
           *ngTemplateOutlet="toolbarTpl; context: { $implicit: 'tools' }"
         ></ng-container>
       </div>
-    </div>
-  }
+    }
+  </div>
 </div>
 
 <ng-template #toolbarTpl let-section>

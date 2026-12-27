@@ -163,9 +163,10 @@ describe("WIDGET_REGISTRY", () => {
     expect(raceNameSettings["backgroundColor"]).toBe("");
 
     const menuBarSettings = WIDGET_REGISTRY["menu-bar"].defaultSettings!();
+    expect(menuBarSettings["showHome"]).toBe(true);
     expect(menuBarSettings["showFile"]).toBe(true);
+    expect(menuBarSettings["showEdit"]).toBe(true);
     expect(menuBarSettings["showRaceDirector"]).toBe(true);
-    expect(menuBarSettings["showManage"]).toBe(true);
     expect(menuBarSettings["showOptions"]).toBe(true);
     expect(menuBarSettings["showWindows"]).toBe(true);
     expect(menuBarSettings["borderGlow"]).toBe(true);

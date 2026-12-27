@@ -112,7 +112,7 @@ describe("batch 3 schemas", () => {
       expect(widget["fontSize"]).toBe(14);
     });
 
-    it("exposes visibility switches for Home, Race Control, View, Customization, and Settings defaulting to true, and never Help", () => {
+    it("exposes visibility switches for Home, File, Edit, View, Race Control, and Settings defaulting to true, and never Help", () => {
       const contentFolder = BATCH3_SCHEMAS["menu-bar"].folders.find(
         (f) => f.id === "content",
       );
@@ -120,17 +120,19 @@ describe("batch 3 schemas", () => {
       const fields = contentFolder!.groups.flatMap((g) => g.fields);
       const switches = fields.filter((f) => f.type === "switch");
       expect(switches.map((f: any) => f.key)).toEqual([
+        "showHome",
         "showFile",
-        "showRaceDirector",
+        "showEdit",
         "showWindows",
-        "showManage",
+        "showRaceDirector",
         "showOptions",
       ]);
       expect(switches.map((f: any) => f.labelKey)).toEqual([
         "MENU_HOME",
-        "MENU_RACE_CONTROL",
+        "MENU_FILE",
+        "MENU_EDIT",
         "MENU_VIEW",
-        "MENU_CUSTOMIZATION",
+        "MENU_RACE_CONTROL",
         "MENU_SETTINGS",
       ]);
       for (const sw of switches) {

@@ -58,6 +58,25 @@ export class RacedaySetupUiHelper {
       return;
     }
 
+    const isCmdOrCtrl = event.metaKey || event.ctrlKey;
+    if (isCmdOrCtrl && !event.altKey) {
+      const key = event.key.toLowerCase();
+      if (key === "z") {
+        event.preventDefault();
+        if (event.shiftKey) {
+          host.redo?.();
+        } else {
+          host.undo?.();
+        }
+        return;
+      }
+      if (key === "y" && !event.shiftKey) {
+        event.preventDefault();
+        host.redo?.();
+        return;
+      }
+    }
+
     if (event.key === "Enter") {
       const activeElem = document.activeElement as HTMLElement;
       if (activeElem && activeElem.tagName === "BUTTON") {

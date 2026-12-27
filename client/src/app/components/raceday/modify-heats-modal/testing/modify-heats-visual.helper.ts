@@ -41,7 +41,7 @@ export async function openModifyHeatsModal(
   const racedayHarness = new DefaultRacedayHarnessE2e(
     page.locator(".dashboard-wrapper"),
   );
-  const menuLabel = locale === "fr" ? "Contrôle de course" : "Race Control";
+  const menuLabel = locale === "fr" ? "Édition" : "Edit";
   const itemLabel = locale === "fr" ? "Modifier Manches" : "Modify Heats";
   await racedayHarness.clickMenuButton(menuLabel);
   await racedayHarness.clickMenuItem(itemLabel);

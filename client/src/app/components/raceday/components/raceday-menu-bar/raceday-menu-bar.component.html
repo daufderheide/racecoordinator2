@@ -6,25 +6,34 @@
   [style.--menu-h-offset.px]="menuHorizontalOffset"
   [style.--menu-v-offset.px]="menuVerticalOffset"
 >
+  @if (showHome) {
+    <div class="menu-wrapper">
+      <button
+        type="button"
+        id="home-menu-button"
+        class="menu-home-btn"
+        data-testid="raceday-menu-home-btn"
+        [disabled]="isBackActionDisabled()"
+        [title]="'MENU_BACK_TO_SETUP' | translate"
+        [attr.aria-label]="'MENU_BACK_TO_SETUP' | translate"
+        (click)="onHomeClick()"
+      >
+        <span class="material-icons" aria-hidden="true">home</span>
+      </button>
+    </div>
+  }
   @if (showFile) {
     <div class="menu-wrapper">
       <button
+        id="file-menu-button"
         class="menu-button-top"
         (click)="toggleFileMenu()"
         (mouseenter)="onMenuItemHover('file')"
       >
-        {{ "MENU_HOME" | translate }}
+        {{ "MENU_FILE" | translate }}
       </button>
       @if (isFileMenuOpen) {
         <div class="menu-dropdown top-dropdown">
-          <div
-            class="menu-item"
-            [class.disabled]="isBackActionDisabled()"
-            (click)="onFileMenuSelect('BACK')"
-          >
-            {{ "MENU_BACK_TO_SETUP" | translate }}
-          </div>
-          <div class="menu-separator"></div>
           <div
             class="menu-item"
             [class.disabled]="isSaveDisabled() || isViewer()"
@@ -37,30 +46,256 @@
           >
             {{ "MENU_SAVE_RACE" | translate }}
           </div>
-          <div class="menu-item" (click)="onFileMenuSelect('EXPORT_CSV')">
-            {{ "RD_MENU_EXPORT_CSV" | translate }}
-          </div>
-          <div class="menu-item" (click)="onFileMenuSelect('EXPORT_XLS')">
-            {{ "RD_MENU_EXPORT_XLS" | translate }}
-          </div>
-          <div class="menu-item" (click)="onFileMenuSelect('EXPORT_PDF')">
-            {{ "RD_MENU_EXPORT_PDF" | translate }}
+          <div class="menu-separator"></div>
+          <div
+            class="menu-item has-submenu"
+            (click)="toggleExportMenu(); $event.stopPropagation()"
+          >
+            <span>{{ "MENU_EXPORT" | translate }}</span>
+            <span class="material-icons submenu-arrow" aria-hidden="true"
+              >chevron_right</span
+            >
+            @if (isExportMenuOpen) {
+              <div class="menu-dropdown submenu">
+                <div class="menu-item" (click)="onFileMenuSelect('EXPORT_CSV')">
+                  {{ "RD_MENU_EXPORT_CSV" | translate }}
+                </div>
+                <div class="menu-item" (click)="onFileMenuSelect('EXPORT_XLS')">
+                  {{ "RD_MENU_EXPORT_XLS" | translate }}
+                </div>
+                <div class="menu-item" (click)="onFileMenuSelect('EXPORT_PDF')">
+                  {{ "RD_MENU_EXPORT_PDF" | translate }}
+                </div>
+              </div>
+            }
           </div>
           <div class="menu-separator"></div>
-          <div class="menu-item" (click)="onFileMenuSelect('RACE_HISTORY')">
-            {{ "RD_MENU_RACE_HISTORY" | translate }}
-          </div>
           <div
-            class="menu-item race-again-item"
-            [class.disabled]="isRaceAgainDisabled() || isViewer()"
+            class="menu-item"
+            [class.disabled]="isBackActionDisabled()"
+            (click)="onFileMenuSelect('BACK')"
+          >
+            {{ "MENU_BACK_TO_SETUP" | translate }}
+          </div>
+        </div>
+      }
+    </div>
+  }
+  @if (showEdit) {
+    <div class="menu-wrapper">
+      <button
+        id="edit-menu-button"
+        class="menu-button-top"
+        (click)="toggleEditMenu()"
+        (mouseenter)="onMenuItemHover('edit')"
+      >
+        {{ "MENU_EDIT" | translate }}
+      </button>
+      @if (isEditMenuOpen) {
+        <div class="menu-dropdown top-dropdown">
+          <div
+            class="menu-item"
+            [class.disabled]="isAddLapDisabled() || isViewer()"
             [title]="
               isViewer()
                 ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
                 : ''
             "
-            (click)="onFileMenuSelect('RACE_AGAIN')"
+            (click)="onMenuSelect('ADD_LAP')"
           >
-            {{ "RD_MENU_RACE_AGAIN" | translate }}
+            {{ "RD_MENU_ADD_LAP" | translate }}
+          </div>
+          <div
+            class="menu-item"
+            [class.disabled]="isModifyDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
+            (click)="onMenuSelect('MODIFY')"
+          >
+            {{ "RD_MENU_MODIFY" | translate }}
+          </div>
+          <div
+            class="menu-item"
+            [class.disabled]="isDisallowLapRecordsDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
+            (click)="onMenuSelect('DISALLOW_LAP_RECORDS')"
+          >
+            {{ "RD_MENU_DISALLOW_LAP_RECORDS" | translate }}
+          </div>
+          @if (hasSlotcars()) {
+            <div
+              class="menu-item"
+              id="rd-menu-slotcars"
+              [class.disabled]="isModifyDisabled() || isViewer()"
+              [title]="
+                isViewer()
+                  ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                  : ''
+              "
+              (click)="onMenuSelect('SLOTCARS')"
+            >
+              {{ "RD_MENU_SLOTCARS" | translate }}
+            </div>
+          }
+          <div class="menu-separator"></div>
+          <div class="menu-item" (click)="onManageSelect('LAYOUT_EDITOR')">
+            {{ "MENU_LAYOUT_EDITOR" | translate }}
+          </div>
+          <div class="menu-item" (click)="onOptionsSelect('CUSTOMIZE_UI')">
+            {{ "RD_MENU_CUSTOMIZE_UI" | translate }}
+          </div>
+        </div>
+      }
+    </div>
+  }
+  @if (showWindows) {
+    <div class="menu-wrapper">
+      <button
+        id="windows-menu-button"
+        class="menu-button-top"
+        (click)="toggleWindowsMenu()"
+        (mouseenter)="onMenuItemHover('windows')"
+      >
+        {{ "MENU_VIEW" | translate }}
+      </button>
+      @if (isWindowsMenuOpen) {
+        <div class="menu-dropdown top-dropdown">
+          @for (item of configuredWindowsMenuItems; track item.id) {
+            @if (item.kind === "separator") {
+              <div class="menu-separator"></div>
+            } @else if (item.kind === "layout" && item.layoutId) {
+              <div
+                class="menu-item configured-layout-item"
+                (click)="
+                  onLayoutMenuSelect(
+                    item.layoutId,
+                    getWindowMenuItemTitle(item)
+                  )
+                "
+              >
+                {{
+                  item.label ||
+                    (getLayoutDisplayKeyById(item.layoutId) | translate)
+                }}
+              </div>
+            } @else if (item.kind === "builtin" && item.action) {
+              @switch (item.action) {
+                @case ("SEASON_RESULTS") {
+                  <div
+                    class="menu-item"
+                    [class.disabled]="!isSeasonRace()"
+                    (click)="
+                      !isSeasonRace()
+                        ? null
+                        : onWindowsMenuSelect(
+                            'SEASON_RESULTS',
+                            getWindowMenuItemTitle(item)
+                          )
+                    "
+                  >
+                    {{
+                      item.label ||
+                        (getBuiltinWindowDefaultLabelKey(item.action)
+                          | translate)
+                    }}
+                  </div>
+                }
+                @case ("DRIVERS_STATION") {
+                  @if (track() && track()!.lanes) {
+                    <div
+                      class="menu-item has-submenu"
+                      (click)="
+                        toggleDriversStationMenu(); $event.stopPropagation()
+                      "
+                    >
+                      <span>{{
+                        item.label ||
+                          (getBuiltinWindowDefaultLabelKey(item.action)
+                            | translate)
+                      }}</span>
+                      <span class="submenu-arrow">▶</span>
+                      @if (isDriversStationOpen) {
+                        <div class="menu-dropdown submenu">
+                          @for (
+                            lane of track()!.lanes;
+                            track lane;
+                            let i = $index
+                          ) {
+                            <div
+                              class="menu-item"
+                              (click)="onLaneMenuSelect(i)"
+                            >
+                              <span>{{
+                                "RD_MENU_LANE" | translate: { lane: i + 1 }
+                              }}</span>
+                            </div>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                }
+                @case ("DRIVERS_VIEW") {
+                  @if (track() && track()!.lanes) {
+                    <div
+                      class="menu-item has-submenu"
+                      (click)="
+                        toggleDriversViewMenu(); $event.stopPropagation()
+                      "
+                    >
+                      <span>{{
+                        item.label ||
+                          (getBuiltinWindowDefaultLabelKey(item.action)
+                            | translate)
+                      }}</span>
+                      <span class="submenu-arrow">▶</span>
+                      @if (isDriversViewOpen) {
+                        <div class="menu-dropdown submenu">
+                          @for (opt of driverViewMenuOptions; track opt.id) {
+                            <div
+                              class="menu-item"
+                              (click)="onDriverViewMenuSelect(opt.value)"
+                            >
+                              {{ opt.label }}
+                            </div>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                }
+                @default {
+                  <div
+                    class="menu-item"
+                    (click)="
+                      onWindowsMenuSelect(
+                        item.action!,
+                        getWindowMenuItemTitle(item)
+                      )
+                    "
+                  >
+                    {{
+                      item.label ||
+                        (getBuiltinWindowDefaultLabelKey(item.action)
+                          | translate)
+                    }}
+                  </div>
+                }
+              }
+            }
+          }
+          @if (configuredWindowsMenuItems.length > 0) {
+            <div class="menu-separator"></div>
+          }
+          <div class="menu-item" (click)="onFileMenuSelect('RACE_HISTORY')">
+            {{ "RD_MENU_RACE_HISTORY" | translate }}
           </div>
         </div>
       }
@@ -69,6 +304,7 @@
   @if (showRaceDirector) {
     <div class="menu-wrapper">
       <button
+        id="race-control-menu-button"
         class="menu-button-top"
         (click)="toggleMenu()"
         (mouseenter)="onMenuItemHover('race')"
@@ -255,59 +491,18 @@
           >
             {{ "RD_MENU_SKIP_RACE" | translate }}
           </div>
-          <div class="menu-separator"></div>
           <div
-            class="menu-item"
-            [class.disabled]="isAddLapDisabled() || isViewer()"
+            class="menu-item race-again-item"
+            [class.disabled]="isRaceAgainDisabled() || isViewer()"
             [title]="
               isViewer()
                 ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
                 : ''
             "
-            (click)="onMenuSelect('ADD_LAP')"
+            (click)="onFileMenuSelect('RACE_AGAIN')"
           >
-            {{ "RD_MENU_ADD_LAP" | translate }}
+            {{ "RD_MENU_RACE_AGAIN" | translate }}
           </div>
-          <div
-            class="menu-item"
-            [class.disabled]="isModifyDisabled() || isViewer()"
-            [title]="
-              isViewer()
-                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
-                : ''
-            "
-            (click)="onMenuSelect('MODIFY')"
-          >
-            {{ "RD_MENU_MODIFY" | translate }}
-          </div>
-          <div
-            class="menu-item"
-            [class.disabled]="isDisallowLapRecordsDisabled() || isViewer()"
-            [title]="
-              isViewer()
-                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
-                : ''
-            "
-            (click)="onMenuSelect('DISALLOW_LAP_RECORDS')"
-          >
-            {{ "RD_MENU_DISALLOW_LAP_RECORDS" | translate }}
-          </div>
-          @if (hasSlotcars()) {
-            <div class="menu-separator"></div>
-            <div
-              class="menu-item"
-              id="rd-menu-slotcars"
-              [class.disabled]="isModifyDisabled() || isViewer()"
-              [title]="
-                isViewer()
-                  ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
-                  : ''
-              "
-              (click)="onMenuSelect('SLOTCARS')"
-            >
-              {{ "RD_MENU_SLOTCARS" | translate }}
-            </div>
-          }
           <div class="menu-separator"></div>
           @switch (currentRole()) {
             @case (Role.VIEWER) {
@@ -345,167 +540,6 @@
     </div>
   }
 
-  @if (showWindows) {
-    <div class="menu-wrapper">
-      <button
-        id="windows-menu-button"
-        class="menu-button-top"
-        (click)="toggleWindowsMenu()"
-        (mouseenter)="onMenuItemHover('windows')"
-      >
-        {{ "MENU_VIEW" | translate }}
-      </button>
-      @if (isWindowsMenuOpen) {
-        <div class="menu-dropdown top-dropdown">
-          @for (item of configuredWindowsMenuItems; track item.id) {
-            @if (item.kind === "separator") {
-              <div class="menu-separator"></div>
-            } @else if (item.kind === "layout" && item.layoutId) {
-              <div
-                class="menu-item configured-layout-item"
-                (click)="
-                  onLayoutMenuSelect(
-                    item.layoutId,
-                    getWindowMenuItemTitle(item)
-                  )
-                "
-              >
-                {{
-                  item.label ||
-                    (getLayoutDisplayKeyById(item.layoutId) | translate)
-                }}
-              </div>
-            } @else if (item.kind === "builtin" && item.action) {
-              @switch (item.action) {
-                @case ("SEASON_RESULTS") {
-                  <div
-                    class="menu-item"
-                    [class.disabled]="!isSeasonRace()"
-                    (click)="
-                      !isSeasonRace()
-                        ? null
-                        : onWindowsMenuSelect(
-                            'SEASON_RESULTS',
-                            getWindowMenuItemTitle(item)
-                          )
-                    "
-                  >
-                    {{
-                      item.label ||
-                        (getBuiltinWindowDefaultLabelKey(item.action)
-                          | translate)
-                    }}
-                  </div>
-                }
-                @case ("DRIVERS_STATION") {
-                  @if (track() && track()!.lanes) {
-                    <div
-                      class="menu-item has-submenu"
-                      (click)="
-                        toggleDriversStationMenu(); $event.stopPropagation()
-                      "
-                    >
-                      <span>{{
-                        item.label ||
-                          (getBuiltinWindowDefaultLabelKey(item.action)
-                            | translate)
-                      }}</span>
-                      <span class="submenu-arrow">▶</span>
-                      @if (isDriversStationOpen) {
-                        <div class="menu-dropdown submenu">
-                          @for (
-                            lane of track()!.lanes;
-                            track lane;
-                            let i = $index
-                          ) {
-                            <div
-                              class="menu-item"
-                              (click)="onLaneMenuSelect(i)"
-                            >
-                              <span>{{
-                                "RD_MENU_LANE" | translate: { lane: i + 1 }
-                              }}</span>
-                            </div>
-                          }
-                        </div>
-                      }
-                    </div>
-                  }
-                }
-                @case ("DRIVERS_VIEW") {
-                  @if (track() && track()!.lanes) {
-                    <div
-                      class="menu-item has-submenu"
-                      (click)="
-                        toggleDriversViewMenu(); $event.stopPropagation()
-                      "
-                    >
-                      <span>{{
-                        item.label ||
-                          (getBuiltinWindowDefaultLabelKey(item.action)
-                            | translate)
-                      }}</span>
-                      <span class="submenu-arrow">▶</span>
-                      @if (isDriversViewOpen) {
-                        <div class="menu-dropdown submenu">
-                          @for (opt of driverViewMenuOptions; track opt.id) {
-                            <div
-                              class="menu-item"
-                              (click)="onDriverViewMenuSelect(opt.value)"
-                            >
-                              {{ opt.label }}
-                            </div>
-                          }
-                        </div>
-                      }
-                    </div>
-                  }
-                }
-                @default {
-                  <div
-                    class="menu-item"
-                    (click)="
-                      onWindowsMenuSelect(
-                        item.action!,
-                        getWindowMenuItemTitle(item)
-                      )
-                    "
-                  >
-                    {{
-                      item.label ||
-                        (getBuiltinWindowDefaultLabelKey(item.action)
-                          | translate)
-                    }}
-                  </div>
-                }
-              }
-            }
-          }
-        </div>
-      }
-    </div>
-  }
-
-  @if (showManage) {
-    <div class="menu-wrapper">
-      <button
-        id="manage-menu-button"
-        class="menu-button-top"
-        (click)="toggleManageMenu()"
-        (mouseenter)="onMenuItemHover('manage')"
-      >
-        {{ "MENU_CUSTOMIZATION" | translate }}
-      </button>
-      @if (isManageMenuOpen) {
-        <div class="menu-dropdown top-dropdown">
-          <div class="menu-item" (click)="onManageSelect('LAYOUT_EDITOR')">
-            {{ "MENU_LAYOUT_EDITOR" | translate }}
-          </div>
-        </div>
-      }
-    </div>
-  }
-
   @if (showOptions) {
     <div class="menu-wrapper">
       <button
@@ -518,9 +552,6 @@
       </button>
       @if (isOptionsMenuOpen) {
         <div class="menu-dropdown top-dropdown">
-          <div class="menu-item" (click)="onOptionsSelect('CUSTOMIZE_UI')">
-            {{ "RD_MENU_CUSTOMIZE_UI" | translate }}
-          </div>
           <app-language-selector
             wrapperClass="menu-item"
             itemClass="menu-item"

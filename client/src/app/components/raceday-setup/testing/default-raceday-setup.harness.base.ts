@@ -19,7 +19,7 @@ export abstract class DefaultRacedaySetupHarnessBase {
     dropdownTrigger:
       "app-custom-select[aria-labelledby='rdl-race-select-label'] .custom-select-trigger",
     optionsMenu: '[data-testid="setup-menu-settings"]',
-    fileMenu: '[data-testid="setup-menu-home"]',
+    fileMenu: '[data-testid="setup-menu-file"]',
     configMenu: '[data-testid="setup-menu-racers"]',
     helpMenu: '[data-testid="setup-menu-help"]',
     driverActionBarBtn: ".header-actions .action-btn",

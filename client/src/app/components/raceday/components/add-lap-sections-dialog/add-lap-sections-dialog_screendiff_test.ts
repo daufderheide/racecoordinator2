@@ -294,10 +294,10 @@ test.describe("Add Lap Sections Dialog Visuals", () => {
       .first()
       .waitFor({ state: "visible" });
 
-    // 1. Open the Race Director menu dropdown (the second top-level menu button)
-    const raceDirectorMenuButton = page.locator(".menu-button-top").nth(1);
-    await expect(raceDirectorMenuButton).toBeVisible();
-    await raceDirectorMenuButton.dispatchEvent("click");
+    // 1. Open the Edit menu dropdown
+    const editMenuButton = page.locator("#edit-menu-button");
+    await expect(editMenuButton).toBeVisible();
+    await editMenuButton.dispatchEvent("click");
 
     // 2. Wait for the menu dropdown to be visible
     const dropdown = page.locator(".menu-dropdown").first();
@@ -378,9 +378,9 @@ test.describe("Add Lap Sections Dialog Visuals", () => {
       .first()
       .waitFor({ state: "visible" });
 
-    const raceDirectorMenuButton = page.locator(".menu-button-top").nth(1);
-    await expect(raceDirectorMenuButton).toBeVisible();
-    await raceDirectorMenuButton.dispatchEvent("click");
+    const editMenuButton = page.locator("#edit-menu-button");
+    await expect(editMenuButton).toBeVisible();
+    await editMenuButton.dispatchEvent("click");
 
     const dropdown = page.locator(".menu-dropdown").first();
     await expect(dropdown).toBeVisible();

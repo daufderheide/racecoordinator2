@@ -79,12 +79,15 @@ describe("ManagerHeaderComponent", () => {
     expect(await harness.getTitle()).toBe("TEST_MANAGER");
   });
 
-  it("shows the tools row only with showActions, and always keeps help", async () => {
+  it("shows header-actions only with showActions, and always keeps title and help", async () => {
     const toolsRow = (): Element | null =>
       fixture.nativeElement.querySelector(".header-tools-row");
+    const headerActions = (): Element | null =>
+      fixture.nativeElement.querySelector(".header-actions");
     fixture.componentRef.setInput("showActions", true);
     fixture.detectChanges();
     expect(toolsRow()).toBeTruthy();
+    expect(headerActions()).toBeTruthy();
     expect(
       fixture.nativeElement.querySelectorAll(".toolbar-container").length,
     ).toBe(1);
@@ -99,7 +102,8 @@ describe("ManagerHeaderComponent", () => {
 
     fixture.componentRef.setInput("showActions", false);
     fixture.detectChanges();
-    expect(toolsRow()).toBeNull();
+    expect(toolsRow()).toBeTruthy();
+    expect(headerActions()).toBeNull();
     expect(await harness.hasToolbar()).toBeTrue();
   });
 

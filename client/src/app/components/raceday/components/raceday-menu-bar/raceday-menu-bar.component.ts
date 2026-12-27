@@ -69,8 +69,20 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     return getPartVerticalOffset(this.widget());
   }
 
+  get showHome(): boolean {
+    return this.widget()?.customSettings?.["showHome"] !== false;
+  }
+
   get showFile(): boolean {
     return this.widget()?.customSettings?.["showFile"] !== false;
+  }
+
+  get showEdit(): boolean {
+    const cs = this.widget()?.customSettings;
+    if (cs?.["showEdit"] !== undefined) {
+      return cs["showEdit"] !== false;
+    }
+    return cs?.["showManage"] !== false;
   }
 
   get showRaceDirector(): boolean {
@@ -78,7 +90,7 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   }
 
   get showManage(): boolean {
-    return this.widget()?.customSettings?.["showManage"] !== false;
+    return this.showEdit;
   }
 
   get showOptions(): boolean {
@@ -173,6 +185,8 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   trackPowerLaneSelect = output<{ lane: number; on: boolean }>();
 
   isFileMenuOpen = false;
+  isExportMenuOpen = false;
+  isEditMenuOpen = false;
   isMenuOpen = false;
   isManageMenuOpen = false;
   isDriversStationOpen = false;
@@ -185,6 +199,8 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   get hasOpenMenu(): boolean {
     return (
       this.isFileMenuOpen ||
+      this.isExportMenuOpen ||
+      this.isEditMenuOpen ||
       this.isMenuOpen ||
       this.isManageMenuOpen ||
       this.isDriversStationOpen ||
@@ -415,10 +431,24 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     return s ? !!s.hasPerLaneRelays : false;
   }
 
+  onHomeClick(): void {
+    this.onFileMenuSelect("BACK");
+  }
+
   toggleFileMenu() {
     if (!this.showFile) return;
     this.isFileMenuOpen = !this.isFileMenuOpen;
     this.closeOthers("file");
+  }
+
+  toggleExportMenu() {
+    this.isExportMenuOpen = !this.isExportMenuOpen;
+  }
+
+  toggleEditMenu() {
+    if (!this.showEdit) return;
+    this.isEditMenuOpen = !this.isEditMenuOpen;
+    this.closeOthers("edit");
   }
 
   toggleMenu() {
@@ -447,9 +477,7 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   }
 
   toggleManageMenu() {
-    if (!this.showManage) return;
-    this.isManageMenuOpen = !this.isManageMenuOpen;
-    this.closeOthers("manage");
+    this.toggleEditMenu();
   }
 
   toggleWindowsMenu() {
@@ -472,6 +500,7 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   onMenuItemHover(menu: string) {
     if (
       this.isFileMenuOpen ||
+      this.isEditMenuOpen ||
       this.isMenuOpen ||
       this.isManageMenuOpen ||
       this.isWindowsMenuOpen ||
@@ -479,11 +508,16 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
       this.isHelpMenuOpen
     ) {
       this.isFileMenuOpen = menu === "file" && this.showFile;
+      this.isEditMenuOpen =
+        (menu === "edit" || menu === "manage") && this.showEdit;
       this.isMenuOpen = menu === "race" && this.showRaceDirector;
-      this.isManageMenuOpen = menu === "manage" && this.showManage;
+      this.isManageMenuOpen = false;
       this.isWindowsMenuOpen = menu === "windows" && this.showWindows;
       this.isOptionsMenuOpen = menu === "options" && this.showOptions;
       this.isHelpMenuOpen = menu === "help";
+      if (!this.isFileMenuOpen) {
+        this.isExportMenuOpen = false;
+      }
       if (!this.isWindowsMenuOpen) {
         this.isDriversStationOpen = false;
         this.isDriversViewOpen = false;
@@ -640,7 +674,11 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   }
 
   private closeOthers(active: string) {
-    if (active !== "file") this.isFileMenuOpen = false;
+    if (active !== "file") {
+      this.isFileMenuOpen = false;
+      this.isExportMenuOpen = false;
+    }
+    if (active !== "edit") this.isEditMenuOpen = false;
     if (active !== "menu") {
       this.isMenuOpen = false;
       this.isTrackPowerMenuOpen = false;
@@ -671,6 +709,8 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
 
   private closeAll() {
     this.isFileMenuOpen = false;
+    this.isExportMenuOpen = false;
+    this.isEditMenuOpen = false;
     this.isMenuOpen = false;
     this.isManageMenuOpen = false;
     this.isDriversStationOpen = false;
