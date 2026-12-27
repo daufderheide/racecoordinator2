@@ -3,13 +3,55 @@ import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 import { EloExplorerHelper } from "./testing/elo-explorer_helper";
 
+async function waitForExplorerSettled(page: Page): Promise<void> {
+  await page.locator(".explorer-table").waitFor({ state: "visible" });
+  await page.locator("app-elo-history-graph svg").waitFor({ state: "visible" });
+  await TestSetupHelper.waitForImagesLoaded(page.locator(".dashboard-wrapper"));
+  await page.evaluate(() => document.fonts?.ready);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const readSignature = () => {
+          const title = document.querySelector(
+            ".title-main",
+          ) as HTMLElement | null;
+          const nav = document.querySelector(
+            ".setup-menu-bar",
+          ) as HTMLElement | null;
+          const table = document.querySelector(
+            ".explorer-table",
+          ) as HTMLElement | null;
+          return `${title?.style.fontSize || ""}|${nav?.classList.contains("compact") ? "1" : "0"}|${title?.getBoundingClientRect().width ?? 0}|${table?.getBoundingClientRect().height ?? 0}`;
+        };
+        let prev = readSignature();
+        let stableFrames = 0;
+        const step = () => {
+          const cur = readSignature();
+          if (cur === prev) {
+            stableFrames++;
+            if (stableFrames >= 2) {
+              resolve();
+              return;
+            }
+          } else {
+            prev = cur;
+            stableFrames = 0;
+          }
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }),
+  );
+  await TestSetupHelper.disableAnimations(page);
+  await TestSetupHelper.blurActiveElement(page);
+  await page.mouse.move(0, 0);
+}
+
 async function captureExplorerContentSplit(
   page: Page,
   snapshotName: string,
 ): Promise<void> {
-  await TestSetupHelper.disableAnimations(page);
-  await TestSetupHelper.blurActiveElement(page);
-  await page.mouse.move(0, 0);
+  await waitForExplorerSettled(page);
   await TestSetupHelper.hideElements(page, ["app-editor-title"]);
   const clip = await TestSetupHelper.getClipForLocators(page, [
     page.locator(".content-split"),
@@ -37,13 +79,11 @@ test.describe("ELO Explorer Visuals", () => {
       page.goto("/elo-explorer"),
     );
 
-    await page.locator(".explorer-table").waitFor({ state: "visible" });
-    await page.locator("app-elo-history-graph").waitFor({ state: "visible" });
-    await TestSetupHelper.disableAnimations(page);
-    await TestSetupHelper.blurActiveElement(page);
-    await page.mouse.move(0, 0);
+    await waitForExplorerSettled(page);
 
-    await expect(page).toHaveScreenshot("elo-explorer-overall.png");
+    await expect(page).toHaveScreenshot("elo-explorer-overall.png", {
+      animations: "disabled",
+    });
   });
 
   test("should render overall ELO explorer in French stress locale", async ({
@@ -56,13 +96,11 @@ test.describe("ELO Explorer Visuals", () => {
       page.goto("/elo-explorer"),
     );
 
-    await page.locator(".explorer-table").waitFor({ state: "visible" });
-    await page.locator("app-elo-history-graph").waitFor({ state: "visible" });
-    await TestSetupHelper.disableAnimations(page);
-    await TestSetupHelper.blurActiveElement(page);
-    await page.mouse.move(0, 0);
+    await waitForExplorerSettled(page);
 
-    await expect(page).toHaveScreenshot("elo-explorer-overall-fr.png");
+    await expect(page).toHaveScreenshot("elo-explorer-overall-fr.png", {
+      animations: "disabled",
+    });
   });
 
   test("should clearly mark the demo ranking as demo data", async ({

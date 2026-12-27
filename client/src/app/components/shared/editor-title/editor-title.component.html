@@ -26,6 +26,7 @@
     @if (showMainMenu()) {
       <app-main-menu class="header-main-menu"></app-main-menu>
       <div class="header-right">
+        <app-role-badge></app-role-badge>
         <ng-container
           *ngTemplateOutlet="toolbarTpl; context: { $implicit: 'utility' }"
         ></ng-container>
@@ -168,6 +169,7 @@
     [showImport]="showImport()"
     [showExport]="showExport()"
     [importTitleKey]="importTitleKey()"
+    [importDisabledTooltipKey]="importDisabledTooltipKey()"
     [importHelpTitleKey]="importHelpTitleKey()"
     [importHelpContentKey]="importHelpContentKey()"
     [importRc1TitleKey]="importRc1TitleKey()"

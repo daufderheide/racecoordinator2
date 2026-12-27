@@ -161,15 +161,21 @@
     <div class="toolbar-group toolbar-group-file">
       <!-- Import -->
       @if (showImport()) {
-        <button
-          id="import-btn"
-          class="toolbar-btn info"
-          (click)="onImport()"
-          [disabled]="isSaving() || disabledImport()"
-          [title]="importTitleKey() | translate"
+        <span
+          class="toolbar-tooltip-wrap"
+          [class.is-disabled]="isSaving() || disabledImport()"
+          [title]="getImportTooltip()"
         >
-          <span class="material-icons">download</span>
-        </button>
+          <button
+            id="import-btn"
+            class="toolbar-btn info"
+            (click)="onImport()"
+            [disabled]="isSaving() || disabledImport()"
+            [title]="getImportTooltip()"
+          >
+            <span class="material-icons">download</span>
+          </button>
+        </span>
       }
 
       <!-- Export -->
@@ -218,15 +224,21 @@
     <div class="toolbar-group toolbar-group-danger">
       <!-- Reset -->
       @if (showReset()) {
-        <button
-          id="reset-btn"
-          class="toolbar-btn danger"
-          (click)="onReset()"
-          [disabled]="isSaving() || disabledReset()"
+        <span
+          class="toolbar-tooltip-wrap"
+          [class.is-disabled]="isSaving() || disabledReset()"
           [title]="getResetTooltip()"
         >
-          <span class="material-icons">restart_alt</span>
-        </button>
+          <button
+            id="reset-btn"
+            class="toolbar-btn danger"
+            (click)="onReset()"
+            [disabled]="isSaving() || disabledReset()"
+            [title]="getResetTooltip()"
+          >
+            <span class="material-icons">restart_alt</span>
+          </button>
+        </span>
       }
 
       <!-- Clear -->

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NavigationEnd, Router } from "@angular/router";
 import { of, Subject } from "rxjs";
 import { DataService } from "@app/data.service";
+import { Role } from "@app/models/role";
 import { BugReportService } from "@app/services/bug-report.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.service";
@@ -42,7 +43,7 @@ describe("MainMenuComponent", () => {
     await TestBed.configureTestingModule({
       imports: [MainMenuComponent],
       providers: [
-        provideMockAuthService(),
+        provideMockAuthService(Role.DIRECTOR),
         { provide: MainMenuService, useValue: menuService },
         { provide: HelpLinkService, useValue: helpLink },
         { provide: BugReportService, useValue: bugReport },
@@ -481,5 +482,87 @@ describe("MainMenuComponent", () => {
       title.remove();
       styleEl.remove();
     }
+  });
+
+  it("disables director-only menu items with tooltip when role is VIEWER", () => {
+    TestBed.resetTestingModule();
+    // Re-create with VIEWER role
+    const viewerRouter: any = {
+      url: "/race-history",
+      events: new Subject(),
+      navigate: jasmine.createSpy(),
+    };
+    const viewerMenuService = jasmine.createSpyObj("MainMenuService", ["run"]);
+    TestBed.configureTestingModule({
+      imports: [MainMenuComponent],
+      providers: [
+        provideMockAuthService(Role.VIEWER),
+        { provide: MainMenuService, useValue: viewerMenuService },
+        { provide: HelpLinkService, useValue: helpLink },
+        { provide: BugReportService, useValue: bugReport },
+        { provide: KeyboardShortcutsService, useValue: shortcuts },
+        { provide: Router, useValue: viewerRouter },
+        {
+          provide: SettingsService,
+          useValue: {
+            getSettings: () => settings,
+            saveSettings: jasmine.createSpy("saveSettings"),
+          },
+        },
+        {
+          provide: DataService,
+          useValue: {
+            serverUrl: "",
+            setServerLogLevel: jasmine
+              .createSpy("setServerLogLevel")
+              .and.returnValue(of({})),
+          },
+        },
+        {
+          provide: TranslationService,
+          useValue: {
+            translate: (k: string) => k,
+            getTranslationsLoaded: () => of(true),
+            getCurrentLanguage: () => "en",
+            getSupportedLanguages: () => ["en"],
+            setLanguage: () => undefined,
+          },
+        },
+      ],
+    });
+    const viewerFixture = TestBed.createComponent(MainMenuComponent);
+    viewerFixture.detectChanges();
+
+    (
+      viewerFixture.nativeElement.querySelector(
+        '[data-testid="setup-menu-racers"]',
+      ) as HTMLElement
+    ).click();
+    viewerFixture.detectChanges();
+
+    const driversItem = viewerFixture.nativeElement.querySelector(
+      '[data-testid="menu-drivers"]',
+    ) as HTMLElement;
+    expect(driversItem.classList.contains("disabled")).toBeTrue();
+    expect(driversItem.getAttribute("title")).toBe(
+      "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
+    );
+    driversItem.click();
+    expect(viewerMenuService.run).not.toHaveBeenCalled();
+
+    (
+      viewerFixture.nativeElement.querySelector(
+        '[data-testid="setup-menu-setup"]',
+      ) as HTMLElement
+    ).click();
+    viewerFixture.detectChanges();
+
+    const historyItem = viewerFixture.nativeElement.querySelector(
+      '[data-testid="menu-race-history"]',
+    ) as HTMLElement;
+    expect(historyItem.classList.contains("disabled")).toBeFalse();
+    historyItem.click();
+    expect(viewerMenuService.run).toHaveBeenCalledWith("race-history");
+    viewerFixture.destroy();
   });
 });

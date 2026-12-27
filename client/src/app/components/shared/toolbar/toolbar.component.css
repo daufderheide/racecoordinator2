@@ -37,6 +37,20 @@
   cursor: not-allowed;
 }
 
+.toolbar-tooltip-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toolbar-tooltip-wrap.is-disabled {
+  cursor: not-allowed;
+}
+
+.toolbar-tooltip-wrap.is-disabled > .toolbar-btn:disabled {
+  pointer-events: none;
+}
+
 /* Specific button styles to match ghost icon standard */
 .toolbar-btn.ghost {
   color: #94a3b8;

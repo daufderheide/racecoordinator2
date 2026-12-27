@@ -631,4 +631,15 @@ public class AppTest {
       System.clearProperty("server.daemon");
     }
   }
+
+  @Test
+  public void testIsClientDisconnect() {
+    assertTrue(App.isClientDisconnect(new org.eclipse.jetty.io.EofException()));
+    assertTrue(App.isClientDisconnect(new java.nio.channels.ClosedChannelException()));
+    assertTrue(
+        App.isClientDisconnect(new RuntimeException(new java.io.IOException("Broken pipe"))));
+    assertTrue(App.isClientDisconnect(new java.io.IOException("Connection reset by peer")));
+    assertFalse(App.isClientDisconnect(new IllegalStateException("Unexpected frame")));
+    assertFalse(App.isClientDisconnect(null));
+  }
 }

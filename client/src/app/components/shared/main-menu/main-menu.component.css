@@ -152,7 +152,6 @@
 .setup-menu-dropdown-item.disabled {
   opacity: 0.4;
   cursor: not-allowed;
-  pointer-events: none;
 }
 
 .setup-menu-dropdown-item.has-submenu.static {

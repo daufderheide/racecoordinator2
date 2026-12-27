@@ -3,9 +3,10 @@
     titleKey="RHD_TITLE"
     [showUndo]="false"
     [showRedo]="false"
-    [showImport]="canEdit"
+    [showImport]="true"
     importTitleKey="RHD_BTN_IMPORT_PACKAGE"
-    [disabledImport]="isImportingPackage"
+    importDisabledTooltipKey="RD_MENU_DIRECTOR_REQUIRED_TOOLTIP"
+    [disabledImport]="!canEdit || isImportingPackage"
     [helpSteps]="getHelpSteps()"
     (import)="packageFileInput.click()"
   >
@@ -200,22 +201,27 @@
                   <span class="material-icons">edit_note</span>
                   <span>{{ "RHD_BTN_EDIT_LAPS" | translate }}</span>
                 </button>
-                <button
-                  type="button"
-                  id="race-history-reset-records-btn"
-                  class="rh-btn danger btn-reset-records"
-                  [disabled]="
-                    isLoadingDetails ||
-                    !isAdmin ||
-                    isResetting ||
-                    !getRaceEntityId(group)
-                  "
-                  (click)="onResetRecords(group)"
-                  [title]="getResetTooltip()"
+                <span
+                  [title]="!isAdmin ? getResetTooltip() : ''"
+                  style="display: inline-flex"
                 >
-                  <span class="material-icons">restart_alt</span>
-                  <span>{{ "RHD_BTN_RESET_RECORDS" | translate }}</span>
-                </button>
+                  <button
+                    type="button"
+                    id="race-history-reset-records-btn"
+                    class="rh-btn danger btn-reset-records"
+                    [disabled]="
+                      isLoadingDetails ||
+                      !isAdmin ||
+                      isResetting ||
+                      !getRaceEntityId(group)
+                    "
+                    (click)="onResetRecords(group)"
+                    [title]="getResetTooltip()"
+                  >
+                    <span class="material-icons">restart_alt</span>
+                    <span>{{ "RHD_BTN_RESET_RECORDS" | translate }}</span>
+                  </button>
+                </span>
               </div>
             </app-editor-section>
 

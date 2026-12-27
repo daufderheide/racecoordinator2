@@ -42,10 +42,12 @@ import java.awt.SystemTray;
 import java.awt.TrayIcon;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.URI;
+import java.nio.channels.ClosedChannelException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -54,6 +56,7 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.eclipse.jetty.io.EofException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -802,8 +805,7 @@ public class App {
               });
           ws.onError(
               ctx -> {
-                logger.debug(
-                    "Race data WebSocket error on session {}: {}", ctx.getSessionId(), ctx.error());
+                logWebSocketError("Race data", ctx.getSessionId(), ctx.error());
                 ClientSubscriptionManager.getInstance().removeSession(ctx);
               });
           ws.onBinaryMessage(
@@ -830,11 +832,36 @@ public class App {
               });
           ws.onError(
               ctx -> {
-                logger.debug(
-                    "Interface WebSocket error on session {}: {}", ctx.getSessionId(), ctx.error());
+                logWebSocketError("Interface", ctx.getSessionId(), ctx.error());
                 ClientSubscriptionManager.getInstance().removeInterfaceSession(ctx);
               });
         });
+  }
+
+  static boolean isClientDisconnect(Throwable error) {
+    Throwable current = error;
+    while (current != null) {
+      if (current instanceof EofException || current instanceof ClosedChannelException) {
+        return true;
+      }
+      if (current instanceof IOException) {
+        String msg = current.getMessage();
+        if (msg != null && (msg.contains("Broken pipe") || msg.contains("Connection reset"))) {
+          return true;
+        }
+      }
+      current = current.getCause();
+    }
+    return false;
+  }
+
+  private static void logWebSocketError(String channel, String sessionId, Throwable error) {
+    if (isClientDisconnect(error)) {
+      logger.debug(
+          "{} WebSocket disconnected on session {}: {}", channel, sessionId, error.getMessage());
+    } else {
+      logger.debug("{} WebSocket error on session {}: {}", channel, sessionId, error);
+    }
   }
 
   private static void registerCoreTaskHandlers(

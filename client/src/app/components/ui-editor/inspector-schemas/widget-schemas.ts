@@ -941,6 +941,47 @@ export const WIDGET_SCHEMAS: Record<string, InspectorSchema> = {
   "track-name": textInfoSchema("track-name", "route"),
   branding: frameOnlySchema("branding", "branding_watermark"),
   qr: frameOnlySchema("qr", "qr_code_2"),
+  "role-badge": {
+    widgetType: "role-badge",
+    icon: "admin_panel_settings",
+    folders: [
+      {
+        id: "content",
+        groups: [
+          {
+            fields: [
+              {
+                id: "showForAdmin",
+                type: "switch",
+                key: "showForAdmin",
+                labelKey: "UE_INSPECTOR_ROLE_BADGE_SHOW_FOR_ADMIN",
+                default: false,
+                searchTerms: "admin administrator show hide role badge",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "text",
+        groups: [
+          {
+            fields: [
+              textPart("label", "UE_KIT_PART_LABEL", "", {
+                aligned: false,
+                styled: true,
+                sizeMin: 10,
+                keyDefaults: { size: 16 },
+                sampleKey: "MENU_ROLE_VIEWER",
+              }),
+            ],
+          },
+        ],
+      },
+      frameFolder(),
+      layoutFolder(),
+    ],
+  },
   flag: withLaneColour(frameOnlySchema("flag", "flag")),
   image: imageSchema,
   label: labelSchema,

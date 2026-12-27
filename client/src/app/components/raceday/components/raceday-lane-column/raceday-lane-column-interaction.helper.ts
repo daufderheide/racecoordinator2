@@ -45,6 +45,37 @@ export function isLaneColumnLapCountClickable(
   );
 }
 
+export function isLaneColumnTeamDriverSwapVisible(
+  parent: any,
+  hd: DriverHeatData | undefined,
+  columnKey: string,
+  isUIEditorMode: boolean,
+  insets?: Record<string, string>,
+  rowClickAction?: "none" | "driver-results",
+): boolean {
+  if (!parent || !hd || isUIEditorMode || rowClickAction === "driver-results") {
+    return false;
+  }
+
+  if (!parent.isTeam?.(hd) || parent.isDriverSwapDisabled?.(hd)) return false;
+
+  let isTeamOrName =
+    (parent.isNameProperty ? parent.isNameProperty(columnKey) : false) ||
+    isNameOrNicknameProperty(columnKey) ||
+    isTeamProperty(columnKey);
+
+  if (!isTeamOrName && insets) {
+    isTeamOrName = Object.values(insets).some(
+      (k) =>
+        (parent.isNameProperty ? parent.isNameProperty(k) : false) ||
+        isNameOrNicknameProperty(k) ||
+        isTeamProperty(k),
+    );
+  }
+
+  return isTeamOrName;
+}
+
 export function isLaneColumnTeamDriverSwapActive(
   parent: any,
   hd: DriverHeatData | undefined,
@@ -64,24 +95,28 @@ export function isLaneColumnTeamDriverSwapActive(
     } as unknown as ColumnDefinition);
   }
 
-  if (!parent.isTeam?.(hd) || parent.isDriverSwapDisabled?.(hd)) return false;
   if (parent.authService?.currentRole === Role.VIEWER) return false;
+  return isLaneColumnTeamDriverSwapVisible(
+    parent,
+    hd,
+    columnKey,
+    isUIEditorMode,
+    insets,
+    rowClickAction,
+  );
+}
 
-  let isTeamOrName =
-    (parent.isNameProperty ? parent.isNameProperty(columnKey) : false) ||
-    isNameOrNicknameProperty(columnKey) ||
-    isTeamProperty(columnKey);
-
-  if (!isTeamOrName && insets) {
-    isTeamOrName = Object.values(insets).some(
-      (k) =>
-        (parent.isNameProperty ? parent.isNameProperty(k) : false) ||
-        isNameOrNicknameProperty(k) ||
-        isTeamProperty(k),
-    );
-  }
-
-  return isTeamOrName;
+export function isLaneColumnPracticeLaneResetVisible(
+  parent: any,
+  columnKey: string,
+  isUIEditorMode: boolean,
+): boolean {
+  if (!parent || isUIEditorMode) return false;
+  if (!parent.race?.practice) return false;
+  const isName = parent.isNameProperty
+    ? parent.isNameProperty(columnKey)
+    : columnKey === "driver.name" || columnKey === "driver.nickname";
+  return Boolean(isName || columnKey === "laneNumber");
 }
 
 export function isLaneColumnPracticeLaneResetActive(
@@ -89,13 +124,12 @@ export function isLaneColumnPracticeLaneResetActive(
   columnKey: string,
   isUIEditorMode: boolean,
 ): boolean {
-  if (!parent || isUIEditorMode) return false;
-  if (!parent.race?.practice) return false;
-  if (parent.authService?.currentRole === Role.VIEWER) return false;
-  const isName = parent.isNameProperty
-    ? parent.isNameProperty(columnKey)
-    : columnKey === "driver.name" || columnKey === "driver.nickname";
-  return Boolean(isName || columnKey === "laneNumber");
+  if (parent?.authService?.currentRole === Role.VIEWER) return false;
+  return isLaneColumnPracticeLaneResetVisible(
+    parent,
+    columnKey,
+    isUIEditorMode,
+  );
 }
 
 export function resolveLaneColumnCardTooltip(
@@ -104,6 +138,7 @@ export function resolveLaneColumnCardTooltip(
   isTeamDriverSwapActive: boolean,
   parent: any,
   isUIEditorMode: boolean,
+  isTeamDriverSwapVisible: boolean = false,
 ): string | null {
   if (isUIEditorMode) return null;
   if (isLapCountClickable) {
@@ -115,6 +150,12 @@ export function resolveLaneColumnCardTooltip(
         ? "RD_PRACTICE_DRIVER_TOOLTIP"
         : "RD_TEAM_DRIVER_TOOLTIP",
     );
+  }
+  if (
+    isTeamDriverSwapVisible &&
+    parent?.authService?.currentRole === Role.VIEWER
+  ) {
+    return translationService.translate("RD_MENU_DIRECTOR_REQUIRED_TOOLTIP");
   }
   return null;
 }

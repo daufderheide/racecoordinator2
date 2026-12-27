@@ -1,0 +1,56 @@
+@if (displayedRole(); as role) {
+  @if (role === Role.VIEWER) {
+    <button
+      type="button"
+      class="role-badge-pill viewer"
+      [class.is-widget]="variant() === 'widget'"
+      [class.is-preview]="previewMode()"
+      data-testid="role-badge-login"
+      [title]="'RD_MENU_LOGIN' | translate"
+      [attr.aria-label]="'RD_MENU_LOGIN' | translate"
+      (click)="onLoginClick($event)"
+    >
+      <span class="material-icons role-badge-icon" aria-hidden="true"
+        >person</span
+      >
+      <span class="role-badge-label">{{ "MENU_ROLE_VIEWER" | translate }}</span>
+      @if (showAction()) {
+        <span class="role-badge-action">{{ "MENU_LOG_IN" | translate }}</span>
+      }
+    </button>
+  } @else if (role === Role.DIRECTOR) {
+    <button
+      type="button"
+      class="role-badge-pill director"
+      [class.is-widget]="variant() === 'widget'"
+      [class.is-preview]="previewMode()"
+      data-testid="role-badge-logout"
+      [title]="'RD_MENU_LOGOUT' | translate"
+      [attr.aria-label]="'RD_MENU_LOGOUT' | translate"
+      (click)="onLogoutClick($event)"
+    >
+      <span class="material-icons role-badge-icon" aria-hidden="true"
+        >sports_score</span
+      >
+      <span class="role-badge-label">{{
+        "MENU_ROLE_DIRECTOR" | translate
+      }}</span>
+      @if (showAction()) {
+        <span class="role-badge-action">{{ "MENU_LOG_OUT" | translate }}</span>
+      }
+    </button>
+  } @else if (role === Role.ADMIN) {
+    <span
+      class="role-badge-pill admin"
+      [class.is-widget]="variant() === 'widget'"
+      [class.is-preview]="previewMode()"
+      data-testid="role-badge-admin"
+      [title]="'RD_MENU_LOGIN_DISABLED_ADMIN' | translate"
+    >
+      <span class="material-icons role-badge-icon" aria-hidden="true"
+        >admin_panel_settings</span
+      >
+      <span class="role-badge-label">{{ "MENU_ROLE_ADMIN" | translate }}</span>
+    </span>
+  }
+}

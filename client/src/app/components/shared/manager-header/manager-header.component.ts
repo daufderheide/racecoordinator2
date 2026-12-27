@@ -9,6 +9,7 @@ import {
 } from "@angular/core";
 import { BrowserNavigationComponent } from "@app/components/shared/browser-navigation/browser-navigation.component";
 import { MainMenuComponent } from "@app/components/shared/main-menu/main-menu.component";
+import { RoleBadgeComponent } from "@app/components/shared/role-badge/role-badge.component";
 import { ToolbarComponent } from "@app/components/shared/toolbar/toolbar.component";
 import { Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -24,6 +25,7 @@ import { GuideStep, HelpService } from "@app/services/help.service";
     TranslatePipe,
     BrowserNavigationComponent,
     MainMenuComponent,
+    RoleBadgeComponent,
     NgTemplateOutlet,
   ],
 })

@@ -3,6 +3,7 @@ import {
   HttpTestingController,
 } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
+import { DataService } from "@app/data.service";
 
 import {
   compareVersions,
@@ -338,5 +339,37 @@ describe("UpdateService", () => {
       req.url.endsWith("/api/update/check"),
     );
     req.flush(mockResult);
+  });
+
+  it("should use DataService.serverUrl for remote dev clients", () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        UpdateService,
+        {
+          provide: DataService,
+          useValue: { serverUrl: "http://192.168.1.153:7070" },
+        },
+      ],
+    });
+    const remoteService = TestBed.inject(UpdateService);
+    const remoteHttpMock = TestBed.inject(HttpTestingController);
+
+    remoteService.checkForUpdates().subscribe();
+
+    const req = remoteHttpMock.expectOne(
+      "http://192.168.1.153:7070/api/update/check",
+    );
+    expect(req.request.method).toBe("GET");
+    req.flush({
+      updateAvailable: false,
+      latestVersion: "1.0.0",
+      downloadUrl: "",
+      releaseNotes: "",
+      releaseUrl: "",
+      isWindows: false,
+    });
+    remoteHttpMock.verify();
   });
 });

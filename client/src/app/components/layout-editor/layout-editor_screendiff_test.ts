@@ -201,8 +201,45 @@ test.describe("Layout Editor Visuals", () => {
     await inspector.waitFor({ state: "visible" });
 
     await TestSetupHelper.waitForImagesLoaded(container);
-    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
-    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await page.evaluate(() => document.fonts?.ready);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const readSignature = () => {
+            const preview = document.querySelector(
+              ".raceday-preview-container",
+            ) as HTMLElement | null;
+            const scalable = document.querySelector(
+              ".scalable-content",
+            ) as HTMLElement | null;
+            const panel = document.querySelector(
+              ".widget-inspector-panel",
+            ) as HTMLElement | null;
+            const pRect = preview?.getBoundingClientRect();
+            const iRect = panel?.getBoundingClientRect();
+            return `${pRect?.width ?? 0}x${pRect?.height ?? 0}|${scalable?.style.transform || ""}|${iRect?.width ?? 0}x${iRect?.height ?? 0}`;
+          };
+          let prev = readSignature();
+          let stableFrames = 0;
+          const step = () => {
+            const cur = readSignature();
+            if (cur === prev) {
+              stableFrames++;
+              if (stableFrames >= 2) {
+                resolve();
+                return;
+              }
+            } else {
+              prev = cur;
+              stableFrames = 0;
+            }
+            requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }),
+    );
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
     await expect(container).toHaveScreenshot(

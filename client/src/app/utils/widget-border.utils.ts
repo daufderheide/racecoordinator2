@@ -140,6 +140,13 @@ const WIDGET_BORDER_DEFAULTS_MAP: Record<string, WidgetBorderConfig> = {
     borderWidth: 1,
     borderRadius: 0,
   },
+  "role-badge": {
+    showBorder: true,
+    borderStyle: "solid",
+    borderColor: "rgba(148, 163, 184, 0.35)",
+    borderWidth: 1,
+    borderRadius: 999,
+  },
   "progress-gauge": {
     showBorder: false,
     borderStyle: "solid",

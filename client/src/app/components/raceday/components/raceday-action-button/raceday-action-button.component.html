@@ -1,45 +1,51 @@
-<button
-  [class]="
-    widget().widgetType === 'action-back'
-      ? 'browser-nav-btn back-btn'
-      : widget().widgetType === 'action-forward'
-        ? 'browser-nav-btn forward-btn'
-        : widget().widgetType === 'action-close'
-          ? 'browser-nav-btn close-btn'
-          : isIconMode
-            ? 'action-icon-ghost-btn'
-            : 'action-button'
-  "
-  [disabled]="isActionDisabled"
-  (click)="onClick($event)"
-  [title]="actionLabelKey | translate"
-  [attr.aria-label]="actionLabelKey | translate"
-  [style.font-family]="widget().customSettings?.['fontFamily'] || null"
-  [style.font-size.px]="widget().customSettings?.['fontSize'] || null"
-  [style.color]="widget().customSettings?.['textColor'] || null"
-  [style.background-color]="effectiveBackgroundColor"
-  [appPartTextStyle]="widget().customSettings"
-  [partOffset]="false"
+<span
+  class="action-btn-tooltip-wrap"
+  [class.is-disabled]="isActionDisabled"
+  [title]="actionTooltipKey | translate"
 >
-  @if (isIconMode) {
-    <span
-      class="material-icons"
-      [style.position]="
-        textHorizontalOffset || textVerticalOffset ? 'relative' : null
-      "
-      [style.left.px]="textHorizontalOffset"
-      [style.top.px]="textVerticalOffset"
-      >{{ actionIcon }}</span
-    >
-  } @else {
-    <span
-      class="action-button-text"
-      [style.position]="
-        textHorizontalOffset || textVerticalOffset ? 'relative' : null
-      "
-      [style.left.px]="textHorizontalOffset"
-      [style.top.px]="textVerticalOffset"
-      >{{ actionLabelKey | translate }}</span
-    >
-  }
-</button>
+  <button
+    [class]="
+      widget().widgetType === 'action-back'
+        ? 'browser-nav-btn back-btn'
+        : widget().widgetType === 'action-forward'
+          ? 'browser-nav-btn forward-btn'
+          : widget().widgetType === 'action-close'
+            ? 'browser-nav-btn close-btn'
+            : isIconMode
+              ? 'action-icon-ghost-btn'
+              : 'action-button'
+    "
+    [disabled]="isActionDisabled"
+    (click)="onClick($event)"
+    [title]="actionTooltipKey | translate"
+    [attr.aria-label]="actionLabelKey | translate"
+    [style.font-family]="widget().customSettings?.['fontFamily'] || null"
+    [style.font-size.px]="widget().customSettings?.['fontSize'] || null"
+    [style.color]="widget().customSettings?.['textColor'] || null"
+    [style.background-color]="effectiveBackgroundColor"
+    [appPartTextStyle]="widget().customSettings"
+    [partOffset]="false"
+  >
+    @if (isIconMode) {
+      <span
+        class="material-icons"
+        [style.position]="
+          textHorizontalOffset || textVerticalOffset ? 'relative' : null
+        "
+        [style.left.px]="textHorizontalOffset"
+        [style.top.px]="textVerticalOffset"
+        >{{ actionIcon }}</span
+      >
+    } @else {
+      <span
+        class="action-button-text"
+        [style.position]="
+          textHorizontalOffset || textVerticalOffset ? 'relative' : null
+        "
+        [style.left.px]="textHorizontalOffset"
+        [style.top.px]="textVerticalOffset"
+        >{{ actionLabelKey | translate }}</span
+      >
+    }
+  </button>
+</span>

@@ -113,8 +113,18 @@ describe("RacedayActionButtonComponent", () => {
     component = fixture.componentInstance;
     fixture.componentRef.setInput("widget", mockWidget);
     fixture.componentRef.setInput("parent", mockParent);
+    fixture.detectChanges();
 
     expect(component.isActionDisabled).toBeTrue();
+    expect(component.actionTooltipKey).toBe(
+      "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
+    );
+    const wrap = fixture.nativeElement.querySelector(
+      ".action-btn-tooltip-wrap",
+    ) as HTMLElement;
+    expect(wrap.getAttribute("title")).toBe(
+      "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
+    );
   });
 
   it("should be disabled if parent action is disabled and not in UI editor mode", () => {

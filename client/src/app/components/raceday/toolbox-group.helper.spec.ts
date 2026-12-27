@@ -49,7 +49,8 @@ describe("ToolboxGroupHelper", () => {
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("label");
 
     const mediaSg = rc2Group.subgroups.find((sg) => sg.id === "media-chrome");
-    expect(mediaSg?.widgets.length).toBe(4);
+    expect(mediaSg?.widgets.length).toBe(5);
+    expect(mediaSg?.widgets.map((w) => w.type)).toContain("role-badge");
 
     const heatDataSg = rc2Group.subgroups.find((sg) => sg.id === "heat-data");
     const lapsStandingsSg = heatDataSg?.subgroups?.find(
@@ -427,6 +428,7 @@ describe("ToolboxGroupHelper", () => {
       UE_WIDGET_TYPE_ACTION_ADD_LAP: "Add Laps/Sections",
       UE_WIDGET_TYPE_TIMER: "Timer",
       UE_WIDGET_TYPE_CLOCK: "Clock",
+      UE_WIDGET_TYPE_ROLE_BADGE: "Role Badge",
       UE_WIDGET_TYPE_FLAG: "Race State",
       UE_WIDGET_TYPE_EVENT_NAME: "Event Name",
       UE_WIDGET_TYPE_DRIVER_PROFILE: "Driver Profile Header",

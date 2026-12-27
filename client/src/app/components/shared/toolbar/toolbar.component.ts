@@ -72,6 +72,14 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   showImport = input(false);
   showExport = input(false);
   importTitleKey = input("DBM_BTN_IMPORT");
+  importDisabledTooltipKey = input("");
+  getImportTooltip(): string {
+    const key =
+      this.disabledImport() && this.importDisabledTooltipKey()
+        ? this.importDisabledTooltipKey()
+        : this.importTitleKey();
+    return this.translationService.translate(key);
+  }
   importHelpTitleKey = input("TOOLBAR_HELP_IMPORT_TITLE");
   importHelpContentKey = input("TOOLBAR_HELP_IMPORT_CONTENT");
   importRc1TitleKey = input("AM_BTN_IMPORT_RC1_ROTATION");

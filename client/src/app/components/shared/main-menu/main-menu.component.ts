@@ -11,14 +11,16 @@ import {
   OnDestroy,
   signal,
 } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router } from "@angular/router";
-import { filter } from "rxjs";
+import { filter, of } from "rxjs";
 import { LanguageSelectorComponent } from "@app/components/shared/language-selector/language-selector.component";
 import { LogLevelSelectorComponent } from "@app/components/shared/log-level-selector/log-level-selector.component";
 import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
 import { UpdateSelectorComponent } from "@app/components/shared/update-selector/update-selector.component";
+import { Role } from "@app/models/role";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AuthService } from "@app/services/auth.service";
 import { BugReportService } from "@app/services/bug-report.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.service";
@@ -72,6 +74,35 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   });
   private readonly router = inject(Router);
   private readonly shortcuts = inject(KeyboardShortcutsService);
+  private readonly authService = inject(AuthService, { optional: true });
+
+  readonly currentRole = toSignal(
+    this.authService?.currentRole$ || of(Role.ADMIN),
+    { initialValue: this.authService?.currentRole ?? Role.ADMIN },
+  );
+
+  private static readonly DIRECTOR_ACTIONS = new Set<MainMenuAction>([
+    "resume-saved-race",
+    "quit",
+    "drivers",
+    "teams",
+    "cars",
+    "track",
+    "race-formats",
+    "events",
+    "seasons",
+    "assets",
+    "databases",
+    "export-settings",
+    "import-settings",
+  ]);
+
+  isActionDisabled(action: MainMenuAction): boolean {
+    return (
+      this.currentRole() === Role.VIEWER &&
+      MainMenuComponent.DIRECTOR_ACTIONS.has(action)
+    );
+  }
 
   /** The URL of the page this menu sits on. */
   private readonly url = signal(this.router.url);
@@ -313,6 +344,9 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   }
 
   run(action: MainMenuAction): void {
+    if (this.isActionDisabled(action)) {
+      return;
+    }
     this.closeAll();
     this.cdr.detectChanges();
     if (action === "help-center") {

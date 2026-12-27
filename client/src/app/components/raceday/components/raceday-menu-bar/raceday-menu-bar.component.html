@@ -27,7 +27,12 @@
           <div class="menu-separator"></div>
           <div
             class="menu-item"
-            [class.disabled]="isSaveDisabled()"
+            [class.disabled]="isSaveDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="onFileMenuSelect('SAVE')"
           >
             {{ "MENU_SAVE_RACE" | translate }}
@@ -45,15 +50,18 @@
           <div class="menu-item" (click)="onFileMenuSelect('RACE_HISTORY')">
             {{ "RD_MENU_RACE_HISTORY" | translate }}
           </div>
-          @if ((authService.currentRole$ | async) !== Role.VIEWER) {
-            <div
-              class="menu-item race-again-item"
-              [class.disabled]="isRaceAgainDisabled()"
-              (click)="onFileMenuSelect('RACE_AGAIN')"
-            >
-              {{ "RD_MENU_RACE_AGAIN" | translate }}
-            </div>
-          }
+          <div
+            class="menu-item race-again-item"
+            [class.disabled]="isRaceAgainDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
+            (click)="onFileMenuSelect('RACE_AGAIN')"
+          >
+            {{ "RD_MENU_RACE_AGAIN" | translate }}
+          </div>
         </div>
       }
     </div>
@@ -71,7 +79,12 @@
         <div class="menu-dropdown top-dropdown">
           <div
             class="menu-item"
-            [class.disabled]="isStartResumeDisabled()"
+            [class.disabled]="isStartResumeDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="onMenuSelect('START_RESUME')"
           >
             <span>{{ "RD_MENU_START_RESUME" | translate }}</span>
@@ -80,7 +93,12 @@
 
           <div
             class="menu-item"
-            [class.disabled]="isPauseDisabled()"
+            [class.disabled]="isPauseDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="onMenuSelect('PAUSE')"
           >
             <span>{{ "RD_MENU_PAUSE" | translate }}</span>
@@ -88,7 +106,12 @@
           </div>
           <div
             class="menu-item"
-            [class.disabled]="isNextHeatDisabled()"
+            [class.disabled]="isNextHeatDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="onMenuSelect('NEXT_HEAT')"
           >
             <span>{{ "RD_MENU_NEXT_HEAT" | translate }}</span>
@@ -96,98 +119,112 @@
           </div>
           <div
             class="menu-item"
-            [class.disabled]="isRestartHeatDisabled()"
+            [class.disabled]="isRestartHeatDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="onMenuSelect('RESTART_HEAT')"
           >
             <span>{{ "RD_MENU_RESTART" | translate }}</span>
             <span class="menu-shortcut">{{ restartHeatShortcut() }}</span>
           </div>
-          @if ((authService.currentRole$ | async) !== Role.VIEWER) {
-            <div class="menu-separator"></div>
-            <div
-              class="menu-item has-submenu"
-              (click)="toggleTrackPowerMenu(); $event.stopPropagation()"
-            >
-              <span>{{ "RD_MENU_TRACK_POWER" | translate }}</span>
-              <span class="submenu-arrow">▶</span>
-              @if (isTrackPowerMenuOpen) {
-                <div class="menu-dropdown submenu">
-                  <div
-                    class="menu-item"
-                    [class.disabled]="!hasMainRelay()"
-                    [title]="
-                      !hasMainRelay()
-                        ? ('RD_MENU_NO_MAIN_RELAYS_TOOLTIP' | translate)
-                        : ''
-                    "
-                    (click)="onTrackPowerSelect('MAIN_ON')"
-                  >
-                    <span>{{ "RD_MENU_MAIN_POWER_ON" | translate }}</span>
-                    <span class="menu-shortcut">{{
-                      trackPowerShortcut(0, false)
-                    }}</span>
-                  </div>
-                  <div
-                    class="menu-item"
-                    [class.disabled]="!hasMainRelay()"
-                    [title]="
-                      !hasMainRelay()
-                        ? ('RD_MENU_NO_MAIN_RELAYS_TOOLTIP' | translate)
-                        : ''
-                    "
-                    (click)="onTrackPowerSelect('MAIN_OFF')"
-                  >
-                    <span>{{ "RD_MENU_MAIN_POWER_OFF" | translate }}</span>
-                    <span class="menu-shortcut">{{
-                      trackPowerShortcut(0, true)
-                    }}</span>
-                  </div>
-                  @if (track() && track()!.lanes) {
-                    @for (lane of track()!.lanes; track lane; let i = $index) {
-                      <div
-                        class="menu-item"
-                        [class.disabled]="!hasPerLaneRelays()"
-                        [title]="
-                          !hasPerLaneRelays()
-                            ? ('RD_MENU_NO_PER_LANE_RELAYS_TOOLTIP' | translate)
-                            : ''
-                        "
-                        (click)="onLanePowerSelect(i + 1, true)"
-                      >
-                        <span>{{
-                          "RD_MENU_LANE_POWER_ON" | translate: { lane: i + 1 }
-                        }}</span>
-                        <span class="menu-shortcut">{{
-                          trackPowerShortcut(i + 1, false)
-                        }}</span>
-                      </div>
-                      <div
-                        class="menu-item"
-                        [class.disabled]="!hasPerLaneRelays()"
-                        [title]="
-                          !hasPerLaneRelays()
-                            ? ('RD_MENU_NO_PER_LANE_RELAYS_TOOLTIP' | translate)
-                            : ''
-                        "
-                        (click)="onLanePowerSelect(i + 1, false)"
-                      >
-                        <span>{{
-                          "RD_MENU_LANE_POWER_OFF" | translate: { lane: i + 1 }
-                        }}</span>
-                        <span class="menu-shortcut">{{
-                          trackPowerShortcut(i + 1, true)
-                        }}</span>
-                      </div>
-                    }
-                  }
+          <div class="menu-separator"></div>
+          <div
+            class="menu-item has-submenu"
+            [class.disabled]="isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
+            (click)="toggleTrackPowerMenu(); $event.stopPropagation()"
+          >
+            <span>{{ "RD_MENU_TRACK_POWER" | translate }}</span>
+            <span class="submenu-arrow">▶</span>
+            @if (isTrackPowerMenuOpen && !isViewer()) {
+              <div class="menu-dropdown submenu">
+                <div
+                  class="menu-item"
+                  [class.disabled]="!hasMainRelay()"
+                  [title]="
+                    !hasMainRelay()
+                      ? ('RD_MENU_NO_MAIN_RELAYS_TOOLTIP' | translate)
+                      : ''
+                  "
+                  (click)="onTrackPowerSelect('MAIN_ON')"
+                >
+                  <span>{{ "RD_MENU_MAIN_POWER_ON" | translate }}</span>
+                  <span class="menu-shortcut">{{
+                    trackPowerShortcut(0, false)
+                  }}</span>
                 </div>
-              }
-            </div>
-          }
+                <div
+                  class="menu-item"
+                  [class.disabled]="!hasMainRelay()"
+                  [title]="
+                    !hasMainRelay()
+                      ? ('RD_MENU_NO_MAIN_RELAYS_TOOLTIP' | translate)
+                      : ''
+                  "
+                  (click)="onTrackPowerSelect('MAIN_OFF')"
+                >
+                  <span>{{ "RD_MENU_MAIN_POWER_OFF" | translate }}</span>
+                  <span class="menu-shortcut">{{
+                    trackPowerShortcut(0, true)
+                  }}</span>
+                </div>
+                @if (track() && track()!.lanes) {
+                  @for (lane of track()!.lanes; track lane; let i = $index) {
+                    <div
+                      class="menu-item"
+                      [class.disabled]="!hasPerLaneRelays()"
+                      [title]="
+                        !hasPerLaneRelays()
+                          ? ('RD_MENU_NO_PER_LANE_RELAYS_TOOLTIP' | translate)
+                          : ''
+                      "
+                      (click)="onLanePowerSelect(i + 1, true)"
+                    >
+                      <span>{{
+                        "RD_MENU_LANE_POWER_ON" | translate: { lane: i + 1 }
+                      }}</span>
+                      <span class="menu-shortcut">{{
+                        trackPowerShortcut(i + 1, false)
+                      }}</span>
+                    </div>
+                    <div
+                      class="menu-item"
+                      [class.disabled]="!hasPerLaneRelays()"
+                      [title]="
+                        !hasPerLaneRelays()
+                          ? ('RD_MENU_NO_PER_LANE_RELAYS_TOOLTIP' | translate)
+                          : ''
+                      "
+                      (click)="onLanePowerSelect(i + 1, false)"
+                    >
+                      <span>{{
+                        "RD_MENU_LANE_POWER_OFF" | translate: { lane: i + 1 }
+                      }}</span>
+                      <span class="menu-shortcut">{{
+                        trackPowerShortcut(i + 1, true)
+                      }}</span>
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </div>
           <div class="menu-separator"></div>
           <div
             class="menu-item"
-            [class.disabled]="isDeferHeatDisabled()"
+            [class.disabled]="isDeferHeatDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="onMenuSelect('DEFER_HEAT')"
           >
             <span>{{ "RD_MENU_DEFER" | translate }}</span>
@@ -195,7 +232,12 @@
           </div>
           <div
             class="menu-item"
-            [class.disabled]="isSkipHeatDisabled()"
+            [class.disabled]="isSkipHeatDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="onMenuSelect('SKIP_HEAT')"
           >
             <span>{{ "RD_MENU_SKIP_HEAT" | translate }}</span>
@@ -203,7 +245,12 @@
           </div>
           <div
             class="menu-item"
-            [class.disabled]="isSkipRaceDisabled()"
+            [class.disabled]="isSkipRaceDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="onMenuSelect('SKIP_RACE')"
           >
             {{ "RD_MENU_SKIP_RACE" | translate }}
@@ -211,37 +258,87 @@
           <div class="menu-separator"></div>
           <div
             class="menu-item"
-            [class.disabled]="isAddLapDisabled()"
+            [class.disabled]="isAddLapDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="onMenuSelect('ADD_LAP')"
           >
             {{ "RD_MENU_ADD_LAP" | translate }}
           </div>
           <div
             class="menu-item"
-            [class.disabled]="isModifyDisabled()"
+            [class.disabled]="isModifyDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
             (click)="onMenuSelect('MODIFY')"
           >
             {{ "RD_MENU_MODIFY" | translate }}
           </div>
-          @if ((authService.currentRole$ | async) !== Role.VIEWER) {
-            <div
-              class="menu-item"
-              [class.disabled]="isDisallowLapRecordsDisabled()"
-              (click)="onMenuSelect('DISALLOW_LAP_RECORDS')"
-            >
-              {{ "RD_MENU_DISALLOW_LAP_RECORDS" | translate }}
-            </div>
-          }
+          <div
+            class="menu-item"
+            [class.disabled]="isDisallowLapRecordsDisabled() || isViewer()"
+            [title]="
+              isViewer()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
+            (click)="onMenuSelect('DISALLOW_LAP_RECORDS')"
+          >
+            {{ "RD_MENU_DISALLOW_LAP_RECORDS" | translate }}
+          </div>
           @if (hasSlotcars()) {
             <div class="menu-separator"></div>
             <div
               class="menu-item"
               id="rd-menu-slotcars"
-              [class.disabled]="isModifyDisabled()"
+              [class.disabled]="isModifyDisabled() || isViewer()"
+              [title]="
+                isViewer()
+                  ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                  : ''
+              "
               (click)="onMenuSelect('SLOTCARS')"
             >
               {{ "RD_MENU_SLOTCARS" | translate }}
             </div>
+          }
+          <div class="menu-separator"></div>
+          @switch (currentRole()) {
+            @case (Role.VIEWER) {
+              <div
+                class="menu-item"
+                data-testid="raceday-menu-login"
+                [title]="'RD_MENU_LOGIN' | translate"
+                (click)="onMenuSelect('LOGIN')"
+              >
+                {{ "RD_MENU_LOGIN" | translate }}
+              </div>
+            }
+            @case (Role.DIRECTOR) {
+              <div
+                class="menu-item"
+                data-testid="raceday-menu-logout"
+                [title]="'RD_MENU_LOGOUT' | translate"
+                (click)="onMenuSelect('LOGOUT')"
+              >
+                {{ "RD_MENU_LOGOUT" | translate }}
+              </div>
+            }
+            @case (Role.ADMIN) {
+              <div
+                class="menu-item disabled"
+                data-testid="raceday-menu-admin"
+                [title]="'RD_MENU_LOGIN_DISABLED_ADMIN' | translate"
+              >
+                {{ "RD_MENU_LOGIN" | translate }}
+              </div>
+            }
           }
         </div>
       }
@@ -472,44 +569,6 @@
       </div>
     }
   </div>
-  @if (showRaceDirector) {
-    @switch (authService.currentRole$ | async) {
-      @case (Role.VIEWER) {
-        <button
-          class="menu-role-badge"
-          data-testid="raceday-menu-login"
-          [title]="'RD_MENU_LOGIN' | translate"
-          (click)="onMenuSelect('LOGIN')"
-        >
-          <span class="material-icons">person</span>
-          <span>{{ "MENU_ROLE_VIEWER" | translate }}</span>
-          <span class="menu-role-action">{{ "MENU_LOG_IN" | translate }}</span>
-        </button>
-      }
-      @case (Role.DIRECTOR) {
-        <button
-          class="menu-role-badge director"
-          data-testid="raceday-menu-logout"
-          [title]="'RD_MENU_LOGOUT' | translate"
-          (click)="onMenuSelect('LOGOUT')"
-        >
-          <span class="material-icons">sports_score</span>
-          <span>{{ "MENU_ROLE_DIRECTOR" | translate }}</span>
-          <span class="menu-role-action">{{ "MENU_LOG_OUT" | translate }}</span>
-        </button>
-      }
-      @case (Role.ADMIN) {
-        <span
-          class="menu-role-badge admin"
-          data-testid="raceday-menu-admin"
-          [title]="'RD_MENU_LOGIN_DISABLED_ADMIN' | translate"
-        >
-          <span class="material-icons">admin_panel_settings</span>
-          <span>{{ "MENU_ROLE_ADMIN" | translate }}</span>
-        </span>
-      }
-    }
-  }
   @if (hardwareAlertCount() > 0) {
     <button
       class="menu-hardware-alert-btn"

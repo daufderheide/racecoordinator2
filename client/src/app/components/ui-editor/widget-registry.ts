@@ -139,6 +139,14 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       ...getDefaultBorderConfigForWidget("records"),
     }),
   },
+  "role-badge": {
+    defaultSettings: () => ({
+      showForAdmin: false,
+      backgroundColor: "",
+      fontSize: 16,
+      ...getDefaultBorderConfigForWidget("role-badge"),
+    }),
+  },
   timer: {
     defaultSettings: () => ({
       timeFontFamily: "",

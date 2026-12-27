@@ -110,4 +110,76 @@ test.describe("Editor Title Visuals", () => {
       "editor-title-fullscreen.png",
     );
   });
+
+  async function waitForTitleSettled(page: any) {
+    await page.evaluate(() => document.fonts?.ready);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+    await page.mouse.move(0, 0);
+  }
+
+  test("should display viewer role badge in editor title when role is VIEWER", async ({
+    page,
+  }) => {
+    await page.route("**/api/auth/role", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ role: "VIEWER" }),
+      });
+    });
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/race-history"),
+    );
+    await page.locator(".page-container").waitFor();
+
+    const title = page.locator("app-editor-title");
+    await title.waitFor({ state: "visible" });
+    await title
+      .locator('app-role-badge [data-testid="role-badge-login"]')
+      .waitFor({ state: "visible" });
+    await waitForTitleSettled(page);
+
+    await expect(title).toHaveScreenshot("editor-title-role-viewer.png", {
+      animations: "disabled",
+    });
+  });
+
+  test("should display race director role badge in editor title when role is DIRECTOR", async ({
+    page,
+  }) => {
+    await page.route("**/api/auth/role", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ role: "DIRECTOR" }),
+      });
+    });
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/race-history"),
+    );
+    await page.locator(".page-container").waitFor();
+
+    const title = page.locator("app-editor-title");
+    await title.waitFor({ state: "visible" });
+    await title
+      .locator('app-role-badge [data-testid="role-badge-logout"]')
+      .waitFor({ state: "visible" });
+    await waitForTitleSettled(page);
+
+    await expect(title).toHaveScreenshot("editor-title-role-director.png", {
+      animations: "disabled",
+    });
+  });
 });

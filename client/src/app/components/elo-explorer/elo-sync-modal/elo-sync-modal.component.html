@@ -405,9 +405,7 @@
                     <span class="person-pair">
                       <strong>{{ c.local_name }}</strong> ({{
                         c.local_nickname
-                      }})
-                      ↔
-                      <strong>{{ c.remote_name }}</strong> ({{
+                      }}) ↔ <strong>{{ c.remote_name }}</strong> ({{
                         c.remote_nickname
                       }})
                       @if (c.home_track) {
@@ -420,38 +418,43 @@
                       }
                     </span>
                     @if (c.uid_a && c.uid_b) {
-                      @if (canEdit()) {
-                        <span class="person-actions">
-                          <button
-                            type="button"
-                            class="btn-secondary person-btn same"
-                            [disabled]="isBusy()"
-                            (click)="
-                              answerPerson.emit({
-                                uidA: c.uid_a,
-                                uidB: c.uid_b,
-                                same: true,
-                              })
-                            "
-                          >
-                            {{ "ELO_SYNC_SAME_YES" | translate }}
-                          </button>
-                          <button
-                            type="button"
-                            class="btn-secondary person-btn"
-                            [disabled]="isBusy()"
-                            (click)="
-                              answerPerson.emit({
-                                uidA: c.uid_a,
-                                uidB: c.uid_b,
-                                same: false,
-                              })
-                            "
-                          >
-                            {{ "ELO_SYNC_SAME_NO" | translate }}
-                          </button>
-                        </span>
-                      }
+                      <span
+                        class="person-actions"
+                        [title]="
+                          !canEdit()
+                            ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                            : ''
+                        "
+                      >
+                        <button
+                          type="button"
+                          class="btn-secondary person-btn same"
+                          [disabled]="!canEdit() || isBusy()"
+                          (click)="
+                            answerPerson.emit({
+                              uidA: c.uid_a,
+                              uidB: c.uid_b,
+                              same: true,
+                            })
+                          "
+                        >
+                          {{ "ELO_SYNC_SAME_YES" | translate }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-secondary person-btn"
+                          [disabled]="!canEdit() || isBusy()"
+                          (click)="
+                            answerPerson.emit({
+                              uidA: c.uid_a,
+                              uidB: c.uid_b,
+                              same: false,
+                            })
+                          "
+                        >
+                          {{ "ELO_SYNC_SAME_NO" | translate }}
+                        </button>
+                      </span>
                     } @else {
                       <span class="person-hint">{{
                         "ELO_SYNC_SAME_OLD_APP" | translate
@@ -476,18 +479,24 @@
                 ) {
                   <li class="person-row">
                     <span class="person-pair">
-                      <strong>{{ l.name_a }}</strong> ({{ l.nickname_a }})
-                      =
+                      <strong>{{ l.name_a }}</strong> ({{ l.nickname_a }}) =
                       <strong>{{ l.name_b }}</strong> ({{ l.nickname_b }})
                       @if (l.home_track_b) {
                         <span class="person-track">{{ l.home_track_b }}</span>
                       }
                     </span>
-                    @if (canEdit()) {
+                    <span
+                      [title]="
+                        !canEdit()
+                          ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                          : ''
+                      "
+                      style="display: inline-flex"
+                    >
                       <button
                         type="button"
                         class="btn-secondary person-btn"
-                        [disabled]="isBusy()"
+                        [disabled]="!canEdit() || isBusy()"
                         (click)="
                           answerPerson.emit({
                             uidA: l.uid_a,
@@ -498,7 +507,7 @@
                       >
                         {{ "ELO_SYNC_UNLINK" | translate }}
                       </button>
-                    }
+                    </span>
                   </li>
                 }
               </ul>
@@ -538,17 +547,26 @@
           >
             {{ "COMMON_CLOSE" | translate }}
           </button>
-          @if (canEdit()) {
+          <span
+            [title]="
+              !canEdit()
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
+            style="display: inline-flex"
+          >
             <button
               type="button"
               id="sync-save-config-btn"
               class="btn-primary"
-              [disabled]="isBusy() || !isDirty() || !isFormValid()"
+              [disabled]="
+                !canEdit() || isBusy() || !isDirty() || !isFormValid()
+              "
               (click)="onSaveConfig()"
             >
               {{ "ELO_SYNC_BTN_SAVE" | translate }}
             </button>
-          }
+          </span>
         </div>
       </div>
     </div>

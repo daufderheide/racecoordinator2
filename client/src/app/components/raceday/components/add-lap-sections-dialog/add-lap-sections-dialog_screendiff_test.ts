@@ -284,7 +284,7 @@ test.describe("Add Lap Sections Dialog Visuals", () => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ role: "DIRECTOR" }),
+        body: JSON.stringify({ role: "ADMIN" }),
       });
     });
 
@@ -368,7 +368,7 @@ test.describe("Add Lap Sections Dialog Visuals", () => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ role: "DIRECTOR" }),
+        body: JSON.stringify({ role: "ADMIN" }),
       });
     });
 

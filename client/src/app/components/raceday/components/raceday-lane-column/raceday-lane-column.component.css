@@ -1019,10 +1019,26 @@ svg.lane-col-image {
   text-decoration: underline;
 }
 
-.lane-col-reset-btn {
+.lane-col-reset-wrap {
   position: absolute;
   right: 4px;
   bottom: 0;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lane-col-reset-wrap.is-disabled {
+  cursor: not-allowed;
+}
+
+.lane-col-reset-wrap.is-disabled .lane-col-reset-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.lane-col-reset-btn {
   background: none;
   border: none;
   color: inherit;
@@ -1030,7 +1046,6 @@ svg.lane-col-image {
   cursor: pointer;
   margin: 0;
   padding: 0;
-  z-index: 10;
   line-height: 1;
   display: flex;
   align-items: center;
@@ -1041,7 +1056,7 @@ svg.lane-col-image {
     transform 0.2s ease;
 }
 
-.lane-col-reset-btn:hover {
+.lane-col-reset-btn:hover:not(:disabled) {
   opacity: 1;
   transform: rotate(45deg);
 }

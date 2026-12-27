@@ -132,12 +132,12 @@ export class TestSetupHelper {
       });
     });
 
-    // Mock Auth Role API to ensure UI tests run as DIRECTOR
+    // Mock Auth Role API to ensure UI tests run as ADMIN
     await page.route("**/api/auth/role", async (route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ role: "DIRECTOR" }),
+        body: JSON.stringify({ role: "ADMIN" }),
       });
     });
 

@@ -1,3 +1,4 @@
+import { Role } from "@app/models/role";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 
 import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helper";
@@ -16,6 +17,51 @@ describe("RacedayWidgetVisibilityHelper", () => {
       height: 50,
       customSettings,
     }) as AbsoluteWidgetNode;
+
+  describe("isRoleBadgeHidden", () => {
+    it("hides role-badge for ADMIN at runtime, shows for VIEWER/DIRECTOR and in editor mode", () => {
+      const widget = createWidget("role-badge");
+      expect(
+        RacedayWidgetVisibilityHelper.isRoleBadgeHidden(
+          false,
+          widget,
+          Role.ADMIN,
+        ),
+      ).toBeTrue();
+      expect(
+        RacedayWidgetVisibilityHelper.isRoleBadgeHidden(
+          true,
+          widget,
+          Role.ADMIN,
+        ),
+      ).toBeFalse();
+      expect(
+        RacedayWidgetVisibilityHelper.isRoleBadgeHidden(
+          false,
+          widget,
+          Role.VIEWER,
+        ),
+      ).toBeFalse();
+      expect(
+        RacedayWidgetVisibilityHelper.isRoleBadgeHidden(
+          false,
+          widget,
+          Role.DIRECTOR,
+        ),
+      ).toBeFalse();
+
+      const showForAdminWidget = createWidget("role-badge", {
+        showForAdmin: true,
+      });
+      expect(
+        RacedayWidgetVisibilityHelper.isRoleBadgeHidden(
+          false,
+          showForAdminWidget,
+          Role.ADMIN,
+        ),
+      ).toBeFalse();
+    });
+  });
 
   describe("isFuelWidgetHidden", () => {
     it("returns false when in editor mode", () => {

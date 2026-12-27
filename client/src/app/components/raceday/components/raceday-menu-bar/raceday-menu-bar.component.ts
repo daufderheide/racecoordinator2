@@ -119,6 +119,13 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   public canGoBack = toSignal(this.navigationService?.canGoBack$ || of(false), {
     initialValue: this.navigationService?.canGoBack?.() ?? false,
   });
+  public currentRole = toSignal(
+    this.authService?.currentRole$ || of(Role.VIEWER),
+    {
+      initialValue: this.authService?.currentRole ?? Role.VIEWER,
+    },
+  );
+  public isViewer = computed(() => this.currentRole() === Role.VIEWER);
   public isBackActionDisabled = computed(() => {
     const override = this.isBackDisabled();
     if (override !== undefined) {
@@ -421,6 +428,7 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   }
 
   toggleTrackPowerMenu() {
+    if (this.isViewer()) return;
     this.isTrackPowerMenuOpen = !this.isTrackPowerMenuOpen;
   }
 
@@ -488,7 +496,13 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
 
   onFileMenuSelect(action: string) {
     if (action === "BACK" && this.isBackActionDisabled()) return;
-    if (action === "RACE_AGAIN" && this.isRaceAgainDisabled()) return;
+    if (action === "SAVE" && (this.isSaveDisabled() || this.isViewer())) return;
+    if (
+      action === "RACE_AGAIN" &&
+      (this.isRaceAgainDisabled() || this.isViewer())
+    ) {
+      return;
+    }
     this.fileMenuSelect.emit(action);
     this.closeAll();
   }
@@ -499,7 +513,57 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     this.shortcuts.open();
   }
 
+  isMenuActionDisabled(action: string): boolean {
+    if (action === "LOGIN") {
+      return this.currentRole() === Role.ADMIN;
+    }
+    if (action === "LOGOUT") {
+      return this.currentRole() !== Role.DIRECTOR;
+    }
+    if (this.isViewer()) {
+      return [
+        "START_RESUME",
+        "PAUSE",
+        "NEXT_HEAT",
+        "RESTART_HEAT",
+        "DEFER_HEAT",
+        "SKIP_HEAT",
+        "SKIP_RACE",
+        "ADD_LAP",
+        "MODIFY",
+        "DISALLOW_LAP_RECORDS",
+        "SLOTCARS",
+      ].includes(action);
+    }
+    switch (action) {
+      case "START_RESUME":
+        return this.isStartResumeDisabled();
+      case "PAUSE":
+        return this.isPauseDisabled();
+      case "NEXT_HEAT":
+        return this.isNextHeatDisabled();
+      case "RESTART_HEAT":
+        return this.isRestartHeatDisabled();
+      case "DEFER_HEAT":
+        return this.isDeferHeatDisabled();
+      case "SKIP_HEAT":
+        return this.isSkipHeatDisabled();
+      case "SKIP_RACE":
+        return this.isSkipRaceDisabled();
+      case "ADD_LAP":
+        return this.isAddLapDisabled();
+      case "MODIFY":
+      case "SLOTCARS":
+        return this.isModifyDisabled();
+      case "DISALLOW_LAP_RECORDS":
+        return this.isDisallowLapRecordsDisabled();
+      default:
+        return false;
+    }
+  }
+
   onMenuSelect(action: string) {
+    if (this.isMenuActionDisabled(action)) return;
     this.menuSelect.emit(action);
     this.closeAll();
   }

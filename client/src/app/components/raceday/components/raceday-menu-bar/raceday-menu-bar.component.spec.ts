@@ -823,82 +823,114 @@ describe("RacedayMenuBarComponent", () => {
     });
   });
 
-  describe("Role badge", () => {
-    it("emits LOGIN when a viewer clicks the badge", () => {
+  describe("Role login/logout menu entry", () => {
+    it("does not render a role badge directly on the menu bar", () => {
       roleSubject.next(Role.VIEWER);
       fixture.detectChanges();
-      spyOn(component.menuSelect, "emit");
-      const badge = fixture.nativeElement.querySelector(
-        '[data-testid="raceday-menu-login"]',
-      ) as HTMLElement;
-      expect(badge.textContent).toContain("MENU_ROLE_VIEWER");
-      badge.click();
-      expect(component.menuSelect.emit).toHaveBeenCalledWith("LOGIN");
-    });
-
-    it("emits LOGOUT when a race director clicks the badge", () => {
-      roleSubject.next(Role.DIRECTOR);
-      fixture.detectChanges();
-      spyOn(component.menuSelect, "emit");
-      const badge = fixture.nativeElement.querySelector(
-        '[data-testid="raceday-menu-logout"]',
-      ) as HTMLElement;
-      expect(badge.textContent).toContain("MENU_ROLE_DIRECTOR");
-      badge.click();
-      expect(component.menuSelect.emit).toHaveBeenCalledWith("LOGOUT");
-    });
-
-    it("shows a non-clickable Admin badge for the admin", () => {
-      roleSubject.next(Role.ADMIN);
-      fixture.detectChanges();
-      const badge = fixture.nativeElement.querySelector(
-        '[data-testid="raceday-menu-admin"]',
-      ) as HTMLElement;
-      expect(badge.tagName).toBe("SPAN");
-      expect(badge.textContent).toContain("MENU_ROLE_ADMIN");
       expect(
-        fixture.nativeElement.querySelector(
-          '[data-testid="raceday-menu-login"]',
-        ),
+        fixture.nativeElement.querySelector(".menu-role-badge"),
       ).toBeNull();
-    });
 
-    it("keeps login and logout out of the Race Control menu", () => {
-      roleSubject.next(Role.VIEWER);
-      component.toggleMenu();
-      fixture.detectChanges();
-      const texts = Array.from(
-        fixture.nativeElement.querySelectorAll(".menu-item"),
-      ).map((el: any) => el.textContent);
-      expect(
-        texts.some((t: string) => t.includes("RD_MENU_LOGIN")),
-      ).toBeFalse();
-      expect(
-        texts.some((t: string) => t.includes("RD_MENU_LOGOUT")),
-      ).toBeFalse();
-    });
-
-    it("hides the badge when the Race Control menu is turned off", () => {
-      roleSubject.next(Role.VIEWER);
-      fixture.componentRef.setInput("widget", {
-        id: "menu-1",
-        widgetType: "menu-bar",
-        x: 0,
-        y: 0,
-        width: 800,
-        height: 40,
-        zIndex: 1,
-        customSettings: { showRaceDirector: false },
-      } as any);
+      roleSubject.next(Role.ADMIN);
       fixture.detectChanges();
       expect(
         fixture.nativeElement.querySelector(".menu-role-badge"),
       ).toBeNull();
     });
+
+    it("puts Login at the bottom of Race Control for a viewer and emits LOGIN on click", () => {
+      roleSubject.next(Role.VIEWER);
+      component.toggleMenu();
+      fixture.detectChanges();
+      spyOn(component.menuSelect, "emit");
+
+      const item = fixture.nativeElement.querySelector(
+        '[data-testid="raceday-menu-login"]',
+      ) as HTMLElement;
+      expect(item).toBeTruthy();
+      expect(item.textContent).toContain("RD_MENU_LOGIN");
+      expect(item.classList.contains("disabled")).toBeFalse();
+      expect(
+        item.previousElementSibling?.classList.contains("menu-separator"),
+      ).toBeTrue();
+
+      item.click();
+      expect(component.menuSelect.emit).toHaveBeenCalledWith("LOGIN");
+    });
+
+    it("puts Logout at the bottom of Race Control for a race director and emits LOGOUT on click", () => {
+      roleSubject.next(Role.DIRECTOR);
+      component.toggleMenu();
+      fixture.detectChanges();
+      spyOn(component.menuSelect, "emit");
+
+      const item = fixture.nativeElement.querySelector(
+        '[data-testid="raceday-menu-logout"]',
+      ) as HTMLElement;
+      expect(item).toBeTruthy();
+      expect(item.textContent).toContain("RD_MENU_LOGOUT");
+
+      item.click();
+      expect(component.menuSelect.emit).toHaveBeenCalledWith("LOGOUT");
+    });
+
+    it("shows disabled Login with Admin tooltip for ADMIN and does not emit LOGIN", () => {
+      roleSubject.next(Role.ADMIN);
+      component.toggleMenu();
+      fixture.detectChanges();
+      spyOn(component.menuSelect, "emit");
+
+      const item = fixture.nativeElement.querySelector(
+        '[data-testid="raceday-menu-admin"]',
+      ) as HTMLElement;
+      expect(item).toBeTruthy();
+      expect(item.classList.contains("disabled")).toBeTrue();
+      expect(item.getAttribute("title")).toBe("RD_MENU_LOGIN_DISABLED_ADMIN");
+
+      component.onMenuSelect("LOGIN");
+      expect(component.menuSelect.emit).not.toHaveBeenCalled();
+    });
+
+    it("keeps Track Power, Disallow Lap Records, and Race Again visible but disabled with tooltip for VIEWER", () => {
+      roleSubject.next(Role.VIEWER);
+      component.toggleMenu();
+      fixture.detectChanges();
+
+      const items = Array.from(
+        fixture.nativeElement.querySelectorAll(".menu-item"),
+      ) as HTMLElement[];
+      const trackPower = items.find((el) =>
+        el.textContent?.includes("RD_MENU_TRACK_POWER"),
+      );
+      const disallow = items.find((el) =>
+        el.textContent?.includes("RD_MENU_DISALLOW_LAP_RECORDS"),
+      );
+      expect(trackPower).toBeTruthy();
+      expect(trackPower?.classList.contains("disabled")).toBeTrue();
+      expect(trackPower?.getAttribute("title")).toBe(
+        "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
+      );
+      expect(disallow).toBeTruthy();
+      expect(disallow?.classList.contains("disabled")).toBeTrue();
+      expect(disallow?.getAttribute("title")).toBe(
+        "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
+      );
+
+      component.toggleFileMenu();
+      fixture.detectChanges();
+      const raceAgain = fixture.nativeElement.querySelector(
+        ".race-again-item",
+      ) as HTMLElement;
+      expect(raceAgain).toBeTruthy();
+      expect(raceAgain.classList.contains("disabled")).toBeTrue();
+      expect(raceAgain.getAttribute("title")).toBe(
+        "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
+      );
+    });
   });
 
   describe("Race Control order", () => {
-    it("groups heat controls, track power, skips and corrections", () => {
+    it("groups heat controls, track power, skips, corrections, and login/logout", () => {
       roleSubject.next(Role.DIRECTOR);
       component.toggleMenu();
       fixture.detectChanges();
@@ -913,7 +945,7 @@ describe("RacedayMenuBarComponent", () => {
         )
         .join(" ");
       expect(order).toBe(
-        "RD_MENU_START_RESUME RD_MENU_PAUSE RD_MENU_NEXT_HEAT RD_MENU_RESTART | RD_MENU_TRACK_POWER | RD_MENU_DEFER RD_MENU_SKIP_HEAT RD_MENU_SKIP_RACE | RD_MENU_ADD_LAP RD_MENU_MODIFY RD_MENU_DISALLOW_LAP_RECORDS",
+        "RD_MENU_START_RESUME RD_MENU_PAUSE RD_MENU_NEXT_HEAT RD_MENU_RESTART | RD_MENU_TRACK_POWER | RD_MENU_DEFER RD_MENU_SKIP_HEAT RD_MENU_SKIP_RACE | RD_MENU_ADD_LAP RD_MENU_MODIFY RD_MENU_DISALLOW_LAP_RECORDS | RD_MENU_LOGOUT",
       );
     });
   });

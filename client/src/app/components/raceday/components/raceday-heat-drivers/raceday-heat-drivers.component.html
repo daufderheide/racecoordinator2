@@ -61,11 +61,7 @@
           align-items: center;
         "
       >
-        @if (
-          parent() &&
-          isTeam(hd) &&
-          parent().authService.currentRole !== parent().Role.VIEWER
-        ) {
+        @if (parent() && isTeam(hd)) {
           <div
             class="teammate-select-wrapper"
             [style.left.px]="laneHorizontalOffset"
@@ -130,7 +126,15 @@
             <app-custom-select
               class="teammate-select"
               (change)="onTeammateChange(hd, $event)"
-              [disabled]="isEditMode()"
+              [disabled]="
+                isEditMode() ||
+                parent().authService.currentRole === parent().Role.VIEWER
+              "
+              [title]="
+                parent().authService.currentRole === parent().Role.VIEWER
+                  ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                  : ''
+              "
               [ngModel]="hd.actualDriver?.entity_id || hd.driver.entity_id"
             >
               @for (

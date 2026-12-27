@@ -8,6 +8,10 @@ async function openLoginDialog(page: Page) {
     page.goto("/default-raceday"),
   );
 
+  const raceDirectorMenuButton = page.locator(".menu-button-top").nth(1);
+  await expect(raceDirectorMenuButton).toBeVisible();
+  await raceDirectorMenuButton.dispatchEvent("click");
+
   const loginBtn = page.locator('[data-testid="raceday-menu-login"]');
   await expect(loginBtn).toBeVisible();
   await loginBtn.click();

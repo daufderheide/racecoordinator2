@@ -127,6 +127,15 @@ test.describe("Car Stats Visuals", () => {
     await expect(page.locator("#car-stats-table th").first()).toHaveText(
       /class/i,
     );
+    await expect(page.locator("#cs-loading")).toHaveCount(0);
+    await expect(page.locator(".cs-row").first()).toContainText("GT3");
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
     await expect(page.locator("#car-stats-results")).toHaveScreenshot(

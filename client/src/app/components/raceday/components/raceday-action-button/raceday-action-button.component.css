@@ -1,3 +1,17 @@
+.action-btn-tooltip-wrap {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.action-btn-tooltip-wrap.is-disabled {
+  cursor: not-allowed;
+}
+
+.action-btn-tooltip-wrap.is-disabled > button:disabled {
+  pointer-events: none;
+}
+
 .action-button {
   width: 100%;
   height: 100%;

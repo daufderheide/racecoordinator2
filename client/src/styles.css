@@ -238,6 +238,13 @@ app-raceday-absolute-widget:has(.custom-select-container.open),
 .menu-item.disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+[title]:has(> button:disabled) {
+  cursor: not-allowed;
+}
+
+[title] > button:disabled {
   pointer-events: none;
 }
 

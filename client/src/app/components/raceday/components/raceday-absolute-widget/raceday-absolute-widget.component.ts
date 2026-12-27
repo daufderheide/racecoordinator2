@@ -14,7 +14,8 @@ import {
   viewChild,
   ViewEncapsulation,
 } from "@angular/core";
-import { Subscription } from "rxjs";
+import { toSignal } from "@angular/core/rxjs-interop";
+import { of, Subscription } from "rxjs";
 import { RacedayActionButtonComponent } from "@app/components/raceday/components/raceday-action-button/raceday-action-button.component";
 import { RacedayBrandingComponent } from "@app/components/raceday/components/raceday-branding/raceday-branding.component";
 import { RacedayClockComponent } from "@app/components/raceday/components/raceday-clock/raceday-clock.component";
@@ -50,6 +51,7 @@ import { RacedayQrComponent } from "@app/components/raceday/components/raceday-q
 import { RacedayRaceLineGraphComponent } from "@app/components/raceday/components/raceday-race-line-graph/raceday-race-line-graph.component";
 import { RacedayRaceNameComponent } from "@app/components/raceday/components/raceday-race-name/raceday-race-name.component";
 import { RacedayRecordsComponent } from "@app/components/raceday/components/raceday-records/raceday-records.component";
+import { RacedayRoleBadgeComponent } from "@app/components/raceday/components/raceday-role-badge/raceday-role-badge.component";
 import { RacedaySeasonLeaderboardComponent } from "@app/components/raceday/components/raceday-season-leaderboard/raceday-season-leaderboard.component";
 import { RacedaySeasonNameComponent } from "@app/components/raceday/components/raceday-season-name/raceday-season-name.component";
 import { RacedaySeasonRaceBreakdownComponent } from "@app/components/raceday/components/raceday-season-race-breakdown/raceday-season-race-breakdown.component";
@@ -75,8 +77,10 @@ import {
   getRecordLabelField,
   getWindowContextLabelField,
 } from "@app/models/label-source";
+import { Role } from "@app/models/role";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AuthService } from "@app/services/auth.service";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { LoggerService } from "@app/services/logger.service";
 import { TranslationService } from "@app/services/translation.service";
@@ -146,6 +150,7 @@ import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helpe
     RacedayDriverStatsComponent,
     RacedayDriverOverallStandingComponent,
     RacedayDriverHeatParticipationsComponent,
+    RacedayRoleBadgeComponent,
   ],
 })
 export class RacedayAbsoluteWidgetComponent
@@ -170,6 +175,11 @@ export class RacedayAbsoluteWidgetComponent
   private readonly flowObserver = new RacedayWidgetFlowObserver();
 
   private customWidgetService = inject(CustomWidgetService, { optional: true });
+  private authService = inject(AuthService, { optional: true });
+  private readonly currentRoleSignal = toSignal(
+    this.authService?.currentRole$ || of(Role.ADMIN),
+    { initialValue: this.authService?.currentRole ?? Role.ADMIN },
+  );
   private logger = inject(LoggerService, { optional: true });
   private ngZone = inject(NgZone);
   private translationService = inject(TranslationService, { optional: true });
@@ -257,6 +267,17 @@ export class RacedayAbsoluteWidgetComponent
     if (this.isCustomizing()) return true;
     return RacedayWidgetVisibilityHelper.isParentEditorMode(
       this.parentComponent(),
+    );
+  }
+
+  get isRoleBadgeHidden(): boolean {
+    const role = this.authService
+      ? this.currentRoleSignal()
+      : (this.parentComponent()?.authService?.currentRole ?? Role.ADMIN);
+    return RacedayWidgetVisibilityHelper.isRoleBadgeHidden(
+      this.isEditorMode,
+      this.widget(),
+      role,
     );
   }
 

@@ -30,6 +30,7 @@ describe("WIDGET_REGISTRY", () => {
     expect(keys).toContain("season-race-leaderboard");
     expect(keys).toContain("track-name");
     expect(keys).toContain("menu-bar");
+    expect(keys).toContain("role-badge");
     expect(keys).toContain("action-start-resume");
     expect(keys).toContain("action-pause");
     expect(keys).toContain("action-next-heat");
@@ -262,6 +263,12 @@ describe("WIDGET_REGISTRY", () => {
     const flagSettings = WIDGET_REGISTRY["flag"].defaultSettings!();
     expect(flagSettings["displayMode"]).toBe("image");
     expect(flagSettings["backgroundColor"]).toBe("");
+  });
+
+  it("should configure role-badge default settings with showForAdmin false", () => {
+    const roleSettings = WIDGET_REGISTRY["role-badge"].defaultSettings!();
+    expect(roleSettings["showForAdmin"]).toBe(false);
+    expect(roleSettings["borderRadius"]).toBe(999);
   });
 
   it("should supply border controls in default settings for all widgets with settings", () => {

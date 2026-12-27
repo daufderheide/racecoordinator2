@@ -121,7 +121,11 @@ test.describe("False Start Indicator Visuals", () => {
 
     await page.mouse.move(0, 0);
 
-    await expect(page.locator(".scalable-content")).toHaveScreenshot(
+    const laneGrid = page
+      .locator(".raceday-grid-container, app-raceday-lane-view")
+      .first();
+    await expect(laneGrid).toBeVisible();
+    await expect(laneGrid).toHaveScreenshot(
       "false-start-indicator-lane-view.png",
       { animations: "disabled" },
     );
