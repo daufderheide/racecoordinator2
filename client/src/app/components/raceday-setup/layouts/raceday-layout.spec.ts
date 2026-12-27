@@ -3,6 +3,7 @@ import { TranslationService } from "@app/services/translation.service";
 import {
   activeRace,
   avatarOf,
+  demoBlocker,
   eloOf,
   eventFacts,
   FALLBACK_AVATAR,
@@ -15,6 +16,7 @@ import {
   RacedayLayoutHost,
   raceDetails,
   startBlocker,
+  trackHasInterface,
   trackOf,
 } from "./raceday-layout";
 
@@ -315,12 +317,61 @@ describe("raceday-layout helpers", () => {
     });
   });
 
-  describe("startBlocker", () => {
+  describe("trackHasInterface", () => {
+    it("is false for missing tracks or tracks without any interface configs", () => {
+      expect(trackHasInterface(undefined)).toBeFalse();
+      expect(trackHasInterface(null)).toBeFalse();
+      expect(
+        trackHasInterface({
+          entity_id: "t1",
+          name: "Empty",
+          lanes: [],
+          arduino_configs: [],
+          trackmate_configs: [],
+          phidget_configs: [],
+          bart_configs: [],
+          ds_configs: [],
+        } as any),
+      ).toBeFalse();
+    });
+
+    it("is true when any supported interface config is present", () => {
+      for (const field of [
+        "arduino_configs",
+        "trackmate_configs",
+        "phidget_configs",
+        "bart_configs",
+        "ds_configs",
+      ]) {
+        expect(
+          trackHasInterface({ entity_id: "t1", [field]: [{}] } as any),
+        ).toBeTrue();
+      }
+    });
+  });
+
+  describe("startBlocker and demoBlocker", () => {
+    const validTrack = {
+      entity_id: "t1",
+      name: "Track 1",
+      arduino_configs: [{}],
+    } as any;
+    const noHwTrack = {
+      entity_id: "t_no_hw",
+      name: "No Hardware",
+      arduino_configs: [],
+      trackmate_configs: [],
+      phidget_configs: [],
+      bart_configs: [],
+      ds_configs: [],
+    } as any;
+
     it("asks for drivers first", () => {
       const host = makeHost({
         selectedRace: { compatibility: { can_run: false } } as any,
       });
       expect(startBlocker(host, t)).toBe("RDL_WHY_NO_DRIVERS");
+      expect(demoBlocker(host, t)).toBe("RDL_WHY_NO_DRIVERS");
     });
 
     it("blocks a race the track can't run", () => {
@@ -329,21 +380,26 @@ describe("raceday-layout helpers", () => {
         selectedRace: { compatibility: { can_run: false } } as any,
       });
       expect(startBlocker(host, t)).toBe("RD_MSG_CANNOT_RUN_INCOMPATIBLE");
+      expect(demoBlocker(host, t)).toBe("RD_MSG_CANNOT_RUN_INCOMPATIBLE");
     });
 
     it("ignores race compatibility in event mode", () => {
       const host = makeHost({
         selectedParticipants: [{}] as any,
+        races: [{ entity_id: "r1", track_entity_id: "t1" }] as any,
+        tracks: [validTrack],
         selectedRace: { compatibility: { can_run: false } } as any,
         isEventMode: true,
         selectedEvent: { name: "E", races: [{ raceId: "r1" }] } as any,
       });
       expect(startBlocker(host, t)).toBe("");
+      expect(demoBlocker(host, t)).toBe("");
     });
 
     it("asks for a race when none is picked", () => {
       const host = makeHost({ selectedParticipants: [{}] as any });
       expect(startBlocker(host, t)).toBe("RDL_PICK_A_RACE");
+      expect(demoBlocker(host, t)).toBe("RDL_PICK_A_RACE");
     });
 
     it("blocks an event without races", () => {
@@ -353,14 +409,83 @@ describe("raceday-layout helpers", () => {
         selectedEvent: { name: "E", races: [] } as any,
       });
       expect(startBlocker(host, t)).toBe("RDL_EVENT_NO_RACES");
+      expect(demoBlocker(host, t)).toBe("RDL_EVENT_NO_RACES");
     });
 
-    it("is empty when the race can start", () => {
-      const host = makeHost({
+    it("blocks both start and demo when no valid track is configured", () => {
+      const missingIdHost = makeHost({
         selectedParticipants: [{}] as any,
         selectedRace: { entity_id: "r1" } as any,
+        tracks: [validTrack],
+      });
+      expect(startBlocker(missingIdHost, t)).toBe("RDL_WHY_NO_TRACK");
+      expect(demoBlocker(missingIdHost, t)).toBe("RDL_WHY_NO_TRACK");
+
+      const deletedTrackHost = makeHost({
+        selectedParticipants: [{}] as any,
+        selectedRace: { entity_id: "r1", track_entity_id: "missing" } as any,
+        tracks: [validTrack],
+      });
+      expect(startBlocker(deletedTrackHost, t)).toBe("RDL_WHY_NO_TRACK");
+      expect(demoBlocker(deletedTrackHost, t)).toBe("RDL_WHY_NO_TRACK");
+
+      const eventMissingTrackHost = makeHost({
+        selectedParticipants: [{}] as any,
+        races: [{ entity_id: "r1", track_entity_id: "missing" }] as any,
+        tracks: [validTrack],
+        isEventMode: true,
+        selectedEvent: { name: "E", races: [{ raceId: "r1" }] } as any,
+      });
+      expect(startBlocker(eventMissingTrackHost, t)).toBe("RDL_WHY_NO_TRACK");
+      expect(demoBlocker(eventMissingTrackHost, t)).toBe("RDL_WHY_NO_TRACK");
+    });
+
+    it("blocks start but allows demo when track has no interface assigned", () => {
+      const host = makeHost({
+        selectedParticipants: [{}] as any,
+        selectedRace: { entity_id: "r1", track_entity_id: "t_no_hw" } as any,
+        tracks: [noHwTrack],
+      });
+      expect(startBlocker(host, t)).toBe("RDL_WHY_NO_INTERFACE");
+      expect(demoBlocker(host, t)).toBe("");
+
+      const eventHost = makeHost({
+        selectedParticipants: [{}] as any,
+        races: [
+          { entity_id: "r1", track_entity_id: "t1" },
+          { entity_id: "r2", track_entity_id: "t_no_hw" },
+        ] as any,
+        tracks: [validTrack, noHwTrack],
+        isEventMode: true,
+        selectedEvent: {
+          name: "E",
+          races: [{ raceId: "r1" }, { raceId: "r2" }],
+        } as any,
+      });
+      expect(startBlocker(eventHost, t)).toBe("RDL_WHY_NO_INTERFACE");
+      expect(demoBlocker(eventHost, t)).toBe("");
+    });
+
+    it("is empty when a valid track with an interface is configured", () => {
+      const host = makeHost({
+        selectedParticipants: [{}] as any,
+        selectedRace: { entity_id: "r1", track_entity_id: "t1" } as any,
+        tracks: [validTrack],
       });
       expect(startBlocker(host, t)).toBe("");
+      expect(demoBlocker(host, t)).toBe("");
+
+      const practiceHost = makeHost({
+        selectedParticipants: [],
+        selectedRace: {
+          entity_id: "r1",
+          practice: true,
+          track_entity_id: "t1",
+        } as any,
+        tracks: [validTrack],
+      });
+      expect(startBlocker(practiceHost, t)).toBe("");
+      expect(demoBlocker(practiceHost, t)).toBe("");
     });
   });
 

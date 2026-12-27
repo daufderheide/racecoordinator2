@@ -420,6 +420,14 @@ A secção **Grupos** divide os pilotos em grupos de corrida independentes (por 
 - **Intercalar Mangas de Grupo**: Alterna as baterias entre diferentes grupos em vez de concluir um grupo inteiro antes de iniciar o próximo.
 - **Nomes dos grupos**: Atribui nomes personalizados a cada grupo (ex.: Pro, Semi-Pro, Grupo A/B/C).
 
+### Grupos com Conjuntos de Rotações Personalizadas {: #groups-with-custom-rotations }
+
+Quando a **Rotação de Baterias** está definida como **Conjunto de rotações personalizadas**, o seu ativo de rotação já define quais pilotos correm em cada bateria, as faixas vazias, a ordem das baterias e o número de grupo de cada bateria. Como a rotação personalizada controla o calendário diretamente:
+
+- **Opções desativadas**: **Máximo de Grupos**, **Equilibrar Sementes**, **Permitir Faixas Vazias**, **Forçar Múltiplo do Máximo** e **Intercalar Mangas de Grupo** ficam desativadas porque só se aplicam quando o Race Coordinator 2 gera os grupos e a ordem das baterias automaticamente.
+- **Habilitar Grupos**: Continua disponível para escolher se deseja correr em grupos. Desativar **Habilitar Grupos** ignora os números de grupo guardados na rotação personalizada e faz todos os pilotos correrem juntos.
+- **Mín. Avanço e Nomes dos grupos**: Permanecem ativos quando **Habilitar Grupos** está ligado e aplicam-se aos grupos definidos na rotação personalizada.
+
 ---
 
 ## Métodos de largada {: #start-methods }

@@ -49,17 +49,20 @@ describe("driver-editor-cards.helper", () => {
   });
 
   describe("DRIVER_CARD_NAV_GROUPS", () => {
-    it("has the Driver band, then the Sounds band", () => {
+    it("has the Driver band, Sounds band, then Shared band", () => {
       expect(DRIVER_CARD_NAV_GROUPS.map((g) => [g.id, g.labelKey])).toEqual([
         ["driver", "DE_GROUP_DRIVER"],
         ["sounds", "DE_GROUP_SOUNDS"],
+        ["shared", "DE_GROUP_SHARED"],
       ]);
     });
 
-    it("lists Profile, Labels and Club Sync in the Driver band", () => {
+    it("lists Profile and Labels in the Driver band and Club Sync in the Shared band", () => {
       expect(DRIVER_CARD_NAV_GROUPS[0].sections).toEqual([
         { id: "driver-profile-card", titleKey: "DE_CARD_PROFILE" },
         { id: "driver-labels-card", titleKey: "DE_SECTION_LABELS" },
+      ]);
+      expect(DRIVER_CARD_NAV_GROUPS[2].sections).toEqual([
         { id: "driver-club-sync-card", titleKey: "DE_CARD_CLUB_SYNC" },
       ]);
     });
@@ -75,19 +78,17 @@ describe("driver-editor-cards.helper", () => {
   });
 
   describe("driverProfileSummary", () => {
-    it("shows the nickname and that it is linked", () => {
-      expect(driverProfileSummary(t, driver({ nickname: " Jay " }), true)).toBe(
-        "DE_SUMMARY_NICKNAME(Jay) · DE_SUMMARY_LINKED",
+    it("says picture set when the driver has an avatar", () => {
+      expect(driverProfileSummary(t, driver({ avatarUrl: "avatar.png" }))).toBe(
+        "TEM_SUMMARY_PICTURE",
       );
     });
 
-    it("says no nickname for a blank or missing driver", () => {
-      expect(driverProfileSummary(t, driver({ nickname: "  " }), false)).toBe(
-        "DE_SUMMARY_NO_NICKNAME · DE_SUMMARY_NOT_LINKED",
+    it("says no picture when the driver has no avatar or is undefined", () => {
+      expect(driverProfileSummary(t, driver({ avatarUrl: "" }))).toBe(
+        "TEM_SUMMARY_NO_PICTURE",
       );
-      expect(driverProfileSummary(t, undefined, false)).toBe(
-        "DE_SUMMARY_NO_NICKNAME · DE_SUMMARY_NOT_LINKED",
-      );
+      expect(driverProfileSummary(t, undefined)).toBe("TEM_SUMMARY_NO_PICTURE");
     });
   });
 
@@ -170,14 +171,14 @@ describe("driver-editor-cards.helper", () => {
     it("includes profile, label, club sync, and all sound slot options", () => {
       const options = driverNavOptions(t);
       const ids = options.map((o) => o.id);
-      expect(ids).toContain("driver-nickname-input");
+      expect(ids).toContain("driver-avatar-section");
       expect(ids).toContain("driver-manage-labels-btn");
       expect(ids).toContain("driver-club-id-input");
       const soundCount = DRIVER_AUDIO_GROUPS.reduce(
         (n, g) => n + g.items.length,
         0,
       );
-      expect(options.length).toBe(7 + soundCount);
+      expect(options.length).toBe(5 + soundCount);
       expect(options.find((o) => o.id === "driver-lap-audio")?.sectionId).toBe(
         "driver-sounds-personal-card",
       );

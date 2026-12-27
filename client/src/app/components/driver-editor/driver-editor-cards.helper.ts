@@ -49,7 +49,7 @@ export const DRIVER_SOUND_CARDS: readonly DriverSoundCard[] =
     group,
   }));
 
-/** The section menu of the Driver Editor: Driver (Profile, Labels, Club Sync) and Sounds. */
+/** The section menu of the Driver Editor: Driver (Profile, Labels), Sounds, and Shared (Club Sync). */
 export const DRIVER_CARD_NAV_GROUPS: CardNavGroup[] = [
   {
     id: "driver",
@@ -57,7 +57,6 @@ export const DRIVER_CARD_NAV_GROUPS: CardNavGroup[] = [
     sections: [
       { id: "driver-profile-card", titleKey: "DE_CARD_PROFILE" },
       { id: "driver-labels-card", titleKey: "DE_SECTION_LABELS" },
-      { id: "driver-club-sync-card", titleKey: "DE_CARD_CLUB_SYNC" },
     ],
   },
   {
@@ -67,6 +66,11 @@ export const DRIVER_CARD_NAV_GROUPS: CardNavGroup[] = [
       id: c.id,
       titleKey: c.group.titleKey,
     })),
+  },
+  {
+    id: "shared",
+    labelKey: "DE_GROUP_SHARED",
+    sections: [{ id: "driver-club-sync-card", titleKey: "DE_CARD_CLUB_SYNC" }],
   },
 ];
 
@@ -78,19 +82,6 @@ const DRIVER_STATIC_OPTION_DEFS: EditorOptionDef[] = [
     hintKey: "DE_CARD_PROFILE",
     keywordKeys: ["UE_KIT_IMAGE"],
     extraKeywords: "avatar",
-  },
-  {
-    id: "driver-link-toggle-btn",
-    sectionId: "driver-profile-card",
-    labelKey: "DE_HELP_LINK_TITLE",
-    hintKey: "DE_CARD_PROFILE",
-    keywordKeys: ["DE_LINKED", "DE_UNLINKED"],
-  },
-  {
-    id: "driver-nickname-input",
-    sectionId: "driver-profile-card",
-    labelKey: "RDS_LABEL_NICKNAME",
-    hintKey: "DE_CARD_PROFILE",
   },
   {
     id: "driver-assigned-labels-list",
@@ -134,20 +125,14 @@ export function driverNavOptions(t: TranslationService): EditorNavOption[] {
   return buildEditorNavOptions([...DRIVER_STATIC_OPTION_DEFS, ...soundDefs], t);
 }
 
-/** "Nickname Jay · name and nickname linked". */
+/** One line for the Profile card: picture set or not. */
 export function driverProfileSummary(
   t: TranslationService,
   driver: Driver | undefined,
-  linked: boolean,
 ): string {
-  const nickname = (driver?.nickname || "").trim();
-  const nick = nickname
-    ? t.translate("DE_SUMMARY_NICKNAME", { nickname })
-    : t.translate("DE_SUMMARY_NO_NICKNAME");
-  const link = t.translate(
-    linked ? "DE_SUMMARY_LINKED" : "DE_SUMMARY_NOT_LINKED",
+  return t.translate(
+    driver?.avatarUrl ? "TEM_SUMMARY_PICTURE" : "TEM_SUMMARY_NO_PICTURE",
   );
-  return `${nick} · ${link}`;
 }
 
 /** "2 labels: Club, Junior" or "No labels". */

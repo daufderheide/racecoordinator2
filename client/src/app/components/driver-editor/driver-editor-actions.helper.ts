@@ -7,10 +7,7 @@ import { Driver } from "@app/models/driver";
 import { DriverImportResult } from "@app/models/driver-import.model";
 import { LoggerService } from "@app/services/logger.service";
 import { TranslationService } from "@app/services/translation.service";
-import {
-  firstByName,
-  getNextSelectionAfterDelete,
-} from "@app/utils/editor-utils";
+import { getNextSelectionAfterDelete } from "@app/utils/editor-utils";
 import { naturalSortCompare } from "@app/utils/sorting.utils";
 
 import {
@@ -23,11 +20,24 @@ import {
   toDriver,
 } from "./driver-editor.helper";
 
+export function getDriverDisplayLabel(
+  driver: Pick<Driver, "name" | "nickname">,
+): string {
+  return (driver.nickname || "").trim() ? driver.nickname : driver.name || "";
+}
+
 export function removeDriverFromList(
   allDrivers: Driver[],
   idToDelete: string,
 ): { nextDriver: Driver | null; updatedDrivers: Driver[] } {
-  const nextDriver = getNextSelectionAfterDelete(allDrivers, idToDelete);
+  const sortable = (allDrivers || []).map((d) => ({
+    entity_id: d.entity_id,
+    name: getDriverDisplayLabel(d),
+  }));
+  const next = getNextSelectionAfterDelete(sortable, idToDelete);
+  const nextDriver = next
+    ? ((allDrivers || []).find((d) => d.entity_id === next.entity_id) ?? null)
+    : null;
   const updatedDrivers = (allDrivers || []).filter(
     (d) => d.entity_id !== idToDelete,
   );
@@ -84,11 +94,24 @@ export function buildDriverSelectItems(
 ): Array<{ id: string; name: string }> {
   return (allDrivers || [])
     .slice()
-    .sort((a, b) => naturalSortCompare(a.name || "", b.name || ""))
+    .sort((a, b) => {
+      const cmp = naturalSortCompare(
+        getDriverDisplayLabel(a),
+        getDriverDisplayLabel(b),
+      );
+      if (cmp !== 0) return cmp;
+      return (a.entity_id || "").localeCompare(b.entity_id || "");
+    })
     .map((d) => ({
       id: d.entity_id,
-      name: d.name,
+      name: getDriverDisplayLabel(d),
     }));
+}
+
+function firstDriverByNickname(allDrivers: Driver[]): Driver | null {
+  const first = buildDriverSelectItems(allDrivers)[0];
+  if (!first) return null;
+  return allDrivers.find((d) => d.entity_id === first.id) ?? null;
 }
 
 export function navigateNewDriver(
@@ -233,7 +256,7 @@ export function resolveInitialDriverId(
       return { target: foundLast, isNew: false };
     }
     if (allDrivers.length > 0) {
-      return { target: firstByName(allDrivers) ?? null, isNew: false };
+      return { target: firstDriverByNickname(allDrivers), isNew: false };
     }
     return { target: null, isNew: false };
   }
@@ -245,7 +268,7 @@ export function resolveInitialDriverId(
     return { target: found, isNew: false };
   }
   if (allDrivers.length > 0) {
-    return { target: firstByName(allDrivers) ?? null, isNew: false };
+    return { target: firstDriverByNickname(allDrivers), isNew: false };
   }
   return { target: null, isNew: false };
 }

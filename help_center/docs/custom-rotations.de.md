@@ -238,5 +238,6 @@ Sobald Ihr Asset gespeichert ist:
 4. Passen Sie die Renneinstellungen wie gewünscht an:
    - **Heat-Durchläufe:** Wiederholt die gesamte benutzerdefinierte Sequenz $N$-mal (deaktiviert bei Step Up Rennen).
    - **Heats umkehren:** Kehrt die Heat-Reihenfolge um (deaktiviert bei Step Up Rennen).
+   - **Gruppen:** Da Ihr benutzerdefiniertes Rotationsset bereits Fahrer, leere Spuren, Laufreihenfolge und Gruppennummern vorgibt, sind **Max. Gruppen**, **Setzliste ausgleichen**, **Leere Spuren zulassen**, **Vielfaches des Maximums erzwingen** und **Gruppenheats verschachteln** deaktiviert. Sie können **Gruppen aktivieren** weiterhin ein- oder ausschalten (wenn aus, werden Gruppennummern in der benutzerdefinierten Rotation ignoriert) sowie **Mind. Aufsteiger** und **Gruppennamen** festlegen.
 5. **Step Up Integration:** Enthält Ihr benutzerdefiniertes Rotationsset Aufstiegsgrenzen und Aufsteiger, verwaltet Race Coordinator 2 den Aufstieg der Fahrer während des Rennens vollautomatisch. In der **Live-Heat-Vorschau** zeigen Anfangsstufen die gesetzten Fahrer, während höhere Stufen Aufsteiger-Platzhalter aufweisen, die sich am Renntag dynamisch füllen.
 6. Nutzen Sie den Schieberegler für die **Fahreranzahl-Vorschau** und prüfen Sie die **Live-Heat-Vorschau**, um die Heateinteilung vor dem Renntag zu verifizieren.

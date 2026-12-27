@@ -413,6 +413,14 @@ La section **Groupes** répartit les pilotes en groupes distincts (par exemple p
 - **Entrelacer les Heats de Groupe** : Alterne les manches entre différents groupes au lieu de terminer entièrement un groupe avant d'entamer le suivant.
 - **Noms des groupes** : Attribue des noms personnalisés à chaque groupe (ex. Pro, Semi-Pro, Groupe A/B/C).
 
+### Groupes avec Ensembles de Rotations Personnalisées {: #groups-with-custom-rotations }
+
+Lorsque la **Rotation des Manches** est réglée sur **Ensemble de rotations personnalisées**, votre ressource de rotation définit déjà les pilotes de chaque manche, les voies vides, l'ordre des manches et le numéro de groupe attribué à chaque manche. Comme la rotation personnalisée contrôle directement le calendrier :
+
+- **Options désactivées** : **Nombre Max de Groupes**, **Équilibrer les Têtes de Série**, **Autoriser les Voies Vides**, **Forcer Multiple du Max** et **Entrelacer les Heats de Groupe** sont désactivés car ils ne s'appliquent que lorsque Race Coordinator 2 génère automatiquement les groupes et l'ordre des manches.
+- **Activer les Groupes** : Reste disponible pour choisir d'exécuter ou non la course par groupes. Désactiver **Activer les Groupes** ignore les numéros de groupe enregistrés dans la rotation personnalisée et fait courir tous les pilotes ensemble.
+- **Min. Avancement et Noms des groupes** : Restent actifs dès qu'**Activer les Groupes** est activé et s'appliquent aux groupes définis dans la rotation personnalisée.
+
 ---
 
 ## Méthodes de départ {: #start-methods }

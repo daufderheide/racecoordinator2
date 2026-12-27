@@ -412,6 +412,14 @@ Der Bereich **Gruppen** teilt Fahrer in getrennte Renngruppen ein (z. B. Leistun
 - **Gruppenheats verschachteln**: Wechselt Läufe zwischen verschiedenen Gruppen ab, anstatt eine Gruppe vollständig vor der nächsten abzuschließen.
 - **Gruppennamen**: Weist jeder Gruppe individuelle Namen zu (z. B. Profi, Halbprofi, Gruppe A/B/C).
 
+### Gruppen mit benutzerdefinierten Rotationssets {: #groups-with-custom-rotations }
+
+Wenn **Heat-Rotation** auf **Benutzerdefiniertes Rotationsset** gestellt ist, legt Ihr Rotationsset bereits fest, welche Fahrer in welchem Lauf fahren, welche Spuren leer bleiben, in welcher Reihenfolge die Läufe stattfinden und zu welcher Gruppe jeder Lauf gehört. Da die benutzerdefinierte Rotation den Zeitplan direkt vorgibt:
+
+- **Deaktivierte Optionen**: **Max. Gruppen**, **Setzliste ausgleichen**, **Leere Spuren zulassen**, **Vielfaches des Maximums erzwingen** und **Gruppenheats verschachteln** sind deaktiviert, weil sie nur gelten, wenn Race Coordinator 2 Gruppen und Laufreihenfolge automatisch berechnet.
+- **Gruppen aktivieren**: Bleibt aktivierbar, damit Sie entscheiden können, ob das Rennen als Gruppenrennen gewertet wird. Ist **Gruppen aktivieren** ausgeschaltet, werden die im benutzerdefinierten Rotationsset gespeicherten Gruppen ignoriert und alle Fahrer fahren gemeinsam.
+- **Mind. Aufsteiger & Gruppennamen**: Bleiben verfügbar, sobald **Gruppen aktivieren** eingeschaltet ist, und gelten für die in der benutzerdefinierten Rotation definierten Gruppen.
+
 ---
 
 ## Startmethoden {: #start-methods }

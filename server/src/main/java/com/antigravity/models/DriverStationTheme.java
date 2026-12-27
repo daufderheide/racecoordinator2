@@ -5,11 +5,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
- * The built-in driver station in the RC2 look: dark navy panels with light blue headings instead of
- * boxes filled with the lane colour.
+ * The built-in driver station in the RC2 look: dark navy headings and borders with lane-coloured
+ * tiles and RC2 gauge colours.
  *
- * <p>Only boxes and gauges that still have the old built-in colours are changed, so a driver
- * station someone restyled themselves keeps its own colours.
+ * <p>Only boxes and gauges that still have the old built-in colours (or the 1.2.1–1.2.4 built-in
+ * blue theme with lane colours off) are changed, so a driver station someone restyled themselves
+ * keeps its own colours.
  */
 public final class DriverStationTheme {
   static final String PANEL = "#0d1a33";
@@ -26,7 +27,7 @@ public final class DriverStationTheme {
 
   private DriverStationTheme() {}
 
-  /** Restyles the boxes and gauges that still have the old built-in colours. */
+  /** Restyles the boxes and gauges that still have built-in colours. */
   public static String apply(String layoutJson) {
     if (layoutJson == null || layoutJson.trim().isEmpty()) {
       return layoutJson;
@@ -46,7 +47,7 @@ public final class DriverStationTheme {
         }
         ObjectNode cs = (ObjectNode) settings;
         String type = widget.path("widgetType").asText("");
-        if ("lane-column".equals(type) && hasOldBoxColours(cs)) {
+        if ("lane-column".equals(type) && (hasOldBoxColours(cs) || hasBlueThemeBoxColours(cs))) {
           styleBox(cs);
           modified = true;
         } else if ("progress-gauge".equals(type) && hasOldGaugeColours(cs)) {
@@ -65,6 +66,20 @@ public final class DriverStationTheme {
         && OLD_BOX_BACKGROUND.equals(cs.path("backgroundColor").asText(""));
   }
 
+  private static boolean hasBlueThemeBoxColours(ObjectNode cs) {
+    if (cs.path("useLaneColors").asBoolean(true)) {
+      return false;
+    }
+    String column = cs.path("columnKey").asText("");
+    boolean nameOrLane = "driver.nickname".equals(column) || "laneNumber".equals(column);
+    String expectedBorder = nameOrLane ? ACCENT : PANEL_BORDER;
+    String expectedBg = nameOrLane ? NAME_PANEL : PANEL;
+    return expectedBorder.equals(cs.path("borderColor").asText(""))
+        && expectedBg.equals(cs.path("backgroundColor").asText(""))
+        && expectedBg.equals(cs.path("headerBackgroundColor").asText(""))
+        && HEADING.equals(cs.path("headerTextColor").asText(""));
+  }
+
   private static boolean hasOldGaugeColours(ObjectNode cs) {
     return OLD_GAUGE_BORDER.equalsIgnoreCase(cs.path("borderColor").asText(""))
         && OLD_GAUGE_FILL.equalsIgnoreCase(cs.path("fillColor").asText(""));
@@ -73,7 +88,7 @@ public final class DriverStationTheme {
   private static void styleBox(ObjectNode cs) {
     String column = cs.path("columnKey").asText("");
     boolean nameOrLane = "driver.nickname".equals(column) || "laneNumber".equals(column);
-    cs.put("useLaneColors", false);
+    cs.put("useLaneColors", true);
     cs.put("borderWidth", nameOrLane ? 2 : 1);
     cs.put("borderRadius", 16);
     cs.put("borderColor", nameOrLane ? ACCENT : PANEL_BORDER);

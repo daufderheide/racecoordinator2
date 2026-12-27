@@ -357,6 +357,14 @@ describe("layout-editor.helper", () => {
       ) as CustomUI;
       expect(dsTemplate).not.toBeNull();
       expect(dsTemplate.entity_id).toBe("driver_station_ui_layout_rc2");
+      const dsLayout = JSON.parse(dsTemplate.layoutJson!);
+      const dsLaneColumns = dsLayout.widgets.filter(
+        (w: any) => w.widgetType === "lane-column",
+      );
+      expect(dsLaneColumns.length).toBe(8);
+      for (const w of dsLaneColumns) {
+        expect(w.customSettings.useLaneColors).toBeTrue();
+      }
 
       const fuelTemplate = resolveTemplateSource(
         "default_fuel_ui_layout_rc2",

@@ -328,9 +328,7 @@ describe("DriverEditorComponent", () => {
     expect(editorTitle).toBeTruthy();
     expect(editorTitle.componentInstance.titleKey()).toBe("DE_TITLE");
     expect(editorTitle.componentInstance.selectedId()).toBe("d1");
-    expect(component.driverSelectItems).toEqual([
-      { id: "d1", name: "John Doe" },
-    ]);
+    expect(component.driverSelectItems).toEqual([{ id: "d1", name: "Speedy" }]);
   });
 
   it("names the driver in the title without an all-drivers overview", () => {
@@ -345,7 +343,7 @@ describe("DriverEditorComponent", () => {
     fixture.detectChanges();
     const title = fixture.debugElement.query(By.directive(EditorTitleComponent))
       .componentInstance as EditorTitleComponent;
-    expect(title.itemName()).toBe("John Doe");
+    expect(title.itemName()).toBe("Speedy");
     expect(
       fixture.nativeElement.querySelector("#overview-back-btn"),
     ).toBeNull();
@@ -367,6 +365,57 @@ describe("DriverEditorComponent", () => {
     expect(
       fixture.nativeElement.querySelector("#driver-editor-nav"),
     ).toBeTruthy();
+  });
+
+  it("keeps name, link toggle, and nickname together on the left panel above the nav", () => {
+    const lhsPanel = fixture.nativeElement.querySelector(
+      "#driver-profile-panel",
+    ) as HTMLElement;
+    const rhsCard = fixture.nativeElement.querySelector(
+      "#driver-profile-card",
+    ) as HTMLElement;
+    expect(lhsPanel).toBeTruthy();
+    expect(rhsCard).toBeTruthy();
+
+    const childIds = Array.from(lhsPanel.children).map((el) => el.id);
+    const nameIdx = childIds.indexOf("driver-name-section");
+    const linkIdx = childIds.indexOf("driver-name-nickname-link-section");
+    const nickIdx = childIds.indexOf("driver-nickname-section");
+    const navIdx = childIds.indexOf("driver-editor-nav");
+
+    expect(nameIdx).toBeGreaterThan(-1);
+    expect(linkIdx).toBe(nameIdx + 1);
+    expect(nickIdx).toBe(linkIdx + 1);
+    expect(navIdx).toBe(nickIdx + 1);
+
+    expect(rhsCard.querySelector("#driver-avatar-section")).toBeTruthy();
+    expect(rhsCard.querySelector("#driver-nickname-section")).toBeNull();
+    expect(
+      rhsCard.querySelector("#driver-name-nickname-link-section"),
+    ).toBeNull();
+  });
+
+  it("places the Shared section header and Club Sync card at the bottom of the right panel", () => {
+    const sectionsWrapper = fixture.nativeElement.querySelector(
+      ".driver-sections-wrapper",
+    ) as HTMLElement;
+    expect(sectionsWrapper).toBeTruthy();
+
+    const children = Array.from(sectionsWrapper.children) as HTMLElement[];
+    const audioIdx = children.findIndex(
+      (el) => el.id === "driver-audio-section",
+    );
+    const sharedBandIdx = children.findIndex(
+      (el) => el.id === "driver-shared-group-band",
+    );
+    const clubSyncIdx = children.findIndex(
+      (el) => el.getAttribute("sectionId") === "driver-club-sync-card",
+    );
+
+    expect(audioIdx).toBeGreaterThan(-1);
+    expect(sharedBandIdx).toBe(audioIdx + 1);
+    expect(clubSyncIdx).toBe(sharedBandIdx + 1);
+    expect(clubSyncIdx).toBe(children.length - 1);
   });
 
   it("explains Club Sync with a help icon on its card", () => {
@@ -1464,11 +1513,11 @@ describe("DriverEditorComponent", () => {
         "driver-profile-panel",
         "driver-profile-card",
         "driver-labels-card",
-        "driver-club-sync-card",
         "driver-personal-lap-group",
         "driver-race-best-lap-group",
         "driver-overall-best-lap-group",
         "driver-event-sounds-group",
+        "driver-club-sync-card",
       ]);
 
       const selectors = steps.map((s) => s.selector);
@@ -1479,11 +1528,11 @@ describe("DriverEditorComponent", () => {
         "#driver-profile-panel",
         "#driver-profile-card",
         "#driver-labels-card",
-        "#driver-club-sync-card",
         "#driver-personal-lap-group",
         "#driver-race-best-lap-group",
         "#driver-overall-best-lap-group",
         "#driver-event-sounds-group",
+        "#driver-club-sync-card",
       ]);
 
       expect(steps[2].highlightTargetId).toBe("toolbar-container");
@@ -1800,24 +1849,24 @@ describe("DriverEditorComponent", () => {
   });
 
   describe("Unified Editor Mode & Selector Lifecycle", () => {
-    it("should initialize in read-only mode with populated driver selector items", () => {
+    it("should initialize in read-only mode with populated driver selector items sorted by nickname", () => {
       mockActivatedRoute.snapshot.queryParamMap.get.and.returnValue(null);
-      const d1 = new Driver("d1", "Alice", "Ali");
-      const d2 = new Driver("d2", "Bob", "Bobby");
+      const d1 = new Driver("d1", "Alice", "Zeta");
+      const d2 = new Driver("d2", "Bob", "Alpha");
       (component as any).loadDataInternal([d1, d2], []);
 
       expect(component.isEditMode).toBeFalse();
       expect(component.driverSelectItems.length).toBe(2);
       expect(component.driverSelectItems[0]).toEqual({
-        id: "d1",
-        name: "Alice",
+        id: "d2",
+        name: "Alpha",
       });
       expect(component.driverSelectItems[1]).toEqual({
-        id: "d2",
-        name: "Bob",
+        id: "d1",
+        name: "Zeta",
       });
-      expect(component.selectedDriverId).toBe("d1");
-      expect(component.editingDriver?.name).toBe("Alice");
+      expect(component.selectedDriverId).toBe("d2");
+      expect(component.editingDriver?.name).toBe("Bob");
     });
 
     it("should select another driver via onSelectDriverById without entering edit mode", () => {

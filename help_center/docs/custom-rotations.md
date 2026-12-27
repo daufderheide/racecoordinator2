@@ -238,5 +238,6 @@ Once your custom rotation set asset is saved:
 4. Adjust race settings as desired:
    - **Heat Times Through:** Repeats the entire custom rotation sequence $N$ times (disabled when step-ups are present).
    - **Reverse Heats:** Inverts the heat order so drivers race the schedule in reverse sequence (disabled when step-ups are present).
+   - **Groups:** Because your custom rotation set already assigns each heat's drivers, empty lanes, heat order, and group numbers, **Max Groups**, **Balance Seeds**, **Allow Empty Lanes**, **Force Multiple of Max**, and **Interleave Group Heats** are disabled. You can still toggle **Enable Groups** on or off (when off, group numbers in the custom rotation are ignored) and configure **Min Advancing** and **Group Names**.
 5. **Step Up Integration:** If your custom rotation set contains step-up boundaries and step-up drivers, Race Coordinator 2 automatically manages driver promotion between steps throughout the race. In the **Live Heat Preview**, initial steps show assigned drivers while higher steps display placeholder step-up badges that populate dynamically during race day.
 6. Use the **Driver Count Preview** slider and inspect the **Live Heat Preview** on the right panel to verify how the rotation selection algorithm schedules heats for varying field sizes before race day.

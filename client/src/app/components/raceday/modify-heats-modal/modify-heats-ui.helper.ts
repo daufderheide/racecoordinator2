@@ -248,8 +248,9 @@ export function resolveHeatDropFromPoint(
   heats: Heat[],
   lastStartedIdx: number,
   isHeatStarted: (h: Heat) => boolean,
+  cachedCards?: HeatCardBounds[],
 ): { action: HeatDropAction; hoveredHeatIdx: number } {
-  const cards = collectHeatCardBounds(heats, isHeatStarted);
+  const cards = cachedCards ?? collectHeatCardBounds(heats, isHeatStarted);
   const action = calculateHeatDropAction(
     pointerX,
     pointerY,
@@ -670,6 +671,7 @@ export class HeatDragDropController {
   isDraggingHeat = false;
   heatDropAction: HeatDropAction = null;
   hoveredHeatIdx = -1;
+  private cachedBounds: HeatCardBounds[] | null = null;
 
   get activeInsertSlot(): number {
     return this.heatDropAction?.type === "insert"
@@ -681,12 +683,18 @@ export class HeatDragDropController {
     this.isDraggingHeat = true;
     this.heatDropAction = null;
     this.hoveredHeatIdx = -1;
+    this.cachedBounds = null;
   }
 
   onDragEnded(): void {
     this.isDraggingHeat = false;
     this.heatDropAction = null;
     this.hoveredHeatIdx = -1;
+    this.cachedBounds = null;
+  }
+
+  invalidateBounds(): void {
+    this.cachedBounds = null;
   }
 
   isHeatSwapHighlight(
@@ -726,12 +734,16 @@ export class HeatDragDropController {
     lastStartedIdx: number,
     isHeatStarted: (h: Heat) => boolean,
   ): void {
+    if (this.isDraggingHeat && !this.cachedBounds) {
+      this.cachedBounds = collectHeatCardBounds(heats, isHeatStarted);
+    }
     const res = resolveHeatDropFromPoint(
       pointerX,
       pointerY,
       heats,
       lastStartedIdx,
       isHeatStarted,
+      this.isDraggingHeat ? (this.cachedBounds ?? undefined) : undefined,
     );
     this.heatDropAction = res.action;
     this.hoveredHeatIdx = res.hoveredHeatIdx;

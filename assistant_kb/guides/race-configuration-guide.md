@@ -49,3 +49,13 @@ Use this guide when helping users understand or configure races on **Race Editor
 - `fuel_options.refuel_rate`: Units refueled per second in pit.
 - `fuel_options.pit_stop_delay`: Seconds before refueling begins after entering pit.
 - `fuel_options.reset_fuel_at_heat_start`: Boolean.
+
+## Groups (`group_options`)
+- `group_options.enabled`: Boolean (turns group division and group standings on or off).
+- `group_options.max_groups`: Integer >= 1 (maximum number of groups for algorithmic rotations).
+- `group_options.min_advancing`: Integer >= 0 (minimum top finishers per group forced to the top of overall standings).
+- `group_options.balance`: Boolean (distributes seeded drivers evenly across groups).
+- `group_options.allow_empty_lanes`: Boolean (permits unoccupied lanes when dividing drivers into groups).
+- `group_options.force_multiple_of_max`: Boolean (forces group count to divide `max_groups` evenly).
+- `group_options.rotate_group_heats`: Boolean (interleaves heats across groups).
+- **Custom Rotation Set behavior (`heat_rotation_type = "Custom"`)**: When using a Custom Rotation Set, the rotation asset already defines heat groups, lane assignments, empty lanes, and heat order. Therefore `max_groups`, `balance`, `allow_empty_lanes`, `force_multiple_of_max`, and `rotate_group_heats` are disabled in the Race Editor and not used by the heat builder. `group_options.enabled` remains toggleable (when `false`, any group numbers in the custom rotation are ignored), and `group_options.min_advancing` and group names still apply when `group_options.enabled` is `true`.

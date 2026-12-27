@@ -46,6 +46,23 @@ Don't mix this up with Custom Round Robin. That is a different Heat Rotation Typ
 
 Page: `custom-rotation-editor`
 
+### Why are some Group options disabled when using a Custom Rotation Set?
+
+When Heat Rotation is set to Custom Rotation Set, the custom rotation asset itself already defines which drivers race in each heat, any empty lanes, the heat order, and the group number for each heat.
+
+Because the custom rotation controls the schedule directly, these five algorithmic group options are disabled in Race Editor > Groups:
+- Max Groups
+- Balance Seeds
+- Allow Empty Lanes
+- Force Multiple of Max
+- Interleave Group Heats
+
+You can still change the options that apply after the schedule is built:
+- Enable Groups: switch it on or off to decide whether to run the race as a group race. If it is off, any group numbers saved in the custom rotation are ignored and everyone runs as one combined field.
+- Min Advancing and Group Names: when Enable Groups is on, these still work with the groups defined in your custom rotation.
+
+Page: `race-editor`
+
 ### What is a widget?
 
 A widget is one building block of a screen in RC2. Examples are the lap and lane columns, the leaderboard, the heat list, the timer, labels, graphs and buttons. Every Race Day screen and results window is a layout made of widgets.

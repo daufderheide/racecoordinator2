@@ -91,16 +91,7 @@ export function buildDriverEditorHelpSteps(
       position: "left",
       onEnter: openCard("driver-labels-card"),
     },
-    // 7) Club Sync card
-    {
-      targetId: "driver-club-sync-card",
-      selector: "#driver-club-sync-card",
-      title: t.translate("DE_CARD_CLUB_SYNC"),
-      content: t.translate("DE_HELP_CLUB_SYNC_CONTENT"),
-      position: "left",
-      onEnter: openCard("driver-club-sync-card"),
-    },
-    // 8+) Point to each of the audio sections with links to the help center
+    // 7-10) Point to each of the audio sections with links to the help center
     ...AUDIO_GROUP_HELP_DEFS.map((def) => ({
       targetId: def.targetId,
       selector: `#${def.targetId}`,
@@ -112,5 +103,14 @@ export function buildDriverEditorHelpSteps(
         ctx.nav?.highlightForHelp(def.cardId);
       },
     })),
+    // 11) Club Sync card (at bottom under Shared)
+    {
+      targetId: "driver-club-sync-card",
+      selector: "#driver-club-sync-card",
+      title: t.translate("DE_CARD_CLUB_SYNC"),
+      content: t.translate("DE_HELP_CLUB_SYNC_CONTENT"),
+      position: "left",
+      onEnter: openCard("driver-club-sync-card"),
+    },
   ];
 }

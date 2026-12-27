@@ -6,6 +6,7 @@ import { MOCK_DRIVERS } from "../../../testing/data/drivers_data";
 import { MOCK_RACES } from "../../../testing/data/races_data";
 import { createDefaultSettings as _createDefaultSettings } from "../../../testing/data/settings_data";
 import { MOCK_TEAMS } from "../../../testing/data/teams_data";
+import { MOCK_TRACKS } from "../../../testing/data/tracks_data";
 
 export const MOCK_AUTOSAVE_RACES = ["autosave_r1.json", "autosave_r2.json"];
 
@@ -44,7 +45,7 @@ export function createRacedaySetupDataServiceMock(overrides: any = {}) {
   mock.getSeasonStandings.and.returnValue(of([]));
   mock.getCustomUIs.and.returnValue(of([]));
   mock.getDriverLabels.and.returnValue(of([]));
-  mock.getTracks.and.returnValue(of([]));
+  mock.getTracks.and.callFake(() => of(deepCopy(MOCK_TRACKS)));
   mock.copyRace.and.callFake((id: string) =>
     of({ entity_id: `${id}_copy`, name: "Copied Race" }),
   );

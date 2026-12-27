@@ -174,6 +174,10 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
     sectionId: "group-section",
     labelKey: "RE_GROUPS_ENABLED",
     hintKey: "RE_GROUPS_HEADER",
+    keywordKeys: [
+      "RE_GROUPS_CUSTOM_ROTATION_BADGE",
+      "RE_GROUPS_CUSTOM_ROTATION_NOTICE",
+    ],
   },
   {
     id: "groups-max-input",

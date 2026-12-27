@@ -4,7 +4,7 @@
 >
   <app-editor-title
     titleKey="DE_TITLE"
-    [itemName]="editingDriver?.name"
+    [itemName]="editingDriver?.nickname || editingDriver?.name"
     [items]="driverSelectItems"
     [selectedId]="selectedDriverId"
     [isEditMode]="isEditMode"
@@ -77,14 +77,18 @@
       (finish)="assistantHelper.coordinator.finishReview()"
     ></app-editor-diff-banner>
     <div class="content-split">
-      <!-- Left: the name and the section menu (switch records in the title row) -->
+      <!-- Left: the name, link toggle, nickname, and the section menu (switch records in the title row) -->
       <div
         class="editor-panel"
         id="driver-profile-panel"
         [class.read-only]="!isEditMode"
         [class.panel-collapsed]="sidePanelCollapsed"
         [style.display]="
-          !diffReview.isReviewing || diffReview.hasField('name') ? null : 'none'
+          !diffReview.isReviewing ||
+          diffReview.hasField('name') ||
+          diffReview.hasField('nickname')
+            ? null
+            : 'none'
         "
       >
         <app-editor-panel-toggle
@@ -123,6 +127,77 @@
             (reject)="diffReview.reject($event)"
           ></app-editor-diff-control>
         </div>
+        <!-- Link / Unlink Visualization and Toggle -->
+        <div
+          id="driver-name-nickname-link-section"
+          class="name-nickname-link-divider"
+          [class.linked]="isNameNicknameLinked"
+          [style.display]="!diffReview.isReviewing ? null : 'none'"
+        >
+          <div class="link-divider-line"></div>
+          <button
+            type="button"
+            id="driver-link-toggle-btn"
+            class="driver-link-btn"
+            [disabled]="!isEditMode"
+            [class.linked]="isNameNicknameLinked"
+            (click)="toggleNameNicknameLink()"
+            [title]="
+              (isNameNicknameLinked
+                ? 'DE_LINK_TOOLTIP_LINKED'
+                : 'DE_LINK_TOOLTIP_UNLINKED'
+              ) | translate
+            "
+            [attr.aria-label]="
+              (isNameNicknameLinked
+                ? 'DE_LINK_TOOLTIP_LINKED'
+                : 'DE_LINK_TOOLTIP_UNLINKED'
+              ) | translate
+            "
+          >
+            <span class="material-icons link-icon">{{
+              isNameNicknameLinked ? "link" : "link_off"
+            }}</span>
+            <span class="link-status-text">{{
+              (isNameNicknameLinked ? "DE_LINKED" : "DE_UNLINKED") | translate
+            }}</span>
+          </button>
+          <div class="link-divider-line"></div>
+        </div>
+        <!-- Nickname Section -->
+        <div
+          id="driver-nickname-section"
+          class="editor-section"
+          [class.invalid]="isNicknameInvalid"
+          [style.display]="diffReview.hasField('nickname') ? null : 'none'"
+        >
+          <label class="section-label" for="driver-nickname-input">{{
+            "RDS_LABEL_NICKNAME" | translate
+          }}</label>
+          <input
+            id="driver-nickname-input"
+            type="text"
+            [disabled]="!isEditMode"
+            [ngModel]="editingDriver.nickname"
+            [appAutoSelectDefault]="defaultDriverNickname"
+            (ngModelChange)="onNicknameChange($event)"
+            (focus)="onInputFocus()"
+            (blur)="onInputBlur()"
+            [title]="'DE_TOOLTIP_NICKNAME' | translate"
+            class="dm-input"
+            autocomplete="off"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+          />
+          <app-editor-diff-control
+            [item]="diffReview.getItem('nickname')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
+        </div>
         <app-editor-section-nav
           id="driver-editor-nav"
           [groups]="nav.groups"
@@ -142,7 +217,6 @@
         class="rhs-wrapper"
         [style.display]="
           !diffReview.isReviewing ||
-          diffReview.hasField('nickname') ||
           diffReview.hasSection('driver-audio-section')
             ? null
             : 'none'
@@ -170,11 +244,7 @@
               titleKey="DE_CARD_PROFILE"
               [summary]="profileSummary"
               [expanded]="nav.isOpen('driver-profile-card')"
-              [style.display]="
-                !diffReview.isReviewing || diffReview.hasField('nickname')
-                  ? null
-                  : 'none'
-              "
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
               (toggle)="nav.setOpen('driver-profile-card', $event)"
             >
               <div class="profile-layout">
@@ -194,82 +264,6 @@
                     [title]="'DE_TOOLTIP_AVATAR' | translate"
                   >
                   </app-image-selector>
-                </div>
-                <div class="profile-fields">
-                  <!-- Link / Unlink Visualization and Toggle -->
-                  <div
-                    id="driver-name-nickname-link-section"
-                    class="name-nickname-link-divider"
-                    [class.linked]="isNameNicknameLinked"
-                    [style.display]="!diffReview.isReviewing ? null : 'none'"
-                  >
-                    <div class="link-divider-line"></div>
-                    <button
-                      type="button"
-                      id="driver-link-toggle-btn"
-                      class="driver-link-btn"
-                      [disabled]="!isEditMode"
-                      [class.linked]="isNameNicknameLinked"
-                      (click)="toggleNameNicknameLink()"
-                      [title]="
-                        (isNameNicknameLinked
-                          ? 'DE_LINK_TOOLTIP_LINKED'
-                          : 'DE_LINK_TOOLTIP_UNLINKED'
-                        ) | translate
-                      "
-                      [attr.aria-label]="
-                        (isNameNicknameLinked
-                          ? 'DE_LINK_TOOLTIP_LINKED'
-                          : 'DE_LINK_TOOLTIP_UNLINKED'
-                        ) | translate
-                      "
-                    >
-                      <span class="material-icons link-icon">{{
-                        isNameNicknameLinked ? "link" : "link_off"
-                      }}</span>
-                      <span class="link-status-text">{{
-                        (isNameNicknameLinked ? "DE_LINKED" : "DE_UNLINKED")
-                          | translate
-                      }}</span>
-                    </button>
-                    <div class="link-divider-line"></div>
-                  </div>
-                  <!-- Nickname Section -->
-                  <div
-                    id="driver-nickname-section"
-                    class="editor-section"
-                    [class.invalid]="isNicknameInvalid"
-                    [style.display]="
-                      diffReview.hasField('nickname') ? null : 'none'
-                    "
-                  >
-                    <label for="driver-nickname-input">{{
-                      "RDS_LABEL_NICKNAME" | translate
-                    }}</label>
-                    <input
-                      id="driver-nickname-input"
-                      type="text"
-                      [disabled]="!isEditMode"
-                      [ngModel]="editingDriver.nickname"
-                      [appAutoSelectDefault]="defaultDriverNickname"
-                      (ngModelChange)="onNicknameChange($event)"
-                      (focus)="onInputFocus()"
-                      (blur)="onInputBlur()"
-                      [title]="'DE_TOOLTIP_NICKNAME' | translate"
-                      class="dm-input"
-                      autocomplete="off"
-                      data-dashlane-ignore="true"
-                      data-1p-ignore="true"
-                      data-lpignore="true"
-                      data-bwignore="true"
-                      data-form-type="other"
-                    />
-                    <app-editor-diff-control
-                      [item]="diffReview.getItem('nickname')"
-                      (accept)="diffReview.accept($event)"
-                      (reject)="diffReview.reject($event)"
-                    ></app-editor-diff-control>
-                  </div>
                 </div>
               </div>
             </app-editor-section>
@@ -328,26 +322,6 @@
                   </button>
                 }
               </div>
-            </app-editor-section>
-
-            <app-editor-section
-              sectionId="driver-club-sync-card"
-              variant="card"
-              icon="sync"
-              titleKey="DE_CARD_CLUB_SYNC"
-              helpKey="DE_CLUB_SYNC_HELP"
-              [summary]="clubSyncSummary"
-              [expanded]="nav.isOpen('driver-club-sync-card')"
-              [style.display]="!diffReview.isReviewing ? null : 'none'"
-              (toggle)="nav.setOpen('driver-club-sync-card', $event)"
-            >
-              <!-- Club Sync id (#1328) -->
-              <app-driver-club-id [driverId]="editingDriver.entity_id" />
-              @if (!clubId()?.info()) {
-                <p class="field-hint club-sync-empty">
-                  {{ "DE_CLUB_SYNC_EMPTY" | translate }}
-                </p>
-              }
             </app-editor-section>
 
             <div
@@ -448,6 +422,35 @@
                 </app-editor-section>
               }
             </div>
+
+            <div
+              class="group-band"
+              id="driver-shared-group-band"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+            >
+              <h2>{{ "DE_GROUP_SHARED" | translate }}</h2>
+              <p>{{ "DE_GROUP_SHARED_BLURB" | translate }}</p>
+            </div>
+
+            <app-editor-section
+              sectionId="driver-club-sync-card"
+              variant="card"
+              icon="sync"
+              titleKey="DE_CARD_CLUB_SYNC"
+              helpKey="DE_CLUB_SYNC_HELP"
+              [summary]="clubSyncSummary"
+              [expanded]="nav.isOpen('driver-club-sync-card')"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+              (toggle)="nav.setOpen('driver-club-sync-card', $event)"
+            >
+              <!-- Club Sync id (#1328) -->
+              <app-driver-club-id [driverId]="editingDriver.entity_id" />
+              @if (!clubId()?.info()) {
+                <p class="field-hint club-sync-empty">
+                  {{ "DE_CLUB_SYNC_EMPTY" | translate }}
+                </p>
+              }
+            </app-editor-section>
           </div>
         </div>
       </div>

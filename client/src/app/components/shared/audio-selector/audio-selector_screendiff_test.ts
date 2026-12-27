@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { ItemSelectorHarnessE2e } from "@app/components/shared/item-selector/testing/item-selector.harness.e2e";
 import { ListAssetsResponse } from "@app/proto/antigravity";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
@@ -10,7 +9,6 @@ test.describe("Audio Selector Visuals", () => {
     // Setup standard mocks
     await TestSetupHelper.setupStandardMocks(page);
     await TestSetupHelper.setupRaceWebSocketMocks(page);
-    await TestSetupHelper.setupAssetMocks(page);
     await TestSetupHelper.disableAnimations(page);
   });
 
@@ -19,8 +17,50 @@ test.describe("Audio Selector Visuals", () => {
     await page.locator(".loader-overlay").waitFor({ state: "hidden" });
     await page.locator("#edit-track-btn").click();
     await expect(page.locator("#driver-name-input")).toBeEnabled();
-    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+    await page.waitForFunction(() => {
+      const input = document.getElementById(
+        "driver-name-input",
+      ) as HTMLInputElement;
+      return (
+        input &&
+        document.activeElement === input &&
+        input.selectionStart === 0 &&
+        input.selectionEnd === input.value.length
+      );
+    });
+    await TestSetupHelper.blurActiveElement(page);
+    await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
+  }
+
+  async function waitForStableRender(page: any, selectorRoot?: string) {
+    await page.evaluate(async (rootSelector: string | undefined) => {
+      await document.fonts?.ready;
+      const scope = rootSelector
+        ? document.querySelector(rootSelector)
+        : document;
+      if (scope) {
+        const imgs = Array.from(
+          scope.querySelectorAll("img"),
+        ) as HTMLImageElement[];
+        await Promise.all(
+          imgs.map(async (img) => {
+            if (!img.complete) {
+              await new Promise<void>((resolve) => {
+                img.addEventListener("load", () => resolve(), { once: true });
+                img.addEventListener("error", () => resolve(), { once: true });
+              });
+            }
+            if (typeof img.decode === "function") {
+              await img.decode().catch(() => {});
+            }
+          }),
+        );
+      }
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+    }, selectorRoot);
   }
 
   test("should display audio selector", async ({ page }) => {
@@ -37,10 +77,13 @@ test.describe("Audio Selector Visuals", () => {
     // Locate an audio selector (e.g. Lap Sound)
     // We might need to target a specific one if there are multiple, or just taking the first one
     const audioSelector = page.locator("app-audio-selector").first();
-    await expect(audioSelector).toBeVisible();
+    await audioSelector.waitFor({ state: "visible" });
+    await waitForStableRender(page, "app-audio-selector");
 
     // Screenshot just the audio selector component
-    await expect(audioSelector).toHaveScreenshot("audio-selector.png");
+    await expect(audioSelector).toHaveScreenshot("audio-selector.png", {
+      animations: "disabled",
+    });
   });
 
   test("should display item selector with play icons", async ({ page }) => {
@@ -80,17 +123,22 @@ test.describe("Audio Selector Visuals", () => {
     const audioSelector = page.locator("app-audio-selector").first();
     const harness = new AudioSelectorHarnessE2e(audioSelector);
     await harness.clickSelectSound();
+    // Move pointer away from the modal area so opening it under the cursor does not trigger card/play hover styles.
+    await page.mouse.move(0, 0);
 
-    // Wait for item selector to be visible
+    // Wait for item selector modal and all 12 sound cards + icons to render
     const itemSelector = audioSelector.locator("app-item-selector");
-    const _itemHarness = new ItemSelectorHarnessE2e(itemSelector);
-    await expect(itemSelector.locator(".modal-content")).toBeVisible();
-
-    // Items count checked visually
+    await itemSelector.locator(".modal-content").waitFor({ state: "visible" });
+    await itemSelector
+      .locator(".item-card")
+      .nth(11)
+      .waitFor({ state: "visible" });
+    await waitForStableRender(page, "app-item-selector");
 
     // Take a screenshot of the entire modal to verify layout and play icon
     await expect(itemSelector.locator(".modal-content")).toHaveScreenshot(
       "item-selector-with-play.png",
+      { animations: "disabled" },
     );
   });
 });

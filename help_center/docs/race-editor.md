@@ -449,6 +449,14 @@ The **Groups** section divides drivers into separate racing groups (such as skil
 - **Interleave Group Heats**: Alternates heats across different groups rather than completing one group's heats entirely before starting the next.
 - **Group Names**: Assigns custom names to each group (e.g., Pro, Semi-Pro, Amateur, or Group A/B/C).
 
+### Groups with Custom Rotation Sets {: #groups-with-custom-rotations }
+
+When **Heat Rotation** is set to **Custom Rotation Set**, your custom rotation asset already defines which drivers race in each heat, any empty lanes, the heat order, and the group number assigned to each heat. Because the custom rotation controls the schedule directly:
+
+- **Disabled options**: **Max Groups**, **Balance Seeds**, **Allow Empty Lanes**, **Force Multiple of Max**, and **Interleave Group Heats** are disabled because they only apply when Race Coordinator 2 generates group assignments and heat order algorithmically.
+- **Enable Groups**: Remains enabled so you can choose whether to run the race as a group race. Turning **Enable Groups** off ignores any group numbers saved inside the custom rotation and runs all drivers together in a single combined field.
+- **Min Advancing & Group Names**: Remain enabled whenever **Enable Groups** is turned on, and apply to the groups defined in your custom rotation.
+
 ---
 
 ## Start Methods {: #start-methods }

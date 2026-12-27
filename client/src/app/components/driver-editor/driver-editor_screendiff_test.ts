@@ -195,7 +195,7 @@ test.describe("Driver Editor Visuals", () => {
     await page.keyboard.press("Tab");
     await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page.locator("#driver-profile-card")).toHaveScreenshot(
+    await expect(page.locator("#driver-nickname-section")).toHaveScreenshot(
       "driver-editor-blank-nickname-error.png",
       { animations: "disabled" },
     );
@@ -230,7 +230,7 @@ test.describe("Driver Editor Visuals", () => {
     await page.keyboard.press("Tab");
     await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page.locator("#driver-profile-card")).toHaveScreenshot(
+    await expect(page.locator("#driver-nickname-section")).toHaveScreenshot(
       "driver-editor-duplicate-nickname-error.png",
       { animations: "disabled" },
     );

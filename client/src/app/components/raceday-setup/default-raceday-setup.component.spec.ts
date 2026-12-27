@@ -4425,4 +4425,106 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(component.undoManager.canRedo()).toBeFalse();
     }));
   });
+
+  describe("Track and interface readiness (#1450)", () => {
+    it("should disable Start Race with tooltip when selected race track has no interface, while keeping Demo enabled", fakeAsync(() => {
+      fixture.detectChanges();
+      flush();
+
+      component.selectedParticipants = [component.unselectedParticipants[0]];
+      component.tracks = [
+        {
+          entity_id: "t_no_hw",
+          name: "Track Without Hardware",
+          lanes: [],
+          arduino_configs: [],
+          trackmate_configs: [],
+          phidget_configs: [],
+          bart_configs: [],
+          ds_configs: [],
+        } as any,
+      ];
+      component.selectedRace = {
+        ...component.races[0],
+        track_entity_id: "t_no_hw",
+      } as any;
+      fixture.detectChanges();
+
+      const startBtn = fixture.nativeElement.querySelector(
+        "#start-race-btn",
+      ) as HTMLButtonElement;
+      const demoBtn = fixture.nativeElement.querySelector(
+        "#demo-race-btn",
+      ) as HTMLButtonElement;
+      expect(startBtn.disabled).toBeTrue();
+      expect(startBtn.title).toBe("RDL_WHY_NO_INTERFACE");
+      expect(demoBtn.disabled).toBeFalse();
+    }));
+
+    it("should enable Start Race with default tooltip when selected race track has an interface", fakeAsync(() => {
+      fixture.detectChanges();
+      flush();
+
+      component.selectedParticipants = [component.unselectedParticipants[0]];
+      component.tracks = [
+        {
+          entity_id: "t1",
+          name: "Track With Hardware",
+          lanes: [],
+          ds_configs: [{ name: "DS-300" }],
+        } as any,
+      ];
+      component.selectedRace = {
+        ...component.races[0],
+        track_entity_id: "t1",
+      } as any;
+      fixture.detectChanges();
+
+      const startBtn = fixture.nativeElement.querySelector(
+        "#start-race-btn",
+      ) as HTMLButtonElement;
+      expect(startBtn.disabled).toBeFalse();
+      expect(startBtn.title).toBe("RDS_TOOLTIP_START_RACE");
+    }));
+
+    it("should disable Start Race and Demo Race when no valid track is configured", fakeAsync(() => {
+      fixture.detectChanges();
+      flush();
+
+      component.selectedParticipants = [component.unselectedParticipants[0]];
+      component.tracks = [];
+      component.selectedRace = {
+        ...component.races[0],
+        track_entity_id: "missing_track",
+      } as any;
+      fixture.detectChanges();
+
+      const startBtn = fixture.nativeElement.querySelector(
+        "#start-race-btn",
+      ) as HTMLButtonElement;
+      const demoBtn = fixture.nativeElement.querySelector(
+        "#demo-race-btn",
+      ) as HTMLButtonElement;
+      expect(startBtn.disabled).toBeTrue();
+      expect(startBtn.title).toBe("RDL_WHY_NO_TRACK");
+      expect(demoBtn.disabled).toBeTrue();
+      expect(demoBtn.title).toBe("RDL_WHY_NO_TRACK");
+    }));
+
+    it("should define RDL_WHY_NO_TRACK and RDL_WHY_NO_INTERFACE across all 7 languages", () => {
+      for (const locale of [
+        enJson,
+        deJson,
+        esJson,
+        frJson,
+        itJson,
+        nlJson,
+        ptJson,
+      ]) {
+        const dict = locale as Record<string, string>;
+        expect(dict["RDL_WHY_NO_TRACK"]).toBeTruthy();
+        expect(dict["RDL_WHY_NO_INTERFACE"]).toBeTruthy();
+      }
+    });
+  });
 });

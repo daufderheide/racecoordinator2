@@ -1386,6 +1386,60 @@ describe("RaceEditorComponent", () => {
         expect(checkbox.disabled).toBeTrue();
       });
     }));
+
+    it("should show custom rotation notice, badge, and keep Enable Groups usable when rotation is Custom", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      component.isEditMode = true;
+      component.editingRace.heat_rotation_type = "Custom";
+      if (!component.editingRace.group_options) {
+        component.editingRace.group_options = {} as any;
+      }
+      component.editingRace.group_options.enabled = true;
+
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      const compiled = fixture.debugElement.nativeElement;
+      const notice = compiled.querySelector("#groups-custom-rotation-notice");
+      const badge = compiled.querySelector("#groups-custom-rotation-badge");
+      const enableSwitch = compiled.querySelector(
+        "#groups-enabled-input",
+      ) as HTMLButtonElement;
+      expect(notice).toBeTruthy();
+      expect(notice.textContent).toContain("RE_GROUPS_CUSTOM_ROTATION_NOTICE");
+      expect(badge).toBeTruthy();
+      expect(badge.textContent).toContain("RE_GROUPS_CUSTOM_ROTATION_BADGE");
+      expect(enableSwitch).toBeTruthy();
+      expect(enableSwitch.disabled).toBeFalse();
+    }));
+
+    it("should hide the custom rotation group notice when rotation is not Custom", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      component.editingRace.heat_rotation_type = "RoundRobin";
+      if (!component.editingRace.group_options) {
+        component.editingRace.group_options = {} as any;
+      }
+      component.editingRace.group_options.enabled = true;
+
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      const compiled = fixture.debugElement.nativeElement;
+      expect(
+        compiled.querySelector("#groups-custom-rotation-notice"),
+      ).toBeNull();
+      expect(
+        compiled.querySelector("#groups-custom-rotation-badge"),
+      ).toBeNull();
+    }));
   });
 
   it("should call updateRace API", fakeAsync(() => {
