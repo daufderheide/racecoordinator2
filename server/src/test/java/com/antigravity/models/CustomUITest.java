@@ -110,8 +110,8 @@ public class CustomUITest {
     assertTrue(driverStationUi.getLayoutJson().contains("\"baseHeight\":1920"));
     assertTrue(driverStationUi.getLayoutJson().contains("\"aspectRatio\":\"9:16\""));
     assertTrue(driverStationUi.getLayoutJson().contains("\"scaleMode\":\"stretch\""));
-    assertTrue(driverStationUi.getLayoutJson().contains("\"useLaneColors\":false"));
-    assertFalse(driverStationUi.getLayoutJson().contains("\"useLaneColors\":true"));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"useLaneColors\":true"));
+    assertFalse(driverStationUi.getLayoutJson().contains("\"useLaneColors\":false"));
     assertTrue(driverStationUi.getLayoutJson().contains("\"highlightLapStyle\":\"full-glow\""));
     assertTrue(driverStationUi.getLayoutJson().contains("\"highlightRowOnLap\":true"));
     assertTrue(driverStationUi.getLayoutJson().contains("\"borderColor\":\"#24406e\""));

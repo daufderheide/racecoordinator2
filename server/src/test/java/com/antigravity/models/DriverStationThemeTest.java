@@ -1,9 +1,9 @@
 package com.antigravity.models;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,7 +23,7 @@ public class DriverStationThemeTest {
   }
 
   @Test
-  public void restylesOldBoxesWithoutLaneColours() throws Exception {
+  public void restylesOldBoxesWithLaneColours() throws Exception {
     String json =
         "{\"widgets\":["
             + String.format(OLD_BOX, "driver.nickname")
@@ -33,14 +33,52 @@ public class DriverStationThemeTest {
     String result = DriverStationTheme.apply(json);
 
     JsonNode name = settings(result, 0);
-    assertFalse(name.get("useLaneColors").asBoolean());
+    assertTrue(name.get("useLaneColors").asBoolean());
     assertEquals(DriverStationTheme.NAME_PANEL, name.get("backgroundColor").asText());
     assertEquals(DriverStationTheme.ACCENT, name.get("borderColor").asText());
 
     JsonNode lap = settings(result, 1);
-    assertFalse(lap.get("useLaneColors").asBoolean());
+    assertTrue(lap.get("useLaneColors").asBoolean());
     assertEquals(DriverStationTheme.PANEL, lap.get("backgroundColor").asText());
     assertEquals(DriverStationTheme.HEADING, lap.get("headerTextColor").asText());
+    assertSame(result, DriverStationTheme.apply(result));
+  }
+
+  @Test
+  public void enablesLaneColoursOnPreviousBlueThemeBoxes() throws Exception {
+    String json =
+        "{\"widgets\":["
+            + "{\"widgetType\":\"lane-column\",\"customSettings\":{"
+            + "\"columnKey\":\"driver.nickname\",\"useLaneColors\":false,"
+            + "\"borderColor\":\""
+            + DriverStationTheme.ACCENT
+            + "\",\"backgroundColor\":\""
+            + DriverStationTheme.NAME_PANEL
+            + "\",\"headerBackgroundColor\":\""
+            + DriverStationTheme.NAME_PANEL
+            + "\",\"headerTextColor\":\""
+            + DriverStationTheme.HEADING
+            + "\"}},"
+            + "{\"widgetType\":\"lane-column\",\"customSettings\":{"
+            + "\"columnKey\":\"lapCount\",\"useLaneColors\":false,"
+            + "\"borderColor\":\""
+            + DriverStationTheme.PANEL_BORDER
+            + "\",\"backgroundColor\":\""
+            + DriverStationTheme.PANEL
+            + "\",\"headerBackgroundColor\":\""
+            + DriverStationTheme.PANEL
+            + "\",\"headerTextColor\":\""
+            + DriverStationTheme.HEADING
+            + "\"}}"
+            + "]}";
+    String result = DriverStationTheme.apply(json);
+
+    assertTrue(settings(result, 0).get("useLaneColors").asBoolean());
+    assertEquals(
+        DriverStationTheme.NAME_PANEL, settings(result, 0).get("backgroundColor").asText());
+    assertTrue(settings(result, 1).get("useLaneColors").asBoolean());
+    assertEquals(DriverStationTheme.PANEL, settings(result, 1).get("backgroundColor").asText());
+    assertSame(result, DriverStationTheme.apply(result));
   }
 
   @Test
@@ -63,6 +101,11 @@ public class DriverStationThemeTest {
         "{\"widgets\":[{\"widgetType\":\"lane-column\",\"customSettings\":{"
             + "\"borderColor\":\"#ff0000\",\"backgroundColor\":\"#00ff00\",\"useLaneColors\":true}}]}";
     assertSame(json, DriverStationTheme.apply(json));
+
+    String customUnchecked =
+        "{\"widgets\":[{\"widgetType\":\"lane-column\",\"customSettings\":{"
+            + "\"borderColor\":\"#ff0000\",\"backgroundColor\":\"#00ff00\",\"useLaneColors\":false}}]}";
+    assertSame(customUnchecked, DriverStationTheme.apply(customUnchecked));
   }
 
   @Test

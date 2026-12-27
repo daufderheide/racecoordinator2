@@ -573,6 +573,40 @@ public class DatabaseInitializerTest {
   }
 
   @Test
+  public void testBackfillDatabase_EnablesLaneColoursOnBuiltInBlueDriverStation() {
+    SqliteRepository<CustomUI> uiRepo =
+        new SqliteRepository<>(context, "custom_uis", CustomUI.class);
+    uiRepo.drop();
+
+    String blueDsLayout =
+        CustomUI.createDriverStation()
+            .getLayoutJson()
+            .replace("\"useLaneColors\":true", "\"useLaneColors\":false");
+    uiRepo.save(
+        new CustomUI(
+            CustomUI.DRIVER_STATION_UI_NAME,
+            true,
+            blueDsLayout,
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.DRIVER_STATION_UI_ID,
+            null));
+    context.setSystemInfo("backfill_version", "1.2.4");
+
+    initializer.backfillDatabase(context);
+
+    CustomUI driverStationUi = uiRepo.findByEntityId(CustomUI.DRIVER_STATION_UI_ID);
+    assertNotNull(driverStationUi);
+    assertTrue(driverStationUi.getLayoutJson().contains("\"useLaneColors\":true"));
+    assertFalse(driverStationUi.getLayoutJson().contains("\"useLaneColors\":false"));
+    assertEquals(
+        DatabaseInitializer.CURRENT_BACKFILL_VERSION, context.getSystemInfo("backfill_version"));
+  }
+
+  @Test
   public void testBackfillCustomUIs_MigratesDriverStationProgressGaugeDefaults() {
     SqliteRepository<CustomUI> uiRepo =
         new SqliteRepository<>(context, "custom_uis", CustomUI.class);
