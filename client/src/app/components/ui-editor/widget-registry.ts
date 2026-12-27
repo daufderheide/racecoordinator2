@@ -143,7 +143,9 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
     defaultSettings: () => ({
       showForAdmin: false,
       backgroundColor: "",
+      fontFamily: "",
       fontSize: 16,
+      textColor: "",
       ...getDefaultBorderConfigForWidget("role-badge"),
     }),
   },

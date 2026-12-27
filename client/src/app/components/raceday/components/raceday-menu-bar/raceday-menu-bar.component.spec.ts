@@ -136,18 +136,23 @@ describe("RacedayMenuBarComponent", () => {
     roleSubject.next(Role.VIEWER);
     fixture.detectChanges();
 
-    // With VIEWER role, the badge offers Log in and "Disallow Lap Records" is hidden
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="raceday-menu-login"]'),
-    ).toBeTruthy();
+    // With VIEWER role, Race Control offers Log in and "Disallow Lap Records" is disabled
     await harness.clickMenuButton("MENU_RACE_CONTROL");
     fixture.detectChanges();
 
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="raceday-menu-login"]'),
+    ).toBeTruthy();
+
     const newItems = await fixture.nativeElement.querySelectorAll(".menu-item");
-    const hiddenDisallow = Array.from(newItems)
-      .map((el: any) => el.innerText.trim())
-      .find((t) => t.includes("RD_MENU_DISALLOW_LAP_RECORDS"));
-    expect(hiddenDisallow).toBeUndefined();
+    const viewerDisallow = Array.from(newItems).find((el: any) =>
+      el.innerText.trim().includes("RD_MENU_DISALLOW_LAP_RECORDS"),
+    ) as HTMLElement | undefined;
+    expect(viewerDisallow).toBeDefined();
+    expect(viewerDisallow!.classList).toContain("disabled");
+    expect(viewerDisallow!.getAttribute("title")).toBe(
+      "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
+    );
   });
 
   it("should emit fileMenuSelect with RACE_HISTORY when Race History menu item is clicked", async () => {
@@ -197,7 +202,7 @@ describe("RacedayMenuBarComponent", () => {
     );
   });
 
-  it("should render Slot Cars at the bottom of Race Control with a separator above it when hasSlotcars is true", async () => {
+  it("should render Slot Cars at the bottom of Race Control above the auth section with separators when hasSlotcars is true", async () => {
     roleSubject.next(Role.DIRECTOR);
     fixture.componentRef.setInput("hasSlotcars", true);
     spyOn(component.menuSelect, "emit");
@@ -209,10 +214,17 @@ describe("RacedayMenuBarComponent", () => {
     ) as HTMLElement;
     const children = Array.from(dropdown.children);
     const slotcarsItem = dropdown.querySelector("#rd-menu-slotcars");
+    const logoutItem = dropdown.querySelector(
+      '[data-testid="raceday-menu-logout"]',
+    );
     expect(slotcarsItem).not.toBeNull();
-    expect(children[children.length - 1]).toBe(slotcarsItem!);
+    expect(children[children.length - 1]).toBe(logoutItem!);
     expect(
       children[children.length - 2].classList.contains("menu-separator"),
+    ).toBeTrue();
+    expect(children[children.length - 3]).toBe(slotcarsItem!);
+    expect(
+      children[children.length - 4].classList.contains("menu-separator"),
     ).toBeTrue();
 
     await harness.clickMenuItem("RD_MENU_SLOTCARS");

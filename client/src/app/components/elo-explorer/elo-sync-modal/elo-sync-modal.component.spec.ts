@@ -274,7 +274,9 @@ describe("EloSyncModalComponent", () => {
       component.answerPerson.subscribe((a) => answers.push(a));
 
       const buttons: HTMLButtonElement[] = Array.from(
-        fixture.nativeElement.querySelectorAll("#elo-sync-questions .person-btn"),
+        fixture.nativeElement.querySelectorAll(
+          "#elo-sync-questions .person-btn",
+        ),
       );
       expect(buttons.length).toBe(2);
       buttons[0].click();
@@ -297,16 +299,25 @@ describe("EloSyncModalComponent", () => {
         fixture.nativeElement.querySelector("#elo-sync-questions .person-btn"),
       ).toBeNull();
       expect(
-        fixture.nativeElement.querySelector(
-          "#elo-sync-questions .person-hint",
-        ),
+        fixture.nativeElement.querySelector("#elo-sync-questions .person-hint"),
       ).not.toBeNull();
     });
 
-    it("hides the answer buttons from someone who can't edit", () => {
+    it("disables the answer buttons with a director-required tooltip for someone who can't edit", () => {
       fixture.componentRef.setInput("canEdit", false);
       show({ conflicts: [question], linked_people: [link] });
-      expect(fixture.nativeElement.querySelector(".person-btn")).toBeNull();
+      const btns = Array.from(
+        fixture.nativeElement.querySelectorAll(".person-btn"),
+      ) as HTMLButtonElement[];
+      expect(btns.length).toBe(3);
+      for (const btn of btns) {
+        expect(btn.disabled).toBeTrue();
+      }
+      expect(
+        fixture.nativeElement
+          .querySelector(".person-actions")
+          ?.getAttribute("title"),
+      ).toBe("RD_MENU_DIRECTOR_REQUIRED_TOOLTIP");
     });
 
     it("lists linked drivers and unlinks one", () => {
@@ -337,8 +348,12 @@ describe("EloSyncModalComponent", () => {
 
     it("shows neither list when there's nothing to answer or unlink", () => {
       show({ conflicts: [], linked_people: [] });
-      expect(fixture.nativeElement.querySelector("#elo-sync-questions")).toBeNull();
-      expect(fixture.nativeElement.querySelector("#elo-sync-linked")).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector("#elo-sync-questions"),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector("#elo-sync-linked"),
+      ).toBeNull();
     });
   });
 

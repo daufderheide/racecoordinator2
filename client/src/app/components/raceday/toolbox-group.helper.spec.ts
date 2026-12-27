@@ -94,7 +94,7 @@ describe("ToolboxGroupHelper", () => {
       ),
     ).toBeDefined();
 
-    expect(rc2Group.totalCount).toBe(167);
+    expect(rc2Group.totalCount).toBe(168);
   });
 
   it("should keep used widgets in root and subgroups so they can be placed multiple times", () => {
@@ -131,9 +131,9 @@ describe("ToolboxGroupHelper", () => {
 
     const mediaSg = rc2Group.subgroups.find((sg) => sg.id === "media-chrome");
     expect(mediaSg?.widgets.find((w) => w.type === "branding")).toBeDefined();
-    expect(mediaSg?.widgets.length).toBe(4);
+    expect(mediaSg?.widgets.length).toBe(5);
 
-    expect(rc2Group.totalCount).toBe(167);
+    expect(rc2Group.totalCount).toBe(168);
   });
 
   it("should exclude used widgets if explicitly configured as singleton in SINGLETON_WIDGET_TYPES", () => {

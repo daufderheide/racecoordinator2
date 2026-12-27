@@ -268,6 +268,8 @@ describe("WIDGET_REGISTRY", () => {
   it("should configure role-badge default settings with showForAdmin false", () => {
     const roleSettings = WIDGET_REGISTRY["role-badge"].defaultSettings!();
     expect(roleSettings["showForAdmin"]).toBe(false);
+    expect(roleSettings["fontFamily"]).toBe("");
+    expect(roleSettings["textColor"]).toBe("");
     expect(roleSettings["borderRadius"]).toBe(999);
   });
 
