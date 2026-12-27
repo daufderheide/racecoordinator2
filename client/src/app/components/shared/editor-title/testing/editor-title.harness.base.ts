@@ -4,8 +4,8 @@ export abstract class EditorTitleHarnessBase {
   static readonly selectors = {
     title: ".page-title",
     titleMain: ".page-title .title-main",
-    itemName: ".page-title .item-name",
-    itemSeparator: ".page-title .item-separator",
+    itemName: ".item-name",
+    itemSeparator: ".item-separator",
     undoButton: "app-toolbar .undo",
     redoButton: "app-toolbar .redo",
     helpButton: "app-toolbar #help-track-btn",

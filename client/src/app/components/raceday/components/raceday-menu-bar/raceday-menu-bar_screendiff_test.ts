@@ -318,7 +318,7 @@ test.describe("Raceday Menu Bar Visuals", () => {
     );
   });
 
-  test("should display menu bar with Home dropdown open", async ({ page }) => {
+  test("should display menu bar with File dropdown open", async ({ page }) => {
     await page.addInitScript(() => {
       window.history.replaceState({ appHistoryIndex: 1 }, "");
     });
@@ -349,7 +349,7 @@ test.describe("Raceday Menu Bar Visuals", () => {
   });
 
   // https://github.com/daufderheide/racecoordinator2/issues/679
-  test("should display menu bar with Home dropdown open and Race Again enabled when the race is over", async ({
+  test("should display menu bar with Race Control dropdown open and Race Again enabled when the race is over", async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -368,8 +368,8 @@ test.describe("Raceday Menu Bar Visuals", () => {
     const menuBar = page.locator("app-raceday-menu-bar");
     await expect(menuBar).toBeVisible();
 
-    const fileBtn = menuBar.locator(".menu-button-top").first();
-    await fileBtn.click();
+    const raceControlBtn = menuBar.locator("#race-control-menu-button");
+    await raceControlBtn.click();
 
     const dropdown = menuBar.locator(".menu-dropdown");
     await expect(dropdown).toBeVisible();
@@ -386,7 +386,7 @@ test.describe("Raceday Menu Bar Visuals", () => {
   });
 
   // https://github.com/daufderheide/racecoordinator2/issues/679
-  test("should display menu bar with Home dropdown open and Race Again disabled before the last race of an event", async ({
+  test("should display menu bar with Race Control dropdown open and Race Again disabled before the last race of an event", async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -422,8 +422,8 @@ test.describe("Raceday Menu Bar Visuals", () => {
     const menuBar = page.locator("app-raceday-menu-bar");
     await expect(menuBar).toBeVisible();
 
-    const fileBtn = menuBar.locator(".menu-button-top").first();
-    await fileBtn.click();
+    const raceControlBtn = menuBar.locator("#race-control-menu-button");
+    await raceControlBtn.click();
 
     const dropdown = menuBar.locator(".menu-dropdown");
     await expect(dropdown).toBeVisible();
@@ -437,7 +437,7 @@ test.describe("Raceday Menu Bar Visuals", () => {
     );
   });
 
-  test("should display menu bar with Home dropdown open and back disabled", async ({
+  test("should display menu bar with File dropdown open and back disabled", async ({
     page,
   }) => {
     await TestSetupHelper.waitForLocalization(

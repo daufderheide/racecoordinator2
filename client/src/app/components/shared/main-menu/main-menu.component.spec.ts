@@ -36,7 +36,15 @@ describe("MainMenuComponent", () => {
     router.events = routerEvents;
     router.url = "/driver-editor";
     settings = { clientLogLevel: "WARN", serverLogLevel: "INFO" };
-    menuService = jasmine.createSpyObj("MainMenuService", ["run"]);
+    menuService = jasmine.createSpyObj("MainMenuService", [
+      "run",
+      "canUndo",
+      "canRedo",
+      "undo",
+      "redo",
+    ]);
+    menuService.canUndo.and.returnValue(false);
+    menuService.canRedo.and.returnValue(false);
     helpLink = jasmine.createSpyObj("HelpLinkService", ["openHelp"]);
     bugReport = jasmine.createSpyObj("BugReportService", ["open"]);
     shortcuts = jasmine.createSpyObj("KeyboardShortcutsService", ["open"]);
@@ -103,15 +111,19 @@ describe("MainMenuComponent", () => {
       )
       .join(" ");
 
-  it("shows the six menus in order", () => {
+  it("shows the home icon button and the seven menus in order", () => {
+    expect(
+      el().querySelector('[data-testid="setup-menu-home-btn"]'),
+    ).toBeTruthy();
     const labels = Array.from(el().querySelectorAll(".setup-menu-item")).map(
       (m) => m.textContent!.trim(),
     );
     expect(labels).toEqual([
-      "MENU_HOME",
+      "MENU_FILE",
+      "MENU_EDIT",
+      "MENU_VIEW",
       "MENU_RACE_SETUP",
       "MENU_DRIVERS_CARS",
-      "MENU_CUSTOMIZATION",
       "MENU_SETTINGS",
       "MENU_HELP",
     ]);
@@ -119,7 +131,7 @@ describe("MainMenuComponent", () => {
 
   it("renders each menu with its items in order", () => {
     const menus: Record<string, string> = {};
-    for (const id of ["home", "setup", "racers", "customize", "help"]) {
+    for (const id of ["file", "edit", "view", "setup", "racers", "help"]) {
       component.closeAll();
       open(id);
       menus[id] = dropdownText();
@@ -134,30 +146,37 @@ describe("MainMenuComponent", () => {
     expect(itJson.MENU_RACE_FORMATS).toBe("Gara");
     expect(nlJson.MENU_RACE_FORMATS).toBe("Race");
     expect(ptJson.MENU_RACE_FORMATS).toBe("Corrida");
-    expect(menus["customize"]).toContain("MENU_LAYOUT_EDITOR");
-    expect(menus["customize"]).not.toContain("MENU_THEME_EDITOR");
-    expect(menus["customize"]).not.toContain("RDS_MENU_CUSTOM_UI");
-    expect(menus["home"]).toContain("RDS_MENU_QUIT");
+    expect(menus["edit"]).toContain("KS_UNDO");
+    expect(menus["edit"]).toContain("KS_REDO");
+    expect(menus["edit"]).toContain("MENU_LAYOUT_EDITOR");
+    expect(menus["edit"]).toContain("RDS_MENU_CUSTOM_UI");
+    expect(menus["edit"]).toContain("RDS_MENU_ASSETS");
+    expect(menus["edit"]).not.toContain("MENU_THEME_EDITOR");
+    expect(menus["file"]).toContain("RDS_MENU_IMPORT_SETTINGS");
+    expect(menus["file"]).toContain("RDS_MENU_EXPORT_SETTINGS");
+    expect(menus["file"]).toContain("RDS_MENU_QUIT");
   });
 
-  it("keeps Home short and puts history and rankings under Race Setup", () => {
-    open("home");
-    const home = dropdownText();
-    expect(home).toContain("MENU_RESUME_SAVED_RACE");
-    expect(home).not.toContain("RDS_MENU_RACE_HISTORY");
-    expect(home).not.toContain("RDS_MENU_ELO_EXPLORER");
-    const el = fixture.nativeElement as HTMLElement;
-    expect(
-      el.querySelector("#setup-menu-race-day-setup")!.textContent,
-    ).toContain("RDS_TITLE");
+  it("navigates home on single click of the home icon and puts history and rankings under View", () => {
+    (
+      el().querySelector('[data-testid="setup-menu-home-btn"]') as HTMLElement
+    ).click();
+    expect(menuService.run).toHaveBeenCalledWith("race-day-setup");
+
+    open("file");
+    const file = dropdownText();
+    expect(file).toContain("MENU_RESUME_SAVED_RACE");
+    expect(file).not.toContain("RDS_MENU_RACE_HISTORY");
+    expect(file).not.toContain("RDS_MENU_ELO_EXPLORER");
     // The real Quit key: Ctrl+Q (Cmd+Q on a Mac), never Alt+F4.
-    const key = el.querySelector(".setup-menu-shortcut")!.textContent!.trim();
+    const key = el().querySelector(".setup-menu-shortcut")!.textContent!.trim();
     expect(["Ctrl+Q", "Cmd+Q"]).toContain(key);
+
     component.closeAll();
-    open("setup");
-    const setup = dropdownText();
-    expect(setup).toContain("RDS_MENU_RACE_HISTORY");
-    expect(setup).toContain("RDS_MENU_ELO_EXPLORER");
+    open("view");
+    const view = dropdownText();
+    expect(view).toContain("RDS_MENU_RACE_HISTORY");
+    expect(view).toContain("RDS_MENU_ELO_EXPLORER");
   });
 
   it("does not show a preview badge on Slotcars or other menu items", () => {
@@ -206,13 +225,13 @@ describe("MainMenuComponent", () => {
   it("switches menus on hover only while one is open", () => {
     component.onMenuItemHover("help");
     expect(component.openMenu).toBeNull();
-    open("home");
+    open("file");
     component.onMenuItemHover("help");
     expect(component.openMenu).toBe("help");
   });
 
   it("keeps a single dropdown open when clicking another top menu and does not snap shut after hover", () => {
-    open("home");
+    open("file");
     expect(el().querySelectorAll(".setup-menu-dropdown").length).toBe(1);
     open("racers");
     expect(component.openMenu).toBe("racers");
@@ -264,10 +283,22 @@ describe("MainMenuComponent", () => {
     expect(el().querySelector('[data-testid="menu-demo"]')).toBeNull();
   });
 
-  it("opens Customize UI from the settings menu", () => {
-    open("settings");
+  it("opens Customize UI and delegates Undo/Redo from the Edit menu", () => {
+    open("edit");
     (el().querySelector("#setup-menu-customize-ui") as HTMLElement).click();
     expect(menuService.run).toHaveBeenCalledWith("customize-ui");
+    expect(component.openMenu).toBeNull();
+
+    menuService.canUndo.and.returnValue(true);
+    menuService.canRedo.and.returnValue(true);
+    open("edit");
+    (el().querySelector('[data-testid="menu-undo"]') as HTMLElement).click();
+    expect(menuService.undo).toHaveBeenCalledTimes(1);
+    expect(component.openMenu).toBeNull();
+
+    open("edit");
+    (el().querySelector('[data-testid="menu-redo"]') as HTMLElement).click();
+    expect(menuService.redo).toHaveBeenCalledTimes(1);
     expect(component.openMenu).toBeNull();
   });
 
@@ -286,12 +317,12 @@ describe("MainMenuComponent", () => {
       new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
     );
     fixture.detectChanges();
-    expect(component.openMenu).toBe("home");
+    expect(component.openMenu).toBe("file");
     (document.activeElement as HTMLElement).dispatchEvent(
       new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
     );
     fixture.detectChanges();
-    expect(component.openMenu).toBe("setup");
+    expect(component.openMenu).toBe("edit");
     (document.activeElement as HTMLElement).dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
@@ -593,7 +624,7 @@ describe("MainMenuComponent", () => {
 
     (
       viewerFixture.nativeElement.querySelector(
-        '[data-testid="setup-menu-setup"]',
+        '[data-testid="setup-menu-view"]',
       ) as HTMLElement
     ).click();
     viewerFixture.detectChanges();

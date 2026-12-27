@@ -76,10 +76,7 @@ test.describe("Race day Slotcars dialog, cars in their lanes", () => {
       },
     });
 
-    await page
-      .locator(".menu-button-top")
-      .filter({ hasText: /race control/i })
-      .click();
+    await page.locator("#edit-menu-button").click();
     await page.locator("#rd-menu-slotcars").click();
     const dialog = page.locator("#slotcars-dialog");
     await dialog.waitFor();

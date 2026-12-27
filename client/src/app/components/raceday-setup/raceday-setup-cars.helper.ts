@@ -40,6 +40,7 @@ export class RacedaySetupCarsHelper {
       host.laneCars = {
         ...(host.settingsService?.getSettings?.()?.selectedLaneCars || {}),
       };
+      host.onCarsLoadedForUndo?.();
       host.cdr?.detectChanges?.();
     });
   }
@@ -123,6 +124,7 @@ export class RacedaySetupCarsHelper {
       settings.selectedCarChoices = next;
       host.settingsService.saveSettings(settings);
     }
+    host.recordUndoState?.();
   }
 
   // ---- Cars stay in their lanes, IROC (step 4 of #1210) ----
@@ -174,6 +176,7 @@ export class RacedaySetupCarsHelper {
       settings.selectedLaneCars = next;
       host.settingsService.saveSettings(settings);
     }
+    host.recordUndoState?.();
   }
 
   /** The lane cars for InitializeRaceRequest; empty unless the cars stay in their lanes. */

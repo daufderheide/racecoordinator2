@@ -1,7 +1,8 @@
 import { inject, Injectable } from "@angular/core";
 import { Router } from "@angular/router";
+import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 
-/** Every entry of the main menu bar (Home, Race Setup, Customization, Settings, Help). */
+/** Every entry of the main menu bar (Home, File, Edit, View, Race Setup, Drivers & Cars, Settings, Help). */
 export type MainMenuAction =
   | "race-day-setup"
   | "resume-saved-race"
@@ -51,8 +52,8 @@ const ROUTES: Partial<Record<MainMenuAction, string>> = {
 /** Which top menu and entry a page belongs to, for the "you are here" mark. */
 const PAGE_PLACE: Record<string, { menu: string; action?: MainMenuAction }> = {
   "/raceday-setup": { menu: "home", action: "race-day-setup" },
-  "/race-history": { menu: "setup", action: "race-history" },
-  "/elo-explorer": { menu: "setup", action: "elo-explorer" },
+  "/race-history": { menu: "view", action: "race-history" },
+  "/elo-explorer": { menu: "view", action: "elo-explorer" },
   "/driver-editor": { menu: "racers", action: "drivers" },
   "/team-editor": { menu: "racers", action: "teams" },
   "/car-editor": { menu: "racers", action: "cars" },
@@ -62,9 +63,9 @@ const PAGE_PLACE: Record<string, { menu: string; action?: MainMenuAction }> = {
   "/custom-rotation-editor": { menu: "setup", action: "race-formats" },
   "/event-editor": { menu: "setup", action: "events" },
   "/season-editor": { menu: "setup", action: "seasons" },
-  "/layout-editor": { menu: "customize", action: "layout-editor" },
-  "/ui-editor": { menu: "settings", action: "customize-ui" },
-  "/asset-manager": { menu: "customize", action: "assets" },
+  "/layout-editor": { menu: "edit", action: "layout-editor" },
+  "/ui-editor": { menu: "edit", action: "customize-ui" },
+  "/asset-manager": { menu: "edit", action: "assets" },
   "/database-manager": { menu: "settings", action: "databases" },
 };
 
@@ -90,6 +91,34 @@ export class MainMenuService {
   private readonly router = inject(Router);
   private handler: MainMenuHandler | null = null;
   private pending: MainMenuAction | null = null;
+  private activeUndoManager: UndoManager<any> | null = null;
+
+  /** Registers the active editor's UndoManager so Edit > Undo/Redo stay wired. */
+  registerUndoManager(undoManager: UndoManager<any> | undefined): () => void {
+    const next = undoManager ?? null;
+    this.activeUndoManager = next;
+    return () => {
+      if (this.activeUndoManager === next) {
+        this.activeUndoManager = null;
+      }
+    };
+  }
+
+  canUndo(): boolean {
+    return Boolean(this.activeUndoManager?.canUndo());
+  }
+
+  canRedo(): boolean {
+    return Boolean(this.activeUndoManager?.canRedo());
+  }
+
+  undo(): void {
+    this.activeUndoManager?.undo();
+  }
+
+  redo(): void {
+    this.activeUndoManager?.redo();
+  }
 
   /** Registers the Race Day Setup handler. Returns the unregister function. */
   register(handler: MainMenuHandler): () => void {

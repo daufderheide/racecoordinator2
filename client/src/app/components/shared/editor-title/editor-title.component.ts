@@ -5,6 +5,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   HostListener,
   inject,
   input,
@@ -18,6 +19,7 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { MainMenuComponent } from "@app/components/shared/main-menu/main-menu.component";
+import { MainMenuService } from "@app/components/shared/main-menu/main-menu.service";
 import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
 import { RoleBadgeComponent } from "@app/components/shared/role-badge/role-badge.component";
 import { ToolbarComponent } from "@app/components/shared/toolbar/toolbar.component";
@@ -53,6 +55,7 @@ export const EDITOR_PICKER_SEARCH_THRESHOLD = 6;
 export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
   @ViewChild(ToolbarComponent) toolbar!: ToolbarComponent;
   private helpService = inject(HelpService, { optional: true });
+  private mainMenuService = inject(MainMenuService, { optional: true });
   titleKey = input("");
   /**
    * Shows the main menu bar (Home, Race Setup, ...) and the logo in the title
@@ -60,7 +63,7 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
    */
   showMainMenu = input(true);
   /**
-   * The record picker ("Editing: ‹ name ▾ › 1/8") at the left of the tool row:
+   * The record picker ("Editing: ‹ name ▾ › 1/8") at the right of the title row:
    * names the record being edited and switches to another one (with a find box
    * in long lists).
    */
@@ -195,6 +198,13 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
   });
 
   constructor(private cdr: ChangeDetectorRef) {
+    effect((onCleanup) => {
+      if (!this.showMainMenu() || !this.mainMenuService) return;
+      const manager =
+        this.showUndo() || this.showRedo() ? this.undoManager() : undefined;
+      const unregisterMenu = this.mainMenuService.registerUndoManager(manager);
+      onCleanup(() => unregisterMenu());
+    });
     const unregister = inject(KeyboardShortcutsService).register(
       "editor-title",
       () => [

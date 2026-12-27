@@ -8,6 +8,7 @@ import { HelpService } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { CustomSelectComponent } from "../custom-select/custom-select.component";
+import { MainMenuService } from "../main-menu/main-menu.service";
 import { EditorTitleComponent } from "./editor-title.component";
 import { EditorTitleHarness } from "./testing/editor-title.harness";
 
@@ -704,10 +705,55 @@ describe("EditorTitleComponent", () => {
       fixture.componentRef.setInput("showMainMenu", true);
       fixture.detectChanges();
       expect(q(".header-right app-role-badge")).toBeTruthy();
+      expect(q(".header-menu-row app-main-menu")).toBeTruthy();
+      expect(q(".header-tools-row .page-title")).toBeTruthy();
 
       fixture.componentRef.setInput("showMainMenu", false);
       fixture.detectChanges();
       expect(q(".header-right app-role-badge")).toBeNull();
+      expect(q(".header-menu-row")).toBeNull();
+    });
+
+    it("keeps title, item nav, and tools together on header-tools-row when items exist", () => {
+      fixture.componentRef.setInput("showMainMenu", true);
+      fixture.componentRef.setInput("showEdit", true);
+      fixture.componentRef.setInput("items", many.slice(0, 3));
+      fixture.componentRef.setInput("selectedId", "d0");
+      fixture.detectChanges();
+
+      expect(q(".header-title-row")).toBeNull();
+      expect(
+        q(".header-tools-row .header-tools-left .page-title"),
+      ).toBeTruthy();
+      expect(
+        q(".header-tools-row .header-tools-left #editor-object-nav"),
+      ).toBeTruthy();
+      expect(q(".header-tools-row #toolbar-container")).toBeTruthy();
+    });
+
+    it("keeps resting header z-index below modal backdrops", () => {
+      const headerEl = q(".header") as HTMLElement;
+      expect(Number(getComputedStyle(headerEl).zIndex)).toBeLessThan(1000);
+    });
+
+    it("registers its UndoManager with MainMenuService when showMainMenu is true", () => {
+      const mainMenuService = TestBed.inject(MainMenuService);
+      const registerSpy = spyOn(
+        mainMenuService,
+        "registerUndoManager",
+      ).and.callThrough();
+      const mockUndo = {
+        canUndo: () => true,
+        canRedo: () => false,
+        undo: jasmine.createSpy("undo"),
+        redo: jasmine.createSpy("redo"),
+      } as any;
+
+      fixture.componentRef.setInput("undoManager", mockUndo);
+      fixture.detectChanges();
+
+      expect(registerSpy).toHaveBeenCalledWith(mockUndo);
+      expect(mainMenuService.canUndo()).toBeTrue();
     });
   });
 });

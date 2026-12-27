@@ -104,8 +104,8 @@ test.describe("Viewer Race Director Menu", () => {
       .first()
       .waitFor({ state: "visible" });
 
-    // 1. Open the Race Director menu dropdown (the second top-level menu button)
-    const raceDirectorMenuButton = page.locator(".menu-button-top").nth(1);
+    // 1. Open the Race Control menu dropdown
+    const raceDirectorMenuButton = page.locator("#race-control-menu-button");
     await expect(raceDirectorMenuButton).toBeVisible();
     await raceDirectorMenuButton.dispatchEvent("click");
 

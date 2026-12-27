@@ -4338,4 +4338,91 @@ describe("DefaultRacedaySetupComponent", () => {
       }
     }));
   });
+
+  describe("Undo / Redo", () => {
+    it("should enable undo and redo in EditorTitleComponent and support lineup/race/car changes", fakeAsync(() => {
+      fixture.detectChanges();
+      flush();
+
+      const editorTitle =
+        fixture.nativeElement.querySelector("app-editor-title");
+      expect(editorTitle).toBeTruthy();
+      expect(component.undoManager.isInitialized()).toBeTrue();
+      expect(component.undoManager.canUndo()).toBeFalse();
+
+      const initialCount = component.selectedParticipants.length;
+      const candidate = component.unselectedParticipants[0];
+      expect(candidate).toBeDefined();
+
+      component.toggleParticipantSelection(candidate, false);
+      flush();
+      expect(component.selectedParticipants.length).toBe(initialCount + 1);
+      expect(component.undoManager.canUndo()).toBeTrue();
+
+      component.undo();
+      expect(component.selectedParticipants.length).toBe(initialCount);
+      expect(component.undoManager.canRedo()).toBeTrue();
+
+      component.redo();
+      expect(component.selectedParticipants.length).toBe(initialCount + 1);
+    }));
+
+    it("should support Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z, and Ctrl+Y keyboard shortcuts outside input fields", fakeAsync(() => {
+      fixture.detectChanges();
+      flush();
+
+      const spyUndo = spyOn(component, "undo").and.callThrough();
+      const spyRedo = spyOn(component, "redo").and.callThrough();
+
+      const initialCount = component.selectedParticipants.length;
+      const candidate = component.unselectedParticipants[0];
+      component.toggleParticipantSelection(candidate, false);
+      flush();
+      expect(component.selectedParticipants.length).toBe(initialCount + 1);
+
+      component.onKeyDown(
+        new KeyboardEvent("keydown", {
+          key: "z",
+          ctrlKey: true,
+          cancelable: true,
+        }),
+      );
+      expect(spyUndo).toHaveBeenCalledTimes(1);
+      expect(component.selectedParticipants.length).toBe(initialCount);
+
+      component.onKeyDown(
+        new KeyboardEvent("keydown", {
+          key: "z",
+          ctrlKey: true,
+          shiftKey: true,
+          cancelable: true,
+        }),
+      );
+      expect(spyRedo).toHaveBeenCalledTimes(1);
+      expect(component.selectedParticipants.length).toBe(initialCount + 1);
+
+      component.undo();
+      component.onKeyDown(
+        new KeyboardEvent("keydown", {
+          key: "y",
+          ctrlKey: true,
+          cancelable: true,
+        }),
+      );
+      expect(spyRedo).toHaveBeenCalledTimes(2);
+      expect(component.selectedParticipants.length).toBe(initialCount + 1);
+    }));
+
+    it("should not create a spurious undo entry when cars finish loading before user edits", fakeAsync(() => {
+      fixture.detectChanges();
+      flush();
+
+      component.carChoices = {
+        d_d1: { carId: "c1", carPerDriver: false, driverCars: {} },
+      };
+      component.onCarsLoadedForUndo();
+      expect(component.undoManager.canUndo()).toBeFalse();
+      expect(component.undoManager.canRedo()).toBeFalse();
+    }));
+  });
 });

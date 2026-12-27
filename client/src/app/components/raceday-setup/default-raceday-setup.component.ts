@@ -24,6 +24,7 @@ import {
 } from "@app/components/shared/main-menu/main-menu.service";
 import { RaceHistoryDialogComponent } from "@app/components/shared/race-history-dialog/race-history-dialog.component";
 import { RacingRosterDialogComponent } from "@app/components/shared/racing-roster-dialog/racing-roster-dialog.component";
+import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { DataService } from "@app/data.service";
 import { Car } from "@app/models/car";
 import { CarChoice } from "@app/models/car-choice";
@@ -131,6 +132,11 @@ import {
 } from "./raceday-setup-saved-race.helper";
 import { RacedaySetupSelectionHelper } from "./raceday-setup-selection.helper";
 import { RacedaySetupUiHelper } from "./raceday-setup-ui.helper";
+import {
+  buildRacedaySetupSnapshot,
+  createRacedaySetupUndoManager,
+  RacedaySetupSnapshot,
+} from "./raceday-setup-undo.helper";
 
 @Component({
   standalone: true,
@@ -320,6 +326,9 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   currentClientLogLevel: string = "INFO";
   currentServerLogLevel: string = "INFO";
   menuItems = RacedaySetupNavigationHelper.buildMenuItems(this);
+  readonly undoManager: UndoManager<RacedaySetupSnapshot> =
+    createRacedaySetupUndoManager(this);
+  isApplyingUndoRedo = false;
 
   /** This page's keys on the shortcuts sheet (? key). */
   protected readonly pageShortcuts = registerPageShortcuts(
@@ -384,16 +393,41 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.unregisterMainMenu?.();
     this.unregisterMainMenu = null;
+    this.undoManager.destroy();
     RacedaySetupPredictionHelper.destroy(this);
     RacedaySetupHeatsHelper.destroy(this);
   }
 
   private initInitialData(result: any) {
     RacedaySetupInitHelper.initInitialData(this, result);
+    this.undoManager.initialize(buildRacedaySetupSnapshot(this));
     this.handleRaceAgainRequest();
     // A menu entry picked on another page that needs this page (e.g. Server).
     const pending = this.mainMenu.takePending();
     if (pending) setTimeout(() => this.onMainMenuAction(pending));
+  }
+
+  undo(): void {
+    this.undoManager.undo();
+  }
+
+  redo(): void {
+    this.undoManager.redo();
+  }
+
+  recordUndoState(): void {
+    if (this.isApplyingUndoRedo || !this.undoManager.isInitialized()) return;
+    this.undoManager.captureState();
+  }
+
+  onCarsLoadedForUndo(): void {
+    if (
+      this.undoManager.isInitialized() &&
+      !this.undoManager.canUndo() &&
+      !this.undoManager.canRedo()
+    ) {
+      this.undoManager.initialize(buildRacedaySetupSnapshot(this));
+    }
   }
 
   /** Runs an entry of the main menu bar (shared by every page). */

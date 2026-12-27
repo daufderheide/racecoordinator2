@@ -30,12 +30,13 @@ import {
   MainMenuService,
 } from "./main-menu.service";
 
-/** The five top menus. */
+/** The seven top menus. */
 export type MainMenuId =
-  | "home"
-  | "racers"
+  | "file"
+  | "edit"
+  | "view"
   | "setup"
-  | "customize"
+  | "racers"
   | "settings"
   | "help";
 
@@ -46,8 +47,8 @@ interface MainMenuItem {
 }
 
 /**
- * The main menu bar (Home, Race Setup, Customization, Settings, Help) and the
- * RaceCoordinator 2 logo. It sits in the title row of every page.
+ * The main menu bar (Home icon, File, Edit, View, Race Setup, Drivers & Cars,
+ * Settings, Help) and the RaceCoordinator 2 logo.
  */
 @Component({
   standalone: true,
@@ -108,7 +109,9 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   readonly place = computed(() => mainMenuPlace(this.url()));
 
   readonly menuItems: MainMenuItem[] = [
-    { id: "home", label: "MENU_HOME", tooltip: "MENU_TOOLTIP_HOME" },
+    { id: "file", label: "MENU_FILE", tooltip: "MENU_TOOLTIP_FILE" },
+    { id: "edit", label: "MENU_EDIT", tooltip: "MENU_TOOLTIP_EDIT" },
+    { id: "view", label: "MENU_VIEW", tooltip: "MENU_TOOLTIP_VIEW" },
     {
       id: "setup",
       label: "MENU_RACE_SETUP",
@@ -120,11 +123,6 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
       tooltip: "MENU_TOOLTIP_DRIVERS_CARS",
     },
     {
-      id: "customize",
-      label: "MENU_CUSTOMIZATION",
-      tooltip: "MENU_TOOLTIP_CUSTOMIZATION",
-    },
-    {
       id: "settings",
       label: "MENU_SETTINGS",
       tooltip: "MENU_TOOLTIP_SETTINGS",
@@ -132,11 +130,13 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     { id: "help", label: "MENU_HELP", tooltip: "MENU_TOOLTIP_HELP" },
   ];
 
-  readonly quitShortcut =
+  private readonly isMac =
     typeof navigator !== "undefined" &&
-    /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || "")
-      ? "Cmd+Q"
-      : "Ctrl+Q";
+    /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || "");
+
+  readonly quitShortcut = this.isMac ? "Cmd+Q" : "Ctrl+Q";
+  readonly undoShortcut = this.isMac ? "Cmd+Z" : "Ctrl+Z";
+  readonly redoShortcut = this.isMac ? "Cmd+Shift+Z" : "Ctrl+Shift+Z";
 
   /**
    * Narrow windows: the logo hides first, so the menu never runs into the
@@ -248,15 +248,21 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     const host = this.elementRef.nativeElement as HTMLElement;
     const title = this.titleElement();
     const nav = host.querySelector(".setup-menu-bar") as HTMLElement | null;
-    if (!title || !nav) return;
+    if (!nav) return;
 
-    title.style.removeProperty("font-size");
+    if (title) {
+      title.style.removeProperty("font-size");
+    }
     const isTitleCut = (): boolean =>
-      title.clientWidth > 0 && title.scrollWidth > title.clientWidth + 1;
+      Boolean(
+        title &&
+        title.clientWidth > 0 &&
+        title.scrollWidth > title.clientWidth + 1,
+      );
 
     if (this.compact()) {
       if (isTitleCut()) {
-        this.fitTitleFontSize(title);
+        if (title) this.fitTitleFontSize(title);
         return;
       }
       // Re-test with the branding visible using live font and translation metrics
@@ -272,7 +278,7 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
       // Apply .compact immediately so .rc2-branding is hidden before measuring
       // whether the title still overflows.
       this.cdr.detectChanges();
-      this.fitTitleFontSize(title);
+      if (title) this.fitTitleFontSize(title);
     }
   }
 
@@ -296,8 +302,30 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   }
 
   /** True for the top menu that holds the current page. */
-  isCurrentMenu(id: MainMenuId): boolean {
+  isCurrentMenu(id: MainMenuId | "home"): boolean {
     return this.place()?.menu === id;
+  }
+
+  canUndo(): boolean {
+    return Boolean(this.menu.canUndo?.());
+  }
+
+  canRedo(): boolean {
+    return Boolean(this.menu.canRedo?.());
+  }
+
+  runUndo(): void {
+    if (!this.canUndo()) return;
+    this.closeAll();
+    this.cdr.detectChanges();
+    this.menu.undo?.();
+  }
+
+  runRedo(): void {
+    if (!this.canRedo()) return;
+    this.closeAll();
+    this.cdr.detectChanges();
+    this.menu.redo?.();
   }
 
   /** True for the menu entry of the current page. */

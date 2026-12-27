@@ -599,9 +599,10 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   },
   "menu-bar": {
     defaultSettings: () => ({
+      showHome: true,
       showFile: true,
+      showEdit: true,
       showRaceDirector: true,
-      showManage: true,
       showOptions: true,
       showWindows: true,
       borderGlow: true,

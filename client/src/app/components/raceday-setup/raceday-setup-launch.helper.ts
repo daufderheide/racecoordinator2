@@ -56,6 +56,7 @@ export class RacedaySetupLaunchHelper {
     settings.selectedSeasonId = host.selectedSeason?.entity_id || "";
 
     host.settingsService.saveSettings(settings);
+    host.recordUndoState?.();
 
     if (updateRecent) {
       host.updateQuickStartRaces(settings.recentRaceIds);
