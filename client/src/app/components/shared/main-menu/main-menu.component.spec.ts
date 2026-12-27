@@ -137,8 +137,9 @@ describe("MainMenuComponent", () => {
       menus[id] = dropdownText();
     }
     expect(menus["racers"]).toContain("RDS_MENU_CAR_MANAGER");
-    expect(menus["setup"]).toContain("RDS_MENU_TRACK");
-    expect(menus["setup"]).toContain("MENU_RACE_FORMATS");
+    expect(menus["setup"]).toBe(
+      "MENU_RACE_FORMATS RDS_MENU_EVENT | RDS_MENU_SEASON | RDS_MENU_TRACK",
+    );
     expect(enJson.MENU_RACE_FORMATS).toBe("Race");
     expect(deJson.MENU_RACE_FORMATS).toBe("Rennen");
     expect(esJson.MENU_RACE_FORMATS).toBe("Carrera");
