@@ -111,16 +111,13 @@ test.describe("Layout Editor Visuals", () => {
     await page.addInitScript(() => {
       const OrigDate = window.Date;
       const fixedMs = new OrigDate(2026, 11, 26, 14, 5, 9, 250).getTime();
-      function FixedDate(
-        this: Date,
-        ...args: ConstructorParameters<DateConstructor>
-      ) {
+      function FixedDate(this: Date, ...args: unknown[]) {
         if (!(this instanceof FixedDate)) {
           return new OrigDate(fixedMs).toString();
         }
         return args.length === 0
           ? new OrigDate(fixedMs)
-          : new OrigDate(...args);
+          : Reflect.construct(OrigDate, args);
       }
       FixedDate.prototype = OrigDate.prototype;
       FixedDate.now = () => fixedMs;
