@@ -3,6 +3,7 @@ package com.antigravity.race;
 import com.antigravity.converters.HeatConverter;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.models.HeatScoring.AllowFinish;
+import com.antigravity.models.HeatScoring.FinishMethod;
 import com.antigravity.proto.RaceData;
 import com.antigravity.proto.StandingsUpdate;
 import java.util.HashSet;
@@ -52,6 +53,28 @@ public class AllowFinishDnfTracker {
         && race.getRaceModel().getHeatScoring().getAllowFinishDnfTime() > 0.0;
   }
 
+  public static boolean hasReachedRaceLimit(Race race, DriverHeatData dhd) {
+    if (race == null || race.getRaceModel() == null || dhd == null) {
+      return false;
+    }
+    HeatScoring scoring = race.getRaceModel().getHeatScoring();
+    if (scoring == null) {
+      return false;
+    }
+    if (scoring.getFinishMethod() == FinishMethod.Lap) {
+      return DriverHeatData.hasReachedLapTarget(dhd, scoring.getFinishValue());
+    }
+    if (scoring.getFinishMethod() == FinishMethod.Timed) {
+      return scoring.getFinishValue() > 0 && race.getRaceTime() <= 0;
+    }
+    return false;
+  }
+
+  public static boolean isEarlyOutOfFuelEndHeat(Race race, int lane, DriverHeatData dhd) {
+    HeatExecutionManager em = race != null ? race.getHeatExecutionManager() : null;
+    return em != null && em.isLaneOutOfFuelEndHeat(lane) && !hasReachedRaceLimit(race, dhd);
+  }
+
   public static boolean hasAnyNonDqFinishedDriver(Race race, Set<Integer> finishedLanes) {
     if (race == null
         || race.getCurrentHeat() == null
@@ -65,6 +88,7 @@ public class AllowFinishDnfTracker {
       if (dhd != null
           && !dhd.isEmptyParticipant()
           && !dhd.isDisqualified()
+          && !isEarlyOutOfFuelEndHeat(race, i, dhd)
           && finishedLanes.contains(i)) {
         return true;
       }
@@ -80,11 +104,13 @@ public class AllowFinishDnfTracker {
       return false;
     }
     List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();
+    HeatExecutionManager em = race.getHeatExecutionManager();
     for (int i = 0; i < drivers.size(); i++) {
       DriverHeatData dhd = drivers.get(i);
       if (dhd != null
           && !dhd.isEmptyParticipant()
           && !dhd.isDisqualified()
+          && !(em != null && em.isLaneOutOfFuelEndHeat(i))
           && !finishedLanes.contains(i)) {
         return true;
       }
@@ -134,11 +160,13 @@ public class AllowFinishDnfTracker {
       return;
     }
     int heatNum = race.getCurrentHeat().getHeatNumber();
+    HeatExecutionManager em = race.getHeatExecutionManager();
     for (int i = 0; i < drivers.size(); i++) {
       DriverHeatData dhd = drivers.get(i);
       if (dhd == null
           || dhd.isEmptyParticipant()
           || dhd.isDisqualified()
+          || (em != null && em.isLaneOutOfFuelEndHeat(i))
           || finishedLanes.contains(i)) {
         continue;
       }

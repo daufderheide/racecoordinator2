@@ -215,4 +215,37 @@ public class AllowFinishDnfTrackerTest {
     assertEquals(0.0, d0.getDnfTime(), 0.001);
     verify(race).setLanePower(false, 0);
   }
+
+  @Test
+  public void testEarlyOutOfFuelEndHeatIgnoredByDnfQueriesAndExpire() {
+    DriverHeatData d0Oof = createActiveDriver("D0");
+    DriverHeatData d1Active = createActiveDriver("D1");
+    Heat heat = mock(Heat.class);
+    when(heat.getHeatNumber()).thenReturn(1);
+    when(heat.getDrivers()).thenReturn(Arrays.asList(d0Oof, d1Active));
+
+    HeatExecutionManager em = mock(HeatExecutionManager.class);
+    when(em.isLaneOutOfFuelEndHeat(0)).thenReturn(true);
+    when(em.isLaneOutOfFuelEndHeat(1)).thenReturn(false);
+
+    com.antigravity.race.Race race = mockRaceWithScoring(AllowFinish.Allow, 5.0);
+    when(race.getCurrentHeat()).thenReturn(heat);
+    when(race.getHeatExecutionManager()).thenReturn(em);
+
+    // Early OOF driver in finishedLanes must NOT count as race-limit finisher
+    Set<Integer> finished = new HashSet<>(Collections.singletonList(0));
+    assertFalse(AllowFinishDnfTracker.hasAnyNonDqFinishedDriver(race, finished));
+
+    // Even if not in finishedLanes, OOF END_HEAT driver is not an unfinished active driver
+    assertFalse(AllowFinishDnfTracker.hasUnfinishedActiveDrivers(race, Collections.singleton(1)));
+
+    // Expire must skip OOF END_HEAT lane and only apply DNF to lane 1
+    AllowFinishDnfTracker tracker = new AllowFinishDnfTracker();
+    Set<Integer> expireFinished = new HashSet<>();
+    tracker.expire(race, expireFinished, new double[] {4.0, 6.0});
+    assertEquals(0.0, d0Oof.getDnfTime(), 0.001);
+    assertEquals(6.0, d1Active.getDnfTime(), 0.001);
+    assertFalse(expireFinished.contains(0));
+    assertTrue(expireFinished.contains(1));
+  }
 }

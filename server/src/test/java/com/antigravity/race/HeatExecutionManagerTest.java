@@ -33,6 +33,7 @@ import com.antigravity.race.prediction.PredictionEngine;
 import com.antigravity.race.states.HeatOver;
 import com.antigravity.race.states.NotStarted;
 import com.antigravity.race.states.Paused;
+import com.antigravity.race.states.RaceOver;
 import com.antigravity.race.states.Racing;
 import com.antigravity.race.states.Starting;
 import com.google.protobuf.GeneratedMessageV3;
@@ -3459,6 +3460,9 @@ public class HeatExecutionManagerTest {
     Track digitalTrack = mock(Track.class);
     when(digitalTrack.getLanes()).thenReturn(track.getLanes());
     when(digitalTrack.hasDigitalFuel()).thenReturn(true);
+    when(digitalTrack.getEntityId()).thenReturn("track1");
+    when(digitalTrack.getObjectId()).thenReturn("1");
+    when(digitalTrack.getName()).thenReturn("Digital Test Track");
 
     DigitalFuelOptions digitalFuel =
         new DigitalFuelOptions(
@@ -3651,6 +3655,589 @@ public class HeatExecutionManagerTest {
       em.resetLane(1);
       r.getCurrentHeat().getDrivers().get(1).getDriver().setFuelLevel(10.0);
       assertFalse(em.isLaneOutOfFuelEndHeat(1));
+    } finally {
+      r.stop();
+    }
+  }
+
+  private Track createThreeLaneTrack() {
+    List<Lane> lanes = new ArrayList<>();
+    lanes.add(new Lane("red", "black", 100));
+    lanes.add(new Lane("blue", "black", 100));
+    lanes.add(new Lane("green", "black", 100));
+    return new Track.Builder()
+        .name("3-Lane Test Track")
+        .lanes(lanes)
+        .arduinoConfigs(Collections.singletonList(mock(ArduinoConfig.class)))
+        .entityId("track3")
+        .id("3")
+        .build();
+  }
+
+  private AnalogFuelOptions createControlledEndHeatAnalogFuelOptions(
+      boolean resetAtHeatStart, double capacity) {
+    return new AnalogFuelOptions(
+        true,
+        resetAtHeatStart,
+        null,
+        FuelOptions.OutOfFuelAction.END_HEAT,
+        capacity,
+        AnalogFuelOptions.FuelUsageType.LINEAR,
+        100.0,
+        5.0,
+        0.5,
+        5.0,
+        10.0,
+        10.0,
+        2.0,
+        1.0,
+        1.0,
+        null);
+  }
+
+  private List<RaceParticipant> createThreeParticipants() {
+    List<RaceParticipant> list = new ArrayList<>();
+    list.add(new RaceParticipant(new Driver("Driver 1", "D1", "d1", "1"), "p1"));
+    list.add(new RaceParticipant(new Driver("Driver 2", "D2", "d2", "1"), "p2"));
+    list.add(new RaceParticipant(new Driver("Driver 3", "D3", "d3", "1"), "p3"));
+    return list;
+  }
+
+  @Test
+  public void testEndHeatOutOfFuel_Timed_AllowFinish_DnfDisabled_AdvancesWhenFueledDriversFinish() {
+    HeatScoring timedAllowFinish =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Timed,
+            60L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.Allow,
+            0.0);
+    Race raceModel =
+        new Race.Builder()
+            .withName("Timed AllowFinish DNF0 EndHeat Fuel")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(timedAllowFinish)
+            .withOverallScoring(new OverallScoring())
+            .withFuelOptions(createEndHeatAnalogFuelOptions(true))
+            .withMinLapTime(3.0)
+            .withStartBehindSensor(false)
+            .withEntityId("race_timed_af_oof_end")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager em = r.getHeatExecutionManager();
+    r.changeState(new Racing());
+    try {
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      DriverHeatData d1 = r.getCurrentHeat().getDrivers().get(1);
+
+      // Lane 0 runs out of fuel on lap 1 -> race is over for lane 0
+      assertTrue(em.onLap(0, 5.0, 1, false, true, false));
+      assertTrue(d0.isFinished());
+      assertTrue(em.getFinishedLanes().contains(0));
+      assertEquals(0.0, d0.getAutoCalculatedLaps(), 0.001);
+      assertFalse(r.isLanePower(0));
+      assertTrue(r.isLanePower(1));
+      assertTrue(r.getState() instanceof Racing);
+
+      // Ticker advances: timeSinceLastLap[0] stops advancing, timeSinceLastLap[1] advances
+      em.processTicker(4.0f);
+      assertEquals(0.0, em.getTimeSinceLastLap()[0], 0.001);
+      assertEquals(4.0, em.getTimeSinceLastLap()[1], 0.001);
+      assertEquals(1.0, d0.getEffectiveLapCount(), 0.001);
+
+      // Coasting across sensor under minLapTime is ignored without accumulating pending time
+      assertFalse(em.onLap(0, 1.0, 1, false, true, false));
+      assertEquals(0.0, d0.getPendingLapTime(), 0.001);
+      assertEquals(0, r.getStatistics().getMinLapTimeRejectionCount());
+
+      // Race timer hits 0 -> checkered flag, heat waits for lane 1
+      r.resetRaceTime();
+      assertEquals(RaceFlag.CHECKERED, r.getState().getFlagType(r));
+      assertTrue(r.getState() instanceof Racing);
+
+      // Lane 1 crosses finish line -> heat immediately advances to HeatOver
+      assertTrue(em.onLap(1, 5.0, 1, false, true, false));
+      assertTrue(d1.isFinished());
+      assertTrue(
+          "Heat must advance automatically when fueled drivers finish",
+          r.getState() instanceof HeatOver);
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testEndHeatOutOfFuel_Lap_SingleLap_DnfDisabled_AdvancesAndNoEarlyTrigger() {
+    HeatScoring singleLapScoring =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            3L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.SingleLap,
+            0.0);
+    Track track3 = createThreeLaneTrack();
+    List<RaceParticipant> drivers3 = createThreeParticipants();
+    Race raceModel =
+        new Race.Builder()
+            .withName("Lap SingleLap EndHeat Fuel")
+            .withTrackEntityId("track3")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(singleLapScoring)
+            .withOverallScoring(new OverallScoring())
+            .withFuelOptions(createControlledEndHeatAnalogFuelOptions(true, 10.0))
+            .withStartBehindSensor(false)
+            .withEntityId("race_lap_sl_oof")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(drivers3)
+            .track(track3)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager em = r.getHeatExecutionManager();
+    r.changeState(new Racing());
+    try {
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      DriverHeatData d1 = r.getCurrentHeat().getDrivers().get(1);
+      DriverHeatData d2 = r.getCurrentHeat().getDrivers().get(2);
+
+      // Lane 0 runs out of fuel on lap 1 (5.0s uses 10.0 fuel) -> did NOT reach lap target
+      assertTrue(em.onLap(0, 5.0, 1, false, true, false));
+      assertTrue(d0.isFinished());
+      assertFalse(em.hasAnyNonDqFinishedDriver());
+      assertEquals(RaceFlag.GREEN, r.getState().getFlagType(r));
+
+      // Lane 1 runs lap 1 and lap 2 (10.0s uses 2.0 fuel/lap) -> must NOT trigger SingleLap finish
+      assertTrue(em.onLap(1, 10.0, 1, false, true, false));
+      assertFalse(d1.isFinished());
+      assertTrue(em.onLap(1, 10.0, 1, false, true, false));
+      assertFalse(d1.isFinished());
+      assertEquals(RaceFlag.WHITE, r.getState().getFlagType(r));
+
+      // Lane 1 completes lap 3 -> reaches target -> checkered flag, lane 2 still gets 1 lap
+      assertTrue(em.onLap(1, 10.0, 1, false, true, false));
+      assertTrue(d1.isFinished());
+      assertTrue(em.hasAnyNonDqFinishedDriver());
+      assertEquals(RaceFlag.CHECKERED, r.getState().getFlagType(r));
+      assertTrue(r.getState() instanceof Racing);
+
+      // Lane 2 completes its SingleLap cooldown lap -> heat ends automatically
+      assertTrue(em.onLap(2, 10.0, 1, false, true, false));
+      assertTrue(d2.isFinished());
+      assertTrue(r.getState() instanceof HeatOver);
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testEndHeatOutOfFuel_NoneAutoSegments_GetsZeroAutoSegments() {
+    HeatScoring noneAutoScoring =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Timed,
+            60L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.NoneAutoSegments,
+            0.0);
+    Track track3 = createThreeLaneTrack();
+    List<RaceParticipant> drivers3 = createThreeParticipants();
+    AnalogFuelOptions fuelOpts = createControlledEndHeatAnalogFuelOptions(true, 20.0);
+    Race raceModel =
+        new Race.Builder()
+            .withName("NoneAutoSegments EndHeat Fuel")
+            .withTrackEntityId("track3")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(noneAutoScoring)
+            .withOverallScoring(new OverallScoring())
+            .withFuelOptions(fuelOpts)
+            .withStartBehindSensor(false)
+            .withEntityId("race_nas_oof")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(drivers3)
+            .track(track3)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager em = r.getHeatExecutionManager();
+    r.changeState(new Racing());
+    try {
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      DriverHeatData d1 = r.getCurrentHeat().getDrivers().get(1);
+
+      // Lane 0: 2 laps of 5.0s -> runs out of fuel on lap 2 (10.0 * 2 = 20.0)
+      assertTrue(em.onLap(0, 5.0, 1, false, true, false));
+      assertTrue(em.onLap(0, 5.0, 1, false, true, false));
+      assertEquals(0.0, d0.getDriver().getFuelLevel(), 0.001);
+      assertTrue(d0.isFinished());
+
+      // Lane 1: 1 lap of 10.0s (consumes 2.0 fuel -> 18.0 left), then 5.0s partial time
+      assertTrue(em.onLap(1, 10.0, 1, false, true, false));
+      em.processTicker(5.0f);
+
+      // Pause calculates auto segments: lane 0 must get 0.0, lane 1 gets 0.5
+      r.pauseRace();
+      assertEquals(0.0, d0.getAutoCalculatedLaps(), 0.001);
+      assertEquals(2.0, d0.getAdjustedLapCount(), 0.001);
+      assertEquals(0.5, d1.getAutoCalculatedLaps(), 0.001);
+
+      // Resume and end heat via applyEndHeatAutoSegments: lane 0 must stay 0.0
+      r.changeState(new Racing());
+      em.applyEndHeatAutoSegments();
+      assertEquals(0.0, d0.getAutoCalculatedLaps(), 0.001);
+      assertEquals(2.0, d0.getAdjustedLapCount(), 0.001);
+      assertEquals(0.5, d1.getAutoCalculatedLaps(), 0.001);
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testEndHeatOutOfFuel_SingleLapAutoSegments_GetsZeroAutoSegments() {
+    HeatScoring slasScoring =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Timed,
+            60L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.SingleLapAutoSegments,
+            0.0);
+    Track track3 = createThreeLaneTrack();
+    List<RaceParticipant> drivers3 = createThreeParticipants();
+    Race raceModel =
+        new Race.Builder()
+            .withName("SingleLapAutoSegments EndHeat Fuel")
+            .withTrackEntityId("track3")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(slasScoring)
+            .withOverallScoring(new OverallScoring())
+            .withFuelOptions(createEndHeatAnalogFuelOptions(true))
+            .withStartBehindSensor(false)
+            .withEntityId("race_slas_oof")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(drivers3)
+            .track(track3)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager em = r.getHeatExecutionManager();
+    r.changeState(new Racing());
+    try {
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      DriverHeatData d1 = r.getCurrentHeat().getDrivers().get(1);
+      DriverHeatData d2 = r.getCurrentHeat().getDrivers().get(2);
+
+      // Lane 0 runs 1 lap (5.0s) and runs out of fuel
+      assertTrue(em.onLap(0, 5.0, 1, false, true, false));
+      assertTrue(d0.isFinished());
+
+      // Lane 1 & 2 run 1 lap (8.0s, consumes < 10.0 fuel), then 4.0s elapses before timer expires
+      assertTrue(em.onLap(1, 8.0, 1, false, true, false));
+      assertTrue(em.onLap(2, 8.0, 1, false, true, false));
+      em.processTicker(4.0f);
+
+      // Time expires -> capturePartialLapTimes skips out-of-fuel lane 0
+      r.resetRaceTime();
+      em.capturePartialLapTimes();
+      assertEquals(0.0, em.getPartialLapTimes()[0], 0.001);
+      assertEquals(4.0, em.getPartialLapTimes()[1], 0.001);
+      assertEquals(4.0, em.getPartialLapTimes()[2], 0.001);
+
+      // Lane 1 & 2 finish cooldown lap -> heat ends, lane 0 has 0.0 auto segments
+      assertFalse(em.onLap(1, 8.0, 1, false, true, false));
+      assertEquals(0.5, d1.getAutoCalculatedLaps(), 0.001);
+      assertTrue(r.getState() instanceof Racing);
+
+      assertFalse(em.onLap(2, 8.0, 1, false, true, false));
+      assertEquals(0.5, d2.getAutoCalculatedLaps(), 0.001);
+      assertEquals(0.0, d0.getAutoCalculatedLaps(), 0.001);
+      assertEquals(1.0, d0.getAdjustedLapCount(), 0.001);
+      assertTrue(r.getState() instanceof HeatOver);
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testEndHeatOutOfFuel_Digital_SingleLapAutoSegments_ZeroSegmentsAndEndsHeat() {
+    Track digitalTrack = mock(Track.class);
+    when(digitalTrack.getLanes()).thenReturn(track.getLanes());
+    when(digitalTrack.hasDigitalFuel()).thenReturn(true);
+    when(digitalTrack.getEntityId()).thenReturn("track1");
+    when(digitalTrack.getObjectId()).thenReturn("1");
+    when(digitalTrack.getName()).thenReturn("Digital Test Track");
+
+    DigitalFuelOptions digitalFuel =
+        new DigitalFuelOptions(
+            true,
+            true,
+            false,
+            FuelOptions.OutOfFuelAction.END_HEAT,
+            10.0,
+            FuelOptions.FuelUsageType.LINEAR,
+            10.0,
+            100.0,
+            5.0,
+            0.5);
+    HeatScoring slasScoring =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Timed,
+            60L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.SingleLapAutoSegments,
+            0.0);
+    Race raceModel =
+        new Race.Builder()
+            .withName("Digital SingleLapAutoSegments EndHeat")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(slasScoring)
+            .withOverallScoring(new OverallScoring())
+            .withDigitalFuelOptions(digitalFuel)
+            .withStartBehindSensor(false)
+            .withEntityId("race_digital_slas_oof")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(digitalTrack)
+            .skipHardwareInterface(true)
+            .build();
+    HeatExecutionManager em = r.getHeatExecutionManager();
+    r.changeState(new Racing());
+    try {
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      DriverHeatData d1 = r.getCurrentHeat().getDrivers().get(1);
+
+      assertTrue(em.onLap(0, 5.0, 1, false, true, false));
+      assertTrue(em.onLap(1, 5.0, 1, false, true, false));
+      em.processTicker(2.5f);
+
+      // Timer reaches 0, lane 1 finishes its cooldown lap
+      r.resetRaceTime();
+      em.capturePartialLapTimes();
+      assertFalse(em.onLap(1, 5.0, 1, false, true, false));
+      assertEquals(0.5, d1.getAutoCalculatedLaps(), 0.001);
+      assertTrue(r.getState() instanceof Racing);
+
+      // Lane 0 runs out of digital fuel on its cooldown lap -> 0 auto segments & heat ends
+      em.handleDigitalFuelCarData(
+          new CarData(0, 1.0, 1.0, 1.0, false, CarLocation.Main, CarLocation.Main, -1));
+      assertTrue(d0.isFinished());
+      assertEquals(0.0, d0.getAutoCalculatedLaps(), 0.001);
+      assertTrue(r.getState() instanceof HeatOver);
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testEndHeatOutOfFuel_DnfEnabled_NoDnfPenaltyAndDoesNotStartEarly() {
+    HeatScoring lapAllowDnf =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            3L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+            HeatScoring.AllowFinish.Allow,
+            5.0);
+    Track track3 = createThreeLaneTrack();
+    List<RaceParticipant> drivers3 = createThreeParticipants();
+    Race raceModel =
+        new Race.Builder()
+            .withName("DNF + OutOfFuel EndHeat")
+            .withTrackEntityId("track3")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(lapAllowDnf)
+            .withOverallScoring(new OverallScoring())
+            .withFuelOptions(createControlledEndHeatAnalogFuelOptions(true, 10.0))
+            .withStartBehindSensor(false)
+            .withEntityId("race_dnf_oof_end")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(drivers3)
+            .track(track3)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager em = r.getHeatExecutionManager();
+    r.changeState(new Racing());
+    try {
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      DriverHeatData d2 = r.getCurrentHeat().getDrivers().get(2);
+
+      // Lane 0 runs out of fuel on lap 1 -> must NOT start DNF timer
+      assertTrue(em.onLap(0, 5.0, 1, false, true, false));
+      assertFalse(em.isAllowFinishDnfActive());
+
+      // Lane 1 finishes 3 laps -> DNF timer starts for lane 2 only
+      for (int i = 0; i < 3; i++) {
+        assertTrue(em.onLap(1, 10.0, 1, false, true, false));
+      }
+      assertTrue(em.isAllowFinishDnfActive());
+
+      // DNF expires -> lane 2 gets dnfTime, lane 0 gets 0.0 dnfTime
+      em.processTicker(5.0f);
+      assertTrue(em.tickAllowFinishDnf(5.0f));
+      assertEquals(0.0, d0.getDnfTime(), 0.001);
+      assertTrue(d2.getDnfTime() > 0.0);
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testEndHeatOutOfFuel_AllDriversOutOfFuel_EndsHeatInNoneMode() {
+    Race raceModel =
+        new Race.Builder()
+            .withName("All OutOfFuel None Mode")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(heatScoring)
+            .withOverallScoring(new OverallScoring())
+            .withFuelOptions(createEndHeatAnalogFuelOptions(true))
+            .withStartBehindSensor(false)
+            .withEntityId("race_all_oof_none")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager em = r.getHeatExecutionManager();
+    r.changeState(new Racing());
+    try {
+      // Lane 0 runs out of fuel on lap 1 -> heat continues for lane 1
+      assertTrue(em.onLap(0, 5.0, 1, false, true, false));
+      assertTrue(r.getState() instanceof Racing);
+      assertTrue(r.isMainPower());
+      assertFalse(r.isLanePower(0));
+      assertTrue(r.isLanePower(1));
+
+      // Lane 1 also runs out of fuel on lap 1 -> heat ends automatically
+      assertTrue(em.onLap(1, 5.0, 1, false, true, false));
+      assertTrue(r.getState() instanceof HeatOver);
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testEndHeatOutOfFuel_CarryOverZeroFuelAtHeatStart_DoesNotBlockHeatEnd() {
+    HeatScoring lapAllow =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            2L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.Allow,
+            0.0);
+    Race raceModel =
+        new Race.Builder()
+            .withName("CarryOver Zero Fuel EndHeat")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(lapAllow)
+            .withOverallScoring(new OverallScoring())
+            .withFuelOptions(createControlledEndHeatAnalogFuelOptions(false, 10.0))
+            .withStartBehindSensor(false)
+            .withEntityId("race_carryover_zero_oof")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager em = r.getHeatExecutionManager();
+    try {
+      // Heat 1: Lane 0 runs out of fuel on lap 1 (5.0s -> 10.0 fuel); Lane 1 finishes 2 slow laps
+      // (10.0s -> 2.0/lap, 6.0 left)
+      r.changeState(new Racing());
+      assertTrue(em.onLap(0, 5.0, 1, false, true, false));
+      assertTrue(em.onLap(1, 10.0, 1, false, true, false));
+      assertTrue(em.onLap(1, 10.0, 1, false, true, false));
+      assertTrue(r.getState() instanceof HeatOver);
+
+      // Heat 2: Lane 0 starts with 0.0 fuel carried over -> immediately marked finished on Racing
+      // enter
+      r.moveToNextHeat();
+      r.changeState(new Racing());
+      // Drivers rotated lanes in RoundRobin: find which lane has 0 fuel
+      int emptyFuelLane =
+          r.getCurrentHeat().getDrivers().get(0).getDriver().getFuelLevel() <= 0 ? 0 : 1;
+      int fueledLane = 1 - emptyFuelLane;
+      assertTrue(r.getCurrentHeat().getDrivers().get(emptyFuelLane).isFinished());
+      assertFalse(r.isLanePower(emptyFuelLane));
+      assertTrue(r.isLanePower(fueledLane));
+
+      // Fueled lane finishes 2 laps -> Heat 2 ends cleanly
+      assertTrue(em.onLap(fueledLane, 10.0, 1, false, true, false));
+      assertTrue(em.onLap(fueledLane, 10.0, 1, false, true, false));
+      assertTrue(r.getState() instanceof RaceOver);
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testEndHeatOutOfFuel_DriverReachesLapTargetOnFinalFuelLap_TriggersAllowFinish() {
+    HeatScoring lapAllow =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            2L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.Allow,
+            0.0);
+    Race raceModel =
+        new Race.Builder()
+            .withName("Exact Final Lap OutOfFuel")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(lapAllow)
+            .withOverallScoring(new OverallScoring())
+            .withFuelOptions(createEndHeatAnalogFuelOptions(true))
+            .withStartBehindSensor(false)
+            .withEntityId("race_exact_lap_oof")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager em = r.getHeatExecutionManager();
+    r.changeState(new Racing());
+    try {
+      // Lane 0 runs 2 laps of 7.5s -> consumes 5.0 + 5.0 = 10.0 fuel on lap 2 AND reaches target 2
+      assertTrue(em.onLap(0, 7.5, 1, false, true, false));
+      assertTrue(em.onLap(0, 7.5, 1, false, true, false));
+      assertEquals(0.0, r.getCurrentHeat().getDrivers().get(0).getDriver().getFuelLevel(), 0.001);
+      assertTrue(em.hasAnyNonDqFinishedDriver());
+      assertEquals(RaceFlag.CHECKERED, r.getState().getFlagType(r));
+      assertTrue(r.getState() instanceof Racing);
     } finally {
       r.stop();
     }

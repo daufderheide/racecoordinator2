@@ -168,7 +168,9 @@ public class HeatExecutionManager {
               : null;
       for (int i = 0; i < timeSinceLastLap.length; i++) {
         DriverHeatData dhd = (drivers != null && i < drivers.size()) ? drivers.get(i) : null;
-        if (!finishedLanes.contains(i) && (dhd == null || !dhd.isDisqualified())) {
+        if (!finishedLanes.contains(i)
+            && !isLaneOutOfFuelEndHeat(i)
+            && (dhd == null || !dhd.isDisqualified())) {
           timeSinceLastLap[i] += delta;
         }
       }
@@ -202,7 +204,9 @@ public class HeatExecutionManager {
 
     for (int i = 0; i < drivers.size() && i < timeSinceLastCrashOrLap.length; i++) {
       DriverHeatData dhd = drivers.get(i);
-      if (finishedLanes.contains(i) || (dhd != null && dhd.isDisqualified())) {
+      if (finishedLanes.contains(i)
+          || isLaneOutOfFuelEndHeat(i)
+          || (dhd != null && dhd.isDisqualified())) {
         continue;
       }
       if (dhd == null || dhd.isDisqualified() || dhd.isEmptyParticipant()) {
@@ -371,7 +375,7 @@ public class HeatExecutionManager {
     } else {
       if (DriverHeatData.hasReachedLapTarget(driverData, scoring.getFinishValue())) {
         driverFinished = true;
-      } else if (scoring.getAllowFinish() == AllowFinish.SingleLap && !finishedLanes.isEmpty()) {
+      } else if (scoring.getAllowFinish() == AllowFinish.SingleLap && hasAnyNonDqFinishedDriver()) {
         driverFinished = true;
       }
     }
@@ -394,35 +398,50 @@ public class HeatExecutionManager {
       boolean heatShouldEnd =
           allowFinish == AllowFinish.None
               || allowFinish == AllowFinish.NoneAutoSegments
-              || finishedLanes.size() >= race.getCurrentHeat().getActiveDriverCount();
+              || areAllActiveDriversFinished();
       if (heatShouldEnd) {
-        if (allowHeatTransition
-            && race.getState() != null
-            && !(race.getState() instanceof HeatOver)
-            && !(race.getState() instanceof RaceOver)) {
-          if (allowFinish == AllowFinish.NoneAutoSegments) {
-            applyEndHeatAutoSegments();
-          }
-          if (race.isLastHeat()) {
-            race.changeState(new RaceOver());
-          } else {
-            race.changeState(new HeatOver());
-          }
-        }
+        finishHeatIfTransitionAllowed(allowFinish, allowHeatTransition);
       } else {
         // Other drivers still racing so turn off power to this lane
         race.setLanePower(false, lane);
         startAllowFinishDnfTimerIfNeeded();
-        if (race.getCurrentHeat() != null) {
-          race.broadcast(
-              RaceData.newBuilder()
-                  .setHeat(HeatConverter.toProto(race.getCurrentHeat(), new HashSet<>()))
-                  .build());
-        }
-        race.broadcastTime();
+        broadcastHeatAndTimeUpdate();
+      }
+    } else if (outOfFuelEndHeatLanes.contains(lane)) {
+      if (areAllActiveDriversFinished()) {
+        finishHeatIfTransitionAllowed(allowFinish, allowHeatTransition);
+      } else {
+        broadcastHeatAndTimeUpdate();
       }
     }
     return driverFinished;
+  }
+
+  private void finishHeatIfTransitionAllowed(AllowFinish allowFinish, boolean allowHeatTransition) {
+    if (allowHeatTransition
+        && race.getState() != null
+        && !(race.getState() instanceof HeatOver)
+        && !(race.getState() instanceof RaceOver)) {
+      clearAllowFinishDnf();
+      if (allowFinish == AllowFinish.NoneAutoSegments) {
+        applyEndHeatAutoSegments();
+      }
+      if (race.isLastHeat()) {
+        race.changeState(new RaceOver());
+      } else {
+        race.changeState(new HeatOver());
+      }
+    }
+  }
+
+  private void broadcastHeatAndTimeUpdate() {
+    if (race.getCurrentHeat() != null) {
+      race.broadcast(
+          RaceData.newBuilder()
+              .setHeat(HeatConverter.toProto(race.getCurrentHeat(), new HashSet<>()))
+              .build());
+    }
+    race.broadcastTime();
   }
 
   public boolean onLap(
@@ -869,7 +888,7 @@ public class HeatExecutionManager {
       return;
     }
 
-    if (finishedLanes.contains(lane)) {
+    if (finishedLanes.contains(lane) || outOfFuelEndHeatLanes.contains(lane)) {
       return;
     }
 
@@ -926,12 +945,42 @@ public class HeatExecutionManager {
 
     if (newFuel <= 0 && fuelOptions.getOutOfFuelAction() == FuelOptions.OutOfFuelAction.END_HEAT) {
       handleOutOfFuelEndHeat(lane);
+      if (race != null && !race.isPowerWarmupActive() && race.getState() instanceof Racing) {
+        handleDigitalEndHeatCompletion();
+      }
     }
+  }
+
+  private void handleDigitalEndHeatCompletion() {
+    HeatScoring scoring = race.getRaceModel() != null ? race.getRaceModel().getHeatScoring() : null;
+    AllowFinish allowFinish = scoring != null ? scoring.getAllowFinish() : AllowFinish.None;
+    if (areAllActiveDriversFinished()) {
+      finishHeatIfTransitionAllowed(allowFinish, true);
+      return;
+    }
+    StandingsUpdate update = null;
+    if (race.getCurrentHeat() != null && race.getCurrentHeat().getHeatStandings() != null) {
+      update = race.getCurrentHeat().getHeatStandings().updateStandings();
+    }
+    race.recalculateOverallStandings();
+    RaceData.Builder builder = RaceData.newBuilder();
+    if (update != null) {
+      builder.setStandingsUpdate(update);
+    }
+    race.populateOverallStandings(builder);
+    if (race.getCurrentHeat() != null) {
+      builder.setHeat(HeatConverter.toProto(race.getCurrentHeat(), new HashSet<>()));
+    }
+    race.broadcast(builder.build());
   }
 
   private DriverHeatData validateInput(int lane) {
     if (finishedLanes.contains(lane)) {
       logger.debug("Ignored onLap/onSegment - Driver on lane {} already finished", lane);
+      return null;
+    }
+    if ((race == null || !race.isPowerWarmupActive()) && isLaneOutOfFuelEndHeat(lane)) {
+      logger.debug("Ignored onLap/onSegment - Driver on lane {} is out of fuel (END_HEAT)", lane);
       return null;
     }
 
@@ -1356,12 +1405,73 @@ public class HeatExecutionManager {
     if (race != null && race.isPowerWarmupActive()) {
       return;
     }
-    logger.info("Lane {} out of fuel. Turning off power.", lane);
+    DriverHeatData dhd = null;
+    if (race != null
+        && race.getCurrentHeat() != null
+        && race.getCurrentHeat().getDrivers() != null
+        && lane >= 0
+        && lane < race.getCurrentHeat().getDrivers().size()) {
+      dhd = race.getCurrentHeat().getDrivers().get(lane);
+    }
+    markLaneOutOfFuelEndHeatState(lane, dhd);
+  }
+
+  private void markLaneOutOfFuelEndHeatState(int lane, DriverHeatData dhd) {
+    logger.info(
+        "Lane {} out of fuel (END_HEAT). Marking driver finished and turning off power.", lane);
     outOfFuelEndHeatLanes.add(lane);
+    finishedLanes.add(lane);
     clearLaneRefuelingState(lane);
+    if (dhd != null) {
+      dhd.setAutoCalculatedLaps(0.0);
+      dhd.setFinished(true);
+      if (race != null && race.getState() != null) {
+        dhd.setFlag(race.getState().getLaneFlagType(race, lane));
+      }
+    }
     if (this.race != null) {
       this.race.setLanePower(false, lane);
     }
+  }
+
+  public void markOutOfFuelEndHeatLanesAtRaceStart() {
+    if (race == null
+        || race.getCurrentHeat() == null
+        || race.getCurrentHeat().getDrivers() == null) {
+      return;
+    }
+    List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();
+    for (int i = 0; i < drivers.size(); i++) {
+      DriverHeatData dhd = drivers.get(i);
+      if (dhd != null
+          && !dhd.isEmptyParticipant()
+          && !dhd.isDisqualified()
+          && isLaneOutOfFuelEndHeat(i)) {
+        markLaneOutOfFuelEndHeatState(i, dhd);
+      }
+    }
+  }
+
+  public boolean areAllActiveDriversFinished() {
+    if (race == null || race.getCurrentHeat() == null) {
+      return false;
+    }
+    List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();
+    if (drivers == null || drivers.isEmpty()) {
+      int activeCount = race.getCurrentHeat().getActiveDriverCount();
+      return activeCount > 0 && finishedLanes.size() >= activeCount;
+    }
+    int activeCount = 0;
+    for (int i = 0; i < drivers.size(); i++) {
+      DriverHeatData dhd = drivers.get(i);
+      if (dhd != null && !dhd.isEmptyParticipant()) {
+        activeCount++;
+        if (!dhd.isDisqualified() && !isLaneOutOfFuelEndHeat(i) && !finishedLanes.contains(i)) {
+          return false;
+        }
+      }
+    }
+    return activeCount > 0;
   }
 
   public boolean isLaneOutOfFuelEndHeat(int lane) {
@@ -1488,7 +1598,9 @@ public class HeatExecutionManager {
                 : "Lane " + (i + 1);
 
         DriverHeatData dhd = (drivers != null && i < drivers.size()) ? drivers.get(i) : null;
-        if (!finishedLanes.contains(i) && (dhd == null || !dhd.isDisqualified())) {
+        if (!finishedLanes.contains(i)
+            && !isLaneOutOfFuelEndHeat(i)
+            && (dhd == null || !dhd.isDisqualified())) {
           partialLapTimes[i] = Math.max(0.0, timeSinceLastLap[i] - overshoot);
           logger.info(
               "AutoSegments (SingleLapAutoSegments) Heat {} Lane {} ({}): timeSinceLastLap={}s, overshoot={}s, capturedPartialLapTime={}s",
@@ -1553,6 +1665,11 @@ public class HeatExecutionManager {
     for (int i = 0; i < drivers.size(); i++) {
       DriverHeatData dhd = drivers.get(i);
       if (dhd == null) {
+        continue;
+      }
+
+      if (executionManager != null && executionManager.isLaneOutOfFuelEndHeat(i)) {
+        dhd.setAutoCalculatedLaps(0.0);
         continue;
       }
 
@@ -1695,6 +1812,11 @@ public class HeatExecutionManager {
         continue;
       }
 
+      if (executionManager != null && executionManager.isLaneOutOfFuelEndHeat(i)) {
+        dhd.setAutoCalculatedLaps(0.0);
+        continue;
+      }
+
       if (finishedLanes.contains(i) || dhd.isDisqualified()) {
         continue;
       }
@@ -1713,7 +1835,7 @@ public class HeatExecutionManager {
     if (scoring.getFinishMethod() == FinishMethod.Timed) {
       return race.getRaceTime() <= 0;
     } else {
-      return !finishedLanes.isEmpty();
+      return hasAnyNonDqFinishedDriver();
     }
   }
 
@@ -1784,16 +1906,8 @@ public class HeatExecutionManager {
     }
     this.race.broadcast(finishDataBuilder.build());
 
-    if (finishedLanes.size() >= race.getCurrentHeat().getActiveDriverCount()) {
-      if (race.getState() != null
-          && !(race.getState() instanceof HeatOver)
-          && !(race.getState() instanceof RaceOver)) {
-        if (race.isLastHeat()) {
-          race.changeState(new RaceOver());
-        } else {
-          race.changeState(new HeatOver());
-        }
-      }
+    if (areAllActiveDriversFinished()) {
+      finishHeatIfTransitionAllowed(AllowFinish.SingleLapAutoSegments, true);
     }
   }
 

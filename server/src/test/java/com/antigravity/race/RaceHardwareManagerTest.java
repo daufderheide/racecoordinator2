@@ -1135,4 +1135,48 @@ public class RaceHardwareManagerTest {
     assertTrue(testRace.isLanePower(0));
     verify(mockProtocol, atLeastOnce()).setLanePower(true, 0);
   }
+
+  @Test
+  public void testEndHeatOutOfFuel_AllowFinishNone_KeepsMainPowerOnForOtherLanes() {
+    IProtocol mockProtocol = mock(IProtocol.class);
+    AnalogFuelOptions fuelOpts =
+        new AnalogFuelOptions(
+            true,
+            true,
+            null,
+            FuelOptions.OutOfFuelAction.END_HEAT,
+            10.0,
+            FuelOptions.FuelUsageType.LINEAR,
+            10.0,
+            100.0,
+            5.0,
+            0.5,
+            5.0);
+    com.antigravity.race.Race testRace =
+        createRaceWithRealPowerManager(mockProtocol, true, true, false, 0.0, 5.0);
+    HeatScoring lapNone =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            5L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.None);
+    Race updatedModel =
+        new Race.Builder()
+            .from(testRace.getRaceModel())
+            .withFuelOptions(fuelOpts)
+            .withHeatScoring(lapNone)
+            .withStartBehindSensor(false)
+            .build();
+    testRace.setRaceModel(updatedModel);
+    testRace.prepareHeat();
+
+    testRace.changeState(new Racing());
+    assertTrue(testRace.getHeatExecutionManager().onLap(0, 5.0, 1, false, true, false));
+    testRace.updatePower();
+
+    assertTrue("Main power must stay ON for fueled lane 1", testRace.isMainPower());
+    assertFalse("Out-of-fuel lane 0 must be OFF", testRace.isLanePower(0));
+    assertTrue("Fueled lane 1 must stay ON", testRace.isLanePower(1));
+  }
 }
