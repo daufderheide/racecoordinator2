@@ -94,19 +94,47 @@ describe("rotation-export.utils", () => {
     expect(areCustomRotationStatesEqual(state, diffDesc)).toBeFalse();
   });
 
-  it("should build single rotation export JSON", () => {
+  it("should build single rotation export JSON including rotation description in filename", () => {
     const rot = {
       numDrivers: 4,
       description: "My Custom Desc",
       heats: [{ group: 0, driverIndices: [1, 2, 3, 4] }],
     };
     const res = buildSingleRotationExportJson("MyRot", 4, rot);
-    expect(res.fileName).toBe("MyRot_L4_D4.json");
+    expect(res.fileName).toBe("MyRot_My Custom Desc_L4_D4.json");
     const parsed = JSON.parse(res.jsonContent);
     expect(parsed.NumDrivers).toBe(4);
     expect(parsed.NumLanes).toBe(4);
     expect(parsed.Description).toBe("My Custom Desc");
     expect(parsed.Heats[0].Group).toBe(1);
+  });
+
+  it("should omit description from single rotation export filename when blank and sanitize invalid filename characters", () => {
+    const blankDescRot = {
+      numDrivers: 8,
+      description: "   ",
+      heats: [{ group: 0, driverIndices: [1, 2, 3, 4] }],
+    };
+    expect(
+      buildSingleRotationExportJson("Reversed", 4, blankDescRot).fileName,
+    ).toBe("Reversed_L4_D8.json");
+
+    const noDescRot = {
+      numDrivers: 8,
+      heats: [{ group: 0, driverIndices: [1, 2, 3, 4] }],
+    };
+    expect(
+      buildSingleRotationExportJson("Reversed", 4, noDescRot).fileName,
+    ).toBe("Reversed_L4_D8.json");
+
+    const specialCharRot = {
+      numDrivers: 8,
+      description: "  my 8/drivers:fast*  ",
+      heats: [{ group: 0, driverIndices: [1, 2, 3, 4] }],
+    };
+    expect(
+      buildSingleRotationExportJson("Reversed", 4, specialCharRot).fileName,
+    ).toBe("Reversed_my 8_drivers_fast__L4_D8.json");
   });
 
   it("should build rotations asset export JSON", () => {
