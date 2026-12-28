@@ -13,7 +13,9 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.antigravity.models.AnalogFuelOptions;
 import com.antigravity.models.Driver;
+import com.antigravity.models.FuelOptions;
 import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.models.Lane;
@@ -1062,5 +1064,119 @@ public class RaceHardwareManagerTest {
     assertFalse("Main power must turn OFF after cooldown expires", testRace.isMainPower());
     assertFalse("Lane 0 power must turn OFF after cooldown expires", testRace.isLanePower(0));
     assertFalse("Lane 1 power must turn OFF after cooldown expires", testRace.isLanePower(1));
+  }
+
+  @Test
+  public void testEndHeatOutOfFuel_WithPerLaneRelays_NotRestoredByTrackCallOrTimerZero() {
+    IProtocol mockProtocol = mock(IProtocol.class);
+    AnalogFuelOptions fuelOpts =
+        new AnalogFuelOptions(
+            true,
+            true,
+            null,
+            FuelOptions.OutOfFuelAction.END_HEAT,
+            10.0,
+            FuelOptions.FuelUsageType.LINEAR,
+            10.0,
+            100.0,
+            5.0,
+            0.5,
+            5.0);
+    com.antigravity.race.Race testRace =
+        createRaceWithRealPowerManager(mockProtocol, true, true, false, 0.0, 5.0);
+    HeatScoring timedAllowFinish =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Timed,
+            60L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.Allow);
+    Race updatedModel =
+        new Race.Builder()
+            .from(testRace.getRaceModel())
+            .withFuelOptions(fuelOpts)
+            .withHeatScoring(timedAllowFinish)
+            .withStartBehindSensor(false)
+            .build();
+    testRace.setRaceModel(updatedModel);
+    testRace.prepareHeat();
+
+    testRace.changeState(new Racing());
+    assertTrue(testRace.getHeatExecutionManager().onLap(0, 5.0, 1, false, true, false));
+    assertFalse("Lane 0 should be powered OFF", testRace.isLanePower(0));
+    verify(mockProtocol, atLeastOnce()).setLanePower(false, 0);
+
+    reset(mockProtocol);
+    when(mockProtocol.getNumLanes()).thenReturn(2);
+    when(mockProtocol.hasMainRelay()).thenReturn(true);
+    when(mockProtocol.hasPerLaneRelays()).thenReturn(true);
+
+    // Track call pause and resume -> protocol must NEVER receive setLanePower(true, 0)
+    testRace.pauseRace();
+    testRace.changeState(new Starting());
+    testRace.changeState(new Racing());
+    assertFalse(testRace.isLanePower(0));
+    assertTrue(testRace.isLanePower(1));
+    verify(mockProtocol, never()).setLanePower(true, 0);
+    verify(mockProtocol, atLeastOnce()).setLanePower(true, 1);
+
+    // Timer reaches 0 with AllowFinish -> protocol must NEVER receive setLanePower(true, 0)
+    testRace.resetRaceTime();
+    testRace.broadcastFlag(testRace.getState().getFlagType(testRace));
+    assertFalse(testRace.isLanePower(0));
+    assertTrue(testRace.isLanePower(1));
+    verify(mockProtocol, never()).setLanePower(true, 0);
+
+    // HeatOver with cooldown -> protocol MUST receive setLanePower(true, 0)
+    testRace.changeState(new HeatOver());
+    testRace.setAutoAdvanceFired(false);
+    testRace.setAutoAdvanceRemaining(4.0);
+    testRace.updatePower();
+    assertTrue(testRace.isLanePower(0));
+    verify(mockProtocol, atLeastOnce()).setLanePower(true, 0);
+  }
+
+  @Test
+  public void testEndHeatOutOfFuel_AllowFinishNone_KeepsMainPowerOnForOtherLanes() {
+    IProtocol mockProtocol = mock(IProtocol.class);
+    AnalogFuelOptions fuelOpts =
+        new AnalogFuelOptions(
+            true,
+            true,
+            null,
+            FuelOptions.OutOfFuelAction.END_HEAT,
+            10.0,
+            FuelOptions.FuelUsageType.LINEAR,
+            10.0,
+            100.0,
+            5.0,
+            0.5,
+            5.0);
+    com.antigravity.race.Race testRace =
+        createRaceWithRealPowerManager(mockProtocol, true, true, false, 0.0, 5.0);
+    HeatScoring lapNone =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            5L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.None);
+    Race updatedModel =
+        new Race.Builder()
+            .from(testRace.getRaceModel())
+            .withFuelOptions(fuelOpts)
+            .withHeatScoring(lapNone)
+            .withStartBehindSensor(false)
+            .build();
+    testRace.setRaceModel(updatedModel);
+    testRace.prepareHeat();
+
+    testRace.changeState(new Racing());
+    assertTrue(testRace.getHeatExecutionManager().onLap(0, 5.0, 1, false, true, false));
+    testRace.updatePower();
+
+    assertTrue("Main power must stay ON for fueled lane 1", testRace.isMainPower());
+    assertFalse("Out-of-fuel lane 0 must be OFF", testRace.isLanePower(0));
+    assertTrue("Fueled lane 1 must stay ON", testRace.isLanePower(1));
   }
 }

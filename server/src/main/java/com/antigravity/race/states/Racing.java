@@ -8,6 +8,7 @@ import com.antigravity.proto.RaceData;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.protocols.CarData;
 import com.antigravity.protocols.PartialTime;
+import com.antigravity.race.AllowFinishDnfTracker;
 import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.HeatExecutionManager;
 import com.antigravity.race.Race;
@@ -30,14 +31,15 @@ public class Racing implements IRaceState {
   private ScheduledFuture<?> timerHandle;
   private volatile Thread tickerThread;
 
-  private Race race;
-  private HeatExecutionManager executionManager;
+  private volatile Race race;
+  private volatile HeatExecutionManager executionManager;
   private boolean[] previousRefuelingState;
   private int[] previousFuelLevels;
   private double previousHeatProgress = -1.0;
   private RaceFlag previousFlag = RaceFlag.UNKNOWN_FLAG;
   private volatile boolean racingYellow;
   private volatile double restartCountdownRemaining;
+  private boolean suppressPartialLapsOnExit = false;
 
   /** True while the heat runs under a caution (the RACING_YELLOW race state, #1260). */
   public boolean isRacingYellow() {
@@ -76,10 +78,14 @@ public class Racing implements IRaceState {
           && race.getRaceTime() <= 0) {
         return IRaceState.resolveRaceFlag(race, "flag.heat_finishing", RaceFlag.CHECKERED);
       }
-      // For lap-based races, show checkered when any driver finishes
+      // For lap-based races, show checkered when any driver reaches the race finish limit
       for (int i = 0; i < heatDrivers.size(); i++) {
         DriverHeatData hd = heatDrivers.get(i);
-        if (isDriverFinished(race, i, hd)) {
+        if (hd != null
+            && !hd.isEmptyParticipant()
+            && !hd.isDisqualified()
+            && !AllowFinishDnfTracker.isEarlyOutOfFuelEndHeat(race, i, hd)
+            && isDriverFinished(race, i, hd)) {
           return IRaceState.resolveRaceFlag(race, "flag.heat_finishing", RaceFlag.CHECKERED);
         }
       }
@@ -88,11 +94,14 @@ public class Racing implements IRaceState {
     // White flag (1 lap to go) - only for Lap based races
     if (scoring.getFinishMethod() == FinishMethod.Lap) {
       long lapsToFinish = scoring.getFinishValue();
+      HeatExecutionManager em = race.getHeatExecutionManager();
       boolean anyDriverOneLapToGo = false;
-      for (DriverHeatData hd : heatDrivers) {
+      for (int i = 0; i < heatDrivers.size(); i++) {
+        DriverHeatData hd = heatDrivers.get(i);
         if (hd != null
             && !hd.isEmptyParticipant()
             && !hd.isDisqualified()
+            && !(em != null && (em.getFinishedLanes().contains(i) || em.isLaneOutOfFuelEndHeat(i)))
             && DriverHeatData.isOneLapToGo(hd, lapsToFinish)) {
           anyDriverOneLapToGo = true;
           break;
@@ -109,8 +118,12 @@ public class Racing implements IRaceState {
   @Override
   public void enter(Race race) {
     this.race = race;
+    this.suppressPartialLapsOnExit = false;
     this.previousHeatProgress = -1.0;
     this.executionManager = race.getHeatExecutionManager();
+    if (this.executionManager != null) {
+      this.executionManager.markOutOfFuelEndHeatLanesAtRaceStart();
+    }
 
     initializeTimedRaceTime(race);
 
@@ -322,6 +335,8 @@ public class Racing implements IRaceState {
       return false;
     }
     Set<Integer> finishedLanes = executionManager.getFinishedLanes();
+    List<DriverHeatData> heatDrivers =
+        race.getCurrentHeat() != null ? race.getCurrentHeat().getDrivers() : null;
     if (isTimed) {
       if (!isInfiniteTimed && race.getRaceTime() <= 0) {
         if (allowFinish == AllowFinish.SingleLapAutoSegments) {
@@ -331,34 +346,24 @@ public class Racing implements IRaceState {
         if (allowFinish == AllowFinish.None || allowFinish == AllowFinish.NoneAutoSegments) {
           return true;
         }
-        return finishedLanes.size() >= race.getCurrentHeat().getActiveDriverCount();
+        return executionManager.areAllActiveDriversFinished();
       }
-      return false;
+      return executionManager.areAllActiveDriversFinished();
     }
 
     if (allowFinish == AllowFinish.None || allowFinish == AllowFinish.NoneAutoSegments) {
-      if (race.getCurrentHeat().getDrivers() != null) {
-        boolean allDq = true;
-        int activeCount = 0;
-        for (DriverHeatData driver : race.getCurrentHeat().getDrivers()) {
-          if (driver != null && !driver.isEmptyParticipant()) {
-            activeCount++;
-            if (!driver.isDisqualified()) {
-              allDq = false;
-            }
-            if (DriverHeatData.hasReachedLapTarget(driver, limit)) {
-              return true;
-            }
+      if (heatDrivers != null) {
+        for (DriverHeatData driver : heatDrivers) {
+          if (driver != null
+              && !driver.isEmptyParticipant()
+              && DriverHeatData.hasReachedLapTarget(driver, limit)) {
+            return true;
           }
         }
-        if (activeCount > 0 && allDq) {
-          return true;
-        }
       }
-      return false;
+      return executionManager.areAllActiveDriversFinished();
     }
-    if (!isTimed && limit > 0 && race.getCurrentHeat().getDrivers() != null) {
-      List<DriverHeatData> heatDrivers = race.getCurrentHeat().getDrivers();
+    if (!isTimed && limit > 0 && heatDrivers != null) {
       for (int i = 0; i < heatDrivers.size(); i++) {
         DriverHeatData driver = heatDrivers.get(i);
         if (driver != null
@@ -370,7 +375,7 @@ public class Racing implements IRaceState {
         }
       }
     }
-    return finishedLanes.size() >= race.getCurrentHeat().getActiveDriverCount();
+    return executionManager.areAllActiveDriversFinished();
   }
 
   private void updateHeatProgress(HeatScoring scoring, boolean isInfiniteTimed) {
@@ -434,10 +439,14 @@ public class Racing implements IRaceState {
   public void exit(Race race) {
     // A pause or the end of the heat ends the caution; the next state sets the power.
     racingYellow = false;
+    boolean skipPartialLaps = this.suppressPartialLapsOnExit;
+    this.suppressPartialLapsOnExit = false;
     restartCountdownRemaining = 0;
     stopTimer();
 
-    if (race.getRaceModel().isStartAtCurrent() && race.getCurrentHeat() != null) {
+    if (!skipPartialLaps
+        && race.getRaceModel().isStartAtCurrent()
+        && race.getCurrentHeat() != null) {
       List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();
       HeatExecutionManager em = race.getHeatExecutionManager();
       if (drivers != null && em != null && em.getTimeSinceLastLap() != null) {
@@ -458,7 +467,7 @@ public class Racing implements IRaceState {
     }
 
     List<PartialTime> partialTimes = race.stopProtocols();
-    if (partialTimes != null && race.getCurrentHeat() != null) {
+    if (!skipPartialLaps && partialTimes != null && race.getCurrentHeat() != null) {
       List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();
       HeatExecutionManager em = race.getHeatExecutionManager();
       Set<Integer> finished = em != null ? em.getFinishedLanes() : Collections.emptySet();
@@ -499,12 +508,11 @@ public class Racing implements IRaceState {
   @Override
   public void restartHeat(Race race) {
     logger.info("Racing.restartHeat() called. Resetting current heat.");
-    // Exit Racing first so Racing.exit() partial lap side effects are cleared by
-    // resetCurrentHeat().
-    race.setAutoStartFired(false);
-    race.setAutoAdvanceFired(false);
-    race.changeState(new NotStarted());
-    race.resetCurrentHeat();
+    // Suppress partial-lap accumulation in Racing.exit() so the heat reset
+    // happens before NotStarted.enter() initializes hardware and PitManager.
+    this.suppressPartialLapsOnExit = true;
+    stopTimer();
+    Common.resetAndEnterNotStarted(race);
   }
 
   @Override
@@ -531,12 +539,28 @@ public class Racing implements IRaceState {
 
   @Override
   public void onCarData(CarData carData) {
-    executionManager.handlePitDetection(carData);
-    if (executionManager.isDigitalFuelEnabled()) {
-      executionManager.handleDigitalFuelCarData(carData);
+    Race currentRace = this.race;
+    if (currentRace == null || carData == null) {
+      return;
+    }
+    HeatExecutionManager em =
+        this.executionManager != null
+            ? this.executionManager
+            : currentRace.getHeatExecutionManager();
+    if (em == null) {
+      return;
+    }
+    this.executionManager = em;
+
+    em.handlePitDetection(carData);
+    if (em.isDigitalFuelEnabled()) {
+      em.handleDigitalFuelCarData(carData);
     }
 
     int lane = carData.getLane();
+    boolean[] isRefueling = em.getIsRefueling();
+    boolean laneRefueling =
+        isRefueling != null && lane >= 0 && lane < isRefueling.length && isRefueling[lane];
     // Broadcast the CarData to clients
     com.antigravity.proto.CarData.Builder dataBuilder = // fqn-collision
         com.antigravity.proto.CarData.newBuilder() // fqn-collision
@@ -545,7 +569,7 @@ public class Racing implements IRaceState {
             .setCarThrottlePct(carData.getCarThrottlePCT())
             .setLocation(carData.getLocation().getValue())
             .setLocationId(carData.getLocationId())
-            .setIsRefueling(executionManager.getIsRefueling()[lane])
+            .setIsRefueling(laneRefueling)
             .setCanRefuel(carData.getCanRefuel());
 
     if (race.getCurrentHeat() != null && race.getCurrentHeat().getDrivers() != null) {
@@ -711,6 +735,7 @@ public class Racing implements IRaceState {
 
     List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();
     if (drivers == null) return;
+    boolean anyExpired = false;
     for (int i = 0; i < drivers.size(); i++) {
       DriverHeatData dhd = drivers.get(i);
       double remaining = dhd.getRemainingFalseStartTimePenalty();
@@ -718,10 +743,13 @@ public class Racing implements IRaceState {
         double newRemaining = Math.max(0, remaining - delta);
         dhd.setRemainingFalseStartTimePenalty(newRemaining);
         if (newRemaining <= 0) {
-          logger.info("Racing: False start penalty for lane {} expired. Turning power ON.", i);
-          race.setLanePower(true, i);
+          logger.info("Racing: False start penalty for lane {} expired. Syncing lane power.", i);
+          anyExpired = true;
         }
       }
+    }
+    if (anyExpired) {
+      race.syncLanePowerWithState(race.isMainPower());
     }
   }
 }

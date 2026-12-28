@@ -687,8 +687,23 @@ export class RacedayWindowContextHelper {
     });
   }
 
+  private static hasGraphWidgets(host: any): boolean {
+    const widgets =
+      host?.layout?.widgets || host?.currentRacedayLayout?.widgets;
+    if (!Array.isArray(widgets) || widgets.length === 0) {
+      // If no layout widget metadata is attached (e.g., standalone unit-test hosts), keep refreshing.
+      return true;
+    }
+    return widgets.some(
+      (w: any) =>
+        w?.widgetType === "lap-bar-chart" ||
+        w?.widgetType === "race-line-graph" ||
+        w?.widgetType === "lap-history-list",
+    );
+  }
+
   static bumpLapToken(host: any): void {
-    if (!host || host.isDestroyed) return;
+    if (!host || host.isDestroyed || !this.hasGraphWidgets(host)) return;
     host.lapToken = (host.lapToken || 0) + 1;
     host.cdr?.markForCheck?.();
   }

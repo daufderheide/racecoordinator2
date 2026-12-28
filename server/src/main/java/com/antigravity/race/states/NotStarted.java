@@ -59,8 +59,8 @@ public class NotStarted implements IRaceState {
   private ScheduledExecutorService scheduler;
   private ScheduledFuture<?> timerHandle;
   private volatile Thread tickerThread;
-  private Race race;
-  private HeatExecutionManager executionManager;
+  private volatile Race race;
+  private volatile HeatExecutionManager executionManager;
 
   @Override
   public void enter(Race race) {
@@ -73,7 +73,6 @@ public class NotStarted implements IRaceState {
         autoStartTime,
         autoStartWarmupTime,
         isHot);
-    this.race = race;
     if (race.getCurrentHeat() != null && race.getCurrentHeat().isEmpty()) {
       logger.info(
           "NotStarted.enter(): Current heat {} has no drivers. Automatically skipping.",
@@ -83,13 +82,14 @@ public class NotStarted implements IRaceState {
     }
     race.setHasRacedInCurrentHeat(false);
     race.prepareHeat();
+    this.executionManager = race.getHeatExecutionManager();
+    this.race = race;
 
     if (autoStartTime > 0 && !race.isAutoStartFired()) {
       race.setAutoStartRemaining(autoStartTime);
     }
 
     race.initializeHardwareState();
-    this.executionManager = race.getHeatExecutionManager();
 
     RaceFlag initialFlag = getFlagType(race);
     race.broadcastFlag(initialFlag);
@@ -219,6 +219,17 @@ public class NotStarted implements IRaceState {
         || targetRace.getRaceModel().isAllowWarmupLapCounting();
   }
 
+  private HeatExecutionManager resolveExecutionManager(Race targetRace) {
+    HeatExecutionManager em = this.executionManager;
+    if (em == null && targetRace != null) {
+      em = targetRace.getHeatExecutionManager();
+      if (em != null) {
+        this.executionManager = em;
+      }
+    }
+    return em;
+  }
+
   @Override
   public boolean onLap(int lane, double lapTime, int interfaceId, boolean isDrift) {
     if (this.race == null) {
@@ -230,8 +241,12 @@ public class NotStarted implements IRaceState {
         logger.debug("NotStarted: Warmup lap ignored (allowWarmupLapCounting=false).");
         return false;
       }
+      HeatExecutionManager em = resolveExecutionManager(this.race);
+      if (em == null) {
+        return false;
+      }
       logger.debug("NotStarted: Warmup lap detected, delegating to executor.");
-      return executionManager.onLap(
+      return em.onLap(
           lane,
           lapTime,
           interfaceId,
@@ -254,23 +269,35 @@ public class NotStarted implements IRaceState {
         logger.debug("NotStarted: Warmup segment ignored (allowWarmupLapCounting=false).");
         return;
       }
+      HeatExecutionManager em = resolveExecutionManager(this.race);
+      if (em == null) {
+        return;
+      }
       logger.debug("NotStarted: Warmup segment detected, delegating to executor.");
-      executionManager.onSegment(lane, segmentTime, interfaceId);
+      em.onSegment(lane, segmentTime, interfaceId);
     }
   }
 
   @Override
   public void onCarData(CarData carData) {
-    if (this.race == null) {
+    Race currentRace = this.race;
+    if (currentRace == null || carData == null) {
+      return;
+    }
+    HeatExecutionManager em = resolveExecutionManager(currentRace);
+    if (em == null) {
       return;
     }
 
-    executionManager.handlePitDetection(carData);
-    if (executionManager.isDigitalFuelEnabled()) {
-      executionManager.handleDigitalFuelCarData(carData);
+    em.handlePitDetection(carData);
+    if (em.isDigitalFuelEnabled()) {
+      em.handleDigitalFuelCarData(carData);
     }
 
     int lane = carData.getLane();
+    boolean[] isRefueling = em.getIsRefueling();
+    boolean laneRefueling =
+        isRefueling != null && lane >= 0 && lane < isRefueling.length && isRefueling[lane];
     // Broadcast the CarData to clients
     com.antigravity.proto.CarData.Builder dataBuilder = // fqn-collision
         com.antigravity.proto.CarData.newBuilder() // fqn-collision
@@ -279,7 +306,7 @@ public class NotStarted implements IRaceState {
             .setCarThrottlePct(carData.getCarThrottlePCT())
             .setLocation(carData.getLocation().getValue())
             .setLocationId(carData.getLocationId())
-            .setIsRefueling(executionManager.getIsRefueling()[lane])
+            .setIsRefueling(laneRefueling)
             .setCanRefuel(carData.getCanRefuel());
 
     if (race.getCurrentHeat() != null && race.getCurrentHeat().getDrivers() != null) {
@@ -375,7 +402,10 @@ public class NotStarted implements IRaceState {
 
           if (autoStartWarmupTime > 0 && elapsed <= autoStartWarmupTime) {
             // During warmup, process refueling and fuel usage
-            executionManager.processTicker((float) delta);
+            HeatExecutionManager em = resolveExecutionManager(race);
+            if (em != null) {
+              em.processTicker((float) delta);
+            }
           }
 
           if (remaining <= 0) {

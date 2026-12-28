@@ -9,10 +9,13 @@ import { FormsModule } from "@angular/forms";
 import {
   DriverAudioSlot,
   getAudioSlotFallbackName,
-  getAudioSlotInfo,
 } from "@app/components/driver-editor/driver-editor.helper";
 import { AudioSelectorComponent } from "@app/components/shared/audio-selector/audio-selector.component";
-import { AudioConfig } from "@app/models/driver";
+import {
+  applyAudioTypeDefaults,
+  AudioConfig,
+  getDefaultDriverAudioConfig,
+} from "@app/models/driver";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 
 import {
@@ -115,30 +118,23 @@ export class DriverAudioConfigComponent {
       if (ov && ov[item.key]) {
         return ov[item.key];
       }
-      const info = getAudioSlotInfo(item.slot);
-      const defaultType = item.mode === "set" ? "audio_set" : "preset";
-      return { type: defaultType, url: info.defaultUrl, text: "" };
+      return getDefaultDriverAudioConfig(item.key, item.mode);
     }
     const d = this.driver();
     return d && d[item.key]
       ? d[item.key]
-      : {
-          type: item.mode === "set" ? "audio_set" : "preset",
-          url: "",
-          text: "",
-        };
+      : getDefaultDriverAudioConfig(item.key, item.mode);
   }
 
   onToggleOverride(item: DriverAudioConfigItem, enabled: boolean): void {
     if (this.readonly()) return;
     if (enabled) {
       const current = this.getConfig(item);
-      const info = getAudioSlotInfo(item.slot);
-      const defaultType = item.mode === "set" ? "audio_set" : "preset";
+      const defaults = getDefaultDriverAudioConfig(item.key, item.mode);
       const config: AudioConfig = {
-        type: current.type || defaultType,
-        url: current.url || info.defaultUrl,
-        text: current.text || "",
+        type: current.type || defaults.type,
+        url: current.url || defaults.url,
+        text: current.text || defaults.text || "",
       };
       const ov = this.overrides();
       if (ov) {
@@ -155,9 +151,13 @@ export class DriverAudioConfigComponent {
   }
 
   onTypeChange(item: DriverAudioConfigItem, type: any): void {
+    const defaults = getDefaultDriverAudioConfig(item.key, item.mode);
     if (this.isOverrideMode()) {
-      const current = this.getConfig(item);
-      const updated: AudioConfig = { ...current, type };
+      const updated = applyAudioTypeDefaults(
+        this.getConfig(item),
+        type,
+        defaults,
+      );
       const ov = this.overrides();
       if (ov) {
         ov[item.key] = updated;
@@ -166,7 +166,10 @@ export class DriverAudioConfigComponent {
     } else {
       const d = this.driver();
       if (d && d[item.key]) {
-        d[item.key].type = type;
+        Object.assign(
+          d[item.key],
+          applyAudioTypeDefaults(d[item.key], type, defaults),
+        );
       }
       this.driverAudioChange.emit({
         key: item.key,

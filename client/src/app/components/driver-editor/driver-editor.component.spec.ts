@@ -13,6 +13,7 @@ import { By } from "@angular/platform-browser";
 import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
 import { BehaviorSubject, of, Subject, throwError } from "rxjs";
 import { AnalyticsService } from "@app/analytics.service";
+import { AudioSelectorComponent } from "@app/components/shared/audio-selector/audio-selector.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { DataService } from "@app/data.service";
 import { Driver } from "@app/models/driver";
@@ -2401,6 +2402,52 @@ describe("DriverEditorComponent", () => {
       expect(component.editingDriver!.lapAudio!.type).toBe("none");
       expect(component.editingDriver!.driftLapAudio!.type).toBe("none");
       expect(btn.disabled).toBeTrue();
+    });
+
+    it("should keep audio preview play buttons enabled and clickable in view-only mode", () => {
+      const driver = new Driver("d1", "Audio Driver", "AD");
+      driver.lapAudio = { type: "preset", url: "default_beep" };
+      driver.driftLapAudio = { type: "tts", text: "Drift lap" };
+      component.selectDriver(driver);
+      component.openSoundCards();
+      component.isEditMode = false;
+      fixture.detectChanges();
+
+      const lapDebug = fixture.debugElement.query(
+        By.css("#driver-lap-audio app-audio-selector"),
+      );
+      const driftDebug = fixture.debugElement.query(
+        By.css("#driver-drift-lap-audio app-audio-selector"),
+      );
+      expect(lapDebug).not.toBeNull();
+      expect(driftDebug).not.toBeNull();
+
+      const lapSelector = lapDebug.componentInstance as AudioSelectorComponent;
+      const driftSelector =
+        driftDebug.componentInstance as AudioSelectorComponent;
+      const lapPlaySpy = spyOn(lapSelector, "play");
+      const driftPlaySpy = spyOn(driftSelector, "play");
+
+      const lapBtn = lapDebug.nativeElement.querySelector(
+        ".btn-play",
+      ) as HTMLButtonElement;
+      const driftBtn = driftDebug.nativeElement.querySelector(
+        ".btn-play",
+      ) as HTMLButtonElement;
+
+      for (const playBtn of [lapBtn, driftBtn]) {
+        expect(playBtn).not.toBeNull();
+        expect(playBtn.disabled).toBeFalse();
+        expect(playBtn.matches(":disabled")).toBeFalse();
+        expect(getComputedStyle(playBtn).pointerEvents).not.toBe("none");
+        expect(getComputedStyle(playBtn).opacity).toBe("1");
+      }
+
+      lapBtn.click();
+      driftBtn.click();
+
+      expect(lapPlaySpy).toHaveBeenCalledTimes(1);
+      expect(driftPlaySpy).toHaveBeenCalledTimes(1);
     });
   });
 });

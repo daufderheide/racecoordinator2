@@ -73,6 +73,7 @@ export class AnalogFuelOptionsConverter {
         OutOfFuelAction.DO_NOT_COUNT_LAPS,
         OutOfFuelAction.END_HEAT,
         OutOfFuelAction.POWER_STUTTER,
+        OutOfFuelAction.POWER_STUTTER_DO_NOT_COUNT_LAPS,
       ];
       return actions[rawAction] || OutOfFuelAction.DO_NOT_COUNT_LAPS;
     }

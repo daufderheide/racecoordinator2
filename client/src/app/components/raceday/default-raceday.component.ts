@@ -22,6 +22,7 @@ import {
   ViewChild,
   ViewEncapsulation,
 } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { DomSanitizer, SafeStyle, Title } from "@angular/platform-browser";
 import {
@@ -483,7 +484,7 @@ export class DefaultRacedayComponent
       undefined;
     // Initial default columns, will be overwritten in ngOnInit
     this.columns = [];
-    this.router.events.subscribe((event) => {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.pendingNavigationUrl = event.url;
       }
@@ -1028,7 +1029,10 @@ export class DefaultRacedayComponent
   canDeactivate(
     nextState?: RouterStateSnapshot,
   ): Observable<boolean> | Promise<boolean> | boolean {
-    if (this.forceExit) {
+    if (
+      this.forceExit ||
+      RacedayWindowSyncHelper.isNonPrimaryRacedayWindow(this)
+    ) {
       return true;
     }
     if (nextState) {
@@ -1082,7 +1086,7 @@ export class DefaultRacedayComponent
 
   @HostListener("window:beforeunload", ["$event"])
   onBeforeUnload($event: any) {
-    if (this.authService.currentRole !== Role.VIEWER && !this.raceHasEnded) {
+    if (RacedayWindowSyncHelper.shouldPromptBeforeUnload(this)) {
       $event.preventDefault();
       $event.returnValue = true;
     }

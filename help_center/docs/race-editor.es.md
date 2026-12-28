@@ -490,6 +490,8 @@ El combustible analógico simula el consumo **por vuelta**. Dado que las pistas 
         - *Requiere relés por carril*: Solo se puede seleccionar si la interfaz de pista dispone de relés individuales de control de corriente por carril.
         - **Tiempo encendido (s)**: Duración durante la cual se mantiene la corriente en cada pulso.
         - **Tiempo apagado (s)**: Duración durante la cual se interrumpe la corriente en cada pulso.
+    - **Corte de energía intermitente y no contar vueltas**: Combina **Tartamudeo de potencia** y **No contar vueltas**: la corriente del carril pulsa al quedarse vacío y las vueltas completadas antes de repostar no se contabilizan.
+        - *Requiere relés por carril*: Utiliza el mismo requisito de relés por carril y los mismos ajustes de **Tiempo encendido (s)** y **Tiempo apagado (s)**.
 
 #### Paradas en boxes y tiempo de carrera en combustible analógico
 

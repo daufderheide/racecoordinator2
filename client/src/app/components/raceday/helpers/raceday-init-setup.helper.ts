@@ -1,6 +1,7 @@
 import { RacedayLongTaskMonitor } from "@app/components/raceday/helpers/raceday-long-task-monitor.helper";
 import { RacedayRaceLifecycleHelper } from "@app/components/raceday/helpers/raceday-race-lifecycle.helper";
 import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
+import { RacedayWindowSyncHelper } from "@app/components/raceday/helpers/raceday-window-sync.helper";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
 import { createMockEditorData } from "@app/components/raceday/utils/raceday-mock.utils";
 import { DriverConverter } from "@app/converters/driver.converter";
@@ -126,25 +127,28 @@ export class RacedayInitSetupHelper {
     if (currentNav && currentNav.extractedUrl) {
       destUrl = currentNav.extractedUrl.toString();
     }
+    const isNonPrimary =
+      RacedayWindowSyncHelper.isNonPrimaryRacedayWindow(host);
     const isNavigatingToSetup = destUrl.includes("raceday-setup");
     const isPreservingRoute =
       host.childWindowManagerService.isRacePreservingRoute(destUrl);
-    if (!isPreservingRoute) {
+    if (!isNonPrimary && !isPreservingRoute) {
       host.raceWindowStateService?.markExitingRace?.(true);
     }
     if (
+      !isNonPrimary &&
       isNavigatingToSetup &&
       !host.raceHasEnded &&
       host.raceState !== RaceState.RACE_OVER
     ) {
       sessionStorage.setItem("skipIntro", "true");
     }
-    host.raceConnectionService.disconnect(isNavigatingToSetup);
+    host.raceConnectionService.disconnect(!isNonPrimary && isNavigatingToSetup);
 
     host.subscriptions.forEach((sub: any) => sub.unsubscribe());
     host.subscriptions = [];
 
-    if (!isPreservingRoute) {
+    if (!isNonPrimary && !isPreservingRoute) {
       host.childWindowManagerService.closeAllWindows();
     }
   }

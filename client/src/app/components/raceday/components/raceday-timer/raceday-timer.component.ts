@@ -717,22 +717,33 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
       this.raceTimeService?.interpolatedFormattedTime$ ??
       this.raceTimeService?.formattedTime$;
 
+    const applyTimerText = (time: string) => {
+      const textEl = this.timerText()?.nativeElement;
+      if (textEl && !this.formattedTime() && !this.isEditor()) {
+        const prevLen = textEl.textContent?.length ?? 0;
+        const textNode = Array.from(textEl.childNodes).find(
+          (node) => node.nodeType === Node.TEXT_NODE,
+        );
+        if (textNode) {
+          textNode.nodeValue = time;
+        } else {
+          textEl.appendChild(document.createTextNode(time));
+        }
+        if (time.length !== prevLen) {
+          this.fitText();
+        }
+      }
+    };
+
+    if (this.latestInterpolatedTime) {
+      applyTimerText(this.latestInterpolatedTime);
+    }
+
     if (timeStream$) {
       this.ngZone.runOutsideAngular(() => {
         this.timeSub = timeStream$.subscribe((time) => {
           this.latestInterpolatedTime = time;
-          const textEl = this.timerText()?.nativeElement;
-          if (textEl && !this.formattedTime() && !this.isEditor()) {
-            const prevLen = textEl.textContent?.length ?? 0;
-            if (textEl.firstChild) {
-              textEl.firstChild.nodeValue = time;
-            } else {
-              textEl.textContent = time;
-            }
-            if (time.length !== prevLen) {
-              this.fitText();
-            }
-          }
+          applyTimerText(time);
         });
       });
     }

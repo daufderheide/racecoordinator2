@@ -739,6 +739,12 @@ export class RaceEditorComponent
     RaceEditorScoringHelper.enforceFuelRules(this.editingRace, this.tracks);
   }
 
+  isPowerStutterAction(action: string | undefined): boolean {
+    return (
+      action === "POWER_STUTTER" || action === "POWER_STUTTER_DO_NOT_COUNT_LAPS"
+    );
+  }
+
   get hasDigitalFuel(): boolean {
     return RaceEditorScoringHelper.hasDigitalFuel(
       this.editingRace,

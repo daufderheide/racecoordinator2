@@ -683,4 +683,77 @@ public class RacingTest {
     assertEquals(6.6, drivers.get(0).getTotalTime(), 0.01);
     assertEquals(6.6, drivers.get(1).getTotalTime(), 0.01);
   }
+
+  @Test
+  public void testProcessFalseStartTimePenalties_CoalescesSingleLanePowerSyncWhenMultipleExpire()
+      throws Exception {
+    racing.exit(race);
+    drivers.get(0).setRemainingFalseStartTimePenalty(0.05);
+    drivers.get(1).setRemainingFalseStartTimePenalty(0.05);
+    when(race.isMainPower()).thenReturn(true);
+    when(race.getRaceTime()).thenReturn(30.0f);
+    clearInvocations(race);
+
+    tickAt(System.nanoTime());
+
+    assertEquals(0.0, drivers.get(0).getRemainingFalseStartTimePenalty(), 0.0001);
+    assertEquals(0.0, drivers.get(1).getRemainingFalseStartTimePenalty(), 0.0001);
+    verify(race, times(1)).syncLanePowerWithState(true);
+  }
+
+  @Test
+  public void testRestartHeat_ResetsHeatBeforeChangingStateAndSuppressesPartialLaps() {
+    when(race.stopProtocols()).thenReturn(Collections.singletonList(new PartialTime(0, 2.5, 2.5)));
+
+    racing.restartHeat(race);
+    racing.exit(race);
+
+    org.mockito.InOrder inOrder = org.mockito.Mockito.inOrder(race);
+    inOrder.verify(race).resetCurrentHeat();
+    inOrder.verify(race).setAutoStartFired(false);
+    inOrder.verify(race).setAutoAdvanceFired(false);
+    inOrder.verify(race).changeState(any(NotStarted.class));
+
+    assertEquals(0.0, drivers.get(0).getPendingLapTime(), 0.0001);
+  }
+
+  @Test
+  public void testOnCarData_NullOrOutOfBoundsLane_DoesNotThrow() {
+    when(executionManager.getIsRefueling()).thenReturn(new boolean[] {false, false});
+
+    racing.onCarData(null);
+    racing.onCarData(
+        new com.antigravity.protocols.CarData(
+            -1,
+            0.0,
+            0,
+            0,
+            false,
+            com.antigravity.protocols.CarLocation.Main,
+            com.antigravity.protocols.CarLocation.Main,
+            -1));
+    racing.onCarData(
+        new com.antigravity.protocols.CarData(
+            99,
+            0.0,
+            0,
+            0,
+            false,
+            com.antigravity.protocols.CarLocation.Main,
+            com.antigravity.protocols.CarLocation.Main,
+            -1));
+
+    when(race.getHeatExecutionManager()).thenReturn(null);
+    Racing unentered = new Racing();
+    unentered.onCarData(
+        new com.antigravity.protocols.CarData(
+            0,
+            0.0,
+            0,
+            0,
+            false,
+            com.antigravity.protocols.CarLocation.Main,
+            com.antigravity.protocols.CarLocation.Main,
+            -1));
+  }
 }

@@ -45,7 +45,7 @@ Use this guide when helping users understand or configure races on **Race Editor
 - `fuel_options.capacity`: Max fuel tank size (default `100`).
 - `fuel_options.start_level`: Starting fuel at heat start (default `100`).
 - `fuel_options.usage_type`: `"LINEAR"`, `"QUADRATIC"`, `"CUBIC"`, or `"CUSTOM_CURVE"`.
-- `fuel_options.out_of_fuel_action`: `"DO_NOT_COUNT_LAPS"`, `"END_HEAT"`, or `"POWER_STUTTER"`.
+- `fuel_options.out_of_fuel_action`: `"DO_NOT_COUNT_LAPS"`, `"END_HEAT"`, `"POWER_STUTTER"`, or `"POWER_STUTTER_DO_NOT_COUNT_LAPS"`.
 - `fuel_options.refuel_rate`: Units refueled per second in pit.
 - `fuel_options.pit_stop_delay`: Seconds before refueling begins after entering pit.
 - `fuel_options.reset_fuel_at_heat_start`: Boolean.

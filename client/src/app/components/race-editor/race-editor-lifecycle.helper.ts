@@ -25,6 +25,7 @@ export const RACE_OUT_OF_FUEL_ACTIONS = [
   OutOfFuelAction.DO_NOT_COUNT_LAPS,
   OutOfFuelAction.END_HEAT,
   OutOfFuelAction.POWER_STUTTER,
+  OutOfFuelAction.POWER_STUTTER_DO_NOT_COUNT_LAPS,
 ];
 
 export const RACE_DIGITAL_OUT_OF_FUEL_ACTIONS = [

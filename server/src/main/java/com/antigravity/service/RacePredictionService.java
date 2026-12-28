@@ -242,7 +242,11 @@ public class RacePredictionService {
     if (participants == null) {
       return ids;
     }
-    for (RaceParticipant rp : participants) {
+    List<RaceParticipant> snapshot;
+    synchronized (participants) {
+      snapshot = new ArrayList<>(participants);
+    }
+    for (RaceParticipant rp : snapshot) {
       if (rp != null && !PredictionEngine.isParticipantEmpty(rp)) {
         String pId = PredictionEngine.getParticipantId(rp);
         if (pId != null && !pId.isEmpty() && !"EMPTY_LANE".equalsIgnoreCase(pId)) {

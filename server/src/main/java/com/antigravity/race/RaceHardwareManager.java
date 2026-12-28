@@ -166,7 +166,12 @@ public class RaceHardwareManager {
     if (race.getCurrentHeat() != null && race.getCurrentHeat().getDrivers() != null) {
       List<DriverHeatData> heatDrivers = race.getCurrentHeat().getDrivers();
       for (int i = 0; i < heatDrivers.size(); i++) {
-        if (racing.isDriverFinished(race, i, heatDrivers.get(i))) {
+        DriverHeatData dhd = heatDrivers.get(i);
+        if (dhd != null
+            && !dhd.isEmptyParticipant()
+            && !dhd.isDisqualified()
+            && !AllowFinishDnfTracker.isEarlyOutOfFuelEndHeat(race, i, dhd)
+            && racing.isDriverFinished(race, i, dhd)) {
           return true;
         }
       }

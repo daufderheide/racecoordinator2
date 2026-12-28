@@ -34,6 +34,7 @@ describe("AnalogFuelOptionsConverter", () => {
     const mockProto0 = { outOfFuelAction: 0 };
     const mockProto1 = { outOfFuelAction: 1 };
     const mockProto2 = { outOfFuelAction: 2 };
+    const mockProto3 = { outOfFuelAction: 3 };
 
     expect(
       AnalogFuelOptionsConverter.fromProto(mockProto0 as any)
@@ -47,6 +48,10 @@ describe("AnalogFuelOptionsConverter", () => {
       AnalogFuelOptionsConverter.fromProto(mockProto2 as any)
         .out_of_fuel_action,
     ).toBe(OutOfFuelAction.POWER_STUTTER);
+    expect(
+      AnalogFuelOptionsConverter.fromProto(mockProto3 as any)
+        .out_of_fuel_action,
+    ).toBe(OutOfFuelAction.POWER_STUTTER_DO_NOT_COUNT_LAPS);
   });
 
   it("should parse outOfFuelAction from strings", () => {
@@ -54,6 +59,14 @@ describe("AnalogFuelOptionsConverter", () => {
     expect(
       AnalogFuelOptionsConverter.fromProto(mockProto as any).out_of_fuel_action,
     ).toBe(OutOfFuelAction.POWER_STUTTER);
+
+    const mockCombinedProto = {
+      outOfFuelAction: "POWER_STUTTER_DO_NOT_COUNT_LAPS",
+    };
+    expect(
+      AnalogFuelOptionsConverter.fromProto(mockCombinedProto as any)
+        .out_of_fuel_action,
+    ).toBe(OutOfFuelAction.POWER_STUTTER_DO_NOT_COUNT_LAPS);
   });
 
   it("should fallback to endHeatOnOutOfFuel for legacy data", () => {

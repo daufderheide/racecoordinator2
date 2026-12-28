@@ -1,4 +1,11 @@
-import { Driver, EMPTY_DRIVER_ID, sanitizeDriverAudio } from "./driver";
+import {
+  applyAudioTypeDefaults,
+  DEFAULT_DRIFT_LAP_TTS_TEXT,
+  Driver,
+  EMPTY_DRIVER_ID,
+  getDefaultDriverAudioConfig,
+  sanitizeDriverAudio,
+} from "./driver";
 
 describe("Driver Model", () => {
   it("should identify EMPTY_DRIVER_ID correctly", () => {
@@ -313,6 +320,75 @@ describe("Driver Model", () => {
         type: "preset",
         url: "beep.wav",
         text: "Best Lap",
+      });
+    });
+  });
+
+  describe("getDefaultDriverAudioConfig and applyAudioTypeDefaults", () => {
+    it("should return canonical defaults for preset, audio_set, tts, and alias keys", () => {
+      expect(getDefaultDriverAudioConfig("lapAudio")).toEqual({
+        type: "preset",
+        url: "default_beep",
+        text: "",
+      });
+      expect(getDefaultDriverAudioConfig("falseStartAudio")).toEqual({
+        type: "preset",
+        url: "default_penalty",
+        text: "",
+      });
+      expect(getDefaultDriverAudioConfig("fuelAudio", "set")).toEqual({
+        type: "audio_set",
+        url: "default_fuel_level",
+        text: "",
+      });
+      expect(getDefaultDriverAudioConfig("driftLapAudio")).toEqual({
+        type: "tts",
+        url: "default_beep",
+        text: DEFAULT_DRIFT_LAP_TTS_TEXT,
+      });
+      expect(getDefaultDriverAudioConfig("unknownSlot", "set")).toEqual({
+        type: "audio_set",
+        url: "",
+        text: "",
+      });
+    });
+
+    it("should pre-fill missing TTS text and preset URL from defaults without overwriting user text", () => {
+      const driftDefaults = getDefaultDriverAudioConfig("driftLapAudio");
+      expect(
+        applyAudioTypeDefaults(
+          { type: "preset", url: "default_beep", text: "" },
+          "tts",
+          driftDefaults,
+        ),
+      ).toEqual({
+        type: "tts",
+        url: "default_beep",
+        text: DEFAULT_DRIFT_LAP_TTS_TEXT,
+      });
+
+      expect(
+        applyAudioTypeDefaults(
+          { type: "none", url: "", text: "Custom drift" },
+          "tts",
+          driftDefaults,
+        ),
+      ).toEqual({
+        type: "tts",
+        url: "",
+        text: "Custom drift",
+      });
+
+      expect(
+        applyAudioTypeDefaults(
+          { type: "tts", url: "", text: "Custom" },
+          "preset",
+          getDefaultDriverAudioConfig("lapAudio"),
+        ),
+      ).toEqual({
+        type: "preset",
+        url: "default_beep",
+        text: "Custom",
       });
     });
   });

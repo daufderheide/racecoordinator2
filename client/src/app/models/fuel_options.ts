@@ -15,6 +15,7 @@ export enum OutOfFuelAction {
   DO_NOT_COUNT_LAPS = "DO_NOT_COUNT_LAPS",
   END_HEAT = "END_HEAT",
   POWER_STUTTER = "POWER_STUTTER",
+  POWER_STUTTER_DO_NOT_COUNT_LAPS = "POWER_STUTTER_DO_NOT_COUNT_LAPS",
 }
 
 export abstract class FuelOptions {

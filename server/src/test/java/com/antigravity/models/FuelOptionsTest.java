@@ -40,4 +40,19 @@ public class FuelOptionsTest {
     assertEquals(100.0, options.getCapacity(), 0.001);
     assertEquals(FuelOptions.FuelUsageType.LINEAR, options.getUsageType());
   }
+
+  @Test
+  public void testOutOfFuelActionHelpers() {
+    assertFalse(FuelOptions.OutOfFuelAction.DO_NOT_COUNT_LAPS.isPowerStutter());
+    assertTrue(FuelOptions.OutOfFuelAction.DO_NOT_COUNT_LAPS.rejectsLapsWhenEmpty());
+
+    assertFalse(FuelOptions.OutOfFuelAction.END_HEAT.isPowerStutter());
+    assertTrue(FuelOptions.OutOfFuelAction.END_HEAT.rejectsLapsWhenEmpty());
+
+    assertTrue(FuelOptions.OutOfFuelAction.POWER_STUTTER.isPowerStutter());
+    assertFalse(FuelOptions.OutOfFuelAction.POWER_STUTTER.rejectsLapsWhenEmpty());
+
+    assertTrue(FuelOptions.OutOfFuelAction.POWER_STUTTER_DO_NOT_COUNT_LAPS.isPowerStutter());
+    assertTrue(FuelOptions.OutOfFuelAction.POWER_STUTTER_DO_NOT_COUNT_LAPS.rejectsLapsWhenEmpty());
+  }
 }

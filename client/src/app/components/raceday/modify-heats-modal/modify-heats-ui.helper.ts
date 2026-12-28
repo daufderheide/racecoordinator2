@@ -318,18 +318,38 @@ export function getCustomGroupName(
   return "";
 }
 
+export function hasCustomRotationStepUps(race: Race | undefined): boolean {
+  if (race?.heat_rotation_type !== "Custom") return false;
+  const rotations = race.custom_rotations || race.customRotations;
+  if (!Array.isArray(rotations) || rotations.length === 0) return false;
+  return rotations.some((rot: any) =>
+    (rot?.heats || []).some((ch: any) => {
+      const isBoundary = Boolean(
+        ch?.isStepUpBoundary ?? ch?.is_step_up_boundary ?? ch?.stepUpBoundary,
+      );
+      const step = Number(ch?.step ?? 0);
+      const indices: number[] = ch?.driverIndices ?? ch?.driver_indices ?? [];
+      return isBoundary || step > 1 || indices.some((idx) => Number(idx) < 0);
+    }),
+  );
+}
+
 export function isStepUpEnabledHelper(
   race: Race | undefined,
   localHeats: Heat[],
 ): boolean {
   if (race?.step_up && race.step_up > 0) return true;
-  if (race?.heat_rotation_type === "Custom") return true;
-  return localHeats.some(
-    (h) =>
-      h.isStepUpBoundary ||
-      (h.step && h.step > 1) ||
-      h.heatDrivers?.some((d) => isStepUpParticipant(d.participant)),
-  );
+  if (
+    localHeats.some(
+      (h) =>
+        h.isStepUpBoundary ||
+        (h.step && h.step > 1) ||
+        h.heatDrivers?.some((d) => isStepUpParticipant(d.participant)),
+    )
+  ) {
+    return true;
+  }
+  return localHeats.length === 0 && hasCustomRotationStepUps(race);
 }
 
 export function resolveHeatDropReorder(

@@ -24,6 +24,7 @@ describe("RacedayHeatListComponent", () => {
   let fixture: ComponentFixture<RacedayHeatListComponent>;
   let flagUrlSubject: BehaviorSubject<string>;
   let formattedTimeSubject: BehaviorSubject<string>;
+  let interpolatedFormattedTimeSubject: BehaviorSubject<string>;
   let mockRaceFlagService: any;
   let mockRaceTimeService: any;
 
@@ -105,6 +106,7 @@ describe("RacedayHeatListComponent", () => {
   beforeEach(async () => {
     flagUrlSubject = new BehaviorSubject<string>("assets/flags/green.svg");
     formattedTimeSubject = new BehaviorSubject<string>("01:23.4");
+    interpolatedFormattedTimeSubject = new BehaviorSubject<string>("01:23.4");
 
     mockRaceFlagService = {
       currentFlagUrl$: flagUrlSubject.asObservable(),
@@ -113,6 +115,9 @@ describe("RacedayHeatListComponent", () => {
 
     mockRaceTimeService = {
       formattedTime$: formattedTimeSubject.asObservable(),
+      interpolatedFormattedTime$:
+        interpolatedFormattedTimeSubject.asObservable(),
+      raceState: RaceState.RACING,
       formattedTime: formattedTimeSubject.value,
     };
 
@@ -1952,6 +1957,31 @@ describe("RacedayHeatListComponent", () => {
       const heatHeader =
         fixture.nativeElement.querySelector(".heat-card-header");
       expect(heatHeader.style.fontSize).toBe("20px");
+    });
+
+    it("should update displayed header clock from interpolatedFormattedTime$ during racing without formattedTime$ emitting", () => {
+      fixture.componentRef.setInput("track", mockTrack);
+      fixture.componentRef.setInput("heats", mockHeats);
+      fixture.componentRef.setInput("currentHeat", mockHeats[0]);
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        customSettings: {
+          ...mockWidget.customSettings,
+          showCurrentHeatTime: true,
+        },
+      });
+      fixture.detectChanges();
+
+      expect(component.displayFormattedTime()).toBe("01:23.4");
+      interpolatedFormattedTimeSubject.next("01:22.0");
+      expect(component.displayFormattedTime()).toBe("01:22.0");
+      const timeEl = fixture.nativeElement.querySelector(
+        "#heat-card-1 .header-time",
+      );
+      expect(timeEl.textContent.trim()).toBe("01:22.0");
+
+      fixture.destroy();
+      expect(interpolatedFormattedTimeSubject.observed).toBeFalse();
     });
   });
 });

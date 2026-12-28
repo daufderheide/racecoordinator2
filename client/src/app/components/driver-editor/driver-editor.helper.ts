@@ -1,5 +1,11 @@
 import { DRIVER_AUDIO_GROUPS } from "@app/components/shared/driver-audio-config/driver-audio-config.constants";
-import { AudioConfig, Driver } from "@app/models/driver";
+import {
+  applyAudioTypeDefaults,
+  AudioConfig,
+  Driver,
+  DRIVER_AUDIO_DEFAULTS,
+  getDefaultDriverAudioConfig,
+} from "@app/models/driver";
 import { getDefaultAudioName } from "@app/utils/audio";
 
 export type DriverAudioSlot =
@@ -18,60 +24,35 @@ export type DriverAudioSlot =
   | "fuel"
   | "driftLap";
 
+const SLOT_TO_AUDIO_KEY: Record<
+  DriverAudioSlot,
+  keyof typeof DRIVER_AUDIO_DEFAULTS
+> = {
+  lap: "lapAudio",
+  bestLap: "bestLapAudio",
+  penalty: "penaltyAudio",
+  falseStart: "penaltyAudio",
+  overallBestLap: "overallBestLapAudio",
+  overallLaneBestLap: "overallLaneBestLapAudio",
+  raceBestLap: "raceBestLapAudio",
+  raceLaneBestLap: "raceLaneBestLapAudio",
+  heatBestLap: "heatBestLapAudio",
+  newRaceLeader: "newRaceLeaderAudio",
+  newHeatLeader: "newHeatLeaderAudio",
+  pitIn: "pitInAudio",
+  fuel: "fuelAudio",
+  driftLap: "driftLapAudio",
+};
+
 export function getAudioSlotInfo(slot: DriverAudioSlot): {
   key: keyof Driver;
   defaultUrl: string;
 } {
-  switch (slot) {
-    case "lap":
-      return { key: "lapAudio", defaultUrl: "default_beep" };
-    case "bestLap":
-      return { key: "bestLapAudio", defaultUrl: "default_driveby" };
-    case "penalty":
-    case "falseStart":
-      return { key: "penaltyAudio", defaultUrl: "default_penalty" };
-    case "overallBestLap":
-      return { key: "overallBestLapAudio", defaultUrl: "default_record_lap" };
-    case "overallLaneBestLap":
-      return {
-        key: "overallLaneBestLapAudio",
-        defaultUrl: "default_record_lane_lap",
-      };
-    case "raceBestLap":
-      return { key: "raceBestLapAudio", defaultUrl: "default_best_race_lap" };
-    case "raceLaneBestLap":
-      return {
-        key: "raceLaneBestLapAudio",
-        defaultUrl: "default_best_race_lane_lap",
-      };
-    case "heatBestLap":
-      return { key: "heatBestLapAudio", defaultUrl: "default_best_heat_lap" };
-    case "newRaceLeader":
-      return {
-        key: "newRaceLeaderAudio",
-        defaultUrl: "default_new_race_leader",
-      };
-    case "newHeatLeader":
-      return {
-        key: "newHeatLeaderAudio",
-        defaultUrl: "default_new_heat_leader",
-      };
-    case "pitIn":
-      return {
-        key: "pitInAudio",
-        defaultUrl: "default_pit_in",
-      };
-    case "fuel":
-      return {
-        key: "fuelAudio",
-        defaultUrl: "default_fuel_level",
-      };
-    case "driftLap":
-      return {
-        key: "driftLapAudio",
-        defaultUrl: "default_beep",
-      };
-  }
+  const key = SLOT_TO_AUDIO_KEY[slot];
+  return {
+    key,
+    defaultUrl: DRIVER_AUDIO_DEFAULTS[key].url,
+  };
 }
 
 export function getAudioSlotFallbackName(slot: DriverAudioSlot): string {
@@ -368,13 +349,13 @@ export function updateDriverAudioType(
   type: "preset" | "tts" | "none" | "audio_set",
 ): void {
   if (!driver) return;
-  const { key, defaultUrl } = getAudioSlotInfo(slot);
-  const audio = driver[key] as any;
+  const { key } = getAudioSlotInfo(slot);
+  const audio = driver[key] as AudioConfig | undefined;
   if (audio) {
-    audio.type = type;
-    if ((type === "preset" || type === "audio_set") && !audio.url) {
-      audio.url = defaultUrl;
-    }
+    Object.assign(
+      audio,
+      applyAudioTypeDefaults(audio, type, getDefaultDriverAudioConfig(key)),
+    );
   }
 }
 
@@ -511,7 +492,7 @@ export function canMuteAllDriverAudio(driver?: Driver): boolean {
   const record = driver as unknown as Record<string, AudioConfig | undefined>;
   return DRIVER_AUDIO_GROUPS.some((group) =>
     group.items.some((item) => {
-      const defaultType = item.mode === "set" ? "audio_set" : "preset";
+      const defaultType = getDefaultDriverAudioConfig(item.key, item.mode).type;
       return (record[item.key]?.type ?? defaultType) !== "none";
     }),
   );
@@ -523,10 +504,10 @@ export function muteAllDriverAudio(driver: Driver): void {
   for (const group of DRIVER_AUDIO_GROUPS) {
     for (const item of group.items) {
       const current = record[item.key];
-      const defaultType = item.mode === "set" ? "audio_set" : "preset";
-      if ((current?.type ?? defaultType) !== "none") {
+      const defaults = getDefaultDriverAudioConfig(item.key, item.mode);
+      if ((current?.type ?? defaults.type) !== "none") {
         record[item.key] = {
-          ...(current ?? { url: "", text: "" }),
+          ...(current ?? defaults),
           type: "none",
         };
       }

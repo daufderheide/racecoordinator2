@@ -1567,7 +1567,11 @@ public class HistoryPredictionTaskHandler {
       return false;
     }
     long recordTimestamp = record.getTimestamp();
-    List<RaceParticipant> activeDrivers = new ArrayList<>(activeRace.getDrivers());
+    List<RaceParticipant> rawDrivers = activeRace.getDrivers();
+    List<RaceParticipant> activeDrivers;
+    synchronized (rawDrivers) {
+      activeDrivers = new ArrayList<>(rawDrivers);
+    }
     for (RaceParticipant rp : activeDrivers) {
       if (rp != null && !PredictionEngine.isParticipantEmpty(rp)) {
         String driverId = PredictionEngine.getParticipantId(rp);

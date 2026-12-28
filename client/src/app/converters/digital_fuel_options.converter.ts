@@ -33,6 +33,7 @@ export class DigitalFuelOptionsConverter {
         OutOfFuelAction.DO_NOT_COUNT_LAPS,
         OutOfFuelAction.END_HEAT,
         OutOfFuelAction.POWER_STUTTER,
+        OutOfFuelAction.POWER_STUTTER_DO_NOT_COUNT_LAPS,
       ];
       outOfFuelAction = actions[rawAction] || OutOfFuelAction.DO_NOT_COUNT_LAPS;
     } else if (typeof rawAction === "string") {
@@ -45,7 +46,10 @@ export class DigitalFuelOptionsConverter {
           : OutOfFuelAction.DO_NOT_COUNT_LAPS;
     }
 
-    if (outOfFuelAction === OutOfFuelAction.POWER_STUTTER) {
+    if (
+      outOfFuelAction === OutOfFuelAction.POWER_STUTTER ||
+      outOfFuelAction === OutOfFuelAction.POWER_STUTTER_DO_NOT_COUNT_LAPS
+    ) {
       outOfFuelAction = OutOfFuelAction.DO_NOT_COUNT_LAPS;
     }
 

@@ -481,4 +481,13 @@ public class RacePredictionServiceTest {
       }
     }
   }
+
+  @Test
+  public void testCollectParticipantIds_SynchronizedSnapshotCollectsAllIds() {
+    java.util.Set<String> ids = RacePredictionService.collectParticipantIds(participants);
+    org.junit.Assert.assertEquals(2, ids.size());
+    org.junit.Assert.assertTrue(ids.contains("d1"));
+    org.junit.Assert.assertTrue(ids.contains("d2"));
+    org.junit.Assert.assertTrue(RacePredictionService.collectParticipantIds(null).isEmpty());
+  }
 }

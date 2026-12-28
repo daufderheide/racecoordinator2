@@ -5,6 +5,7 @@ import {
   getAudioSlotInfo,
   mapSoundType,
   toDriver,
+  updateDriverAudioType,
 } from "./driver-editor.helper";
 
 describe("driver-editor.helper", () => {
@@ -122,6 +123,17 @@ describe("driver-editor.helper", () => {
       expect(driver.nickname).toBe("Speeds");
       expect(driver.lapAudio.url).toBe("default_beep");
       expect(driver.overallBestLapAudio.url).toBe("default_record_lap");
+    });
+  });
+
+  describe("updateDriverAudioType", () => {
+    it("should pre-fill default TTS text for driftLap when switching to tts with empty text", () => {
+      const driver = new Driver("d1", "Speedy", "Speeds", undefined, {
+        driftLapAudio: { type: "none", url: "", text: "" },
+      });
+      updateDriverAudioType(driver, "driftLap", "tts");
+      expect(driver.driftLapAudio.type).toBe("tts");
+      expect(driver.driftLapAudio.text).toBe("Drift lap for {driver.nickname}");
     });
   });
 });

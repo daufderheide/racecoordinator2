@@ -14,7 +14,7 @@ import {
   TestBed,
   tick,
 } from "@angular/core/testing";
-import { ActivatedRoute, Router } from "@angular/router";
+import { ActivatedRoute, NavigationStart, Router } from "@angular/router";
 import { HeatConverter } from "@app/converters/heat.converter";
 import { DataService } from "@app/data.service";
 import { AudioConfig, Driver } from "@app/models/driver";
@@ -5265,6 +5265,21 @@ describe("DefaultRacedayComponent", () => {
       });
       component.onExitConfirm();
     });
+
+    it("should allow deactivation without modal for secondary child and past-race review windows", () => {
+      component.windowRole = "race-results";
+      expect(
+        component.canDeactivate({ url: "/raceday-setup" } as any),
+      ).toBeTrue();
+      expect(component.showExitConfirmation).toBeFalse();
+
+      component.windowRole = undefined;
+      component.isReviewingPastRace = true;
+      expect(
+        component.canDeactivate({ url: "/race-history" } as any),
+      ).toBeTrue();
+      expect(component.showExitConfirmation).toBeFalse();
+    });
   });
 
   describe("onBeforeUnload", () => {
@@ -5303,6 +5318,95 @@ describe("DefaultRacedayComponent", () => {
       expect(mockEvent.preventDefault).not.toHaveBeenCalled();
       expect(mockEvent.returnValue).toBeFalse();
     });
+
+    it("should not prevent default on results windows (race-results, heat-results, driver-results)", () => {
+      (component as any).authService = { currentRole: Role.DIRECTOR };
+      spyOnProperty(component, "raceHasEnded", "get").and.returnValue(false);
+      for (const role of [
+        "race-results",
+        "heat-results",
+        "driver-results",
+      ] as const) {
+        component.windowRole = role;
+        const mockEvent = {
+          preventDefault: jasmine.createSpy("preventDefault"),
+          returnValue: false,
+        };
+        component.onBeforeUnload(mockEvent);
+        expect(mockEvent.preventDefault).not.toHaveBeenCalled();
+        expect(mockEvent.returnValue).toBeFalse();
+      }
+    });
+
+    it("should not prevent default when raceState is RACE_OVER, forceExit is true, or reviewing past race", () => {
+      (component as any).authService = { currentRole: Role.DIRECTOR };
+      spyOnProperty(component, "raceHasEnded", "get").and.returnValue(false);
+
+      const raceOverEvent = {
+        preventDefault: jasmine.createSpy("preventDefault"),
+        returnValue: false,
+      };
+      (component as any).raceState = RaceState.RACE_OVER;
+      component.onBeforeUnload(raceOverEvent);
+      expect(raceOverEvent.preventDefault).not.toHaveBeenCalled();
+
+      (component as any).raceState = RaceState.RACING;
+      component.forceExit = true;
+      const forceExitEvent = {
+        preventDefault: jasmine.createSpy("preventDefault"),
+        returnValue: false,
+      };
+      component.onBeforeUnload(forceExitEvent);
+      expect(forceExitEvent.preventDefault).not.toHaveBeenCalled();
+
+      component.forceExit = false;
+      component.isReviewingPastRace = true;
+      const reviewEvent = {
+        preventDefault: jasmine.createSpy("preventDefault"),
+        returnValue: false,
+      };
+      component.onBeforeUnload(reviewEvent);
+      expect(reviewEvent.preventDefault).not.toHaveBeenCalled();
+    });
+
+    it("should prevent default on primary driver-station or driver-view when role is DIRECTOR and race is active", () => {
+      (component as any).authService = { currentRole: Role.DIRECTOR };
+      spyOnProperty(component, "raceHasEnded", "get").and.returnValue(false);
+
+      component.routeLaneIndex = 0;
+      const stationEvent = {
+        preventDefault: jasmine.createSpy("preventDefault"),
+        returnValue: false,
+      };
+      component.onBeforeUnload(stationEvent);
+      expect(stationEvent.preventDefault).toHaveBeenCalled();
+      expect(stationEvent.returnValue).toBeTrue();
+
+      component.routeLaneIndex = undefined;
+      component.routeDriverId = "driver-1";
+      const driverViewEvent = {
+        preventDefault: jasmine.createSpy("preventDefault"),
+        returnValue: false,
+      };
+      component.onBeforeUnload(driverViewEvent);
+      expect(driverViewEvent.preventDefault).toHaveBeenCalled();
+      expect(driverViewEvent.returnValue).toBeTrue();
+    });
+  });
+
+  it("should not close all windows or set skipIntro when destroying a secondary results window", () => {
+    sessionStorage.removeItem("skipIntro");
+    (mockRouter as any).url = "/raceday-setup";
+    const childWindowManager = TestBed.inject(ChildWindowManagerService);
+    const closeAllSpy = spyOn(childWindowManager, "closeAllWindows");
+    component.windowRole = "driver-results";
+    component.raceHasEnded = false;
+    fixture.detectChanges();
+    closeAllSpy.calls.reset();
+    fixture.destroy();
+    expect(mockRaceConnectionService.disconnect).toHaveBeenCalledWith(false);
+    expect(closeAllSpy).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem("skipIntro")).toBeNull();
   });
 
   describe("getCurrentFlagUrl", () => {
@@ -19321,6 +19425,20 @@ describe("DefaultRacedayComponent", () => {
         component.getNonGridWidgets().find((w: any) => w.id === "w-below")?.y,
       ).toBe(260);
       sub.unsubscribe();
+    });
+
+    it("unsubscribes router.events listener on destroy to prevent leaking component instances across races", () => {
+      const routerSubject = (mockRouter.events as any).source;
+      const localFixture = TestBed.createComponent(DefaultRacedayComponent);
+      const localComp = localFixture.componentInstance as any;
+      localFixture.detectChanges();
+
+      routerSubject.next(new NavigationStart(1, "/modify-heats"));
+      expect(localComp.pendingNavigationUrl).toBe("/modify-heats");
+
+      localFixture.destroy();
+      routerSubject.next(new NavigationStart(2, "/raceday-setup"));
+      expect(localComp.pendingNavigationUrl).toBe("/modify-heats");
     });
   });
 });

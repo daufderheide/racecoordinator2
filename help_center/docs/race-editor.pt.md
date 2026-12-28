@@ -490,6 +490,8 @@ O combustível analógico simula o consumo **por volta**. Como as pistas analóg
         - *Requer relés por calha*: Esta opção só está disponível se a interface da pista tiver relés de controlo de alimentação dedicados por calha.
         - **Tempo ligado (s)**: Duração durante a qual a alimentação da calha permanece ligada em cada impulso.
         - **Tempo desligado (s)**: Duração durante a qual a alimentação da calha permanece desligada em cada impulso.
+    - **Corte de energia intermitente e não contar voltas**: Combina **Engasgamento de potência** e **Não contar voltas**: a alimentação da calha pulsa com o depósito vazio e as voltas concluídas antes do reabastecimento não são contabilizadas.
+        - *Requer relés por calha*: Requer os mesmos relés por calha e utiliza as mesmas definições de **Tempo ligado (s)** e **Tempo desligado (s)**.
 
 #### Paragens nas boxes e tempo de corrida no combustível analógico
 

@@ -23,6 +23,7 @@ import {
   getHeatValidationWarning,
   getParticipantGroupBadge,
   getParticipantStepBadge,
+  hasCustomRotationStepUps,
   hasStepSteppedUp,
   HeatDragDropController,
   isHeatIncompatibleWithDraggedParticipant,
@@ -574,6 +575,101 @@ describe("modify-heats-ui.helper", () => {
       const heat1 = createHeat(1, 0, 1);
       expect(isStepUpEnabledHelper(race, [heat1])).toBeFalse();
       expect(isStepUpEnabledHelper(undefined, [heat1])).toBeFalse();
+    });
+
+    it("should return false for Custom rotation without step-ups", () => {
+      const race = new Race("r1", "Custom Non-Step Race", {} as any, "Custom");
+      Object.defineProperty(race, "custom_rotations", {
+        value: [
+          {
+            numDrivers: 4,
+            heats: [
+              {
+                driverIndices: [1, 2, 3, 4],
+                group: 0,
+                step: 1,
+                isStepUpBoundary: false,
+              },
+            ],
+          },
+        ],
+        writable: true,
+        configurable: true,
+      });
+      const heat1 = createHeat(1, 0, 1);
+      expect(isStepUpEnabledHelper(race, [heat1])).toBeFalse();
+      expect(isStepUpEnabledHelper(race, [])).toBeFalse();
+    });
+
+    it("should return true for Custom rotation when heats have step > 1, boundary, or step-up participant", () => {
+      const race = new Race("r1", "Custom Step Race", {} as any, "Custom");
+      const heat1 = createHeat(1, 0, 1);
+      heat1.isStepUpBoundary = true;
+      expect(isStepUpEnabledHelper(race, [heat1])).toBeTrue();
+
+      const heat2 = createHeat(2, 0, 2);
+      expect(
+        isStepUpEnabledHelper(race, [createHeat(1, 0, 1), heat2]),
+      ).toBeTrue();
+
+      const suHeat = createHeat(2, 0, 1, [
+        {
+          lane: 0,
+          participant: createParticipant("STEP_UP_0", "SU1", true, 1),
+        },
+      ]);
+      expect(isStepUpEnabledHelper(race, [suHeat])).toBeTrue();
+    });
+
+    it("should return true for Custom rotation with empty heats when custom_rotations defines step-ups", () => {
+      const race = new Race("r1", "Custom Step Race", {} as any, "Custom");
+      Object.defineProperty(race, "custom_rotations", {
+        value: [
+          {
+            numDrivers: 4,
+            heats: [
+              {
+                driverIndices: [-1, 2, 3, 4],
+                group: 0,
+                step: 2,
+                isStepUpBoundary: true,
+              },
+            ],
+          },
+        ],
+        writable: true,
+        configurable: true,
+      });
+      expect(hasCustomRotationStepUps(race)).toBeTrue();
+      expect(isStepUpEnabledHelper(race, [])).toBeTrue();
+    });
+  });
+
+  describe("hasCustomRotationStepUps", () => {
+    it("should detect step-up boundaries, step > 1, and negative driverIndices in Custom rotations", () => {
+      const nonCustom = new Race("r0", "RR", {} as any, "RoundRobin");
+      expect(hasCustomRotationStepUps(nonCustom)).toBeFalse();
+
+      const customBoundary = new Race("r1", "B", {} as any, "Custom");
+      Object.defineProperty(customBoundary, "custom_rotations", {
+        value: [{ heats: [{ is_step_up_boundary: true }] }],
+        configurable: true,
+      });
+      expect(hasCustomRotationStepUps(customBoundary)).toBeTrue();
+
+      const customStep = new Race("r2", "S", {} as any, "Custom");
+      Object.defineProperty(customStep, "custom_rotations", {
+        value: [{ heats: [{ step: 2 }] }],
+        configurable: true,
+      });
+      expect(hasCustomRotationStepUps(customStep)).toBeTrue();
+
+      const customNeg = new Race("r3", "N", {} as any, "Custom");
+      Object.defineProperty(customNeg, "custom_rotations", {
+        value: [{ heats: [{ driver_indices: [-1, 1] }] }],
+        configurable: true,
+      });
+      expect(hasCustomRotationStepUps(customNeg)).toBeTrue();
     });
   });
 

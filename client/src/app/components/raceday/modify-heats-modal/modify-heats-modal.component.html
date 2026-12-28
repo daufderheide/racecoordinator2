@@ -1221,7 +1221,9 @@
                 [attr.data-heat-idx]="hIdx"
                 [class.started]="isHeatStarted(heat)"
                 [class.heat-has-highlight]="isHeatHighlighted(heat)"
-                [class.is-step-boundary]="heat.isStepUpBoundary"
+                [class.is-step-boundary]="
+                  isStepUpEnabled && heat.isStepUpBoundary
+                "
                 [class.heat-dimmed]="
                   hasHighlightedDrivers() && !isHeatHighlighted(heat)
                 "

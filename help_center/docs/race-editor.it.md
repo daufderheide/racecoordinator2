@@ -483,6 +483,8 @@ Il carburante analogico simula il consumo **su base giro**. Poiché le piste ana
         - *Richiede relè di corsia*: Selezionabile solo se l'interfaccia della pista dispone di relè dedicati per il controllo dell'alimentazione per singola corsia.
         - **Tempo acceso (s)**: Durata in cui la corsia resta alimentata in ogni impulso.
         - **Tempo spento (s)**: Durata in cui la corrente viene interrotta in ogni impulso.
+    - **Interruzione di corrente a intermittenza e non contare i giri**: Combina **Intermittenza potenza** e **Non contare giri**: l'alimentazione della corsia pulsa a serbatoio vuoto e i giri completati prima del rifornimento non vengono conteggiati.
+        - *Richiede relè di corsia*: Richiede gli stessi relè di corsia e utilizza le stesse impostazioni di **Tempo acceso (s)** e **Tempo spento (s)**.
 
 #### Soste ai box e tempo di gara nel carburante analogico
 

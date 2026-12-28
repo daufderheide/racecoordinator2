@@ -42,12 +42,22 @@ describe("DigitalFuelOptionsConverter", () => {
     expect(result.usage_type).toBe(FuelUsageType.CUBIC);
   });
 
-  it("should fallback POWER_STUTTER to DO_NOT_COUNT_LAPS for digital fuel", () => {
+  it("should fallback POWER_STUTTER and POWER_STUTTER_DO_NOT_COUNT_LAPS to DO_NOT_COUNT_LAPS for digital fuel", () => {
     const mockProto = {
       outOfFuelAction: OutOfFuelAction.POWER_STUTTER,
     };
     const result = DigitalFuelOptionsConverter.fromProto(mockProto as any);
     expect(result.out_of_fuel_action).toBe(OutOfFuelAction.DO_NOT_COUNT_LAPS);
+
+    const mockCombinedProto = {
+      outOfFuelAction: OutOfFuelAction.POWER_STUTTER_DO_NOT_COUNT_LAPS,
+    };
+    const combinedResult = DigitalFuelOptionsConverter.fromProto(
+      mockCombinedProto as any,
+    );
+    expect(combinedResult.out_of_fuel_action).toBe(
+      OutOfFuelAction.DO_NOT_COUNT_LAPS,
+    );
   });
 
   it("should map CUSTOM_CURVE and custom_curve points", () => {

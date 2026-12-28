@@ -13,6 +13,7 @@ import { By } from "@angular/platform-browser";
 import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
 import { BehaviorSubject, of } from "rxjs";
 import { AnalyticsService } from "@app/analytics.service";
+import { AudioSelectorComponent } from "@app/components/shared/audio-selector/audio-selector.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { DataService } from "@app/data.service";
 import { FuelCurvePoint, FuelUsageType } from "@app/models/fuel_options";
@@ -4340,6 +4341,58 @@ describe("RaceEditorComponent", () => {
       ).toBe("none");
     }));
 
+    it("should pre-fill driftLapAudio override TTS text in Race Editor when override is enabled", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      component.editingRace.driver_audio_overrides = {};
+      component.originalRace = JSON.parse(
+        JSON.stringify(component.editingRace),
+      );
+      component.undoManager.initialize(component.editingRace);
+      component.sectionsExpanded.media_driver_audio = true;
+      component.isEditMode = true;
+      fixture.detectChanges();
+
+      const driftToggle = fixture.nativeElement.querySelector(
+        "#race-driver-audio-driver-drift-lap-audio .btn-override-toggle",
+      ) as HTMLButtonElement;
+      expect(driftToggle).not.toBeNull();
+      driftToggle.click();
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      expect(
+        component.editingRace.driver_audio_overrides["driftLapAudio"],
+      ).toEqual({
+        type: "tts",
+        url: "default_beep",
+        text: "Drift lap for {driver.nickname}",
+      });
+
+      const ttsInput = fixture.nativeElement.querySelector(
+        "#race-driver-audio-driver-drift-lap-audio input[type='text']",
+      ) as HTMLInputElement;
+      expect(ttsInput).not.toBeNull();
+      expect(ttsInput.value).toBe("Drift lap for {driver.nickname}");
+    }));
+
+    it("should pre-fill min lap time TTS text when switching race audio slot to tts with empty text", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      component.editingRace.audio_slots = {
+        ...component.editingRace.audio_slots,
+        "audio.min_lap_time": { type: "none", text: "" },
+      };
+      component.onRaceAudioChanged("audio.min_lap_time", "type", "tts");
+      expect(component.editingRace.audio_slots["audio.min_lap_time"]).toEqual({
+        type: "tts",
+        text: "Min lap time for {driver.nickname}",
+      });
+    }));
+
     it("should mute all race audio slots in one undoable edit via Set All to None", fakeAsync(() => {
       fixture.detectChanges();
       tick();
@@ -4393,6 +4446,79 @@ describe("RaceEditorComponent", () => {
         "preset",
       );
       expect(btn.disabled).toBeFalse();
+    }));
+
+    it("should keep audio and driver-audio preview play buttons enabled and clickable in view-only mode", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      component.editingRace.audio_slots = {
+        ...component.editingRace.audio_slots,
+        "audio.yellowflag": { type: "preset", url: "default_yellow_flag" },
+        "audio.min_lap_time": { type: "tts", text: "Lap too fast" },
+      };
+      component.editingRace.driver_audio_overrides = {
+        lapAudio: { type: "preset", url: "default_beep" },
+      };
+      component.sectionsExpanded.media_audio = true;
+      component.sectionsExpanded.media_driver_audio = true;
+      component.isEditMode = false;
+      fixture.detectChanges();
+
+      const yellowSelectorDebug = fixture.debugElement.query(
+        By.css("#help-race-audio-yellowflag"),
+      );
+      const minLapSelectorDebug = fixture.debugElement.query(
+        By.css("#help-race-audio-min-lap-time"),
+      );
+      const driverLapSelectorDebug = fixture.debugElement.query(
+        By.css("#race-driver-audio-driver-lap-audio app-audio-selector"),
+      );
+
+      expect(yellowSelectorDebug).not.toBeNull();
+      expect(minLapSelectorDebug).not.toBeNull();
+      expect(driverLapSelectorDebug).not.toBeNull();
+
+      const yellowSelector =
+        yellowSelectorDebug.componentInstance as AudioSelectorComponent;
+      const minLapSelector =
+        minLapSelectorDebug.componentInstance as AudioSelectorComponent;
+      const driverLapSelector =
+        driverLapSelectorDebug.componentInstance as AudioSelectorComponent;
+
+      const yellowPlaySpy = spyOn(yellowSelector, "play");
+      const minLapPlaySpy = spyOn(minLapSelector, "play");
+      const driverLapPlaySpy = spyOn(driverLapSelector, "play");
+
+      const yellowBtn = yellowSelectorDebug.nativeElement.querySelector(
+        ".btn-play",
+      ) as HTMLButtonElement;
+      const minLapBtn = minLapSelectorDebug.nativeElement.querySelector(
+        ".btn-play",
+      ) as HTMLButtonElement;
+      const driverLapBtn = driverLapSelectorDebug.nativeElement.querySelector(
+        ".btn-play",
+      ) as HTMLButtonElement;
+      const overrideToggle = driverLapSelectorDebug.nativeElement.querySelector(
+        ".btn-override-toggle",
+      ) as HTMLButtonElement;
+
+      for (const playBtn of [yellowBtn, minLapBtn, driverLapBtn]) {
+        expect(playBtn).not.toBeNull();
+        expect(playBtn.disabled).toBeFalse();
+        expect(playBtn.matches(":disabled")).toBeFalse();
+        expect(getComputedStyle(playBtn).pointerEvents).not.toBe("none");
+        expect(getComputedStyle(playBtn).opacity).toBe("1");
+      }
+      expect(overrideToggle.disabled).toBeTrue();
+
+      yellowBtn.click();
+      minLapBtn.click();
+      driverLapBtn.click();
+
+      expect(yellowPlaySpy).toHaveBeenCalledTimes(1);
+      expect(minLapPlaySpy).toHaveBeenCalledTimes(1);
+      expect(driverLapPlaySpy).toHaveBeenCalledTimes(1);
     }));
 
     it("should set defaultRaceName and focus name input when isNew is true", fakeAsync(() => {
@@ -5223,6 +5349,12 @@ describe("RaceEditorComponent", () => {
           "RE_TIEBREAKER_FASTEST_LAP",
           "RE_TIEBREAKER_MEDIAN_LAP",
           "RE_TIEBREAKER_AVERAGE_LAP",
+          "RE_OUT_OF_FUEL_ACTION_DO_NOT_COUNT_LAPS",
+          "RE_OUT_OF_FUEL_ACTION_END_HEAT",
+          "RE_OUT_OF_FUEL_ACTION_POWER_STUTTER",
+          "RE_OUT_OF_FUEL_ACTION_POWER_STUTTER_DO_NOT_COUNT_LAPS",
+          "ASSISTANT_GUIDE_FUELOUT_POWER_STUTTER_DO_NOT_COUNT_LAPS",
+          "ASSISTANT_GUIDE_FUELOUT_POWER_STUTTER_DO_NOT_COUNT_LAPS_DESC",
         ];
 
         for (const key of keys) {
@@ -5236,6 +5368,38 @@ describe("RaceEditorComponent", () => {
               .toBeGreaterThan(0);
           }
         }
+      });
+
+      it("should expose POWER_STUTTER_DO_NOT_COUNT_LAPS and render power stutter inputs when selected", () => {
+        fixture.detectChanges();
+        component.editingRace = deepCopy(MOCK_RACES[0]);
+        component.sectionsExpanded.fuel_analog = true;
+        expect(component.outOfFuelActions).toContain(
+          "POWER_STUTTER_DO_NOT_COUNT_LAPS" as any,
+        );
+        expect(component.digitalOutOfFuelActions).not.toContain(
+          "POWER_STUTTER_DO_NOT_COUNT_LAPS" as any,
+        );
+        expect(component.isPowerStutterAction("POWER_STUTTER")).toBeTrue();
+        expect(
+          component.isPowerStutterAction("POWER_STUTTER_DO_NOT_COUNT_LAPS"),
+        ).toBeTrue();
+        expect(component.isPowerStutterAction("DO_NOT_COUNT_LAPS")).toBeFalse();
+
+        component.editingRace.fuel_options.enabled = true;
+        component.editingRace.fuel_options.out_of_fuel_action =
+          "POWER_STUTTER_DO_NOT_COUNT_LAPS";
+        component.cdr.markForCheck();
+        fixture.detectChanges();
+
+        const powerOnInput = fixture.nativeElement.querySelector(
+          "#fuel-power-stutter-on-input",
+        );
+        const powerOffInput = fixture.nativeElement.querySelector(
+          "#fuel-power-stutter-off-input",
+        );
+        expect(powerOnInput).toBeTruthy();
+        expect(powerOffInput).toBeTruthy();
       });
     });
   });

@@ -482,6 +482,8 @@ Analoger Kraftstoff simuliert den Verbrauch auf **Rundenbasis**. Da analoge Stre
         - *Erfordert Spur-Relais*: Nur verfügbar, wenn die Streckenschnittstelle über getrennte Relais pro Spur verfügt.
         - **Einschaltzeit (s)**: Dauer, die der Bahnstrom während jedes Impulses eingeschaltet bleibt.
         - **Ausschaltzeit (s)**: Dauer, die der Bahnstrom während jedes Impulses ausgeschaltet bleibt.
+    - **Leistungsunterbrechung & Runden nicht zählen**: Kombiniert **Power-Stottern** und **Runden nicht zählen** – der Bahnstrom pulsiert bei leerem Tank ein und aus, und gefahrene Runden werden bis zum Nachtanken nicht gewertet.
+        - *Erfordert Spur-Relais*: Verwendet dieselbe Voraussetzung für Spur-Relais sowie dieselben Einstellungen für **Einschaltzeit (s)** und **Ausschaltzeit (s)** wie **Power-Stottern**.
 
 #### Boxenstopps und Rennzeit bei analogem Kraftstoff
 

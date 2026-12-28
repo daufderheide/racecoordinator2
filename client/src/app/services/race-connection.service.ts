@@ -429,7 +429,6 @@ export class RaceConnectionService implements OnDestroy {
       lapTotalTime,
       restartOnFalseStart,
     );
-    this.raceService.setHeats([...allHeats]);
 
     this.raceService.setCurrentHeat(heat);
     this.lapSubject.next(lap);
@@ -576,8 +575,8 @@ export class RaceConnectionService implements OnDestroy {
 
   private stopConnection() {
     this.isConnected = false;
-    this.dataService.updateRaceSubscription(false);
-    this.dataService.disconnectFromInterfaceDataSocket();
+    this.dataService?.updateRaceSubscription?.(false);
+    this.dataService?.disconnectFromInterfaceDataSocket?.();
 
     this.subscriptions.forEach((sub) => sub.unsubscribe());
     this.subscriptions = [];
@@ -585,7 +584,7 @@ export class RaceConnectionService implements OnDestroy {
     this.pendingUpdate = null;
     this.pendingHeat = null;
 
-    this.raceService.clear();
+    this.raceService?.clear?.();
 
     // Reset state & connection flags
     this.isRaceEnded = false;
@@ -604,9 +603,7 @@ export class RaceConnectionService implements OnDestroy {
       this.noStatusWatchdog = null;
     }
     this.clearDisconnectedError();
-    if (this.childWindowManagerService) {
-      this.childWindowManagerService.closeAllWindows();
-    }
+    this.childWindowManagerService?.closeAllWindows?.();
   }
 
   private flushPendingUpdates() {
