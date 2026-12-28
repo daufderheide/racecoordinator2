@@ -276,6 +276,7 @@ export const routes: Routes = [
       import("@app/components/raceday/default-raceday.component").then(
         (m) => m.DefaultRacedayComponent,
       ),
+    canDeactivate: [RacedayGuard],
     title: "Driver Station",
     data: { animation: "DriverStationPage" },
   },
@@ -285,6 +286,7 @@ export const routes: Routes = [
       import("@app/components/raceday/default-raceday.component").then(
         (m) => m.DefaultRacedayComponent,
       ),
+    canDeactivate: [RacedayGuard],
     title: "Driver View",
     data: { animation: "DriverViewPage" },
   },

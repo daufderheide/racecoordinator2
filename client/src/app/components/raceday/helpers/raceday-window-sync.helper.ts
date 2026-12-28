@@ -1,6 +1,7 @@
 import { NavigationEnd } from "@angular/router";
 import { filter } from "rxjs/operators";
 import { Role } from "@app/models/role";
+import { RaceState } from "@app/proto/antigravity";
 import { WindowRestoreResult } from "@app/services/race-window-state.service";
 
 export class RacedayWindowSyncHelper {
@@ -14,6 +15,37 @@ export class RacedayWindowSyncHelper {
     return Boolean(
       host.activeWindowRole || host.windowRole || hasLayoutParam || hasOpener,
     );
+  }
+
+  /**
+   * True when this component instance is a secondary, results,
+   * past-race review, or UI-editor preview window rather than the primary
+   * Race Day (or primary Driver Station / Driver View) window.
+   */
+  static isNonPrimaryRacedayWindow(host: any): boolean {
+    return Boolean(
+      host.isUIEditorMode?.() ||
+      RacedayWindowSyncHelper.isSecondaryChildWindow(host) ||
+      host.isReviewingPastRace,
+    );
+  }
+
+  /**
+   * True when closing or unloading the browser tab/window should trigger the
+   * browser's native confirmation dialog. Secondary/results windows and ended
+   * or viewer sessions never prompt.
+   */
+  static shouldPromptBeforeUnload(host: any): boolean {
+    if (
+      host.forceExit ||
+      RacedayWindowSyncHelper.isNonPrimaryRacedayWindow(host)
+    ) {
+      return false;
+    }
+    if (host.authService?.currentRole === Role.VIEWER) {
+      return false;
+    }
+    return !host.raceHasEnded && host.raceState !== RaceState.RACE_OVER;
   }
 
   static initWindowStateSync(host: any): void {

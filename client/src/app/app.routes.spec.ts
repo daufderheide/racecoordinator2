@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { ActivatedRouteSnapshot } from "@angular/router";
+import { RacedayGuard } from "@app/guards/raceday.guard";
 
 import { racedayTitleResolver, routes } from "./app.routes";
 import { CarEditorComponent } from "./components/car-editor/car-editor.component";
@@ -125,5 +126,25 @@ describe("app.routes and racedayTitleResolver", () => {
     expect(uiEditorRoute?.title).toBe("UI Editor");
     expect(uiEditorRoute?.data?.["animation"]).toBe("UIEditorPage");
     expect(uiEditorRoute?.runGuardsAndResolvers).toBe("always");
+  });
+
+  it("should guard primary driver-station and driver-view routes with RacedayGuard but not results routes", () => {
+    const driverStationRoute = routes.find(
+      (r) => r.path === "driver-station/:lane",
+    );
+    const driverViewRoute = routes.find(
+      (r) => r.path === "driver-view/:driverId",
+    );
+    const raceResultsRoute = routes.find((r) => r.path === "race-results");
+    const heatResultsRoute = routes.find((r) => r.path === "heat-results");
+    const driverResultsRoute = routes.find(
+      (r) => r.path === "driver-results/:driverId",
+    );
+
+    expect(driverStationRoute?.canDeactivate).toEqual([RacedayGuard]);
+    expect(driverViewRoute?.canDeactivate).toEqual([RacedayGuard]);
+    expect(raceResultsRoute?.canDeactivate).toBeUndefined();
+    expect(heatResultsRoute?.canDeactivate).toBeUndefined();
+    expect(driverResultsRoute?.canDeactivate).toBeUndefined();
   });
 });

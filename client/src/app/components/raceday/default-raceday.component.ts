@@ -1029,7 +1029,10 @@ export class DefaultRacedayComponent
   canDeactivate(
     nextState?: RouterStateSnapshot,
   ): Observable<boolean> | Promise<boolean> | boolean {
-    if (this.forceExit) {
+    if (
+      this.forceExit ||
+      RacedayWindowSyncHelper.isNonPrimaryRacedayWindow(this)
+    ) {
       return true;
     }
     if (nextState) {
@@ -1083,7 +1086,7 @@ export class DefaultRacedayComponent
 
   @HostListener("window:beforeunload", ["$event"])
   onBeforeUnload($event: any) {
-    if (this.authService.currentRole !== Role.VIEWER && !this.raceHasEnded) {
+    if (RacedayWindowSyncHelper.shouldPromptBeforeUnload(this)) {
       $event.preventDefault();
       $event.returnValue = true;
     }

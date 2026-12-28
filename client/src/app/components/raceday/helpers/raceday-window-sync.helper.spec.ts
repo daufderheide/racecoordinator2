@@ -1,5 +1,6 @@
 import { Subject } from "rxjs";
 import { Role } from "@app/models/role";
+import { RaceState } from "@app/proto/antigravity";
 
 import { RacedayWindowSyncHelper } from "./raceday-window-sync.helper";
 
@@ -138,5 +139,95 @@ describe("RacedayWindowSyncHelper", () => {
     expect(
       host.childWindowManagerService.notifyChildWindowClosed,
     ).toHaveBeenCalled();
+  });
+
+  describe("shouldPromptBeforeUnload", () => {
+    const createPrimaryHost = (overrides: Record<string, any> = {}) => ({
+      authService: { currentRole: Role.DIRECTOR },
+      raceHasEnded: false,
+      raceState: RaceState.RACING,
+      forceExit: false,
+      isUIEditorMode: () => false,
+      isDriverStation: false,
+      isDriverView: false,
+      isReviewingPastRace: false,
+      ...overrides,
+    });
+
+    it("should return true for primary Race Day, Driver Station, and Driver View directors during active race", () => {
+      expect(
+        RacedayWindowSyncHelper.shouldPromptBeforeUnload(createPrimaryHost()),
+      ).toBeTrue();
+      expect(
+        RacedayWindowSyncHelper.shouldPromptBeforeUnload(
+          createPrimaryHost({ isDriverStation: true }),
+        ),
+      ).toBeTrue();
+      expect(
+        RacedayWindowSyncHelper.shouldPromptBeforeUnload(
+          createPrimaryHost({ isDriverView: true }),
+        ),
+      ).toBeTrue();
+    });
+
+    it("should return false for results windows", () => {
+      for (const role of [
+        "race-results",
+        "heat-results",
+        "driver-results",
+        "season-results",
+        "prediction-results",
+        "elo-rankings",
+      ]) {
+        expect(
+          RacedayWindowSyncHelper.shouldPromptBeforeUnload(
+            createPrimaryHost({ windowRole: role }),
+          ),
+        ).toBeFalse();
+      }
+    });
+
+    it("should return false for layoutId, past race review, UI editor, and forceExit", () => {
+      expect(
+        RacedayWindowSyncHelper.shouldPromptBeforeUnload(
+          createPrimaryHost({
+            route: { snapshot: { queryParams: { layoutId: "custom_1" } } },
+          }),
+        ),
+      ).toBeFalse();
+      expect(
+        RacedayWindowSyncHelper.shouldPromptBeforeUnload(
+          createPrimaryHost({ isReviewingPastRace: true }),
+        ),
+      ).toBeFalse();
+      expect(
+        RacedayWindowSyncHelper.shouldPromptBeforeUnload(
+          createPrimaryHost({ isUIEditorMode: () => true }),
+        ),
+      ).toBeFalse();
+      expect(
+        RacedayWindowSyncHelper.shouldPromptBeforeUnload(
+          createPrimaryHost({ forceExit: true }),
+        ),
+      ).toBeFalse();
+    });
+
+    it("should return false for VIEWER, ended race, or RACE_OVER state", () => {
+      expect(
+        RacedayWindowSyncHelper.shouldPromptBeforeUnload(
+          createPrimaryHost({ authService: { currentRole: Role.VIEWER } }),
+        ),
+      ).toBeFalse();
+      expect(
+        RacedayWindowSyncHelper.shouldPromptBeforeUnload(
+          createPrimaryHost({ raceHasEnded: true }),
+        ),
+      ).toBeFalse();
+      expect(
+        RacedayWindowSyncHelper.shouldPromptBeforeUnload(
+          createPrimaryHost({ raceState: RaceState.RACE_OVER }),
+        ),
+      ).toBeFalse();
+    });
   });
 });
