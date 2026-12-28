@@ -718,8 +718,8 @@ public class Racing implements IRaceState {
         double newRemaining = Math.max(0, remaining - delta);
         dhd.setRemainingFalseStartTimePenalty(newRemaining);
         if (newRemaining <= 0) {
-          logger.info("Racing: False start penalty for lane {} expired. Turning power ON.", i);
-          race.setLanePower(true, i);
+          logger.info("Racing: False start penalty for lane {} expired. Syncing lane power.", i);
+          race.syncLanePowerWithState(race.isMainPower());
         }
       }
     }

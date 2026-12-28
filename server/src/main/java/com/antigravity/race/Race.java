@@ -904,6 +904,9 @@ public class Race implements ProtocolListener {
   }
 
   public FuelOptions getFuelOptions() {
+    if (model == null) {
+      return null;
+    }
     if (track != null && track.hasDigitalFuel()) {
       return model.getDigitalFuelOptions();
     }
@@ -1327,7 +1330,8 @@ public class Race implements ProtocolListener {
           currentHeat != null
               && i < currentHeat.getDrivers().size()
               && currentHeat.getDrivers().get(i).isDisqualified();
-      setLanePower(!finishedLanes.contains(i) && !hasPenalty && !isDq, i);
+      boolean isOutOfFuelEndHeat = executionManager.isLaneOutOfFuelEndHeat(i);
+      setLanePower(!finishedLanes.contains(i) && !hasPenalty && !isDq && !isOutOfFuelEndHeat, i);
     }
   }
 

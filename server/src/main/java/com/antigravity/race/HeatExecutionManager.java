@@ -1,6 +1,5 @@
 package com.antigravity.race;
 
-import com.antigravity.context.DatabaseContext;
 import com.antigravity.converters.HeatConverter;
 import com.antigravity.models.AnalogFuelOptions;
 import com.antigravity.models.CrashAndLearnOptions;
@@ -17,45 +16,28 @@ import com.antigravity.proto.RaceData;
 import com.antigravity.proto.Segment;
 import com.antigravity.proto.StandingsUpdate;
 import com.antigravity.protocols.CarLocation;
-import com.antigravity.race.prediction.PredictionEngine;
 import com.antigravity.race.prediction.PredictionEngine.DriverHeatState;
 import com.antigravity.race.states.HeatOver;
 import com.antigravity.race.states.RaceOver;
 import com.antigravity.race.states.Racing;
-import com.antigravity.service.RacePredictionService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class HeatExecutionManager {
 
   private static final Logger logger = LoggerFactory.getLogger(HeatExecutionManager.class);
-  private static final ExecutorService predictionExecutor =
-      Executors.newSingleThreadExecutor(
-          r -> {
-            Thread t = new Thread(r, "Prediction-Worker");
-            t.setDaemon(true);
-            return t;
-          });
-  private static final AtomicReference<PendingPredictionData> pendingPrediction =
-      new AtomicReference<>();
-  private static final AtomicBoolean predictionScheduled = new AtomicBoolean(false);
   private Race race;
 
   // Transient heat execution state
   private final Set<Integer> finishedLanes = new HashSet<>();
+  private final Set<Integer> outOfFuelEndHeatLanes = new HashSet<>();
   private double[] refuelDelayRemaining;
   private boolean[] isRefueling;
   private double[] accumulatedRefuelTime;
@@ -118,8 +100,8 @@ public class HeatExecutionManager {
 
   public void initialize(int laneCount) {
     this.finishedLanes.clear();
-    pendingPrediction.set(null);
-    predictionScheduled.set(false);
+    this.outOfFuelEndHeatLanes.clear();
+    RealtimePredictionHelper.clearPendingPredictions();
     this.refuelDelayRemaining = new double[laneCount];
     this.isRefueling = new boolean[laneCount];
     this.accumulatedRefuelTime = new double[laneCount];
@@ -483,13 +465,17 @@ public class HeatExecutionManager {
       return false;
     }
 
-    AnalogFuelOptions fuelOptions = this.race.getRaceModel().getFuelOptions();
+    FuelOptions fuelOptions = this.race.getFuelOptions();
     boolean outOfFuel =
-        fuelOptions != null
-            && fuelOptions.isEnabled()
-            && driverData.getDriver().getFuelLevel() <= 0;
+        outOfFuelEndHeatLanes.contains(lane)
+            || (fuelOptions != null
+                && fuelOptions.isEnabled()
+                && driverData.getDriver().getFuelLevel() <= 0);
     if (outOfFuel
-        && fuelOptions.getOutOfFuelAction() != FuelOptions.OutOfFuelAction.POWER_STUTTER) {
+        && (outOfFuelEndHeatLanes.contains(lane)
+            || (fuelOptions != null
+                && fuelOptions.getOutOfFuelAction()
+                    != FuelOptions.OutOfFuelAction.POWER_STUTTER))) {
       logger.info("Lane {} lap rejected due to out of fuel", lane);
       handleRejection(driverData, lane, lapTime, RejectionReason.OUT_OF_FUEL);
       return false;
@@ -546,10 +532,11 @@ public class HeatExecutionManager {
       return;
     }
 
-    AnalogFuelOptions fuelOptions = this.race.getRaceModel().getFuelOptions();
-    if (fuelOptions != null
-        && fuelOptions.isEnabled()
-        && driverData.getDriver().getFuelLevel() <= 0) {
+    FuelOptions fuelOptions = this.race.getFuelOptions();
+    if (outOfFuelEndHeatLanes.contains(lane)
+        || (fuelOptions != null
+            && fuelOptions.isEnabled()
+            && driverData.getDriver().getFuelLevel() <= 0)) {
       logger.debug("Ignored onSegment - Driver on lane {} is out of fuel", lane);
       return;
     }
@@ -574,13 +561,17 @@ public class HeatExecutionManager {
     this.race.broadcast(segmentDataMsg);
   }
 
-  public void handleRefueling(float delta) {
-    FuelOptions fuelOptions = null;
+  private FuelOptions getEnabledFuelOptions() {
     if (isAnalogFuelEnabled()) {
-      fuelOptions = this.race.getRaceModel().getFuelOptions();
+      return this.race.getRaceModel().getFuelOptions();
     } else if (isDigitalFuelEnabled()) {
-      fuelOptions = this.race.getRaceModel().getDigitalFuelOptions();
+      return this.race.getRaceModel().getDigitalFuelOptions();
     }
+    return null;
+  }
+
+  public void handleRefueling(float delta) {
+    FuelOptions fuelOptions = getEnabledFuelOptions();
 
     if (fuelOptions == null) {
       return;
@@ -596,7 +587,9 @@ public class HeatExecutionManager {
     List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();
     for (int i = 0; i < drivers.size(); i++) {
       DriverHeatData dhd = drivers.get(i);
-      if (finishedLanes.contains(i) || (dhd != null && dhd.isDisqualified())) {
+      if (finishedLanes.contains(i)
+          || outOfFuelEndHeatLanes.contains(i)
+          || (dhd != null && dhd.isDisqualified())) {
         continue;
       }
 
@@ -669,23 +662,9 @@ public class HeatExecutionManager {
       return;
     }
 
-    // Swap finished state
-    boolean fromFinished = finishedLanes.contains(from);
-    boolean toFinished = finishedLanes.contains(to);
-
-    if (fromFinished) {
-      finishedLanes.remove(from);
-    }
-    if (toFinished) {
-      finishedLanes.remove(to);
-    }
-
-    if (fromFinished) {
-      finishedLanes.add(to);
-    }
-    if (toFinished) {
-      finishedLanes.add(from);
-    }
+    // Swap finished and out-of-fuel end-heat states
+    swapLaneMembership(finishedLanes, from, to);
+    swapLaneMembership(outOfFuelEndHeatLanes, from, to);
 
     // Swap fuel related transient state
     double tempDelay = refuelDelayRemaining[from];
@@ -766,7 +745,25 @@ public class HeatExecutionManager {
         partialLapTimes[lane] = 0.0;
       }
       finishedLanes.remove(lane);
+      outOfFuelEndHeatLanes.remove(lane);
       logger.info("Reset transient lane execution state for lane {}", lane);
+    }
+  }
+
+  private void swapLaneMembership(Set<Integer> lanes, int from, int to) {
+    boolean hasFrom = lanes.contains(from);
+    boolean hasTo = lanes.contains(to);
+    if (hasFrom) {
+      lanes.remove(from);
+    }
+    if (hasTo) {
+      lanes.remove(to);
+    }
+    if (hasFrom) {
+      lanes.add(to);
+    }
+    if (hasTo) {
+      lanes.add(from);
     }
   }
 
@@ -776,22 +773,31 @@ public class HeatExecutionManager {
    * survive state transitions such as track calls.
    */
   public void clearRefuelingState() {
-    List<DriverHeatData> drivers =
-        (race != null && race.getCurrentHeat() != null) ? race.getCurrentHeat().getDrivers() : null;
     int laneCount = isRefueling != null ? isRefueling.length : 0;
     for (int i = 0; i < laneCount; i++) {
-      boolean wasRefueling = isRefueling[i];
-      if (refuelDelayRemaining != null && i < refuelDelayRemaining.length) {
-        refuelDelayRemaining[i] = -1.0;
-      }
-      isRefueling[i] = false;
-      if (drivers != null && i < drivers.size() && drivers.get(i) != null) {
-        drivers.get(i).setRefueling(false);
-        drivers.get(i).setCanRefuel(false);
-      }
-      if (wasRefueling && race != null) {
-        race.setRefueling(i, false);
-      }
+      clearLaneRefuelingState(i);
+    }
+  }
+
+  private void clearLaneRefuelingState(int lane) {
+    if (lane < 0) {
+      return;
+    }
+    boolean wasRefueling = isRefueling != null && lane < isRefueling.length && isRefueling[lane];
+    if (refuelDelayRemaining != null && lane < refuelDelayRemaining.length) {
+      refuelDelayRemaining[lane] = -1.0;
+    }
+    if (isRefueling != null && lane < isRefueling.length) {
+      isRefueling[lane] = false;
+    }
+    List<DriverHeatData> drivers =
+        (race != null && race.getCurrentHeat() != null) ? race.getCurrentHeat().getDrivers() : null;
+    if (drivers != null && lane < drivers.size() && drivers.get(lane) != null) {
+      drivers.get(lane).setRefueling(false);
+      drivers.get(lane).setCanRefuel(false);
+    }
+    if (wasRefueling && race != null) {
+      race.setRefueling(lane, false);
     }
   }
 
@@ -805,12 +811,7 @@ public class HeatExecutionManager {
   }
 
   public void handlePitDetection(com.antigravity.protocols.CarData carData) { // fqn-collision
-    FuelOptions fuelOptions = null;
-    if (isAnalogFuelEnabled()) {
-      fuelOptions = this.race.getRaceModel().getFuelOptions();
-    } else if (isDigitalFuelEnabled()) {
-      fuelOptions = this.race.getRaceModel().getDigitalFuelOptions();
-    }
+    FuelOptions fuelOptions = getEnabledFuelOptions();
 
     if (fuelOptions == null) {
       return;
@@ -832,6 +833,10 @@ public class HeatExecutionManager {
 
     CarLocation loc = carData.getLocation();
     driverData.setCurrentLocation(loc);
+    if (outOfFuelEndHeatLanes.contains(lane)) {
+      clearLaneRefuelingState(lane);
+      return;
+    }
     boolean inPit =
         loc == CarLocation.PitRow
             || (loc.getValue() >= CarLocation.PitBayBase.getValue()
@@ -920,8 +925,7 @@ public class HeatExecutionManager {
     }
 
     if (newFuel <= 0 && fuelOptions.getOutOfFuelAction() == FuelOptions.OutOfFuelAction.END_HEAT) {
-      logger.info("Lane {} (digital) out of fuel. Turning off power.", lane);
-      this.race.setLanePower(false, lane);
+      handleOutOfFuelEndHeat(lane);
     }
   }
 
@@ -1344,9 +1348,45 @@ public class HeatExecutionManager {
     logger.debug("Lane {} fuel level: {} (used {})", lane, newFuel, lapFuelUsed);
 
     if (newFuel <= 0 && fuelOptions.getOutOfFuelAction() == FuelOptions.OutOfFuelAction.END_HEAT) {
-      logger.info("Lane {} out of fuel. Turning off power.", lane);
+      handleOutOfFuelEndHeat(lane);
+    }
+  }
+
+  private void handleOutOfFuelEndHeat(int lane) {
+    if (race != null && race.isPowerWarmupActive()) {
+      return;
+    }
+    logger.info("Lane {} out of fuel. Turning off power.", lane);
+    outOfFuelEndHeatLanes.add(lane);
+    clearLaneRefuelingState(lane);
+    if (this.race != null) {
       this.race.setLanePower(false, lane);
     }
+  }
+
+  public boolean isLaneOutOfFuelEndHeat(int lane) {
+    if (outOfFuelEndHeatLanes.contains(lane)) {
+      return true;
+    }
+    FuelOptions fuelOptions = getEnabledFuelOptions();
+    if (fuelOptions == null
+        || fuelOptions.getOutOfFuelAction() != FuelOptions.OutOfFuelAction.END_HEAT) {
+      return false;
+    }
+    if (race == null
+        || race.getCurrentHeat() == null
+        || race.getCurrentHeat().getDrivers() == null) {
+      return false;
+    }
+    List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();
+    if (lane < 0 || lane >= drivers.size()) {
+      return false;
+    }
+    DriverHeatData dhd = drivers.get(lane);
+    return dhd != null
+        && !dhd.isEmptyParticipant()
+        && dhd.getDriver() != null
+        && dhd.getDriver().getFuelLevel() <= 0;
   }
 
   public boolean isAnalogFuelEnabled() {
@@ -1758,217 +1798,18 @@ public class HeatExecutionManager {
   }
 
   public static Map<String, DriverHeatState> buildDriverHeatStates(Race race) {
-    Map<String, DriverHeatState> actualDriverStates = new HashMap<>();
-    if (race == null) {
-      return actualDriverStates;
-    }
-    List<Heat> heats = race.getHeats();
-    int heatIdx = heats != null ? heats.indexOf(race.getCurrentHeat()) : 0;
-    if (heatIdx < 0) {
-      heatIdx = 0;
-    }
-
-    if (heats != null) {
-      for (int i = 0; i <= heatIdx; i++) {
-        Heat h;
-        if (i == heatIdx && race.getCurrentHeat() != null) {
-          h = race.getCurrentHeat();
-        } else {
-          h = heats.get(i);
-        }
-        if (h != null && h.getDrivers() != null) {
-          for (DriverHeatData dhd : h.getDrivers()) {
-            if (dhd == null || dhd.getDriver() == null) continue;
-
-            String driverId = PredictionEngine.getParticipantId(dhd.getDriver());
-
-            if (driverId != null && !driverId.isEmpty()) {
-              DriverHeatState state =
-                  actualDriverStates.computeIfAbsent(driverId, k -> new DriverHeatState());
-
-              if (i < heatIdx) {
-                state.totalLapsCompleted += dhd.getLapCount();
-                double pastElapsed = Math.max(0, dhd.getReactionTime());
-                if (dhd.getLaps() != null) {
-                  for (DriverHeatData.LapData lap : dhd.getLaps()) {
-                    if (lap != null && lap.getLapTime() > 0) {
-                      pastElapsed += lap.getLapTime();
-                      state.allRaceLapTimes.add(lap.getLapTime());
-                    }
-                  }
-                }
-                state.totalElapsedSec += pastElapsed;
-              } else {
-                state.totalLapsCompleted += dhd.getLapCount();
-                state.currentHeatLapsCompleted = dhd.getLapCount();
-                double elapsed = Math.max(0, dhd.getReactionTime());
-                if (dhd.getLaps() != null) {
-                  for (DriverHeatData.LapData lap : dhd.getLaps()) {
-                    if (lap != null && lap.getLapTime() > 0) {
-                      state.currentHeatLapTimes.add(lap.getLapTime());
-                      state.allRaceLapTimes.add(lap.getLapTime());
-                      elapsed += lap.getLapTime();
-                    }
-                  }
-                }
-                elapsed += Math.max(0, dhd.getPendingLapTime());
-                state.currentHeatPendingLapTime = Math.max(0, dhd.getPendingLapTime());
-                state.currentHeatElapsedSec = elapsed;
-              }
-            }
-          }
-        }
-      }
-    }
-    return actualDriverStates;
+    return RealtimePredictionHelper.buildDriverHeatStates(race);
   }
 
   public static void scheduleRealtimePrediction(Race race) {
-    try {
-      if (race == null || race.getRaceModel() == null) {
-        return;
-      }
-      DatabaseContext dbCtx = ClientSubscriptionManager.getInstance().getDatabaseContext();
-      if (dbCtx == null) {
-        dbCtx = race.getDatabaseContext();
-      }
-      if (dbCtx == null) {
-        return;
-      }
-      String rawRaceId = race.getRaceModel().getEntityId();
-      String raceId = rawRaceId == null || rawRaceId.isEmpty() ? "current" : rawRaceId;
-      List<Heat> heats = race.getHeats();
-      int heatIdx =
-          heats != null && race.getCurrentHeat() != null ? heats.indexOf(race.getCurrentHeat()) : 0;
-      Map<String, DriverHeatState> actualLaps = buildDriverHeatStates(race);
-      List<RaceParticipant> drivers =
-          race.getDrivers() != null ? new ArrayList<>(race.getDrivers()) : new ArrayList<>();
-
-      PendingPredictionData data =
-          new PendingPredictionData(
-              RacePredictionService.getInstance(),
-              dbCtx,
-              raceId,
-              race.getRaceModel(),
-              drivers,
-              heats,
-              Math.max(0, heatIdx),
-              actualLaps,
-              race.isDemoMode());
-      pendingPrediction.set(data);
-      if (predictionScheduled.compareAndSet(false, true)) {
-        predictionExecutor.submit(HeatExecutionManager::processPendingPrediction);
-      }
-    } catch (Exception e) {
-      logger.error("Error scheduling realtime prediction snapshot", e);
-    }
+    RealtimePredictionHelper.scheduleRealtimePrediction(race);
   }
 
   private void updateRealtimePredictionOnLap() {
-    try {
-      if (this.race == null || this.race.getRaceModel() == null) {
-        return;
-      }
-      String raceId = this.race.getRaceModel().getEntityId();
-      if (raceId == null || raceId.isEmpty()) {
-        return;
-      }
-
-      DatabaseContext dbCtx = this.race.getDatabaseContext();
-
-      Map<String, DriverHeatState> actualDriverStates = buildDriverHeatStates(this.race);
-      List<Heat> heats = this.race.getHeats();
-      int rawHeatIdx = heats != null ? heats.indexOf(this.race.getCurrentHeat()) : 0;
-      final int heatIdx = Math.max(0, rawHeatIdx);
-
-      com.antigravity.models.Race raceModel = this.race.getRaceModel(); // fqn-collision
-      List<RaceParticipant> drivers = new ArrayList<>(this.race.getDrivers());
-      boolean demoMode = this.race.isDemoMode();
-
-      RacePredictionService predictionService = RacePredictionService.getInstance();
-      PendingPredictionData data =
-          new PendingPredictionData(
-              predictionService,
-              dbCtx,
-              raceId,
-              raceModel,
-              drivers,
-              heats,
-              heatIdx,
-              actualDriverStates,
-              demoMode);
-      pendingPrediction.set(data);
-
-      if (predictionScheduled.compareAndSet(false, true)) {
-        predictionExecutor.submit(HeatExecutionManager::processPendingPrediction);
-      }
-    } catch (Exception e) {
-      logger.error("Error updating realtime prediction on lap", e);
-    }
-  }
-
-  private static void processPendingPrediction() {
-    PendingPredictionData data = pendingPrediction.getAndSet(null);
-    predictionScheduled.set(false);
-    if (data != null) {
-      try {
-        data.predictionService.updateRealtimePrediction(
-            data.dbCtx,
-            data.raceId,
-            data.raceModel,
-            data.drivers,
-            data.heats,
-            data.heatIdx,
-            data.actualDriverStates,
-            data.demoMode);
-      } catch (Exception e) {
-        logger.error("Error updating realtime prediction on lap in background", e);
-      }
-    }
-    if (pendingPrediction.get() != null && predictionScheduled.compareAndSet(false, true)) {
-      predictionExecutor.submit(HeatExecutionManager::processPendingPrediction);
-    }
+    RealtimePredictionHelper.updateRealtimePredictionOnLap(this.race);
   }
 
   public static void flushPredictions() {
-    try {
-      for (int i = 0; i < 2; i++) {
-        predictionExecutor.submit(() -> {}).get(2, TimeUnit.SECONDS);
-      }
-    } catch (Exception ignored) {
-    }
-  }
-
-  private static class PendingPredictionData {
-    final RacePredictionService predictionService;
-    final DatabaseContext dbCtx;
-    final String raceId;
-    final com.antigravity.models.Race raceModel; // fqn-collision
-    final List<RaceParticipant> drivers;
-    final List<Heat> heats;
-    final int heatIdx;
-    final Map<String, DriverHeatState> actualDriverStates;
-    final boolean demoMode;
-
-    PendingPredictionData(
-        RacePredictionService predictionService,
-        DatabaseContext dbCtx,
-        String raceId,
-        com.antigravity.models.Race raceModel, // fqn-collision
-        List<RaceParticipant> drivers,
-        List<Heat> heats,
-        int heatIdx,
-        Map<String, DriverHeatState> actualDriverStates,
-        boolean demoMode) {
-      this.predictionService = predictionService;
-      this.dbCtx = dbCtx;
-      this.raceId = raceId;
-      this.raceModel = raceModel;
-      this.drivers = drivers;
-      this.heats = heats;
-      this.heatIdx = heatIdx;
-      this.actualDriverStates = actualDriverStates;
-      this.demoMode = demoMode;
-    }
+    RealtimePredictionHelper.flushPredictions();
   }
 }
