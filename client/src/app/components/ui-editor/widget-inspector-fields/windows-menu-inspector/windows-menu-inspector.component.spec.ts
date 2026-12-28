@@ -184,4 +184,235 @@ describe("WindowsMenuInspectorComponent", () => {
       ),
     ).toBeFalse();
   });
+
+  it("should automatically add layout, builtin, and separator options when selected from the dropdown without a separate add button", () => {
+    const settings: Record<string, any> = {};
+    const widget: any = {
+      id: "menu",
+      widgetType: "menu-bar",
+      customSettings: settings,
+    };
+    const notifySpy = jasmine.createSpy("notify");
+
+    fixture.componentRef.setInput("settings", settings);
+    fixture.componentRef.setInput("widget", widget);
+    fixture.componentRef.setInput("notify", notifySpy);
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector(".windows-menu-add-row button"),
+    ).toBeNull();
+
+    const trigger = fixture.nativeElement.querySelector(
+      ".windows-menu-item-select .custom-select-trigger",
+    ) as HTMLElement;
+    const customSelectEl = fixture.nativeElement.querySelector(
+      ".windows-menu-item-select app-custom-select",
+    ) as HTMLElement;
+
+    const pickOption = (value: string) => {
+      trigger.click();
+      fixture.detectChanges();
+      const option = fixture.nativeElement.querySelector(
+        `.windows-menu-item-select .custom-select-option[data-value="${value}"]`,
+      ) as HTMLElement;
+      expect(option).not.toBeNull();
+      option.click();
+      fixture.detectChanges();
+    };
+
+    pickOption("layout:custom_pit_wall_layout");
+    expect(settings["windowsMenuItems"].length).toBe(
+      DEFAULT_WINDOWS_MENU_ITEMS.length + 1,
+    );
+    const addedLayout =
+      settings["windowsMenuItems"][settings["windowsMenuItems"].length - 1];
+    expect(addedLayout.kind).toBe("layout");
+    expect(addedLayout.layoutId).toBe("custom_pit_wall_layout");
+    expect(notifySpy).toHaveBeenCalledTimes(1);
+    expect(customSelectEl.getAttribute("data-value")).toBe("");
+    expect(trigger.querySelector(".selected-text")?.textContent?.trim()).toBe(
+      "UE_INSPECTOR_WINDOWS_MENU_SELECT_ITEM",
+    );
+
+    pickOption("builtin:RACE_RESULTS");
+    const addedBuiltin =
+      settings["windowsMenuItems"][settings["windowsMenuItems"].length - 1];
+    expect(addedBuiltin.kind).toBe("builtin");
+    expect(addedBuiltin.action).toBe("RACE_RESULTS");
+    expect(notifySpy).toHaveBeenCalledTimes(2);
+
+    pickOption("separator");
+    pickOption("separator");
+    const len = settings["windowsMenuItems"].length;
+    expect(settings["windowsMenuItems"][len - 2].kind).toBe("separator");
+    expect(settings["windowsMenuItems"][len - 1].kind).toBe("separator");
+    expect(notifySpy).toHaveBeenCalledTimes(4);
+    expect(customSelectEl.getAttribute("data-value")).toBe("");
+
+    component.onItemSelected("");
+    expect(notifySpy).toHaveBeenCalledTimes(4);
+  });
+
+  it("should render drag handles alongside arrow buttons and reorder layouts and separators on drag-and-drop while keeping names editable", () => {
+    const settings: Record<string, any> = {
+      windowsMenuItems: [
+        {
+          id: "builtin_heat",
+          kind: "builtin",
+          action: "HEAT_RESULTS",
+          visible: true,
+        },
+        {
+          id: "sep_1",
+          kind: "separator",
+          visible: true,
+        },
+        {
+          id: "layout_pit",
+          kind: "layout",
+          layoutId: "custom_pit_wall_layout",
+          label: "Pit Wall",
+          visible: true,
+        },
+      ],
+    };
+    const widget: any = {
+      id: "menu",
+      widgetType: "menu-bar",
+      customSettings: settings,
+    };
+    const notifySpy = jasmine.createSpy("notify");
+
+    fixture.componentRef.setInput("settings", settings);
+    fixture.componentRef.setInput("widget", widget);
+    fixture.componentRef.setInput("notify", notifySpy);
+    fixture.detectChanges();
+
+    const rows = fixture.nativeElement.querySelectorAll(".windows-menu-row");
+    expect(rows.length).toBe(3);
+    rows.forEach((row: HTMLElement) => {
+      const handle = row.querySelector(".windows-menu-drag-handle");
+      expect(handle).not.toBeNull();
+      expect(handle?.textContent?.trim()).toBe("drag_indicator");
+      expect(row.querySelector(".windows-menu-actions")).not.toBeNull();
+    });
+
+    // No-op drop does not notify
+    component.dropItem({ previousIndex: 1, currentIndex: 1 } as any);
+    expect(notifySpy).not.toHaveBeenCalled();
+
+    // Drag the added layout from index 2 to index 0
+    component.dropItem({ previousIndex: 2, currentIndex: 0 } as any);
+    expect(settings["windowsMenuItems"].map((i: any) => i.id)).toEqual([
+      "layout_pit",
+      "builtin_heat",
+      "sep_1",
+    ]);
+    expect(widget.customSettings["windowsMenuItems"][0].id).toBe("layout_pit");
+    expect(notifySpy).toHaveBeenCalledTimes(1);
+
+    // Drag separator from index 2 to index 1
+    component.dropItem({ previousIndex: 2, currentIndex: 1 } as any);
+    expect(settings["windowsMenuItems"].map((i: any) => i.id)).toEqual([
+      "layout_pit",
+      "sep_1",
+      "builtin_heat",
+    ]);
+    expect(notifySpy).toHaveBeenCalledTimes(2);
+
+    // Arrow buttons and editable names continue to work
+    fixture.detectChanges();
+    const firstInput = fixture.nativeElement.querySelector(
+      ".windows-menu-label-input",
+    ) as HTMLInputElement;
+    expect(firstInput).not.toBeNull();
+    firstInput.value = "Pit Wall Renamed";
+    firstInput.dispatchEvent(new Event("input"));
+    fixture.detectChanges();
+    expect(settings["windowsMenuItems"][0].label).toBe("Pit Wall Renamed");
+
+    component.moveItem(0, 1);
+    expect(settings["windowsMenuItems"].map((i: any) => i.id)).toEqual([
+      "sep_1",
+      "layout_pit",
+      "builtin_heat",
+    ]);
+  });
+
+  it("should auto-scroll the scrollable ancestor up and down when dragging near or past the edges", () => {
+    const scrollWrapper = document.createElement("div");
+    scrollWrapper.style.overflowY = "auto";
+    scrollWrapper.style.height = "200px";
+    scrollWrapper.style.position = "relative";
+    const spacer = document.createElement("div");
+    spacer.style.height = "800px";
+    scrollWrapper.appendChild(fixture.nativeElement);
+    scrollWrapper.appendChild(spacer);
+    document.body.appendChild(scrollWrapper);
+
+    try {
+      fixture.componentRef.setInput("settings", {});
+      fixture.detectChanges();
+
+      let nextId = 1;
+      let pendingFrame: FrameRequestCallback | null = null;
+      const rafSpy = spyOn(window, "requestAnimationFrame").and.callFake(
+        (cb: FrameRequestCallback) => {
+          pendingFrame = cb;
+          return nextId++;
+        },
+      );
+      const cafSpy = spyOn(window, "cancelAnimationFrame").and.callFake(() => {
+        pendingFrame = null;
+      });
+
+      const rect = scrollWrapper.getBoundingClientRect();
+
+      // Drag near the bottom edge -> scrolls down
+      scrollWrapper.scrollTop = 100;
+      component.onDragMoved({
+        pointerPosition: { x: rect.left + 20, y: rect.bottom - 5 },
+      } as any);
+      expect(rafSpy).toHaveBeenCalled();
+      expect(pendingFrame).not.toBeNull();
+      pendingFrame!(0);
+      expect(scrollWrapper.scrollTop).toBeGreaterThan(100);
+
+      // Move back into the middle -> stops scrolling
+      component.onDragMoved({
+        pointerPosition: { x: rect.left + 20, y: rect.top + rect.height / 2 },
+      } as any);
+      expect(cafSpy).toHaveBeenCalled();
+      expect(pendingFrame).toBeNull();
+
+      // Drag past the top edge -> scrolls up until top = 0
+      scrollWrapper.scrollTop = 15;
+      component.onDragMoved({
+        pointerPosition: { x: rect.left + 20, y: rect.top - 20 },
+      } as any);
+      expect(pendingFrame).not.toBeNull();
+      pendingFrame!(0);
+      expect(scrollWrapper.scrollTop).toBeLessThan(15);
+
+      // Keep stepping until scrollTop hits 0 and loop stops itself
+      while (pendingFrame) {
+        const frame: FrameRequestCallback = pendingFrame;
+        pendingFrame = null;
+        frame(0);
+      }
+      expect(scrollWrapper.scrollTop).toBe(0);
+
+      // dropItem stops any active auto-scroll loop
+      scrollWrapper.scrollTop = 50;
+      component.onDragMoved({
+        pointerPosition: { x: rect.left + 20, y: rect.bottom + 10 },
+      } as any);
+      expect(pendingFrame).not.toBeNull();
+      component.dropItem({ previousIndex: 0, currentIndex: 0 } as any);
+      expect(pendingFrame).toBeNull();
+    } finally {
+      scrollWrapper.remove();
+    }
+  });
 });

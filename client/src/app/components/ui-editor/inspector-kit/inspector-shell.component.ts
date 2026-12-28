@@ -1,3 +1,4 @@
+import { CdkScrollable } from "@angular/cdk/scrolling";
 import { CommonModule } from "@angular/common";
 import {
   Component,
@@ -56,7 +57,7 @@ export function readPanelTheme(): PanelTheme {
   templateUrl: "./inspector-shell.component.html",
   styleUrls: ["./inspector-kit.css"],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, TranslatePipe, InspectorFormComponent],
+  imports: [CommonModule, CdkScrollable, TranslatePipe, InspectorFormComponent],
 })
 export class InspectorShellComponent implements OnDestroy {
   widget = input.required<any>();

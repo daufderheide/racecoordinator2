@@ -1,5 +1,18 @@
+import {
+  CdkDragDrop,
+  CdkDragMove,
+  DragDropModule,
+  moveItemInArray,
+} from "@angular/cdk/drag-drop";
 import { CommonModule } from "@angular/common";
-import { Component, inject, input } from "@angular/core";
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  OnDestroy,
+} from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import {
   CustomOptionComponent,
@@ -38,12 +51,13 @@ const BUILTIN_WINDOW_ONLY_UI_IDS = new Set([
   imports: [
     CommonModule,
     FormsModule,
+    DragDropModule,
     TranslatePipe,
     CustomSelectComponent,
     CustomOptionComponent,
   ],
 })
-export class WindowsMenuInspectorComponent {
+export class WindowsMenuInspectorComponent implements OnDestroy {
   settings = input<Record<string, any>>({});
   widget = input<AbsoluteWidgetNode | null>(null);
   context = input<InspectorContext | null>(null);
@@ -51,8 +65,18 @@ export class WindowsMenuInspectorComponent {
 
   private customUiService = inject(CustomUiService, { optional: true });
   private translationService = inject(TranslationService, { optional: true });
+  private cdr = inject(ChangeDetectorRef);
+  private elementRef = inject(ElementRef<HTMLElement>);
+
+  private autoScrollFrameId: number | null = null;
+  private autoScrollVelocity = 0;
+  private autoScrollTarget: HTMLElement | null = null;
 
   selectedItemToAdd = "";
+
+  ngOnDestroy(): void {
+    this.stopAutoScroll();
+  }
 
   get items(): WindowsMenuItemConfig[] {
     const raw = this.settings()?.["windowsMenuItems"];
@@ -127,6 +151,7 @@ export class WindowsMenuInspectorComponent {
       w.customSettings["windowsMenuItems"] = next;
     }
     this.notify()?.();
+    this.cdr.markForCheck();
   }
 
   updateLabel(index: number, label: string): void {
@@ -146,28 +171,120 @@ export class WindowsMenuInspectorComponent {
     this.commitItems(list);
   }
 
-  addItem(): void {
-    if (!this.selectedItemToAdd) return;
+  dropItem(event: CdkDragDrop<WindowsMenuItemConfig[]>): void {
+    this.stopAutoScroll();
+    if (event.previousIndex === event.currentIndex) return;
+    const list = this.items.map((item) => ({ ...item }));
+    moveItemInArray(list, event.previousIndex, event.currentIndex);
+    this.commitItems(list);
+  }
+
+  onDragMoved(event: CdkDragMove<WindowsMenuItemConfig>): void {
+    const container = this.findScrollContainer();
+    if (!container) {
+      this.stopAutoScroll();
+      return;
+    }
+    const rect = container.getBoundingClientRect();
+    const edgeThreshold = Math.min(48, Math.max(1, rect.height * 0.2));
+    const pointerY = event.pointerPosition.y;
+
+    if (pointerY <= rect.top + edgeThreshold && container.scrollTop > 0) {
+      const ratio = Math.min(
+        1,
+        Math.max(0.25, (rect.top + edgeThreshold - pointerY) / edgeThreshold),
+      );
+      this.autoScrollVelocity = -Math.ceil(10 * ratio);
+      this.autoScrollTarget = container;
+      this.ensureAutoScrollLoop();
+    } else if (
+      pointerY >= rect.bottom - edgeThreshold &&
+      container.scrollTop + container.clientHeight < container.scrollHeight
+    ) {
+      const ratio = Math.min(
+        1,
+        Math.max(
+          0.25,
+          (pointerY - (rect.bottom - edgeThreshold)) / edgeThreshold,
+        ),
+      );
+      this.autoScrollVelocity = Math.ceil(10 * ratio);
+      this.autoScrollTarget = container;
+      this.ensureAutoScrollLoop();
+    } else {
+      this.stopAutoScroll();
+    }
+  }
+
+  stopAutoScroll(): void {
+    if (this.autoScrollFrameId !== null) {
+      cancelAnimationFrame(this.autoScrollFrameId);
+      this.autoScrollFrameId = null;
+    }
+    this.autoScrollVelocity = 0;
+    this.autoScrollTarget = null;
+  }
+
+  private findScrollContainer(): HTMLElement | null {
+    let current = this.elementRef.nativeElement.parentElement;
+    while (current) {
+      const style = getComputedStyle(current);
+      const isScrollable =
+        style.overflowY === "auto" || style.overflowY === "scroll";
+      if (isScrollable && current.scrollHeight > current.clientHeight) {
+        return current;
+      }
+      current = current.parentElement;
+    }
+    return null;
+  }
+
+  private ensureAutoScrollLoop(): void {
+    if (this.autoScrollFrameId !== null) return;
+    const step = () => {
+      if (!this.autoScrollTarget || this.autoScrollVelocity === 0) {
+        this.autoScrollFrameId = null;
+        return;
+      }
+      const prev = this.autoScrollTarget.scrollTop;
+      this.autoScrollTarget.scrollTop = prev + this.autoScrollVelocity;
+      if (this.autoScrollTarget.scrollTop === prev) {
+        this.stopAutoScroll();
+        return;
+      }
+      this.autoScrollFrameId = requestAnimationFrame(step);
+    };
+    this.autoScrollFrameId = requestAnimationFrame(step);
+  }
+
+  onItemSelected(value: string, select?: CustomSelectComponent): void {
+    if (!value) return;
+    this.addItem(value);
+    select?.writeValue("");
+    select?.updateSelectedLabel();
+  }
+
+  addItem(selectedValue?: string): void {
+    const valueToAdd = selectedValue ?? this.selectedItemToAdd;
+    if (!valueToAdd) return;
     const next = this.items.map((item) => ({ ...item }));
     const stamp = `${Date.now()}_${next.length}`;
-    if (this.selectedItemToAdd === "separator") {
+    if (valueToAdd === "separator") {
       next.push({
         id: `separator_${stamp}`,
         kind: "separator",
         visible: true,
       });
-    } else if (this.selectedItemToAdd.startsWith("builtin:")) {
-      const action = this.selectedItemToAdd.slice(
-        "builtin:".length,
-      ) as BuiltinWindowAction;
+    } else if (valueToAdd.startsWith("builtin:")) {
+      const action = valueToAdd.slice("builtin:".length) as BuiltinWindowAction;
       next.push({
         id: `builtin_${action.toLowerCase()}_${stamp}`,
         kind: "builtin",
         action,
         visible: true,
       });
-    } else if (this.selectedItemToAdd.startsWith("layout:")) {
-      const layoutId = this.selectedItemToAdd.slice("layout:".length);
+    } else if (valueToAdd.startsWith("layout:")) {
+      const layoutId = valueToAdd.slice("layout:".length);
       next.push({
         id: `layout_${layoutId}_${stamp}`,
         kind: "layout",

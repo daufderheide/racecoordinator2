@@ -1,3 +1,4 @@
+import { ScrollDispatcher } from "@angular/cdk/scrolling";
 import { Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { of } from "rxjs";
@@ -492,5 +493,28 @@ describe("InspectorShellComponent", () => {
     expect(getComputedStyle(gridBanner).color).toBe("rgb(125, 211, 252)");
     expect(getComputedStyle(gridTitle).color).toBe("rgb(241, 245, 249)");
     expect(getComputedStyle(checkLabel).color).toBe("rgb(241, 245, 249)");
+  });
+
+  it("attaches cdkScrollable to the inspector body so drag-drop lists can auto-scroll", () => {
+    host.schema = WIDGET_SCHEMAS["menu-bar"];
+    host.widget = {
+      id: "menu-1",
+      widgetType: "menu-bar",
+      x: 0,
+      y: 0,
+      width: 1920,
+      height: 54,
+      customSettings: { showWindows: true },
+    };
+    fixture.detectChanges();
+
+    const body = q(".kit-body.inspector-body");
+    expect(body).not.toBeNull();
+    expect(body!.hasAttribute("cdkScrollable")).toBeTrue();
+    const scrollDispatcher = TestBed.inject(ScrollDispatcher);
+    const registered = Array.from(
+      scrollDispatcher.scrollContainers.keys(),
+    ).some((scrollable) => scrollable.getElementRef().nativeElement === body);
+    expect(registered).toBeTrue();
   });
 });

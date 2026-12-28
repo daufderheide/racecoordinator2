@@ -165,7 +165,7 @@
       >
         {{ "MENU_VIEW" | translate }}
       </button>
-      @if (isWindowsMenuOpen) {
+      @if (isWindowsMenuOpen && configuredWindowsMenuItems.length > 0) {
         <div class="menu-dropdown top-dropdown">
           @for (item of configuredWindowsMenuItems; track item.id) {
             @if (item.kind === "separator") {
@@ -291,12 +291,6 @@
               }
             }
           }
-          @if (configuredWindowsMenuItems.length > 0) {
-            <div class="menu-separator"></div>
-          }
-          <div class="menu-item" (click)="onFileMenuSelect('RACE_HISTORY')">
-            {{ "RD_MENU_RACE_HISTORY" | translate }}
-          </div>
         </div>
       }
     </div>
