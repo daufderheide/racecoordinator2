@@ -4341,6 +4341,58 @@ describe("RaceEditorComponent", () => {
       ).toBe("none");
     }));
 
+    it("should pre-fill driftLapAudio override TTS text in Race Editor when override is enabled", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      component.editingRace.driver_audio_overrides = {};
+      component.originalRace = JSON.parse(
+        JSON.stringify(component.editingRace),
+      );
+      component.undoManager.initialize(component.editingRace);
+      component.sectionsExpanded.media_driver_audio = true;
+      component.isEditMode = true;
+      fixture.detectChanges();
+
+      const driftToggle = fixture.nativeElement.querySelector(
+        "#race-driver-audio-driver-drift-lap-audio .btn-override-toggle",
+      ) as HTMLButtonElement;
+      expect(driftToggle).not.toBeNull();
+      driftToggle.click();
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      expect(
+        component.editingRace.driver_audio_overrides["driftLapAudio"],
+      ).toEqual({
+        type: "tts",
+        url: "default_beep",
+        text: "Drift lap for {driver.nickname}",
+      });
+
+      const ttsInput = fixture.nativeElement.querySelector(
+        "#race-driver-audio-driver-drift-lap-audio input[type='text']",
+      ) as HTMLInputElement;
+      expect(ttsInput).not.toBeNull();
+      expect(ttsInput.value).toBe("Drift lap for {driver.nickname}");
+    }));
+
+    it("should pre-fill min lap time TTS text when switching race audio slot to tts with empty text", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      component.editingRace.audio_slots = {
+        ...component.editingRace.audio_slots,
+        "audio.min_lap_time": { type: "none", text: "" },
+      };
+      component.onRaceAudioChanged("audio.min_lap_time", "type", "tts");
+      expect(component.editingRace.audio_slots["audio.min_lap_time"]).toEqual({
+        type: "tts",
+        text: "Min lap time for {driver.nickname}",
+      });
+    }));
+
     it("should mute all race audio slots in one undoable edit via Set All to None", fakeAsync(() => {
       fixture.detectChanges();
       tick();

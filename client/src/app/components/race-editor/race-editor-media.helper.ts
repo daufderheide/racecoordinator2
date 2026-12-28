@@ -5,10 +5,11 @@ import {
   updateTargetDriverAudioOverride,
 } from "@app/components/shared/driver-audio-config/driver-audio-overrides.helper";
 import { DataService } from "@app/data.service";
-import { AudioConfig } from "@app/models/driver";
+import { applyAudioTypeDefaults, AudioConfig } from "@app/models/driver";
 import {
   createDefaultRaceAudioSlots,
   createDefaultRaceSlots,
+  DEFAULT_RACE_AUDIO_SLOTS,
   findRaceMediaAsset,
   RACE_SLOT_KEYS,
   resolveRaceAudioConfig,
@@ -322,7 +323,10 @@ export function applyRaceAudioUpdate(
   if (!race) return;
   if (!race.audio_slots) race.audio_slots = {};
   const current = resolveRaceAudioConfig(race, slot);
-  race.audio_slots[slot] = { ...current, [field]: value };
+  race.audio_slots[slot] =
+    field === "type"
+      ? applyAudioTypeDefaults(current, value, DEFAULT_RACE_AUDIO_SLOTS[slot])
+      : { ...current, [field]: value };
 }
 
 export function canSetAllRaceAudioToNone(race: any): boolean {

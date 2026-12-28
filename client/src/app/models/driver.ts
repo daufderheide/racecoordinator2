@@ -35,6 +35,99 @@ export interface DriverInit extends DriverAudioConfig {
   labelIds?: string[];
 }
 
+export type DriverAudioConfigKey = keyof Omit<
+  DriverAudioConfig,
+  "falseStartAudio"
+>;
+
+export interface DriverAudioSlotDefault {
+  type: "preset" | "tts" | "none" | "audio_set";
+  url: string;
+  text?: string;
+}
+
+export const DEFAULT_DRIFT_LAP_TTS_TEXT = "Drift lap for {driver.nickname}";
+
+/** Canonical default audio configuration for every driver audio slot. */
+export const DRIVER_AUDIO_DEFAULTS: Readonly<
+  Record<DriverAudioConfigKey, DriverAudioSlotDefault>
+> = {
+  lapAudio: { type: "preset", url: "default_beep" },
+  bestLapAudio: { type: "preset", url: "default_driveby" },
+  penaltyAudio: { type: "preset", url: "default_penalty" },
+  overallBestLapAudio: { type: "preset", url: "default_record_lap" },
+  overallLaneBestLapAudio: {
+    type: "preset",
+    url: "default_record_lane_lap",
+  },
+  raceBestLapAudio: { type: "preset", url: "default_best_race_lap" },
+  raceLaneBestLapAudio: {
+    type: "preset",
+    url: "default_best_race_lane_lap",
+  },
+  heatBestLapAudio: { type: "preset", url: "default_best_heat_lap" },
+  newRaceLeaderAudio: { type: "preset", url: "default_new_race_leader" },
+  newHeatLeaderAudio: { type: "preset", url: "default_new_heat_leader" },
+  pitInAudio: { type: "preset", url: "default_pit_in" },
+  fuelAudio: { type: "audio_set", url: "default_fuel_level" },
+  driftLapAudio: {
+    type: "tts",
+    url: "default_beep",
+    text: DEFAULT_DRIFT_LAP_TTS_TEXT,
+  },
+};
+
+/**
+ * Returns a fresh default AudioConfig for a driver audio slot key,
+ * shared by the driver editor, race overrides, and layout overrides.
+ */
+export function getDefaultDriverAudioConfig(
+  key: string,
+  fallbackMode: "single" | "set" = "single",
+): AudioConfig {
+  const normalizedKey = key === "falseStartAudio" ? "penaltyAudio" : key;
+  const def = (DRIVER_AUDIO_DEFAULTS as Record<string, DriverAudioSlotDefault>)[
+    normalizedKey
+  ];
+  if (def) {
+    return {
+      type: def.type,
+      url: def.url,
+      text: def.text ?? "",
+    };
+  }
+  return {
+    type: fallbackMode === "set" ? "audio_set" : "preset",
+    url: "",
+    text: "",
+  };
+}
+
+/**
+ * Returns a copy of `config` updated to `type`, pre-filling missing TTS text
+ * or preset/audio_set URL from `defaults` when available.
+ */
+export function applyAudioTypeDefaults(
+  config: AudioConfig,
+  type: AudioConfig["type"],
+  defaults?: AudioConfig,
+): AudioConfig {
+  const next: AudioConfig = { ...config, type };
+  if (!defaults) {
+    return next;
+  }
+  if (type === "tts" && !next.text?.trim() && defaults.text) {
+    next.text = defaults.text;
+  } else if (
+    (type === "preset" || type === "audio_set") &&
+    !next.url?.trim() &&
+    defaults.url
+  ) {
+    next.url = defaults.url;
+  }
+  return next;
+}
+
 export const EMPTY_DRIVER_ID = "EMPTY_LANE";
 export const STEP_UP_DRIVER_ID_PREFIX = "STEP_UP_";
 
@@ -113,58 +206,16 @@ function initDriverAudioConfigs(
   driver: Driver,
   audioConfig?: DriverAudioConfig,
 ): void {
-  driver.lapAudio = sanitizeDriverAudio(audioConfig?.lapAudio, "default_beep");
-  driver.bestLapAudio = sanitizeDriverAudio(
-    audioConfig?.bestLapAudio,
-    "default_driveby",
-  );
-  driver.penaltyAudio = sanitizeDriverAudio(
-    audioConfig?.falseStartAudio || audioConfig?.penaltyAudio,
-    "default_penalty",
-  );
-  driver.overallBestLapAudio = sanitizeDriverAudio(
-    audioConfig?.overallBestLapAudio,
-    "default_record_lap",
-  );
-  driver.overallLaneBestLapAudio = sanitizeDriverAudio(
-    audioConfig?.overallLaneBestLapAudio,
-    "default_record_lane_lap",
-  );
-  driver.raceBestLapAudio = sanitizeDriverAudio(
-    audioConfig?.raceBestLapAudio,
-    "default_best_race_lap",
-  );
-  driver.raceLaneBestLapAudio = sanitizeDriverAudio(
-    audioConfig?.raceLaneBestLapAudio,
-    "default_best_race_lane_lap",
-  );
-  driver.heatBestLapAudio = sanitizeDriverAudio(
-    audioConfig?.heatBestLapAudio,
-    "default_best_heat_lap",
-  );
-  driver.newRaceLeaderAudio = sanitizeDriverAudio(
-    audioConfig?.newRaceLeaderAudio,
-    "default_new_race_leader",
-  );
-  driver.newHeatLeaderAudio = sanitizeDriverAudio(
-    audioConfig?.newHeatLeaderAudio,
-    "default_new_heat_leader",
-  );
-  driver.pitInAudio = sanitizeDriverAudio(
-    audioConfig?.pitInAudio,
-    "default_pit_in",
-  );
-  driver.fuelAudio = sanitizeDriverAudio(
-    audioConfig?.fuelAudio,
-    "default_fuel_level",
-    "audio_set",
-  );
-  driver.driftLapAudio = sanitizeDriverAudio(
-    audioConfig?.driftLapAudio,
-    "default_beep",
-    "tts",
-    "Drift lap for {driver.nickname}",
-  );
+  for (const [key, def] of Object.entries(DRIVER_AUDIO_DEFAULTS) as Array<
+    [DriverAudioConfigKey, DriverAudioSlotDefault]
+  >) {
+    const raw =
+      key === "penaltyAudio"
+        ? audioConfig?.falseStartAudio || audioConfig?.penaltyAudio
+        : audioConfig?.[key];
+    (driver as unknown as Record<string, AudioConfig>)[key] =
+      sanitizeDriverAudio(raw, def.url, def.type, def.text);
+  }
 }
 
 export class Driver implements Model {

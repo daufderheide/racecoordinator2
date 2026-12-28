@@ -263,5 +263,60 @@ describe("DriverAudioConfigComponent", () => {
       expect(component.canSetAllToNone()).toBeFalse();
       expect(btn.disabled).toBeTrue();
     });
+
+    it("should default driftLapAudio override to TTS with pre-filled text when toggled on or switched to TTS", () => {
+      const driftItem = component.groups[3].items.find(
+        (i) => i.key === "driftLapAudio",
+      )!;
+      expect(component.getConfig(driftItem)).toEqual({
+        type: "tts",
+        url: "default_beep",
+        text: "Drift lap for {driver.nickname}",
+      });
+
+      spyOn(component.overrideChange, "emit");
+      component.onToggleOverride(driftItem, true);
+      expect(component.overrideChange.emit).toHaveBeenCalledWith({
+        key: "driftLapAudio",
+        config: {
+          type: "tts",
+          url: "default_beep",
+          text: "Drift lap for {driver.nickname}",
+        },
+      });
+
+      // If a stale override had preset with empty text, switching to TTS pre-fills default text
+      fixture.componentRef.setInput("overrides", {
+        driftLapAudio: { type: "preset", url: "default_beep", text: "" },
+      });
+      fixture.detectChanges();
+      component.onTypeChange(driftItem, "tts");
+      expect(component.overrideChange.emit).toHaveBeenCalledWith({
+        key: "driftLapAudio",
+        config: {
+          type: "tts",
+          url: "default_beep",
+          text: "Drift lap for {driver.nickname}",
+        },
+      });
+    });
+
+    it("should preserve driftLapAudio default TTS text when muting un-overridden slots to none", () => {
+      fixture.componentRef.setInput("overrides", {});
+      fixture.componentRef.setInput("readonly", false);
+      fixture.detectChanges();
+
+      let emittedOverrides: { [key: string]: AudioConfig } | undefined;
+      component.setAllOverridesToNone.subscribe((val) => {
+        emittedOverrides = val;
+      });
+
+      component.onSetAllToNone();
+      expect(emittedOverrides!["driftLapAudio"]).toEqual({
+        type: "none",
+        url: "default_beep",
+        text: "Drift lap for {driver.nickname}",
+      });
+    });
   });
 });

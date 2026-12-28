@@ -3397,6 +3397,49 @@ describe("LayoutEditorComponent", () => {
         playBtn.click();
         expect(playSpy).toHaveBeenCalledTimes(1);
       });
+
+      it("should pre-fill driftLapAudio override TTS text in Layout Editor when override is enabled", fakeAsync(() => {
+        component.isLoading = false;
+        component.editingLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {},
+        } as any;
+        component.originalLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {},
+        } as any;
+        component.undoManager.initialize(component.editingLayout!);
+        component.isEditMode = true;
+        component.showDriverAudioModal = true;
+        fixture.detectChanges();
+
+        const driftToggle = fixture.nativeElement.querySelector(
+          "#driver-drift-lap-audio .btn-override-toggle",
+        ) as HTMLButtonElement;
+        expect(driftToggle).not.toBeNull();
+        driftToggle.click();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+
+        expect(
+          component.editingLayout!.driver_audio_overrides!["driftLapAudio"],
+        ).toEqual({
+          type: "tts",
+          url: "default_beep",
+          text: "Drift lap for {driver.nickname}",
+        });
+
+        const ttsInput = fixture.nativeElement.querySelector(
+          "#driver-drift-lap-audio input[type='text']",
+        ) as HTMLInputElement;
+        expect(ttsInput).not.toBeNull();
+        expect(ttsInput.value).toBe("Drift lap for {driver.nickname}");
+      }));
     });
 
     describe("controls bar single-line layout", () => {

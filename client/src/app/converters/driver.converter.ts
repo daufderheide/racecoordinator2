@@ -1,5 +1,8 @@
 import {
   Driver,
+  DRIVER_AUDIO_DEFAULTS,
+  DriverAudioConfigKey,
+  DriverAudioSlotDefault,
   EMPTY_DRIVER_ID,
   sanitizeDriverAudio,
 } from "@app/models/driver";
@@ -52,61 +55,20 @@ export class DriverConverter {
   }
 
   private static updateDriverAudio(target: Driver, source: any): void {
-    target.lapAudio = sanitizeDriverAudio(
-      this.mapAudio(source.lapAudio),
-      "default_beep",
-    );
-    target.bestLapAudio = sanitizeDriverAudio(
-      this.mapAudio(source.bestLapAudio),
-      "default_driveby",
-    );
-    target.penaltyAudio = sanitizeDriverAudio(
-      this.mapAudio(source.falseStartAudio || source.penaltyAudio),
-      "default_penalty",
-    );
-    target.overallBestLapAudio = sanitizeDriverAudio(
-      this.mapAudio(source.overallBestLapAudio),
-      "default_record_lap",
-    );
-    target.overallLaneBestLapAudio = sanitizeDriverAudio(
-      this.mapAudio(source.overallLaneBestLapAudio),
-      "default_record_lane_lap",
-    );
-    target.raceBestLapAudio = sanitizeDriverAudio(
-      this.mapAudio(source.raceBestLapAudio),
-      "default_best_race_lap",
-    );
-    target.raceLaneBestLapAudio = sanitizeDriverAudio(
-      this.mapAudio(source.raceLaneBestLapAudio),
-      "default_best_race_lane_lap",
-    );
-    target.heatBestLapAudio = sanitizeDriverAudio(
-      this.mapAudio(source.heatBestLapAudio),
-      "default_best_heat_lap",
-    );
-    target.newRaceLeaderAudio = sanitizeDriverAudio(
-      this.mapAudio(source.newRaceLeaderAudio),
-      "default_new_race_leader",
-    );
-    target.newHeatLeaderAudio = sanitizeDriverAudio(
-      this.mapAudio(source.newHeatLeaderAudio),
-      "default_new_heat_leader",
-    );
-    target.pitInAudio = sanitizeDriverAudio(
-      this.mapAudio(source.pitInAudio),
-      "default_pit_in",
-    );
-    target.fuelAudio = sanitizeDriverAudio(
-      this.mapAudio(source.fuelAudio, "audio_set"),
-      "default_fuel_level",
-      "audio_set",
-    );
-    target.driftLapAudio = sanitizeDriverAudio(
-      this.mapAudio(source.driftLapAudio),
-      "default_beep",
-      "tts",
-      "Drift lap for {driver.nickname}",
-    );
+    for (const [key, def] of Object.entries(DRIVER_AUDIO_DEFAULTS) as Array<
+      [DriverAudioConfigKey, DriverAudioSlotDefault]
+    >) {
+      const raw =
+        key === "penaltyAudio"
+          ? source.falseStartAudio || source.penaltyAudio
+          : source[key];
+      (target as unknown as Record<string, any>)[key] = sanitizeDriverAudio(
+        this.mapAudio(raw, def.type),
+        def.url,
+        def.type,
+        def.text,
+      );
+    }
   }
 
   static fromProto(proto: IDriverModel): Driver {
