@@ -145,6 +145,60 @@ public class RaceOverTest {
     when(race.isAutoAdvanceFired()).thenReturn(true);
     assertFalse(raceOver.isWarmupActive(race));
     assertEquals(RaceFlag.CHECKERED, raceOver.getFlagType(race));
+    assertTrue(raceOver.isPowerOn(race));
+  }
+
+  @Test
+  public void testIsPowerOn_RemainsFalseWhenAbortedBeforeCooldownWindow() {
+    com.antigravity.models.Race cooldownModel =
+        new com.antigravity.models.Race.Builder()
+            .withAutoAdvanceTime(10.0)
+            .withAutoAdvanceWarmupTime(4.0)
+            .withHeatScoring(new HeatScoring())
+            .build();
+    when(race.getRaceModel()).thenReturn(cooldownModel);
+    when(race.isAutoAdvanceFired()).thenReturn(false);
+    when(race.getAutoAdvanceRemaining()).thenReturn(8.0);
+
+    assertFalse(raceOver.isWarmupActive(race));
+    assertFalse(raceOver.isPowerOn(race));
+
+    when(race.isAutoAdvanceFired()).thenReturn(true);
+    when(race.getAutoAdvanceRemaining()).thenReturn(0.0);
+    assertFalse(raceOver.isPowerOn(race));
+  }
+
+  @Test
+  public void testOnManualPowerToggle_DisablesAndReenablesCooldownPower() {
+    com.antigravity.models.Race cooldownModel =
+        new com.antigravity.models.Race.Builder()
+            .withAutoAdvanceTime(10.0)
+            .withAutoAdvanceWarmupTime(4.0)
+            .withHeatScoring(new HeatScoring())
+            .build();
+    when(race.getRaceModel()).thenReturn(cooldownModel);
+    when(race.isAutoAdvanceFired()).thenReturn(false);
+    when(race.getAutoAdvanceRemaining()).thenReturn(3.0);
+
+    assertTrue(raceOver.isPowerOn(race));
+
+    raceOver.onManualPowerToggle(false);
+    assertFalse(raceOver.isPowerOn(race));
+
+    when(race.isAutoAdvanceFired()).thenReturn(true);
+    when(race.getAutoAdvanceRemaining()).thenReturn(0.0);
+    assertFalse(raceOver.isPowerOn(race));
+
+    // Re-enabling while still in cooldown restores power tracking
+    when(race.isAutoAdvanceFired()).thenReturn(false);
+    when(race.getAutoAdvanceRemaining()).thenReturn(2.0);
+    raceOver.onManualPowerToggle(true);
+    assertTrue(raceOver.isPowerOn(race));
+
+    raceOver.exit(race);
+    when(race.isAutoAdvanceFired()).thenReturn(true);
+    when(race.getAutoAdvanceRemaining()).thenReturn(0.0);
+    assertFalse(raceOver.isPowerOn(race));
   }
 
   @Test

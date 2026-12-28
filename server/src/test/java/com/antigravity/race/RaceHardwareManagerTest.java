@@ -1033,7 +1033,7 @@ public class RaceHardwareManagerTest {
   }
 
   @Test
-  public void testRaceOverCooldown_KeepsMainAndLanePowerOnThenTurnsOffWhenExpired() {
+  public void testRaceOverCooldown_KeepsMainAndLanePowerOnAfterCooldownExpires() {
     IProtocol mockProtocol = mock(IProtocol.class);
     com.antigravity.race.Race testRace =
         createRaceWithRealPowerManager(mockProtocol, true, true, false, 0.0, 5.0);
@@ -1055,15 +1055,126 @@ public class RaceHardwareManagerTest {
     assertTrue("RaceOver cooldown should keep lane 0 power ON", testRace.isLanePower(0));
     assertTrue("RaceOver cooldown should keep lane 1 power ON", testRace.isLanePower(1));
 
+    reset(mockProtocol);
+    when(mockProtocol.getNumLanes()).thenReturn(2);
+    when(mockProtocol.hasMainRelay()).thenReturn(true);
+    when(mockProtocol.hasPerLaneRelays()).thenReturn(true);
+
     testRace.setAutoAdvanceRemaining(0.0);
     testRace.setAutoAdvanceFired(true);
     testRace.updatePower();
 
     assertFalse(
         "RaceOver cooldown should be inactive after expiry", testRace.isPowerWarmupActive());
-    assertFalse("Main power must turn OFF after cooldown expires", testRace.isMainPower());
-    assertFalse("Lane 0 power must turn OFF after cooldown expires", testRace.isLanePower(0));
-    assertFalse("Lane 1 power must turn OFF after cooldown expires", testRace.isLanePower(1));
+    assertTrue("Main power must stay ON after RaceOver cooldown expires", testRace.isMainPower());
+    assertTrue(
+        "Lane 0 power must stay ON after RaceOver cooldown expires", testRace.isLanePower(0));
+    assertTrue(
+        "Lane 1 power must stay ON after RaceOver cooldown expires", testRace.isLanePower(1));
+    verify(mockProtocol, never()).setMainPower(false);
+    verify(mockProtocol, never()).setLanePower(eq(false), anyInt());
+  }
+
+  @Test
+  public void testRaceOver_AbortedBeforeCooldownStarts_KeepsPowerOff() {
+    IProtocol mockProtocol = mock(IProtocol.class);
+    com.antigravity.race.Race testRace =
+        createRaceWithRealPowerManager(mockProtocol, true, true, false, 0.0, 5.0);
+
+    testRace.changeState(
+        new RaceOver() {
+          @Override
+          public void enter(com.antigravity.race.Race r) {}
+
+          @Override
+          public void exit(com.antigravity.race.Race r) {}
+        });
+    // Remaining is above cooldownTime (5.0), so cooldown has not started yet
+    testRace.setAutoAdvanceFired(false);
+    testRace.setAutoAdvanceRemaining(8.0);
+    testRace.updatePower();
+
+    assertFalse(
+        "Cooldown should not be active before cooldown window", testRace.isPowerWarmupActive());
+    assertFalse("Main power should be OFF before cooldown starts", testRace.isMainPower());
+
+    // Timer aborted before cooldown window ever started
+    testRace.setAutoAdvanceRemaining(0.0);
+    testRace.setAutoAdvanceFired(true);
+    testRace.updatePower();
+
+    assertFalse("Main power must stay OFF when cooldown never activated", testRace.isMainPower());
+    assertFalse("Lane 0 power must stay OFF", testRace.isLanePower(0));
+    assertFalse("Lane 1 power must stay OFF", testRace.isLanePower(1));
+  }
+
+  @Test
+  public void testRaceOverCooldown_KeepsFinishedLanesPoweredOnAfterExpiry() {
+    IProtocol mockProtocol = mock(IProtocol.class);
+    com.antigravity.race.Race testRace =
+        createRaceWithRealPowerManager(mockProtocol, true, true, false, 0.0, 5.0);
+
+    testRace.getHeatExecutionManager().getFinishedLanes().add(0);
+    testRace.changeState(
+        new RaceOver() {
+          @Override
+          public void enter(com.antigravity.race.Race r) {}
+
+          @Override
+          public void exit(com.antigravity.race.Race r) {}
+        });
+    testRace.setAutoAdvanceFired(false);
+    testRace.setAutoAdvanceRemaining(4.0);
+    testRace.updatePower();
+
+    assertTrue(testRace.isLanePower(0));
+    assertTrue(testRace.isLanePower(1));
+
+    reset(mockProtocol);
+    when(mockProtocol.getNumLanes()).thenReturn(2);
+    when(mockProtocol.hasMainRelay()).thenReturn(true);
+    when(mockProtocol.hasPerLaneRelays()).thenReturn(true);
+
+    testRace.setAutoAdvanceRemaining(0.0);
+    testRace.setAutoAdvanceFired(true);
+    testRace.updatePower();
+
+    assertTrue(
+        "Finished lane 0 must stay ON after RaceOver cooldown expires", testRace.isLanePower(0));
+    assertTrue("Lane 1 must stay ON after RaceOver cooldown expires", testRace.isLanePower(1));
+    verify(mockProtocol, never()).setLanePower(eq(false), anyInt());
+  }
+
+  @Test
+  public void testRaceOverCooldown_ManualPowerOffTurnsAndKeepsPowerOff() {
+    IProtocol mockProtocol = mock(IProtocol.class);
+    com.antigravity.race.Race testRace =
+        createRaceWithRealPowerManager(mockProtocol, true, true, false, 0.0, 5.0);
+
+    testRace.changeState(
+        new RaceOver() {
+          @Override
+          public void enter(com.antigravity.race.Race r) {}
+
+          @Override
+          public void exit(com.antigravity.race.Race r) {}
+        });
+    testRace.setAutoAdvanceFired(false);
+    testRace.setAutoAdvanceRemaining(4.0);
+    testRace.updatePower();
+    assertTrue(testRace.isMainPower());
+
+    // User manually turns power off during cooldown
+    testRace.forceUserMainPower(false);
+    assertFalse(testRace.isMainPower());
+    verify(mockProtocol).forceMainPower(false);
+
+    // Cooldown ends -> power remains OFF instead of turning back on
+    testRace.setAutoAdvanceRemaining(0.0);
+    testRace.setAutoAdvanceFired(true);
+    testRace.updatePower();
+
+    assertFalse("Main power must stay OFF after manual power-off", testRace.isMainPower());
   }
 
   @Test

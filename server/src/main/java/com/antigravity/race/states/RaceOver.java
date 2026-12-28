@@ -34,6 +34,8 @@ public class RaceOver implements IRaceState {
   private ScheduledFuture<?> timerHandle;
   private volatile Thread tickerThread;
   private Race race;
+  private boolean cooldownPowerActive = false;
+  private boolean cooldownPowerManuallyDisabled = false;
 
   public boolean isWarmupActive(Race race) {
     Race targetRace = race != null ? race : this.race;
@@ -41,7 +43,32 @@ public class RaceOver implements IRaceState {
         && EventExecutionManager.getInstance().getAutoAdvanceRemainingSeconds() > 0) {
       return false;
     }
-    return Common.isAutoAdvanceWarmupActive(targetRace);
+    boolean active = Common.isAutoAdvanceWarmupActive(targetRace);
+    if (active && !cooldownPowerManuallyDisabled) {
+      cooldownPowerActive = true;
+    }
+    return active;
+  }
+
+  /**
+   * Returns true while cooldown is active or after cooldown/auto-advance ends if power was turned
+   * on for the RaceOver cooldown period, keeping track power on so drivers have unlimited time to
+   * retrieve their cars.
+   */
+  public boolean isPowerOn(Race race) {
+    if (cooldownPowerManuallyDisabled) {
+      return false;
+    }
+    return isWarmupActive(race) || cooldownPowerActive;
+  }
+
+  public void onManualPowerToggle(boolean on) {
+    if (on) {
+      cooldownPowerManuallyDisabled = false;
+    } else {
+      cooldownPowerActive = false;
+      cooldownPowerManuallyDisabled = true;
+    }
   }
 
   @Override
@@ -226,6 +253,8 @@ public class RaceOver implements IRaceState {
     logger.info("RaceOver state exited.");
     stopTimer();
     race.setAutoAdvanceRemaining(0);
+    cooldownPowerActive = false;
+    cooldownPowerManuallyDisabled = false;
   }
 
   @Override

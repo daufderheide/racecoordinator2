@@ -135,7 +135,7 @@ public class RaceHardwareManager {
       return ((HeatOver) state).isWarmupActive(race);
     }
     if (state instanceof RaceOver) {
-      return ((RaceOver) state).isWarmupActive(race);
+      return ((RaceOver) state).isPowerOn(race);
     }
     if (state instanceof Starting) {
       return false;
