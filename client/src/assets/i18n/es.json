@@ -3562,6 +3562,7 @@
   "UE_STYLE_COPIED": "Estilo copiado",
   "UE_STYLE_PASTED": "Estilo pegado",
   "UE_STYLE_NOTHING": "Copia primero el estilo de un widget (Ctrl+Alt+C)",
+  "UE_STYLE_NO_MATCH": "No hay estilos compatibles para pegar en este widget",
   "UE_MULTI_ALIGN": "Alinear",
   "UE_MULTI_ALIGN_LEFT": "Alinear bordes izquierdos",
   "UE_MULTI_ALIGN_CENTRE": "Alinear centros (horizontal)",

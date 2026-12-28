@@ -2,6 +2,7 @@ import { canDuplicate } from "@app/components/ui-editor/duplicate.utils";
 import {
   copyStyle as copyWidgetStyle,
   pasteStyle as pasteWidgetStyle,
+  styleEntries,
 } from "@app/components/ui-editor/style-copy.utils";
 import {
   handleDuplicateWidgets,
@@ -44,6 +45,36 @@ export function editShortcut(event: KeyboardEvent): EditShortcut | null {
   return !event.shiftKey && event.code === "KeyD" ? "duplicate" : null;
 }
 
+/** Whether the selected widget has any copyable style properties. */
+export function canCopyStyleInEditor(comp: any): boolean {
+  return (
+    styleEntries(comp.getInspectorSchema(comp.currentSelectedWidget)).length > 0
+  );
+}
+
+/** Whether any widget in a multi-selection has copyable style properties. */
+export function canCopyAnyStyleInEditor(comp: any): boolean {
+  const byId = new Map<string, any>(
+    comp.getLayoutWidgets().map((w: any) => [w.id, w]),
+  );
+  return comp.selectedWidgetIds.some((id: string) => {
+    const w = byId.get(id);
+    return w && styleEntries(comp.getInspectorSchema(w)).length > 0;
+  });
+}
+
+/** Broadcasts a lane-column's header, value, or border style across all columns in its grid. */
+export function applyGridStyleInEditor(
+  comp: any,
+  widget: any,
+  syncAction: "header" | "value" | "border",
+): void {
+  if (!widget?.customSettings) return;
+  widget.customSettings["_forceAllColumns"] = true;
+  widget.customSettings["_syncAction"] = syncAction;
+  comp.onWidgetInspectorChange(widget);
+}
+
 /** Copy the main selected widget's style. */
 export function copyStyleInEditor(comp: any): void {
   const widget = comp.currentSelectedWidget;
@@ -84,6 +115,7 @@ export function pasteStyleInEditor(comp: any): void {
     );
   }
   if (changed) comp.racedayComp?.showCanvasNote?.("UE_STYLE_PASTED");
+  else comp.racedayComp?.showCanvasNote?.("UE_STYLE_NO_MATCH");
   comp.cdr.markForCheck();
 }
 

@@ -5,7 +5,12 @@ import {
 } from "@app/components/ui-editor/inspector-kit/inspector-schema";
 import { LaneViewInspectorComponent } from "@app/components/ui-editor/widget-inspector-fields/lane-view-inspector/lane-view-inspector.component";
 
-import { frameFolder, layoutFolder, textPart } from "./common";
+import {
+  frameFolder,
+  HIGHLIGHT_LAP_STYLES,
+  layoutFolder,
+  textPart,
+} from "./common";
 
 /**
  * The Lane View's column manager, shown as-is inside the panel's Columns
@@ -37,17 +42,6 @@ export class LaneViewColumnsPartComponent {
   context = input<InspectorContext | null>(null);
   notify = input<() => void>(() => undefined);
 }
-
-const HIGHLIGHT_STYLES = [
-  ["none", "UE_INSPECTOR_HIGHLIGHT_STYLE_NONE"],
-  ["classic", "UE_INSPECTOR_HIGHLIGHT_STYLE_CLASSIC"],
-  ["full-glow", "UE_INSPECTOR_HIGHLIGHT_STYLE_FULL_GLOW"],
-  ["glow-border", "UE_INSPECTOR_HIGHLIGHT_STYLE_GLOW_BORDER"],
-  ["tint-wash", "UE_INSPECTOR_HIGHLIGHT_STYLE_TINT_WASH"],
-  ["shimmer", "UE_INSPECTOR_HIGHLIGHT_STYLE_SHIMMER"],
-  ["scale-pulse", "UE_INSPECTOR_HIGHLIGHT_STYLE_SCALE_PULSE"],
-  ["adaptive-dip", "UE_INSPECTOR_HIGHLIGHT_STYLE_ADAPTIVE_DIP"],
-] as const;
 
 const decimals = [0, 1, 2, 3].map((v) => ({ value: v, label: String(v) }));
 
@@ -82,7 +76,7 @@ export const laneViewSchema: InspectorSchema = {
               type: "select",
               key: "highlightLapStyle",
               labelKey: "UE_INSPECTOR_LANE_VIEW_HIGHLIGHT_LAP",
-              options: HIGHLIGHT_STYLES.map(([value, labelKey]) => ({
+              options: HIGHLIGHT_LAP_STYLES.map(([value, labelKey]) => ({
                 value,
                 labelKey,
               })),

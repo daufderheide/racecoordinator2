@@ -94,6 +94,11 @@ describe("InspectorMultiComponent", () => {
     (q("#kit-copy-style") as HTMLButtonElement).click();
     paste.click();
     expect(events).toEqual(["copy", "paste"]);
+
+    fixture.componentRef.setInput("canStyleCopy", false);
+    fixture.detectChanges();
+    expect(q("#kit-copy-style")).toBeNull();
+    expect(q("#kit-paste-style")).toBeNull();
   });
 
   it("offers duplicate only when something can be duplicated (phase 5c)", () => {

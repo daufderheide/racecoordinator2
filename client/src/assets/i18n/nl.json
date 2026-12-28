@@ -3562,6 +3562,7 @@
   "UE_STYLE_COPIED": "Stijl gekopieerd",
   "UE_STYLE_PASTED": "Stijl geplakt",
   "UE_STYLE_NOTHING": "Kopieer eerst de stijl van een widget (Ctrl+Alt+C)",
+  "UE_STYLE_NO_MATCH": "Geen compatibele stijlen om op deze widget te plakken",
   "UE_MULTI_ALIGN": "Uitlijnen",
   "UE_MULTI_ALIGN_LEFT": "Linkerranden uitlijnen",
   "UE_MULTI_ALIGN_CENTRE": "Middens uitlijnen (horizontaal)",

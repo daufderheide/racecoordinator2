@@ -65,28 +65,30 @@ export interface MultiSelectItem {
             <small>{{ "UE_MULTI_HINT" | translate }}</small>
           </div>
           <div class="kit-head-nav">
-            <button
-              type="button"
-              class="kit-icon-btn"
-              id="kit-copy-style"
-              [title]="'UE_STYLE_COPY' | translate"
-              [attr.aria-label]="'UE_STYLE_COPY' | translate"
-              (click)="copyStyle.emit()"
-            >
-              <span class="material-icons">format_paint</span>
-            </button>
-            <button
-              type="button"
-              class="kit-icon-btn"
-              id="kit-paste-style"
-              [class.kit-has-dot]="canPasteStyle()"
-              [disabled]="!canPasteStyle()"
-              [title]="'UE_STYLE_PASTE_ALL' | translate"
-              [attr.aria-label]="'UE_STYLE_PASTE_ALL' | translate"
-              (click)="pasteStyle.emit()"
-            >
-              <span class="material-icons">content_paste</span>
-            </button>
+            @if (canStyleCopy()) {
+              <button
+                type="button"
+                class="kit-icon-btn"
+                id="kit-copy-style"
+                [title]="'UE_STYLE_COPY' | translate"
+                [attr.aria-label]="'UE_STYLE_COPY' | translate"
+                (click)="copyStyle.emit()"
+              >
+                <span class="material-icons">format_paint</span>
+              </button>
+              <button
+                type="button"
+                class="kit-icon-btn"
+                id="kit-paste-style"
+                [class.kit-has-dot]="canPasteStyle()"
+                [disabled]="!canPasteStyle()"
+                [title]="'UE_STYLE_PASTE_ALL' | translate"
+                [attr.aria-label]="'UE_STYLE_PASTE_ALL' | translate"
+                (click)="pasteStyle.emit()"
+              >
+                <span class="material-icons">content_paste</span>
+              </button>
+            }
             @if (canDuplicate()) {
               <button
                 type="button"
@@ -205,6 +207,7 @@ export class InspectorMultiComponent {
   keepMain = output<void>();
   deleteAll = output<void>();
   arrange = output<ArrangeAction>();
+  canStyleCopy = input(true);
   canPasteStyle = input(false);
   canDuplicate = input(false);
   duplicate = output<void>();

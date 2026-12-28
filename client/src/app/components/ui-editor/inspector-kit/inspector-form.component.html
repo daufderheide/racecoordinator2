@@ -506,6 +506,32 @@
                           (fontSizeChange)="
                             setPart($any(field), 'size', $event)
                           "
+                          [showSizeRange]="
+                            !!(
+                              $any(field).keys.minSize ||
+                              $any(field).keys.maxSize
+                            )
+                          "
+                          [minFontSize]="partValue($any(field), 'minSize') ?? 0"
+                          [maxFontSize]="
+                            partValue($any(field), 'maxSize') ?? 60
+                          "
+                          [minSizeMin]="$any(field).minSizeMin ?? 0"
+                          [minSizeMax]="
+                            $any(field).minSizeMax ?? maxWidgetFontSize
+                          "
+                          [maxSizeMin]="$any(field).maxSizeMin ?? 0"
+                          [maxSizeMax]="
+                            $any(field).maxSizeMax ?? maxWidgetFontSize
+                          "
+                          [minSizeInputId]="'kit-' + field.id + '-min-size'"
+                          [maxSizeInputId]="'kit-' + field.id + '-max-size'"
+                          (minFontSizeChange)="
+                            setPartSizeBound($any(field), 'minSize', $event)
+                          "
+                          (maxFontSizeChange)="
+                            setPartSizeBound($any(field), 'maxSize', $event)
+                          "
                           [showColor]="
                             !!$any(field).keys.color &&
                             partColorVisible($any(field))
@@ -521,6 +547,13 @@
                           [showAlign]="!!$any(field).keys.align"
                           [alignment]="partValue($any(field), 'align') || ''"
                           [alignAuto]="$any(field).keyDefaults?.align === ''"
+                          [alignValues]="
+                            $any(field).alignValues ?? [
+                              'left',
+                              'center',
+                              'right',
+                            ]
+                          "
                           (alignmentChange)="
                             setPart($any(field), 'align', $event)
                           "

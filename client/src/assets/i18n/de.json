@@ -3211,6 +3211,7 @@
   "UE_STYLE_COPIED": "Stil kopiert",
   "UE_STYLE_PASTED": "Stil eingefügt",
   "UE_STYLE_NOTHING": "Zuerst den Stil eines Widgets kopieren (Strg+Alt+C)",
+  "UE_STYLE_NO_MATCH": "Keine passenden Stile zum Einfügen für dieses Widget",
   "UE_MULTI_ALIGN": "Ausrichten",
   "UE_MULTI_ALIGN_LEFT": "Linke Kanten ausrichten",
   "UE_MULTI_ALIGN_CENTRE": "Mitten ausrichten (horizontal)",

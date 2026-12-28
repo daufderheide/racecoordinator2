@@ -82,6 +82,11 @@ export interface InspectorActions {
   ) => void;
   /** Whether the widget, or its grid, is already front-most / back-most. */
   layerState?: (widgetId: string) => { top: boolean; bottom: boolean } | null;
+  /** Sync a lane-column's header, value, or border style across all columns in its grid. */
+  applyGridStyle?: (
+    widget: any,
+    syncAction: "header" | "value" | "border",
+  ) => void;
 }
 
 interface FieldBase {
@@ -113,6 +118,8 @@ interface FieldBase {
   ) => void;
   /** Other keys `write` sets, so "changed" and reset cover them too. */
   touches?: string[];
+  /** Optional hook invoked after this field is reset to defaults. */
+  onReset?: (settings: Record<string, any>, context: InspectorContext) => void;
   /**
    * Where the keys live: in customSettings (default), on the widget itself
    * (e.g. the Menu Bar's font), or on both (kept in step, as its old inspector did).
@@ -200,12 +207,32 @@ export interface TextPartField extends FieldBase {
     fontStyle?: string;
     spacing?: string;
     case?: string;
-    /** Boolean bold & italic keys (used by Label widget). */
+    /** Boolean bold & italic keys (used by Label widget and Lane Column). */
     bold?: string;
     italic?: string;
+    /** Auto-fit font size range keys (used by Lane Column). */
+    minSize?: string;
+    maxSize?: string;
   };
   sizeMin?: number;
   sizeMax?: number;
+  minSizeMin?: number;
+  minSizeMax?: number;
+  maxSizeMin?: number;
+  maxSizeMax?: number;
+  /** Horizontal alignment button values (defaults to ['left', 'center', 'right']). */
+  alignValues?: readonly string[];
+  /** Marks this part as the primary text style for cross-widget style copy/paste. */
+  primary?: boolean;
+  /** Defaults to true; set false so cross-type paste leaves secondary parts (header, inset) untouched. */
+  crossTypeMap?: boolean;
+  /** Optional hook invoked after a key in this text part is written. */
+  onPartWrite?: (
+    settings: Record<string, any>,
+    key: string,
+    value: any,
+    context?: InspectorContext,
+  ) => void;
   /** Hide just the colour row when the colour has no effect (e.g. lane colours win). */
   colorVisibleWhen?: (settings: Record<string, any>) => boolean;
   /** Colour shown in the sample while the colour setting is empty. */
@@ -214,6 +241,8 @@ export interface TextPartField extends FieldBase {
   keyDefaults?: {
     font?: string;
     size?: number;
+    minSize?: number;
+    maxSize?: number;
     color?: string;
     align?: string;
     horizontalOffset?: number;

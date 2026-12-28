@@ -13,6 +13,9 @@ import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { catchError, firstValueFrom, of, Subscription } from "rxjs";
 import {
+  applyGridStyleInEditor,
+  canCopyAnyStyleInEditor,
+  canCopyStyleInEditor,
   copyStyleInEditor,
   duplicableIds,
   duplicateInEditor,
@@ -225,6 +228,7 @@ export class LayoutEditorComponent
       handleLayerOrder(this, id, move, this.editingLayout ?? undefined),
     layerState: (id) =>
       layerState(this.getLayout(this.editingLayout)?.widgets || [], id),
+    applyGridStyle: (w, action) => applyGridStyleInEditor(this, w, action),
   };
 
   /** Main + extra selected widgets that still exist, main first. */
@@ -341,6 +345,14 @@ export class LayoutEditorComponent
 
   get hasCopiedStyle(): boolean {
     return !!this.styleClipboard.copied();
+  }
+
+  get canCopySelectedStyle(): boolean {
+    return canCopyStyleInEditor(this);
+  }
+
+  get canCopyAnySelectedStyle(): boolean {
+    return canCopyAnyStyleInEditor(this);
   }
 
   /** Copy the main selected widget's style (panel button, Ctrl+Alt+C). */
