@@ -2,9 +2,10 @@ import { CommonModule } from "@angular/common";
 import { Component, input, output, ViewEncapsulation } from "@angular/core";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
+import { ProgressModalComponent } from "@app/components/shared/progress-modal/progress-modal.component";
 
 /**
- * Hosts all raceday confirmation and acknowledgement modals.
+ * Hosts all raceday confirmation, acknowledgement, and progress modals.
  * The parent component drives visibility via input() flags and reacts to
  * confirm/cancel events via output() emitters.
  */
@@ -17,9 +18,15 @@ import { ConfirmationModalComponent } from "@app/components/shared/confirmation-
     CommonModule,
     AcknowledgementModalComponent,
     ConfirmationModalComponent,
+    ProgressModalComponent,
   ],
 })
 export class RacedayModalsComponent {
+  // Progress modal (long-running exports)
+  showProgressModal = input<boolean>(false);
+  progressModalTitle = input<string>("");
+  progressModalMessage = input<string>("");
+
   // Acknowledgement modal (interface alerts, race ended/started)
   showAckModal = input<boolean>(false);
   ackModalTitle = input<string>("");

@@ -328,6 +328,12 @@ export class DefaultRacedayComponent
   private leaderLaps = 0;
   private playedHalfway = false;
 
+  // Progress Modal State (long-running exports)
+  isExporting = false;
+  showProgressModal = false;
+  progressModalTitle = "";
+  progressModalMessage = "";
+
   // Exit Confirmation Modal State
   showExitConfirmation = false;
   exitModalTitle = "RD_CONFIRM_EXIT_TITLE";

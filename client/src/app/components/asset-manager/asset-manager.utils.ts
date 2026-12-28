@@ -122,23 +122,16 @@ export function calculateListGridDimensions(
     paddingBottom?: number;
   } = {},
 ): ListGridDimensions {
-  const colMinWidth = options.colMinWidth ?? 240;
   const rowHeight = options.rowHeight ?? 38;
   const gap = options.gap ?? 6;
   const paddingBottom = options.paddingBottom ?? 20;
 
-  const cols = Math.max(
-    1,
-    Math.floor((availableWidth + gap) / (colMinWidth + gap)),
-  );
   const usableHeight = Math.max(rowHeight, availableHeight - paddingBottom);
-  const visibleRows = Math.max(
+  const rows = Math.max(
     1,
     Math.floor((usableHeight + gap) / (rowHeight + gap)),
   );
-
-  const minRowsToFit = Math.ceil(itemCount / cols);
-  const rows = Math.max(visibleRows, minRowsToFit, 1);
+  const cols = Math.max(1, Math.ceil(itemCount / rows));
 
   return { cols, rows };
 }

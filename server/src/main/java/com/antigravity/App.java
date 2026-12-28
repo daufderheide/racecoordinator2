@@ -12,6 +12,7 @@ import com.antigravity.handlers.ClientCommandTaskHandler;
 import com.antigravity.handlers.CustomDirectoryTaskHandler;
 import com.antigravity.handlers.CustomUITaskHandler;
 import com.antigravity.handlers.DatabaseTaskHandler;
+import com.antigravity.handlers.RaceExportSaveHandler;
 import com.antigravity.handlers.SettingsTaskHandler;
 import com.antigravity.proto.RaceSubscriptionRequest;
 import com.antigravity.race.ClientSubscriptionManager;
@@ -233,6 +234,7 @@ public class App {
       // Sync Club ELO ratings on startup when Cloud Hub + Auto Sync are enabled.
       EloSyncService.getInstance().onStartup(databaseContext);
       assistantService.refreshKbAsyncIfEnabled("en");
+      RaceExportSaveHandler.warmUpAsync();
 
       if (!headless) {
         openBrowser("http://localhost:" + serverPort);

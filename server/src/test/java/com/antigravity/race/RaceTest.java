@@ -6204,6 +6204,58 @@ public class RaceTest {
         assertEquals(0.0, race.getAutoAdvanceRemaining(), 0.001);
         assertFalse(race.isPowerWarmupActive());
         assertEquals(RaceFlag.CHECKERED, race.getState().getFlagType(race));
+        assertTrue(race.isMainPower());
+        assertTrue(race.isLanePower(0));
+        assertTrue(race.isLanePower(1));
+      } finally {
+        race.stop();
+      }
+    }
+
+    @Test
+    public void testRaceOverCooldownKeepsPowerOnWhenAbortedViaPauseDuringCooldown()
+        throws Exception {
+      Track track =
+          new Track.Builder()
+              .name("T")
+              .lanes(Arrays.asList(new Lane("r", "w", 100), new Lane("b", "w", 101)))
+              .build();
+      Race model =
+          new Race.Builder()
+              .withName("Abort Cooldown Race")
+              .withTrackEntityId("t1")
+              .withAutoAdvanceTime(10.0)
+              .withAutoAdvanceWarmupTime(10.0)
+              .withHeatScoring(new HeatScoring())
+              .withOverallScoring(new OverallScoring())
+              .build();
+      RaceParticipant p1 = new RaceParticipant(new Driver("Alice", "A", "d1", "1"));
+      RaceParticipant p2 = new RaceParticipant(new Driver("Bob", "B", "d2", "2"));
+      com.antigravity.race.Race race =
+          new com.antigravity.race.Race.Builder()
+              .model(model)
+              .drivers(Arrays.asList(p1, p2))
+              .track(track)
+              .isDemoMode(true)
+              .build();
+      try {
+        race.changeState(new RaceOver());
+        assertTrue(race.isPowerWarmupActive());
+        assertTrue(race.isMainPower());
+        assertTrue(race.isLanePower(0));
+        assertTrue(race.isLanePower(1));
+
+        // Abort timer during cooldown
+        race.pauseRace();
+
+        assertTrue(race.getState() instanceof RaceOver);
+        assertTrue(race.isAutoAdvanceFired());
+        assertEquals(0.0, race.getAutoAdvanceRemaining(), 0.001);
+        assertFalse(race.isPowerWarmupActive());
+        assertEquals(RaceFlag.CHECKERED, race.getState().getFlagType(race));
+        assertTrue(race.isMainPower());
+        assertTrue(race.isLanePower(0));
+        assertTrue(race.isLanePower(1));
       } finally {
         race.stop();
       }

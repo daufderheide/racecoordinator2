@@ -847,6 +847,9 @@ public class Race implements ProtocolListener {
 
   public void forceUserMainPower(boolean on) {
     logger.info("Race.forceUserMainPower (manual power toggle) called: on={}", on);
+    if (state instanceof RaceOver) {
+      ((RaceOver) state).onManualPowerToggle(on);
+    }
     this.mainPower = on;
     if (hardwareManager.getProtocols() != null) {
       hardwareManager.getProtocols().forceMainPower(on);
@@ -1316,7 +1319,8 @@ public class Race implements ProtocolListener {
       setLanePower(false, -1);
       return;
     }
-    if (isPowerWarmupActive()) {
+    if (isPowerWarmupActive()
+        || (state instanceof RaceOver && ((RaceOver) state).isPowerOn(this))) {
       setLanePower(true, -1);
       return;
     }

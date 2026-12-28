@@ -28,9 +28,30 @@ describe("RacedayModalsComponent", () => {
 
   it("should toggle visibility of modals via inputs", async () => {
     // Initial state
+    expect(await harness.isProgressModalVisible()).toBeFalse();
     expect(await harness.isAckModalVisible()).toBeFalse();
     expect(await harness.isExitModalVisible()).toBeFalse();
     expect(await harness.isSkipHeatModalVisible()).toBeFalse();
+
+    // Show Progress Modal
+    fixture.componentRef.setInput("showProgressModal", true);
+    fixture.componentRef.setInput(
+      "progressModalTitle",
+      "RD_EXPORT_XLS_PROGRESS_TITLE",
+    );
+    fixture.componentRef.setInput(
+      "progressModalMessage",
+      "RD_EXPORT_XLS_PROGRESS_MSG",
+    );
+    fixture.detectChanges();
+    expect(await harness.isProgressModalVisible()).toBeTrue();
+    const progressEl = fixture.nativeElement.querySelector(
+      "app-progress-modal .modal-content",
+    );
+    expect(progressEl?.textContent).toContain("Exporting to Excel");
+    expect(progressEl?.textContent).toContain(
+      "Generating Excel workbook, please wait...",
+    );
 
     // Show Ack Modal
     fixture.componentRef.setInput("showAckModal", true);

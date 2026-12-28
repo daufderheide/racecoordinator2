@@ -2,6 +2,7 @@ export abstract class RacedayModalsHarnessBase {
   static readonly hostSelector = "app-raceday-modals";
 
   static readonly selectors = {
+    progressModal: "app-progress-modal",
     ackModal: "app-acknowledgement-modal",
     exitModal: "app-confirmation-modal:nth-of-type(1)",
     skipHeatModal: "app-confirmation-modal:nth-of-type(2)",
@@ -10,6 +11,7 @@ export abstract class RacedayModalsHarnessBase {
     deferHeatModal: "app-confirmation-modal:nth-of-type(5)",
   };
 
+  abstract isProgressModalVisible(): Promise<boolean>;
   abstract isAckModalVisible(): Promise<boolean>;
   abstract isExitModalVisible(): Promise<boolean>;
   abstract isSkipHeatModalVisible(): Promise<boolean>;

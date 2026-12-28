@@ -53,7 +53,36 @@ public final class RaceStatisticsUtils {
     if (inputStream == null) {
       return null;
     }
-    byte[] bytes;
+    byte[] bytes = readAllBytes(inputStream);
+    if (bytes == null) {
+      return inputStream;
+    }
+
+    try (XSSFWorkbook workbook = sanitizeWorkbookTemplateToWorkbook(bytes, activeLanes, race)) {
+      if (workbook == null) {
+        return new ByteArrayInputStream(bytes);
+      }
+      ByteArrayOutputStream os = new ByteArrayOutputStream();
+      workbook.write(os);
+      return new ByteArrayInputStream(os.toByteArray());
+    } catch (Exception e) {
+      return new ByteArrayInputStream(bytes);
+    }
+  }
+
+  public static XSSFWorkbook sanitizeWorkbookTemplateToWorkbook(
+      InputStream inputStream, List<Integer> activeLanes, Race race) {
+    if (inputStream == null) {
+      return null;
+    }
+    byte[] bytes = readAllBytes(inputStream);
+    if (bytes == null) {
+      return null;
+    }
+    return sanitizeWorkbookTemplateToWorkbook(bytes, activeLanes, race);
+  }
+
+  private static byte[] readAllBytes(InputStream inputStream) {
     try {
       ByteArrayOutputStream baos = new ByteArrayOutputStream();
       byte[] buffer = new byte[8192];
@@ -61,14 +90,16 @@ public final class RaceStatisticsUtils {
       while ((n = inputStream.read(buffer)) != -1) {
         baos.write(buffer, 0, n);
       }
-      bytes = baos.toByteArray();
+      return baos.toByteArray();
     } catch (Exception e) {
-      return inputStream;
+      return null;
     }
+  }
 
-    try (ByteArrayInputStream bais = new ByteArrayInputStream(bytes);
-        XSSFWorkbook workbook = new XSSFWorkbook(bais);
-        ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+  private static XSSFWorkbook sanitizeWorkbookTemplateToWorkbook(
+      byte[] bytes, List<Integer> activeLanes, Race race) {
+    try (ByteArrayInputStream bais = new ByteArrayInputStream(bytes)) {
+      XSSFWorkbook workbook = new XSSFWorkbook(bais);
       for (Sheet sheet : workbook) {
         for (Row row : sheet) {
           for (Cell cell : row) {
@@ -113,10 +144,9 @@ public final class RaceStatisticsUtils {
         }
       }
 
-      workbook.write(os);
-      return new ByteArrayInputStream(os.toByteArray());
+      return workbook;
     } catch (Exception e) {
-      return new ByteArrayInputStream(bytes);
+      return null;
     }
   }
 
@@ -764,27 +794,32 @@ public final class RaceStatisticsUtils {
       }
       for (Row row : sheet) {
         for (Cell cell : row) {
-          if (cell == null) {
-            continue;
-          }
-          CellStyle origStyle = cell.getCellStyle();
-          if (origStyle != null && origStyle.getAlignment() == HorizontalAlignment.LEFT) {
-            continue;
-          }
-          CellStyle baseStyle = origStyle != null ? origStyle : workbook.createCellStyle();
-          CellStyle newStyle =
-              styleCache.computeIfAbsent(
-                  baseStyle,
-                  orig -> {
-                    CellStyle cs = workbook.createCellStyle();
-                    cs.cloneStyleFrom(orig);
-                    cs.setAlignment(HorizontalAlignment.LEFT);
-                    return cs;
-                  });
-          cell.setCellStyle(newStyle);
+          leftJustifyCell(cell, workbook, styleCache);
         }
       }
     }
+  }
+
+  private static void leftJustifyCell(
+      Cell cell, Workbook workbook, Map<CellStyle, CellStyle> styleCache) {
+    if (cell == null) {
+      return;
+    }
+    CellStyle origStyle = cell.getCellStyle();
+    if (origStyle != null && origStyle.getAlignment() == HorizontalAlignment.LEFT) {
+      return;
+    }
+    CellStyle baseStyle = origStyle != null ? origStyle : workbook.createCellStyle();
+    CellStyle newStyle =
+        styleCache.computeIfAbsent(
+            baseStyle,
+            orig -> {
+              CellStyle cs = workbook.createCellStyle();
+              cs.cloneStyleFrom(orig);
+              cs.setAlignment(HorizontalAlignment.LEFT);
+              return cs;
+            });
+    cell.setCellStyle(newStyle);
   }
 
   public static void autoSizeAllColumns(Workbook workbook) {
@@ -866,6 +901,25 @@ public final class RaceStatisticsUtils {
     CellTextBackup(Cell cell, String text) {
       this.cell = cell;
       this.text = text;
+    }
+  }
+
+  public static void finalizeCellFormatting(Workbook workbook) {
+    if (workbook == null) {
+      return;
+    }
+    Map<CellStyle, CellStyle> decimalStyleCache = new HashMap<>();
+    Map<CellStyle, CellStyle> leftStyleCache = new HashMap<>();
+    for (Sheet sheet : workbook) {
+      if (sheet == null) {
+        continue;
+      }
+      for (Row row : sheet) {
+        for (Cell cell : row) {
+          sanitizeCellDecimalPrecision(cell, workbook, decimalStyleCache);
+          leftJustifyCell(cell, workbook, leftStyleCache);
+        }
+      }
     }
   }
 

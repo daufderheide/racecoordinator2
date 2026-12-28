@@ -2753,6 +2753,204 @@ public class HeatExecutionManagerTest {
   }
 
   @Test
+  public void testPreHeatCreditedLapsMakeDriverHeatAndRaceLeader() {
+    HeatScoring scoring20 =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            20L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.Allow);
+    Race raceModel =
+        new Race.Builder()
+            .withName("Credited Leader Race")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(scoring20)
+            .withOverallScoring(
+                new OverallScoring(
+                    0,
+                    OverallScoring.OverallRanking.LAP_COUNT,
+                    OverallScoring.OverallRankingTiebreaker.FASTEST_LAP_TIME))
+            .withEntityId("race_credit")
+            .withId("3")
+            .build();
+
+    List<RaceParticipant> threeDrivers = new ArrayList<>();
+    threeDrivers.add(new RaceParticipant(new Driver("Credited", "C1", "d1", "1"), "p1"));
+    threeDrivers.add(new RaceParticipant(new Driver("Driver 2", "D2", "d2", "1"), "p2"));
+    threeDrivers.add(new RaceParticipant(new Driver("Driver 3", "D3", "d3", "1"), "p3"));
+
+    List<Lane> threeLanes = new ArrayList<>();
+    threeLanes.add(new Lane("red", "black", 100));
+    threeLanes.add(new Lane("blue", "black", 100));
+    threeLanes.add(new Lane("green", "black", 100));
+    Track threeLaneTrack =
+        new Track.Builder()
+            .name("Three Lane Track")
+            .lanes(threeLanes)
+            .arduinoConfigs(Collections.singletonList(mock(ArduinoConfig.class)))
+            .entityId("track3")
+            .id("3")
+            .build();
+
+    com.antigravity.race.Race creditRace =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(threeDrivers)
+            .track(threeLaneTrack)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager exec = creditRace.getHeatExecutionManager();
+    exec.initialize(threeLanes.size());
+
+    // Credit Driver 1 with 10 laps before the heat starts
+    DriverHeatData creditedDhd = creditRace.getCurrentHeat().getDrivers().get(0);
+    creditedDhd.setUserLaps(10.0);
+    creditRace
+        .getCurrentHeat()
+        .initializeStandings(scoring20, raceModel.getOverallScoring(), false);
+    creditRace.updateAndBroadcastOverallStandings();
+
+    assertEquals("d1", exec.getHeatLeaderParticipantId());
+    assertEquals("d1", exec.getRaceLeaderParticipantId());
+
+    ClientSubscriptionManager mockCsm = mock(ClientSubscriptionManager.class);
+    ClientSubscriptionManager origCsm = ClientSubscriptionManager.getInstance();
+    try {
+      ClientSubscriptionManager.setInstance(mockCsm);
+      // Clear reaction times so first onLap counts as lap 1
+      for (DriverHeatData dhd : creditRace.getCurrentHeat().getDrivers()) {
+        dhd.setReactionTime(0.0);
+      }
+
+      // Driver 2 completes physical lap 1 -> Credited Driver is still leader
+      exec.onLap(1, 5.0, 1, false, true, false);
+      ArgumentCaptor<RaceData> captor = ArgumentCaptor.forClass(RaceData.class);
+      verify(mockCsm, atLeastOnce()).broadcast(captor.capture());
+      com.antigravity.proto.Lap d2Lap1 =
+          captor.getAllValues().stream()
+              .filter(RaceData::hasLap)
+              .map(RaceData::getLap)
+              .reduce((a, b) -> b)
+              .orElseThrow(AssertionError::new);
+      assertFalse("Driver 2 should not become heat leader", d2Lap1.getIsNewHeatLeader());
+      assertFalse("Driver 2 should not become race leader", d2Lap1.getIsNewRaceLeader());
+      assertEquals("d1", exec.getHeatLeaderParticipantId());
+      assertEquals("d1", exec.getRaceLeaderParticipantId());
+
+      // Driver 3 completes 2 physical laps (overtakes Driver 2 for 2nd) -> still behind d1
+      reset(mockCsm);
+      exec.onLap(2, 4.5, 1, false, true, false);
+      exec.onLap(2, 4.5, 1, false, true, false);
+      ArgumentCaptor<RaceData> captor3 = ArgumentCaptor.forClass(RaceData.class);
+      verify(mockCsm, atLeastOnce()).broadcast(captor3.capture());
+      for (RaceData data : captor3.getAllValues()) {
+        if (data.hasLap()) {
+          assertFalse("Driver 3 should not become heat leader", data.getLap().getIsNewHeatLeader());
+          assertFalse("Driver 3 should not become race leader", data.getLap().getIsNewRaceLeader());
+        }
+      }
+      assertEquals("d1", exec.getHeatLeaderParticipantId());
+      assertEquals("d1", exec.getRaceLeaderParticipantId());
+
+      // Driver 2 completes 8 more laps (total 9 < d1's 10) -> d1 still leads
+      for (int i = 0; i < 8; i++) {
+        exec.onLap(1, 4.5, 1, false, true, false);
+      }
+      assertEquals("d1", exec.getHeatLeaderParticipantId());
+      assertEquals("d1", exec.getRaceLeaderParticipantId());
+
+      // Driver 2's 10th lap ties d1 on 10 laps with a positive totalTime, overtaking d1
+      reset(mockCsm);
+      exec.onLap(1, 4.5, 1, false, true, false);
+      ArgumentCaptor<RaceData> captorPass = ArgumentCaptor.forClass(RaceData.class);
+      verify(mockCsm, atLeastOnce()).broadcast(captorPass.capture());
+      com.antigravity.proto.Lap d2Lap10 =
+          captorPass.getAllValues().stream()
+              .filter(RaceData::hasLap)
+              .map(RaceData::getLap)
+              .reduce((a, b) -> b)
+              .orElseThrow(AssertionError::new);
+      assertTrue(
+          "Driver 2 overtaking d1 should become new heat leader", d2Lap10.getIsNewHeatLeader());
+      assertTrue(
+          "Driver 2 overtaking d1 should become new race leader", d2Lap10.getIsNewRaceLeader());
+      assertEquals("d2", exec.getHeatLeaderParticipantId());
+      assertEquals("d2", exec.getRaceLeaderParticipantId());
+    } finally {
+      ClientSubscriptionManager.setInstance(origCsm);
+    }
+  }
+
+  @Test
+  public void testPreHeatNegativeHandicapLapsDoNotMakeDriverLeaderEarly() {
+    DriverHeatData d1 = race.getCurrentHeat().getDrivers().get(0);
+    d1.setUserLaps(-5.0);
+    race.getCurrentHeat()
+        .initializeStandings(heatScoring, race.getRaceModel().getOverallScoring(), false);
+    race.updateAndBroadcastOverallStandings();
+
+    assertNull(executionManager.getHeatLeaderParticipantId());
+    assertNull(executionManager.getRaceLeaderParticipantId());
+
+    d1.setReactionTime(0.0);
+    race.getCurrentHeat().getDrivers().get(1).setReactionTime(0.0);
+
+    // d1 completes 1 physical lap -> scored laps = -4, still not positive
+    executionManager.onLap(0, 5.0, 1, false, true, false);
+    assertNull(executionManager.getHeatLeaderParticipantId());
+    assertNull(executionManager.getRaceLeaderParticipantId());
+
+    // d2 completes 1 physical lap -> scored laps = 1 > 0, becomes leader
+    executionManager.onLap(1, 5.0, 1, false, true, false);
+    assertEquals("d2", executionManager.getHeatLeaderParticipantId());
+    assertEquals("d2", executionManager.getRaceLeaderParticipantId());
+  }
+
+  @Test
+  public void testFastestLapModeRequiresPhysicalLapForHeatLeader() {
+    HeatScoring fastestScoring =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Timed,
+            60L,
+            HeatScoring.HeatRanking.FASTEST_LAP,
+            HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+            HeatScoring.AllowFinish.None);
+    Race raceModel =
+        new Race.Builder()
+            .withName("Fastest Lap Race")
+            .withTrackEntityId("track1")
+            .withHeatScoring(fastestScoring)
+            .withOverallScoring(
+                new OverallScoring(
+                    0,
+                    OverallScoring.OverallRanking.FASTEST_LAP,
+                    OverallScoring.OverallRankingTiebreaker.AVERAGE_LAP_TIME))
+            .withEntityId("race_fastest")
+            .build();
+    com.antigravity.race.Race fastestRace =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager exec = fastestRace.getHeatExecutionManager();
+    exec.initialize(track.getLanes().size());
+
+    fastestRace.getCurrentHeat().getDrivers().get(0).setUserLaps(10.0);
+    fastestRace
+        .getCurrentHeat()
+        .initializeStandings(fastestScoring, raceModel.getOverallScoring(), false);
+    fastestRace.updateAndBroadcastOverallStandings();
+
+    // Without any physical lap time, no one leads fastest-lap scoring
+    assertNull(exec.getHeatLeaderParticipantId());
+    assertNull(exec.getRaceLeaderParticipantId());
+  }
+
+  @Test
   public void testTeamParticipantLeaderChangeInHeatOne() {
     Team team =
         new Team("The Girls", null, java.util.Arrays.asList("TD1", "TD2"), "team_the_girls", null);

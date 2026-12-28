@@ -1313,7 +1313,7 @@ describe("AssetManagerComponent", () => {
         };
       });
 
-      it("should set CSS variables --list-row-count and --list-col-count when layoutMode is list", () => {
+      it("should set CSS variable --list-row-count when layoutMode is list", () => {
         component.layoutMode = "list";
         component.assets = [
           { id: "1", name: "a", type: "image", size: "1 B", url: "" },
@@ -1323,12 +1323,9 @@ describe("AssetManagerComponent", () => {
 
         expect(mockGrid.style.setProperty).toHaveBeenCalledWith(
           "--list-row-count",
-          jasmine.any(String),
+          "13",
         );
-        expect(mockGrid.style.setProperty).toHaveBeenCalledWith(
-          "--list-col-count",
-          jasmine.any(String),
-        );
+        expect(mockGrid.style.setProperty).toHaveBeenCalledTimes(1);
       });
 
       it("should not update dimensions when layoutMode is not list", () => {
@@ -1350,11 +1347,11 @@ describe("AssetManagerComponent", () => {
         component.layoutMode = "list";
         component.assets = [];
         component.updateListGridDimensions();
-        expect(mockGrid.style.setProperty).toHaveBeenCalledTimes(2);
+        expect(mockGrid.style.setProperty).toHaveBeenCalledTimes(1);
 
         // Second call with same dimensions and asset count should no-op
         component.updateListGridDimensions();
-        expect(mockGrid.style.setProperty).toHaveBeenCalledTimes(2);
+        expect(mockGrid.style.setProperty).toHaveBeenCalledTimes(1);
       });
 
       it("should update dimensions on window resize event", () => {
@@ -1378,6 +1375,112 @@ describe("AssetManagerComponent", () => {
         component.setFilterType("image");
         expect(component.filterType).toBe("image");
         expect(component.updateListGridDimensions).toHaveBeenCalled();
+      });
+    });
+
+    describe("onAssetGridWheel", () => {
+      let mockGrid: {
+        clientWidth: number;
+        scrollWidth: number;
+        scrollLeft: number;
+      };
+
+      beforeEach(() => {
+        mockGrid = {
+          clientWidth: 800,
+          scrollWidth: 1600,
+          scrollLeft: 100,
+        };
+        component.assetGridRef = {
+          nativeElement: mockGrid as unknown as HTMLDivElement,
+        };
+        component.layoutMode = "list";
+      });
+
+      it("should translate vertical wheel scroll into horizontal scroll in list mode", () => {
+        const event = {
+          deltaY: 120,
+          deltaX: 0,
+          deltaMode: WheelEvent.DOM_DELTA_PIXEL,
+          preventDefault: jasmine.createSpy("preventDefault"),
+        } as unknown as WheelEvent;
+
+        component.onAssetGridWheel(event);
+
+        expect(event.preventDefault).toHaveBeenCalled();
+        expect(mockGrid.scrollLeft).toBe(220);
+      });
+
+      it("should scale line-mode wheel deltas", () => {
+        const event = {
+          deltaY: 3,
+          deltaX: 0,
+          deltaMode: WheelEvent.DOM_DELTA_LINE,
+          preventDefault: jasmine.createSpy("preventDefault"),
+        } as unknown as WheelEvent;
+
+        component.onAssetGridWheel(event);
+
+        expect(event.preventDefault).toHaveBeenCalled();
+        expect(mockGrid.scrollLeft).toBe(220);
+      });
+
+      it("should scale page-mode wheel deltas", () => {
+        const event = {
+          deltaY: 1,
+          deltaX: 0,
+          deltaMode: WheelEvent.DOM_DELTA_PAGE,
+          preventDefault: jasmine.createSpy("preventDefault"),
+        } as unknown as WheelEvent;
+
+        component.onAssetGridWheel(event);
+
+        expect(event.preventDefault).toHaveBeenCalled();
+        expect(mockGrid.scrollLeft).toBe(900);
+      });
+
+      it("should ignore wheel events when not in list mode", () => {
+        component.layoutMode = "medium";
+        const event = {
+          deltaY: 120,
+          deltaX: 0,
+          deltaMode: WheelEvent.DOM_DELTA_PIXEL,
+          preventDefault: jasmine.createSpy("preventDefault"),
+        } as unknown as WheelEvent;
+
+        component.onAssetGridWheel(event);
+
+        expect(event.preventDefault).not.toHaveBeenCalled();
+        expect(mockGrid.scrollLeft).toBe(100);
+      });
+
+      it("should ignore wheel events when there is no horizontal overflow", () => {
+        mockGrid.scrollWidth = 800;
+        const event = {
+          deltaY: 120,
+          deltaX: 0,
+          deltaMode: WheelEvent.DOM_DELTA_PIXEL,
+          preventDefault: jasmine.createSpy("preventDefault"),
+        } as unknown as WheelEvent;
+
+        component.onAssetGridWheel(event);
+
+        expect(event.preventDefault).not.toHaveBeenCalled();
+        expect(mockGrid.scrollLeft).toBe(100);
+      });
+
+      it("should defer to native horizontal scrolling when deltaX dominates", () => {
+        const event = {
+          deltaY: 10,
+          deltaX: 50,
+          deltaMode: WheelEvent.DOM_DELTA_PIXEL,
+          preventDefault: jasmine.createSpy("preventDefault"),
+        } as unknown as WheelEvent;
+
+        component.onAssetGridWheel(event);
+
+        expect(event.preventDefault).not.toHaveBeenCalled();
+        expect(mockGrid.scrollLeft).toBe(100);
       });
     });
 

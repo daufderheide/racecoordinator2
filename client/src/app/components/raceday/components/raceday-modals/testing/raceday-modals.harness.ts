@@ -1,6 +1,7 @@
 import { ComponentHarness } from "@angular/cdk/testing";
 import { AcknowledgementModalHarness } from "@app/components/shared/acknowledgement-modal/testing/acknowledgement-modal.harness";
 import { ConfirmationModalHarness } from "@app/components/shared/confirmation-modal/testing/confirmation-modal.harness";
+import { ProgressModalHarness } from "@app/components/shared/progress-modal/testing/progress-modal.harness";
 
 import { RacedayModalsHarnessBase } from "./raceday-modals.harness.base";
 
@@ -10,12 +11,18 @@ export class RacedayModalsHarness
 {
   static hostSelector = RacedayModalsHarnessBase.hostSelector;
 
+  protected getProgressModalEl = this.locatorForOptional(ProgressModalHarness);
   protected getAckModalEl = this.locatorForOptional(
     AcknowledgementModalHarness,
   );
   protected getConfirmationModals = this.locatorForAll(
     ConfirmationModalHarness,
   );
+
+  async isProgressModalVisible(): Promise<boolean> {
+    const progress = await this.getProgressModalEl();
+    return progress ? await progress.isVisible() : false;
+  }
 
   async isAckModalVisible(): Promise<boolean> {
     const ack = await this.getAckModalEl();

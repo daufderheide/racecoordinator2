@@ -1185,4 +1185,15 @@ public class RaceExportSaveHandlerTest {
     }
     return "";
   }
+
+  @Test
+  public void testWarmUp_GeneratesValidSampleWorkbook() {
+    org.junit.Assert.assertTrue("warmUp() should succeed", RaceExportSaveHandler.warmUp());
+  }
+
+  @Test
+  public void testWarmUpAsync_StartsOnceWithoutThrowing() {
+    RaceExportSaveHandler.warmUpAsync();
+    RaceExportSaveHandler.warmUpAsync();
+  }
 }

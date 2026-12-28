@@ -1004,7 +1004,7 @@ describe("StepsLayoutComponent", () => {
       expect(racing.bottom).toBeCloseTo(avail.bottom, 0);
     });
 
-    it("places the season selector to the right of the race selector with edit buttons for both", () => {
+    it("stacks the season selector below the race selector at full width with edit buttons for both", () => {
       render({
         selectedRace: { entity_id: "r", name: "Sprint" },
         selectedSeason: { entity_id: "s", name: "Winter" },
@@ -1039,8 +1039,9 @@ describe("StepsLayoutComponent", () => {
 
       const raceRect = raceSelect.getBoundingClientRect();
       const seasonRect = seasonSelect.getBoundingClientRect();
-      expect(seasonRect.left).toBeGreaterThan(raceRect.right);
-      expect(seasonRect.top).toBeCloseTo(raceRect.top, 0);
+      expect(seasonRect.top).toBeGreaterThan(raceRect.bottom);
+      expect(seasonRect.left).toBeCloseTo(raceRect.left, 0);
+      expect(seasonRect.width).toBeCloseTo(raceRect.width, 0);
 
       raceBox.querySelector("#rdl-edit-race").click();
       expect(host.editSelectedRace).toHaveBeenCalled();

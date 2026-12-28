@@ -296,6 +296,7 @@
           [class.layout-small]="layoutMode === 'small'"
           [class.layout-medium]="layoutMode === 'medium'"
           [class.layout-large]="layoutMode === 'large'"
+          (wheel)="onAssetGridWheel($event)"
         >
           @for (asset of filteredAssets; track asset.id) {
             <div

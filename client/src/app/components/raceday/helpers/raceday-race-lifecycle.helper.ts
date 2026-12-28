@@ -7,6 +7,7 @@ import {
 } from "@app/utils/race-state.utils";
 
 import { RacedayCountdownClockHelper } from "./raceday-countdown-clock.helper";
+import { RacedayLapAudioHelper } from "./raceday-lap-audio.helper";
 
 export class RacedayRaceLifecycleHelper {
   public static cancelScheduledGo(host: any): void {
@@ -154,6 +155,7 @@ export class RacedayRaceLifecycleHelper {
       host.isRestarting = true;
     } else if (previousState !== RaceState.STARTING) {
       host.isRestarting = false;
+      RacedayLapAudioHelper.syncLeaderLapsFromHeat(host);
     }
 
     const r = host.raceService.getRace() || host.race;
@@ -208,6 +210,7 @@ export class RacedayRaceLifecycleHelper {
     }
 
     host.isRestarting = false;
+    RacedayLapAudioHelper.syncLeaderLapsFromHeat(host);
 
     const goAlreadyHandled = !!host.scheduledGoAudioHandled;
     const firedAt = host.scheduledGoFiredAt;

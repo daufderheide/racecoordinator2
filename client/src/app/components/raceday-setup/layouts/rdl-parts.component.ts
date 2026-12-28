@@ -24,7 +24,7 @@ import {
   demoBlocker,
   eventFacts,
   RacedayLayoutHost,
-  raceDetails,
+  raceDetailRows,
   startBlocker,
 } from "./raceday-layout";
 
@@ -80,12 +80,14 @@ export class RdlSeasonSelectComponent {
   }
 }
 
-/** Picks the race or event, with the season beside it and its details below. */
+/** Picks the race or event, with the season below it and its details underneath. */
 @Component({
   standalone: true,
   selector: "app-rdl-race-box",
   styleUrls: ["./raceday-layouts.css"],
-  styles: [":host:host{display:block;flex:none;padding:12px;overflow:visible}"],
+  styles: [
+    ":host:host{display:block;flex:none;padding:12px;overflow:visible}@media(max-height:820px){:host:host{padding:10px 12px}}",
+  ],
   imports: [
     TranslatePipe,
     CustomSelectComponent,
@@ -93,8 +95,8 @@ export class RdlSeasonSelectComponent {
     RdlSeasonSelectComponent,
   ],
   template: `
-    <div class="rdl-select-row">
-      <div class="rdl-select-col">
+    <div class="rdl-select-stack">
+      <div class="rdl-select-group">
         <div class="rdl-box-head">
           <span class="rdl-label" id="rdl-race-select-label">{{
             "RDL_RACE_OR_EVENT" | translate
@@ -168,7 +170,7 @@ export class RdlSeasonSelectComponent {
         </app-custom-select>
       </div>
       <app-rdl-season-select
-        class="rdl-select-col"
+        class="rdl-select-group"
         [host]="host()"
       ></app-rdl-season-select>
     </div>
@@ -184,14 +186,18 @@ export class RdlSeasonSelectComponent {
         }
       </ul>
     } @else if (host().selectedRace) {
-      <dl class="rdl-details">
-        @for (d of details(); track d.labelKey) {
-          <div>
-            <dt>{{ d.labelKey | translate }}</dt>
-            <dd [title]="d.value">{{ d.value }}</dd>
-          </div>
+      <div class="rdl-details">
+        @for (row of detailRows(); track $index) {
+          <dl [class]="'rdl-details-row ' + row.kind">
+            @for (d of row.items; track d.labelKey) {
+              <div class="rdl-detail">
+                <dt>{{ d.labelKey | translate }}</dt>
+                <dd [title]="d.value">{{ d.value }}</dd>
+              </div>
+            }
+          </dl>
         }
-      </dl>
+      </div>
     } @else {
       <p class="rdl-empty-note">{{ "RDL_PICK_A_RACE" | translate }}</p>
     }
@@ -201,8 +207,8 @@ export class RdlRaceBoxComponent {
   host = input.required<RacedayLayoutHost>();
   private readonly t = inject(TranslationService);
 
-  details() {
-    return raceDetails(this.host(), this.t);
+  detailRows() {
+    return raceDetailRows(this.host(), this.t);
   }
 
   facts() {

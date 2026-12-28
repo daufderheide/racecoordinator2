@@ -9,6 +9,10 @@ export class RacedayModalsHarnessE2e implements RacedayModalsHarnessBase {
     return RacedayModalsHarnessBase;
   }
 
+  private get progressModal() {
+    return this.locator.locator(this.base.selectors.progressModal);
+  }
+
   private get ackModal() {
     return this.locator.locator(this.base.selectors.ackModal);
   }
@@ -31,6 +35,13 @@ export class RacedayModalsHarnessE2e implements RacedayModalsHarnessBase {
 
   private get deferHeatModal() {
     return this.locator.locator(this.base.selectors.deferHeatModal);
+  }
+
+  async isProgressModalVisible(): Promise<boolean> {
+    return (
+      (await this.progressModal.count()) > 0 &&
+      (await this.progressModal.locator(".modal-content").isVisible())
+    );
   }
 
   async isAckModalVisible(): Promise<boolean> {

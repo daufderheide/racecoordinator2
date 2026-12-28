@@ -1148,7 +1148,7 @@ public class HeatExecutionManager {
     return false;
   }
 
-  private void updateProtocolStandings() {
+  public void updateProtocolStandings() {
     Heat currentHeat = race.getCurrentHeat();
     if (currentHeat == null || currentHeat.getHeatStandings() == null) {
       return;
@@ -1302,7 +1302,7 @@ public class HeatExecutionManager {
     return new boolean[] {isNewRaceLeader, isNewHeatLeader};
   }
 
-  String getHeatLeaderParticipantId() {
+  public String getHeatLeaderParticipantId() {
     if (race == null
         || race.getCurrentHeat() == null
         || race.getCurrentHeat().getHeatStandings() == null) {
@@ -1316,12 +1316,19 @@ public class HeatExecutionManager {
     if (heatDrivers == null) {
       return null;
     }
+    boolean isFastestLap =
+        race.getRaceModel() != null
+            && HeatStandings.isFastestLapScoring(
+                race.getRaceModel().getHeatScoring(), race.getRaceModel().getOverallScoring());
     for (String objectId : standings) {
       for (DriverHeatData dhd : heatDrivers) {
         if (dhd.getObjectId().equals(objectId)) {
           if (dhd.getActualDriver() != null
               && !dhd.getActualDriver().isEmpty()
-              && dhd.getLapCount() > 0) {
+              && !dhd.isDisqualified()
+              && (isFastestLap
+                  ? dhd.getBestLapTime() > 0
+                  : dhd.getScoredLapCount() > DriverHeatData.LAP_COMPARISON_EPSILON)) {
             return dhd.getParticipantId();
           }
           break;
@@ -1335,14 +1342,22 @@ public class HeatExecutionManager {
     if (race == null || race.getDrivers() == null) {
       return null;
     }
+    boolean isFastestLap =
+        race.getRaceModel() != null
+            && HeatStandings.isFastestLapScoring(
+                race.getRaceModel().getHeatScoring(), race.getRaceModel().getOverallScoring());
     List<RaceParticipant> participants = new ArrayList<>(race.getDrivers());
     participants.sort(Comparator.comparingInt(RaceParticipant::getRank));
     for (RaceParticipant participant : participants) {
       if (participant.getRank() < 99
           && !participant.isEmptyParticipant()
-          && (participant.getTotalLaps() > 0
-              || (participant.getAllScoringLaps() != null
-                  && !participant.getAllScoringLaps().isEmpty()))) {
+          && !participant.isDisqualified()
+          && (isFastestLap
+              ? participant.getBestLapTime() > 0
+              : (participant.getTotalLaps() > DriverHeatData.LAP_COMPARISON_EPSILON
+                  || (participant.getTotalLaps() >= 0
+                      && participant.getAllScoringLaps() != null
+                      && !participant.getAllScoringLaps().isEmpty())))) {
         return participant.getParticipantId();
       }
     }

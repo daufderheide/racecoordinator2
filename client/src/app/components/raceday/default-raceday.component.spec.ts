@@ -9369,6 +9369,244 @@ describe("DefaultRacedayComponent", () => {
         { widgetType: "timer" },
       );
     });
+
+    it("should announce laps left, last lap, and heat winner based on scored laps when a driver is credited pre-heat laps (#1457)", () => {
+      fixture.detectChanges();
+      component["assets"] = [
+        {
+          entity_id: "laps-left-set",
+          type: "audio_set",
+          audioEntries: [
+            {
+              timeSeconds: 10,
+              triggerMode: "remaining",
+              text: "Leader 10 laps left",
+              type: "tts",
+            },
+            {
+              timeSeconds: 3,
+              triggerMode: "remaining",
+              text: "Leader 3 laps left",
+              type: "tts",
+            },
+            {
+              timeSeconds: 1,
+              triggerMode: "remaining",
+              text: "Leader last lap",
+              type: "tts",
+            },
+            {
+              timeSeconds: 0,
+              triggerMode: "remaining",
+              text: "Heat winner",
+              type: "tts",
+            },
+          ],
+        },
+      ];
+
+      component["race"] = {
+        ...MOCK_RACES[0],
+        heat_scoring: {
+          finishMethod: FinishMethod.Lap,
+          finishValue: 20,
+        },
+        track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_LAPS_LEFT]: {
+            type: "audio_set",
+            url: "laps-left-set",
+          },
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: {
+            type: "tts",
+            text: "Halfway",
+          },
+        },
+      } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
+
+      const heat = component["heat"]!;
+      const creditedHd = heat.heatDrivers[0];
+      const driver2Hd = heat.heatDrivers[1];
+      creditedHd.userLaps = 10;
+      creditedHd.adjustedLapCount = 10;
+      (creditedHd as any).lapCount = 10;
+
+      // Transition STARTING -> RACING should seed leaderLaps = 10 and playedHalfway = true
+      (component as any).handleRaceStateChange(RaceState.STARTING);
+      (component as any).handleRaceStateChange(RaceState.RACING);
+      expect(component["leaderLaps"]).toBe(10);
+      expect(component["playedHalfway"]).toBeTrue();
+
+      const playCalloutSpy = spyOn(
+        component["audioService"],
+        "playCallout",
+      ).and.callThrough();
+
+      // Driver 2 completes physical laps 1 and 2 -> behind Credited Driver, no callouts
+      lapsSubject.next({
+        objectId: driver2Hd.objectId,
+        lapNumber: 1,
+        adjustedLapCount: 1,
+        lapTime: 4.0,
+      });
+      lapsSubject.next({
+        objectId: driver2Hd.objectId,
+        lapNumber: 2,
+        adjustedLapCount: 2,
+        lapTime: 4.0,
+      });
+      expect(playCalloutSpy).not.toHaveBeenCalled();
+
+      // Credited Driver completes physical lap 7 (scored = 17) -> 3 laps left
+      lapsSubject.next({
+        objectId: creditedHd.objectId,
+        lapNumber: 7,
+        adjustedLapCount: 17,
+        lapTime: 4.0,
+      });
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "Leader 3 laps left" }),
+        "normal",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+
+      playCalloutSpy.calls.reset();
+
+      // Credited Driver completes physical lap 9 (scored = 19) -> last lap
+      lapsSubject.next({
+        objectId: creditedHd.objectId,
+        lapNumber: 9,
+        adjustedLapCount: 19,
+        lapTime: 4.0,
+      });
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "Leader last lap" }),
+        "urgent",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+
+      playCalloutSpy.calls.reset();
+
+      // Credited Driver completes physical lap 10 (scored = 20) -> 0 laps left / Heat winner
+      lapsSubject.next({
+        objectId: creditedHd.objectId,
+        lapNumber: 10,
+        adjustedLapCount: 20,
+        lapTime: 4.0,
+      });
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "Heat winner" }),
+        "urgent",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+
+      playCalloutSpy.calls.reset();
+
+      // Driver 2 completes physical laps 17, 19, 20 -> must NOT replay 3 laps left, last lap, or heat winner
+      lapsSubject.next({
+        objectId: driver2Hd.objectId,
+        lapNumber: 17,
+        adjustedLapCount: 17,
+        lapTime: 4.0,
+      });
+      lapsSubject.next({
+        objectId: driver2Hd.objectId,
+        lapNumber: 19,
+        adjustedLapCount: 19,
+        lapTime: 4.0,
+      });
+      lapsSubject.next({
+        objectId: driver2Hd.objectId,
+        lapNumber: 20,
+        adjustedLapCount: 20,
+        lapTime: 4.0,
+      });
+      expect(playCalloutSpy).not.toHaveBeenCalled();
+    });
+
+    it("should trigger exact remaining threshold with fractional pre-heat laps without playing skipped higher thresholds", () => {
+      fixture.detectChanges();
+      component["assets"] = [
+        {
+          entity_id: "laps-left-set",
+          type: "audio_set",
+          audioEntries: [
+            {
+              timeSeconds: 10,
+              triggerMode: "remaining",
+              text: "10 laps left",
+              type: "tts",
+            },
+            {
+              timeSeconds: 3,
+              triggerMode: "remaining",
+              text: "3 laps left",
+              type: "tts",
+            },
+          ],
+        },
+      ];
+
+      component["race"] = {
+        ...MOCK_RACES[0],
+        heat_scoring: {
+          finishMethod: FinishMethod.Lap,
+          finishValue: 20,
+        },
+        track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_LAPS_LEFT]: {
+            type: "audio_set",
+            url: "laps-left-set",
+          },
+        },
+      } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
+
+      const creditedHd = component["heat"]!.heatDrivers[0];
+      creditedHd.userLaps = 16.5;
+      creditedHd.adjustedLapCount = 16.5;
+      (creditedHd as any).lapCount = 16.5;
+
+      (component as any).handleRaceStateChange(RaceState.STARTING);
+      (component as any).handleRaceStateChange(RaceState.RACING);
+      expect(component["leaderLaps"]).toBe(16.5);
+
+      const playCalloutSpy = spyOn(
+        component["audioService"],
+        "playCallout",
+      ).and.callThrough();
+
+      // 1 physical lap -> scored 17.5 (2.5 laps left) -> must play "3 laps left", NOT "10 laps left"
+      lapsSubject.next({
+        objectId: creditedHd.objectId,
+        lapNumber: 1,
+        adjustedLapCount: 17.5,
+        lapTime: 4.0,
+      });
+
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "3 laps left" }),
+        "normal",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+      expect(playCalloutSpy).not.toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "10 laps left" }),
+        jasmine.anything(),
+        jasmine.anything(),
+        jasmine.anything(),
+        jasmine.anything(),
+      );
+    });
   });
 
   describe("Fuel Audio (Pit In & Fuel Level Audio Set)", () => {
@@ -14375,6 +14613,60 @@ describe("DefaultRacedayComponent", () => {
 
       expect(clickSpy).toHaveBeenCalled();
     });
+
+    it("should show and clear the progress modal while generating Excel export in fallback mode", fakeAsync(() => {
+      delete (window as any).showSaveFilePicker;
+      spyOn(HTMLAnchorElement.prototype, "click");
+      const xlsSubject = new Subject<Blob>();
+      mockDataService.exportRaceToXls.and.returnValue(
+        xlsSubject.asObservable(),
+      );
+
+      let completed = false;
+      component.exportToXls().then(() => {
+        completed = true;
+      });
+      tick();
+
+      expect(component.isExporting).toBeTrue();
+      expect(component.showProgressModal).toBeTrue();
+      expect(component.progressModalTitle).toBe("RD_EXPORT_XLS_PROGRESS_TITLE");
+      expect(component.progressModalMessage).toBe("RD_EXPORT_XLS_PROGRESS_MSG");
+      const progressContent = fixture.nativeElement.querySelector(
+        "app-progress-modal .modal-content",
+      );
+      expect(progressContent).toBeTruthy();
+
+      // Re-entrant export attempts while exporting should be ignored
+      component.exportToXls();
+      expect(mockDataService.exportRaceToXls).toHaveBeenCalledTimes(1);
+
+      xlsSubject.next(new Blob(["xls bytes"]));
+      xlsSubject.complete();
+      tick();
+
+      expect(completed).toBeTrue();
+      expect(component.isExporting).toBeFalse();
+      expect(component.showProgressModal).toBeFalse();
+    }));
+
+    it("should clear the progress modal if Excel export fails", fakeAsync(() => {
+      delete (window as any).showSaveFilePicker;
+      const xlsSubject = new Subject<Blob>();
+      mockDataService.exportRaceToXls.and.returnValue(
+        xlsSubject.asObservable(),
+      );
+
+      component.exportToXls();
+      tick();
+      expect(component.showProgressModal).toBeTrue();
+
+      xlsSubject.error(new Error("Export failed"));
+      tick();
+
+      expect(component.isExporting).toBeFalse();
+      expect(component.showProgressModal).toBeFalse();
+    }));
   });
 
   describe("Audio Relevance Filtering by Layout Widgets", () => {
