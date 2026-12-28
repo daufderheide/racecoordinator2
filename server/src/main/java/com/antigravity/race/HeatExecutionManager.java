@@ -830,6 +830,13 @@ public class HeatExecutionManager {
   }
 
   public void handlePitDetection(com.antigravity.protocols.CarData carData) { // fqn-collision
+    if (carData == null
+        || race == null
+        || race.getCurrentHeat() == null
+        || race.getCurrentHeat().getDrivers() == null) {
+      return;
+    }
+
     FuelOptions fuelOptions = getEnabledFuelOptions();
 
     if (fuelOptions == null) {
@@ -837,7 +844,10 @@ public class HeatExecutionManager {
     }
 
     int lane = carData.getLane();
-    if (lane < 0 || isRefueling == null || lane >= isRefueling.length) {
+    if (lane < 0
+        || isRefueling == null
+        || lane >= isRefueling.length
+        || lane >= race.getCurrentHeat().getDrivers().size()) {
       // Invalid lane
       return;
     }
@@ -883,6 +893,12 @@ public class HeatExecutionManager {
   }
 
   public void handleDigitalFuelCarData(com.antigravity.protocols.CarData carData) { // fqn-collision
+    if (carData == null
+        || race == null
+        || race.getCurrentHeat() == null
+        || race.getCurrentHeat().getDrivers() == null) {
+      return;
+    }
     int lane = carData.getLane();
     if (lane < 0 || lane >= race.getCurrentHeat().getDrivers().size()) {
       return;

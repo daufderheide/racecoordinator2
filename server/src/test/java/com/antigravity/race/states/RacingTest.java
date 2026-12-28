@@ -700,4 +700,60 @@ public class RacingTest {
     assertEquals(0.0, drivers.get(1).getRemainingFalseStartTimePenalty(), 0.0001);
     verify(race, times(1)).syncLanePowerWithState(true);
   }
+
+  @Test
+  public void testRestartHeat_ResetsHeatBeforeChangingStateAndSuppressesPartialLaps() {
+    when(race.stopProtocols()).thenReturn(Collections.singletonList(new PartialTime(0, 2.5, 2.5)));
+
+    racing.restartHeat(race);
+    racing.exit(race);
+
+    org.mockito.InOrder inOrder = org.mockito.Mockito.inOrder(race);
+    inOrder.verify(race).resetCurrentHeat();
+    inOrder.verify(race).setAutoStartFired(false);
+    inOrder.verify(race).setAutoAdvanceFired(false);
+    inOrder.verify(race).changeState(any(NotStarted.class));
+
+    assertEquals(0.0, drivers.get(0).getPendingLapTime(), 0.0001);
+  }
+
+  @Test
+  public void testOnCarData_NullOrOutOfBoundsLane_DoesNotThrow() {
+    when(executionManager.getIsRefueling()).thenReturn(new boolean[] {false, false});
+
+    racing.onCarData(null);
+    racing.onCarData(
+        new com.antigravity.protocols.CarData(
+            -1,
+            0.0,
+            0,
+            0,
+            false,
+            com.antigravity.protocols.CarLocation.Main,
+            com.antigravity.protocols.CarLocation.Main,
+            -1));
+    racing.onCarData(
+        new com.antigravity.protocols.CarData(
+            99,
+            0.0,
+            0,
+            0,
+            false,
+            com.antigravity.protocols.CarLocation.Main,
+            com.antigravity.protocols.CarLocation.Main,
+            -1));
+
+    when(race.getHeatExecutionManager()).thenReturn(null);
+    Racing unentered = new Racing();
+    unentered.onCarData(
+        new com.antigravity.protocols.CarData(
+            0,
+            0.0,
+            0,
+            0,
+            false,
+            com.antigravity.protocols.CarLocation.Main,
+            com.antigravity.protocols.CarLocation.Main,
+            -1));
+  }
 }

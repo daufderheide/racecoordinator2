@@ -83,7 +83,7 @@ public class Race implements ProtocolListener {
   private DatabaseContext databaseContext;
   private String seasonEntityId;
 
-  private IRaceState state;
+  private volatile IRaceState state;
   private float accumulatedRaceTime = 0.0f;
   private boolean hasRacedInCurrentHeat = false;
 

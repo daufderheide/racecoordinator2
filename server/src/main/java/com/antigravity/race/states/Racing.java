@@ -31,14 +31,15 @@ public class Racing implements IRaceState {
   private ScheduledFuture<?> timerHandle;
   private volatile Thread tickerThread;
 
-  private Race race;
-  private HeatExecutionManager executionManager;
+  private volatile Race race;
+  private volatile HeatExecutionManager executionManager;
   private boolean[] previousRefuelingState;
   private int[] previousFuelLevels;
   private double previousHeatProgress = -1.0;
   private RaceFlag previousFlag = RaceFlag.UNKNOWN_FLAG;
   private volatile boolean racingYellow;
   private volatile double restartCountdownRemaining;
+  private boolean suppressPartialLapsOnExit = false;
 
   /** True while the heat runs under a caution (the RACING_YELLOW race state, #1260). */
   public boolean isRacingYellow() {
@@ -117,6 +118,7 @@ public class Racing implements IRaceState {
   @Override
   public void enter(Race race) {
     this.race = race;
+    this.suppressPartialLapsOnExit = false;
     this.previousHeatProgress = -1.0;
     this.executionManager = race.getHeatExecutionManager();
     if (this.executionManager != null) {
@@ -437,10 +439,14 @@ public class Racing implements IRaceState {
   public void exit(Race race) {
     // A pause or the end of the heat ends the caution; the next state sets the power.
     racingYellow = false;
+    boolean skipPartialLaps = this.suppressPartialLapsOnExit;
+    this.suppressPartialLapsOnExit = false;
     restartCountdownRemaining = 0;
     stopTimer();
 
-    if (race.getRaceModel().isStartAtCurrent() && race.getCurrentHeat() != null) {
+    if (!skipPartialLaps
+        && race.getRaceModel().isStartAtCurrent()
+        && race.getCurrentHeat() != null) {
       List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();
       HeatExecutionManager em = race.getHeatExecutionManager();
       if (drivers != null && em != null && em.getTimeSinceLastLap() != null) {
@@ -461,7 +467,7 @@ public class Racing implements IRaceState {
     }
 
     List<PartialTime> partialTimes = race.stopProtocols();
-    if (partialTimes != null && race.getCurrentHeat() != null) {
+    if (!skipPartialLaps && partialTimes != null && race.getCurrentHeat() != null) {
       List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();
       HeatExecutionManager em = race.getHeatExecutionManager();
       Set<Integer> finished = em != null ? em.getFinishedLanes() : Collections.emptySet();
@@ -502,12 +508,11 @@ public class Racing implements IRaceState {
   @Override
   public void restartHeat(Race race) {
     logger.info("Racing.restartHeat() called. Resetting current heat.");
-    // Exit Racing first so Racing.exit() partial lap side effects are cleared by
-    // resetCurrentHeat().
-    race.setAutoStartFired(false);
-    race.setAutoAdvanceFired(false);
-    race.changeState(new NotStarted());
-    race.resetCurrentHeat();
+    // Suppress partial-lap accumulation in Racing.exit() so the heat reset
+    // happens before NotStarted.enter() initializes hardware and PitManager.
+    this.suppressPartialLapsOnExit = true;
+    stopTimer();
+    Common.resetAndEnterNotStarted(race);
   }
 
   @Override
@@ -534,12 +539,28 @@ public class Racing implements IRaceState {
 
   @Override
   public void onCarData(CarData carData) {
-    executionManager.handlePitDetection(carData);
-    if (executionManager.isDigitalFuelEnabled()) {
-      executionManager.handleDigitalFuelCarData(carData);
+    Race currentRace = this.race;
+    if (currentRace == null || carData == null) {
+      return;
+    }
+    HeatExecutionManager em =
+        this.executionManager != null
+            ? this.executionManager
+            : currentRace.getHeatExecutionManager();
+    if (em == null) {
+      return;
+    }
+    this.executionManager = em;
+
+    em.handlePitDetection(carData);
+    if (em.isDigitalFuelEnabled()) {
+      em.handleDigitalFuelCarData(carData);
     }
 
     int lane = carData.getLane();
+    boolean[] isRefueling = em.getIsRefueling();
+    boolean laneRefueling =
+        isRefueling != null && lane >= 0 && lane < isRefueling.length && isRefueling[lane];
     // Broadcast the CarData to clients
     com.antigravity.proto.CarData.Builder dataBuilder = // fqn-collision
         com.antigravity.proto.CarData.newBuilder() // fqn-collision
@@ -548,7 +569,7 @@ public class Racing implements IRaceState {
             .setCarThrottlePct(carData.getCarThrottlePCT())
             .setLocation(carData.getLocation().getValue())
             .setLocationId(carData.getLocationId())
-            .setIsRefueling(executionManager.getIsRefueling()[lane])
+            .setIsRefueling(laneRefueling)
             .setCanRefuel(carData.getCanRefuel());
 
     if (race.getCurrentHeat() != null && race.getCurrentHeat().getDrivers() != null) {

@@ -13,6 +13,7 @@ import com.antigravity.models.AnalogFuelOptions;
 import com.antigravity.models.AudioConfig;
 import com.antigravity.models.Car;
 import com.antigravity.models.Driver;
+import com.antigravity.models.FuelOptions;
 import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.models.Lane;
@@ -1716,6 +1717,89 @@ public class RaceTest {
       refreshSession();
       race.restartHeat();
       verifyBroadcast(RaceState.NOT_STARTED);
+    }
+
+    @Test
+    public void testRestartHeat_WithActivePitSensorAndPitManager_PreservesPitStateWithoutNpe()
+        throws Exception {
+      // Enable fuel so handlePitDetection processes pit state and refueling eligibility
+      Race fuelRaceModel =
+          new Race.Builder()
+              .from(race.getRaceModel())
+              .withFuelOptions(
+                  new AnalogFuelOptions(
+                      true,
+                      false,
+                      null,
+                      FuelOptions.OutOfFuelAction.DO_NOT_COUNT_LAPS,
+                      100.0,
+                      null,
+                      4.0,
+                      100.0,
+                      10.0,
+                      0.0,
+                      5.0))
+              .build();
+      race.setRaceModel(fuelRaceModel);
+
+      final com.antigravity.protocols.PitManager[] pmHolder =
+          new com.antigravity.protocols.PitManager[1];
+      ProtocolDelegate mockDelegate = mock(ProtocolDelegate.class);
+      pmHolder[0] =
+          new com.antigravity.protocols.PitManager(
+              2,
+              lane -> false,
+              () -> race,
+              System::currentTimeMillis,
+              null,
+              () -> race.isFuelRace());
+      when(mockDelegate.getPitManager()).thenReturn(pmHolder[0]);
+      when(mockDelegate.isHealthy()).thenReturn(true);
+      org.mockito.Mockito.doAnswer(
+              inv -> {
+                pmHolder[0].reset();
+                // Simulate TrackmateProtocol.syncActivePinsToPitManager() with car parked on lane 0
+                pmHolder[0].handleLapPinPit(
+                    0,
+                    com.antigravity.protocols.arduino.ArduinoConfig.LapPinPitBehavior.PIT_IN_OUT,
+                    true);
+                return null;
+              })
+          .when(mockDelegate)
+          .initializeHardwareState();
+
+      race.injectProtocols(mockDelegate);
+
+      race.changeState(new Racing());
+      race.onLap(0, 1.0, 1, 0);
+      race.onLap(0, 5.0, 1, 0);
+      race.getCurrentHeat().getDrivers().get(0).getDriver().setFuelLevel(50.0);
+      race.pauseRace();
+
+      // Restart from Paused with active pit sensor must not throw NPE in NotStarted.onCarData
+      race.restartHeat();
+      assertTrue(race.getState() instanceof NotStarted);
+      assertTrue(pmHolder[0].isLaneInPits(0));
+      assertEquals(
+          CarLocation.PitRow, race.getCurrentHeat().getDrivers().get(0).getCurrentLocation());
+      assertTrue(race.getCurrentHeat().getDrivers().get(0).isCanRefuel());
+
+      // Subsequent PitManager refuel ticks must succeed cleanly
+      pmHolder[0].onRefuelTick();
+      assertTrue(race.getState() instanceof NotStarted);
+
+      // Restart directly from Racing must also preserve pit state and clear laps
+      race.changeState(new Racing());
+      race.onLap(0, 1.0, 1, 0);
+      race.onLap(0, 5.0, 1, 0);
+      race.restartHeat();
+      assertTrue(race.getState() instanceof NotStarted);
+      assertEquals(0, race.getCurrentHeat().getDrivers().get(0).getLapCount());
+      assertTrue(pmHolder[0].isLaneInPits(0));
+      assertEquals(
+          CarLocation.PitRow, race.getCurrentHeat().getDrivers().get(0).getCurrentLocation());
+      assertTrue(race.getCurrentHeat().getDrivers().get(0).isCanRefuel());
+      pmHolder[0].onRefuelTick();
     }
 
     @Test

@@ -4242,4 +4242,45 @@ public class HeatExecutionManagerTest {
       r.stop();
     }
   }
+
+  @Test
+  public void testCarDataGuards_NullAndOutOfBoundsLane_DoNotThrow() {
+    Race raceModel =
+        new Race.Builder()
+            .withName("CarData Guards")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(new HeatScoring())
+            .withOverallScoring(new OverallScoring())
+            .withFuelOptions(createEndHeatAnalogFuelOptions(true))
+            .withEntityId("race_cardata_guards")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    try {
+      HeatExecutionManager em = r.getHeatExecutionManager();
+      em.handlePitDetection(null);
+      em.handleDigitalFuelCarData(null);
+
+      com.antigravity.protocols.CarData outOfBounds =
+          new com.antigravity.protocols.CarData(
+              99,
+              0.1,
+              0.5,
+              0.5,
+              true,
+              com.antigravity.protocols.CarLocation.PitRow,
+              com.antigravity.protocols.CarLocation.Main,
+              -1);
+      em.handlePitDetection(outOfBounds);
+      em.handleDigitalFuelCarData(outOfBounds);
+    } finally {
+      r.stop();
+    }
+  }
 }

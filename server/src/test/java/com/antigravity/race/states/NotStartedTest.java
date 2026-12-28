@@ -582,4 +582,56 @@ public class NotStartedTest {
     notStarted.onCarData(carData);
     verify(executionManager, never()).handlePitDetection(any());
   }
+
+  @Test
+  public void testEnter_IgnoresCarDataDuringPrepareHeatBeforeStateReady() {
+    when(race.isAutoStartFired()).thenReturn(true);
+    com.antigravity.protocols.CarData carData =
+        new com.antigravity.protocols.CarData(
+            0,
+            0.0,
+            0,
+            0,
+            true,
+            com.antigravity.protocols.CarLocation.PitRow,
+            com.antigravity.protocols.CarLocation.Main,
+            -1);
+
+    org.mockito.Mockito.doAnswer(
+            inv -> {
+              // Concurrent PitManager tick while prepareHeat() is resetting executionManager
+              notStarted.onCarData(carData);
+              return null;
+            })
+        .when(race)
+        .prepareHeat();
+
+    notStarted.enter(race);
+
+    verify(executionManager, never()).handlePitDetection(any());
+
+    // Once enter() finishes, subsequent CarData is processed normally
+    notStarted.onCarData(carData);
+    verify(executionManager).handlePitDetection(carData);
+  }
+
+  @Test
+  public void testOnLapAndOnSegment_NullExecutionManager_DoesNotThrow() {
+    when(race.getAutoStartRemaining()).thenReturn(8.0);
+    when(race.getHeatExecutionManager()).thenReturn(null);
+    notStarted.enter(race);
+
+    assertFalse(notStarted.onLap(0, 5.0, 0, false));
+    notStarted.onSegment(0, 1.5, 0);
+    verify(executionManager, never())
+        .onLap(
+            anyInt(),
+            anyDouble(),
+            anyInt(),
+            anyBoolean(),
+            anyBoolean(),
+            anyBoolean(),
+            anyBoolean());
+    verify(executionManager, never()).onSegment(anyInt(), anyDouble(), anyInt());
+  }
 }
