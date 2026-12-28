@@ -662,13 +662,14 @@
 /* List View */
 .asset-grid.layout-list {
   display: grid;
+  grid-template-columns: none;
+  grid-auto-rows: auto;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: max-content;
   grid-template-rows: repeat(var(--list-row-count, 15), 38px);
-  grid-template-columns: repeat(var(--list-col-count, 5), minmax(0, 1fr));
   gap: 6px;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   padding-right: 10px;
   padding-bottom: 20px;
   align-content: start;
@@ -676,7 +677,8 @@
 
 .asset-card.layout-list {
   width: 100%;
-  min-width: 200px;
+  min-width: 240px;
+  max-width: 480px;
   box-sizing: border-box;
   flex-direction: row;
   align-items: center;
@@ -742,6 +744,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  min-width: 0;
   gap: 8px;
 }
 

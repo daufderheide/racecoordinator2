@@ -67,44 +67,39 @@ describe("asset-manager.utils", () => {
   });
 
   describe("calculateListGridDimensions", () => {
-    it("should calculate columns and visible rows when itemCount is smaller than visible rows", () => {
-      // availableWidth = 1200, availableHeight = 600, itemCount = 10
-      // cols = floor((1200 + 6) / 246) = 4
-      // usableHeight = 600 - 20 = 580; visibleRows = floor((580 + 6) / 44) = 13
-      // minRowsToFit = ceil(10 / 4) = 3
-      // rows = max(13, 3) = 13
+    it("should calculate visible rows and single column when itemCount fits in one column", () => {
+      // availableHeight = 600, paddingBottom = 20 -> usableHeight = 580
+      // rows = floor((580 + 6) / (38 + 6)) = 13
+      // cols = ceil(10 / 13) = 1
       const dims = calculateListGridDimensions(1200, 600, 10);
-      expect(dims.cols).toBe(4);
+      expect(dims.cols).toBe(1);
       expect(dims.rows).toBe(13);
     });
 
-    it("should expand rows beyond visible rows when items exceed visible capacity to minimize vertical scrolling", () => {
-      // availableWidth = 1200, availableHeight = 600, itemCount = 100
-      // cols = 4; visibleRows = 13; minRowsToFit = ceil(100 / 4) = 25
-      // rows = max(13, 25) = 25
+    it("should flow items into additional columns instead of expanding rows beyond viewport height", () => {
+      // availableHeight = 600 -> rows = 13
+      // cols = ceil(100 / 13) = 8
       const dims = calculateListGridDimensions(1200, 600, 100);
-      expect(dims.cols).toBe(4);
-      expect(dims.rows).toBe(25);
+      expect(dims.cols).toBe(8);
+      expect(dims.rows).toBe(13);
     });
 
-    it("should handle custom column width, row height, and padding", () => {
+    it("should handle custom row height, gap, and padding", () => {
       const dims = calculateListGridDimensions(1000, 500, 30, {
-        colMinWidth: 300,
         rowHeight: 40,
         gap: 10,
         paddingBottom: 0,
       });
-      // cols = floor((1000 + 10) / 310) = 3
-      // usableHeight = 500; visibleRows = floor((500 + 10) / 50) = 10
-      // minRowsToFit = ceil(30 / 3) = 10 -> rows = 10
+      // usableHeight = 500; rows = floor((500 + 10) / 50) = 10
+      // cols = ceil(30 / 10) = 3
       expect(dims.cols).toBe(3);
       expect(dims.rows).toBe(10);
     });
 
     it("should guarantee minimum of 1 col and 1 row for tiny viewports", () => {
       const dims = calculateListGridDimensions(50, 10, 5);
-      expect(dims.cols).toBe(1);
-      expect(dims.rows).toBe(5);
+      expect(dims.cols).toBe(5);
+      expect(dims.rows).toBe(1);
     });
   });
 

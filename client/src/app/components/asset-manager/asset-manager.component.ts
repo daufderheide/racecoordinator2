@@ -1075,14 +1075,35 @@ export class AssetManagerComponent
     this.lastGridHeight = availableHeight;
     this.lastAssetCount = count;
 
-    const { cols, rows } = calculateListGridDimensions(
+    const { rows } = calculateListGridDimensions(
       availableWidth,
       availableHeight,
       count,
     );
 
     grid.style.setProperty("--list-row-count", rows.toString());
-    grid.style.setProperty("--list-col-count", cols.toString());
+  }
+
+  onAssetGridWheel(event: WheelEvent): void {
+    if (this.layoutMode !== "list") {
+      return;
+    }
+    const grid = this.assetGridRef?.nativeElement;
+    if (!grid || grid.scrollWidth <= grid.clientWidth) {
+      return;
+    }
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+      return;
+    }
+
+    event.preventDefault();
+    const deltaMultiplier =
+      event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? 40
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? grid.clientWidth
+          : 1;
+    grid.scrollLeft += event.deltaY * deltaMultiplier;
   }
 
   getHelpSteps(): GuideStep[] {
