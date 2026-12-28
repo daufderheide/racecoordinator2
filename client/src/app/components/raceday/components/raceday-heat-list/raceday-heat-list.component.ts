@@ -2,19 +2,21 @@ import { CommonModule } from "@angular/common";
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   computed,
   effect,
   ElementRef,
   inject,
   input,
+  NgZone,
   OnDestroy,
   signal,
   viewChild,
   ViewEncapsulation,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { of } from "rxjs";
+import { of, Subscription } from "rxjs";
 import { RacedayFormatUtils } from "@app/components/raceday/utils/raceday-format.utils";
 import {
   getPartHorizontalOffset,
@@ -30,9 +32,11 @@ import { Heat } from "@app/race/heat";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { RaceTimeService } from "@app/services/race-time.service";
 import { emptyLaneLabel, emptyValue } from "@app/utils/empty-value.utils";
+import { subscribeLiveRaceTime } from "@app/utils/race-time-sync.utils";
 
 import {
   calculateCardDimensions,
+  calculateOptimalHeatGridFit,
   calculateOptimalNonSummaryFontSize,
   calculateOptimalSummaryHeaderFontSize,
   calculateOptimalSummaryRowFontSize,
@@ -102,6 +106,10 @@ export class RacedayHeatListComponent implements AfterViewInit, OnDestroy {
 
   private raceFlagService = inject(RaceFlagService, { optional: true });
   private raceTimeService = inject(RaceTimeService, { optional: true });
+  private cdr = inject(ChangeDetectorRef);
+  private ngZone = inject(NgZone, { optional: true });
+  private timeSub?: Subscription;
+  private liveTimerText = "";
 
   private serviceFlagUrl = toSignal(
     this.raceFlagService?.currentFlagUrl$ ?? of(""),
@@ -122,9 +130,14 @@ export class RacedayHeatListComponent implements AfterViewInit, OnDestroy {
     return this.currentFlagUrl() || this.serviceFlagUrl() || "";
   });
 
-  displayFormattedTime = computed(() => {
-    return this.formattedTime() || this.serviceFormattedTime() || "";
-  });
+  displayFormattedTime(): string {
+    return (
+      this.formattedTime() ||
+      this.liveTimerText ||
+      this.serviceFormattedTime() ||
+      ""
+    );
+  }
 
   showCurrentHeatFlag = computed(() => {
     return this.widget()?.customSettings?.["showCurrentHeatFlag"] !== false;
@@ -837,6 +850,20 @@ export class RacedayHeatListComponent implements AfterViewInit, OnDestroy {
   });
 
   constructor() {
+    this.timeSub = subscribeLiveRaceTime({
+      raceTimeService: this.raceTimeService,
+      cdr: this.cdr,
+      ngZone: this.ngZone,
+      includeAuthoritative: true,
+      isActive: () => !this.formattedTime() && this.showCurrentHeatTime(),
+      onUpdate: (val) => {
+        if (val === this.liveTimerText) {
+          return false;
+        }
+        this.liveTimerText = val;
+        return true;
+      },
+    });
     effect((onCleanup) => {
       const cur = this.currentHeat();
       const table = this.tableLayout();
@@ -876,6 +903,7 @@ export class RacedayHeatListComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.timeSub?.unsubscribe();
     this.resizeObserver?.disconnect();
   }
 
@@ -884,59 +912,7 @@ export class RacedayHeatListComponent implements AfterViewInit, OnDestroy {
     width: number,
     height: number,
   ): { columns: number; rows: number; scale: number } {
-    if (n <= 0) return { columns: 1, rows: 1, scale: 1 };
-
-    if (width > 0 && height > 0) {
-      const targetAspect = 2.2;
-      let bestCols = 1;
-      let bestRows = n;
-      let bestScore = Infinity;
-
-      const maxCols = Math.min(n, 12);
-      for (let c = 1; c <= maxCols; c++) {
-        const r = Math.ceil(n / c);
-        const cellW = (width - (c - 1) * 6) / c;
-        const cellH = (height - (r - 1) * 6) / r;
-        if (cellW <= 0 || cellH <= 0) continue;
-
-        const aspect = cellW / cellH;
-        const aspectDiff = Math.abs(Math.log(aspect / targetAspect));
-        const emptySlots = c * r - n;
-        const emptyPenalty = (emptySlots / n) * 0.25;
-        const squishPenalty = cellH < 35 ? (35 - cellH) * 0.1 : 0;
-
-        const totalScore = aspectDiff + emptyPenalty + squishPenalty;
-        if (totalScore < bestScore) {
-          bestScore = totalScore;
-          bestCols = c;
-          bestRows = r;
-        }
-      }
-
-      const finalCellW = (width - (bestCols - 1) * 6) / bestCols;
-      const finalCellH = (height - (bestRows - 1) * 6) / bestRows;
-      const scaleW = finalCellW / 240;
-      const scaleH = finalCellH / 110;
-      const scale = Math.max(0.4, Math.min(2.0, Math.min(scaleW, scaleH)));
-
-      return { columns: bestCols, rows: bestRows, scale };
-    }
-
-    // Default layout purely based on N
-    let cols = 1;
-    if (n <= 2) cols = n;
-    else if (n <= 4) cols = 2;
-    else if (n <= 6) cols = 3;
-    else if (n <= 8) cols = 4;
-    else if (n <= 12) cols = 4;
-    else if (n <= 16) cols = 4;
-    else if (n <= 20) cols = 5;
-    else if (n <= 30) cols = 6;
-    else cols = 8;
-
-    const rows = Math.ceil(n / cols);
-    const scale = Math.max(0.4, Math.min(1.0, 1.2 / Math.sqrt(rows)));
-    return { columns: cols, rows, scale };
+    return calculateOptimalHeatGridFit(n, width, height);
   }
 
   isTeam(hd: any): boolean {

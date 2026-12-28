@@ -1,10 +1,13 @@
 import {
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   ElementRef,
   inject,
   input,
+  NgZone,
 } from "@angular/core";
+import { Subscription } from "rxjs";
 import { RacedayFormatUtils } from "@app/components/raceday/utils/raceday-format.utils";
 import { DataService } from "@app/data.service";
 import { Driver } from "@app/models/driver";
@@ -19,10 +22,12 @@ import { PrintService } from "@app/services/print.service";
 import { RaceService } from "@app/services/race.service";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { RacePredictionService } from "@app/services/race-prediction.service";
+import { RaceTimeService } from "@app/services/race-time.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { interpolate } from "@app/utils/audio";
 import { isRacingState } from "@app/utils/race-state.utils";
+import { subscribeLiveRaceTime } from "@app/utils/race-time-sync.utils";
 
 @Component({
   template: "",
@@ -44,8 +49,41 @@ export class CustomWidgetBaseComponent {
   public authService = inject(AuthService);
   public helpService = inject(HelpService);
   public predictionService = inject(RacePredictionService);
+  public raceTimeService = inject(RaceTimeService, { optional: true });
   public elementRef = inject(ElementRef);
   public cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
+  private ngZone = inject(NgZone, { optional: true });
+  private liveFormattedTime: string | null = null;
+  private formattedTimeSub?: Subscription;
+  private isDestroyed = false;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.isDestroyed = true;
+      this.formattedTimeSub?.unsubscribe();
+      this.formattedTimeSub = undefined;
+    });
+  }
+
+  private ensureFormattedTimeSubscription(): void {
+    if (this.formattedTimeSub || this.isDestroyed || !this.raceTimeService) {
+      return;
+    }
+    this.formattedTimeSub = subscribeLiveRaceTime({
+      raceTimeService: this.raceTimeService,
+      cdr: this.cdr,
+      ngZone: this.ngZone,
+      isActive: () => true,
+      onUpdate: (val) => {
+        if (val === this.liveFormattedTime) {
+          return false;
+        }
+        this.liveFormattedTime = val;
+        return true;
+      },
+    });
+  }
 
   // Live state helpers delegating to parent Raceday instance
   get race() {
@@ -272,6 +310,10 @@ export class CustomWidgetBaseComponent {
   }
 
   get formattedTime() {
+    this.ensureFormattedTimeSubscription();
+    if (this.liveFormattedTime !== null) {
+      return this.liveFormattedTime;
+    }
     return this.parent()?.formattedTime || "00:00.000";
   }
 

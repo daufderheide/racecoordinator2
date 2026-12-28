@@ -1,4 +1,5 @@
 import { TestBed } from "@angular/core/testing";
+import { BehaviorSubject } from "rxjs";
 import { DataService } from "@app/data.service";
 import { Driver } from "@app/models/driver";
 import { RaceParticipant } from "@app/models/race_participant";
@@ -11,6 +12,7 @@ import { PrintService } from "@app/services/print.service";
 import { RaceService } from "@app/services/race.service";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { RacePredictionService } from "@app/services/race-prediction.service";
+import { RaceTimeService } from "@app/services/race-time.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 
@@ -400,6 +402,59 @@ describe("CustomWidgetBaseComponent", () => {
       };
       fixture.componentRef.setInput("parent", null);
       expect(component.isRaceOver()).toBeTrue();
+    });
+  });
+
+  describe("live formattedTime", () => {
+    it("should update formattedTime from RaceTimeService.interpolatedFormattedTime$ during racing and unsubscribe on destroy", () => {
+      const clock$ = new BehaviorSubject<string>("--");
+      const mockTimeService = {
+        raceState: RaceState.UNKNOWN_STATE,
+        formattedTime: "01:00",
+        interpolatedFormattedTime$: clock$.asObservable(),
+      };
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [CustomWidgetBaseComponent],
+        providers: [
+          { provide: DataService, useValue: {} },
+          { provide: RaceService, useValue: {} },
+          { provide: TranslationService, useValue: {} },
+          { provide: RaceFlagService, useValue: {} },
+          {
+            provide: LoggerService,
+            useValue: { error: () => {}, warn: () => {} },
+          },
+          { provide: SettingsService, useValue: {} },
+          { provide: PrintService, useValue: {} },
+          { provide: AuthService, useValue: {} },
+          { provide: HelpService, useValue: {} },
+          { provide: RacePredictionService, useValue: {} },
+          { provide: RaceTimeService, useValue: mockTimeService },
+        ],
+      });
+
+      const localFixture = TestBed.createComponent(CustomWidgetBaseComponent);
+      const localComp = localFixture.componentInstance;
+      localFixture.componentRef.setInput("parent", { formattedTime: "01:00" });
+      localFixture.detectChanges();
+
+      // Unknown state placeholder "--" must preserve mocked parent value
+      expect(localComp.formattedTime).toBe("01:00");
+      expect(clock$.observed).toBeTrue();
+
+      const detectSpy = spyOn(localComp.cdr, "detectChanges");
+      mockTimeService.raceState = RaceState.RACING;
+      clock$.next("00:59");
+      expect(localComp.formattedTime).toBe("00:59");
+      expect(detectSpy).toHaveBeenCalledTimes(1);
+
+      clock$.next("00:58");
+      expect(localComp.formattedTime).toBe("00:58");
+      expect(detectSpy).toHaveBeenCalledTimes(2);
+
+      localFixture.destroy();
+      expect(clock$.observed).toBeFalse();
     });
   });
 });

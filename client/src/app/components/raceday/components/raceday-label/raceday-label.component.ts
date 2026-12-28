@@ -1,5 +1,6 @@
 import { CommonModule, formatNumber } from "@angular/common";
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -38,6 +39,7 @@ import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
   templateUrl: "./raceday-label.component.html",
   styleUrls: ["./raceday-label.component.css"],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, PartTextStyleDirective],
 })
 export class RacedayLabelComponent {

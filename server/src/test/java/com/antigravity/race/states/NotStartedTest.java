@@ -536,4 +536,50 @@ public class NotStartedTest {
     ticker.run();
     verify(race).broadcastTime();
   }
+
+  @Test
+  public void testEnter_InitializesExecutionManagerBeforeHardwareState() {
+    when(race.isAutoStartFired()).thenReturn(true);
+    com.antigravity.protocols.CarData carData =
+        new com.antigravity.protocols.CarData(
+            0,
+            0.0,
+            0,
+            0,
+            true,
+            com.antigravity.protocols.CarLocation.PitRow,
+            com.antigravity.protocols.CarLocation.Main,
+            -1);
+
+    org.mockito.Mockito.doAnswer(
+            inv -> {
+              notStarted.onCarData(carData);
+              return null;
+            })
+        .when(race)
+        .initializeHardwareState();
+
+    notStarted.enter(race);
+
+    verify(executionManager).handlePitDetection(carData);
+    verify(race).broadcastTime();
+  }
+
+  @Test
+  public void testOnCarData_NullExecutionManager_DoesNotThrow() {
+    when(race.getHeatExecutionManager()).thenReturn(null);
+    com.antigravity.protocols.CarData carData =
+        new com.antigravity.protocols.CarData(
+            0,
+            0.0,
+            0,
+            0,
+            true,
+            com.antigravity.protocols.CarLocation.PitRow,
+            com.antigravity.protocols.CarLocation.Main,
+            -1);
+    notStarted.enter(race);
+    notStarted.onCarData(carData);
+    verify(executionManager, never()).handlePitDetection(any());
+  }
 }

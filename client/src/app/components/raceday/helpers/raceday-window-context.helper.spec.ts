@@ -582,4 +582,32 @@ describe("RacedayWindowContextHelper", () => {
     ).toBeFalse();
     idleHeatHost.subscriptions.forEach((s: any) => s.unsubscribe());
   }));
+
+  it("should skip bumping lapToken when layout contains only non-graph widgets", () => {
+    const laps$ = new Subject<any>();
+    const cdr = jasmine.createSpyObj("ChangeDetectorRef", ["markForCheck"]);
+    const host: any = {
+      lapToken: 0,
+      subscriptions: [],
+      cdr,
+      layout: {
+        widgets: [{ widgetType: "timer" }, { widgetType: "lane-column" }],
+      },
+      raceConnectionService: { laps$ },
+      raceService: {},
+      dataService: {},
+    };
+
+    RacedayWindowContextHelper.subscribeToGraphRefresh(host);
+    laps$.next({});
+    expect(host.lapToken).toBe(0);
+    expect(cdr.markForCheck).not.toHaveBeenCalled();
+
+    host.layout.widgets.push({ widgetType: "race-line-graph" });
+    laps$.next({});
+    expect(host.lapToken).toBe(1);
+    expect(cdr.markForCheck).toHaveBeenCalledTimes(1);
+
+    host.subscriptions.forEach((s: any) => s.unsubscribe());
+  });
 });

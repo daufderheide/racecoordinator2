@@ -683,4 +683,21 @@ public class RacingTest {
     assertEquals(6.6, drivers.get(0).getTotalTime(), 0.01);
     assertEquals(6.6, drivers.get(1).getTotalTime(), 0.01);
   }
+
+  @Test
+  public void testProcessFalseStartTimePenalties_CoalescesSingleLanePowerSyncWhenMultipleExpire()
+      throws Exception {
+    racing.exit(race);
+    drivers.get(0).setRemainingFalseStartTimePenalty(0.05);
+    drivers.get(1).setRemainingFalseStartTimePenalty(0.05);
+    when(race.isMainPower()).thenReturn(true);
+    when(race.getRaceTime()).thenReturn(30.0f);
+    clearInvocations(race);
+
+    tickAt(System.nanoTime());
+
+    assertEquals(0.0, drivers.get(0).getRemainingFalseStartTimePenalty(), 0.0001);
+    assertEquals(0.0, drivers.get(1).getRemainingFalseStartTimePenalty(), 0.0001);
+    verify(race, times(1)).syncLanePowerWithState(true);
+  }
 }

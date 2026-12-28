@@ -714,6 +714,7 @@ public class Racing implements IRaceState {
 
     List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();
     if (drivers == null) return;
+    boolean anyExpired = false;
     for (int i = 0; i < drivers.size(); i++) {
       DriverHeatData dhd = drivers.get(i);
       double remaining = dhd.getRemainingFalseStartTimePenalty();
@@ -722,9 +723,12 @@ public class Racing implements IRaceState {
         dhd.setRemainingFalseStartTimePenalty(newRemaining);
         if (newRemaining <= 0) {
           logger.info("Racing: False start penalty for lane {} expired. Syncing lane power.", i);
-          race.syncLanePowerWithState(race.isMainPower());
+          anyExpired = true;
         }
       }
+    }
+    if (anyExpired) {
+      race.syncLanePowerWithState(race.isMainPower());
     }
   }
 }

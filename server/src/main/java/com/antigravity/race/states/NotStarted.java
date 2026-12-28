@@ -83,13 +83,13 @@ public class NotStarted implements IRaceState {
     }
     race.setHasRacedInCurrentHeat(false);
     race.prepareHeat();
+    this.executionManager = race.getHeatExecutionManager();
 
     if (autoStartTime > 0 && !race.isAutoStartFired()) {
       race.setAutoStartRemaining(autoStartTime);
     }
 
     race.initializeHardwareState();
-    this.executionManager = race.getHeatExecutionManager();
 
     RaceFlag initialFlag = getFlagType(race);
     race.broadcastFlag(initialFlag);
@@ -261,16 +261,25 @@ public class NotStarted implements IRaceState {
 
   @Override
   public void onCarData(CarData carData) {
-    if (this.race == null) {
+    if (this.race == null || carData == null) {
       return;
     }
+    HeatExecutionManager em =
+        this.executionManager != null ? this.executionManager : this.race.getHeatExecutionManager();
+    if (em == null) {
+      return;
+    }
+    this.executionManager = em;
 
-    executionManager.handlePitDetection(carData);
-    if (executionManager.isDigitalFuelEnabled()) {
-      executionManager.handleDigitalFuelCarData(carData);
+    em.handlePitDetection(carData);
+    if (em.isDigitalFuelEnabled()) {
+      em.handleDigitalFuelCarData(carData);
     }
 
     int lane = carData.getLane();
+    boolean[] isRefueling = em.getIsRefueling();
+    boolean laneRefueling =
+        isRefueling != null && lane >= 0 && lane < isRefueling.length && isRefueling[lane];
     // Broadcast the CarData to clients
     com.antigravity.proto.CarData.Builder dataBuilder = // fqn-collision
         com.antigravity.proto.CarData.newBuilder() // fqn-collision
@@ -279,7 +288,7 @@ public class NotStarted implements IRaceState {
             .setCarThrottlePct(carData.getCarThrottlePCT())
             .setLocation(carData.getLocation().getValue())
             .setLocationId(carData.getLocationId())
-            .setIsRefueling(executionManager.getIsRefueling()[lane])
+            .setIsRefueling(laneRefueling)
             .setCanRefuel(carData.getCanRefuel());
 
     if (race.getCurrentHeat() != null && race.getCurrentHeat().getDrivers() != null) {

@@ -122,4 +122,21 @@ describe("FitTextDirective", () => {
     fitTextToWidth(hidden, { minFontPx: 9 });
     expect(hidden.style.fontSize).toBe("");
   });
+
+  it("binary search finds the largest fitting stepped font size below overflowing base size", () => {
+    host.boxWidth.set(150);
+    host.minPx.set(8.5);
+    host.text.set("MEDIUM OVERFLOWING LABEL");
+    fixture.detectChanges();
+
+    const el = labelEl();
+    const fittedFont = parseFloat(el.style.fontSize);
+    expect(fittedFont).toBeGreaterThan(8.5);
+    expect(fittedFont).toBeLessThan(15);
+    expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth + 1);
+
+    // One step larger (0.5px) must overflow if below base font size
+    el.style.fontSize = `${fittedFont + 0.5}px`;
+    expect(el.scrollWidth).toBeGreaterThan(el.clientWidth + 1);
+  });
 });

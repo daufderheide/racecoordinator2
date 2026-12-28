@@ -22,6 +22,7 @@ import {
   ViewChild,
   ViewEncapsulation,
 } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { DomSanitizer, SafeStyle, Title } from "@angular/platform-browser";
 import {
@@ -483,7 +484,7 @@ export class DefaultRacedayComponent
       undefined;
     // Initial default columns, will be overwritten in ngOnInit
     this.columns = [];
-    this.router.events.subscribe((event) => {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.pendingNavigationUrl = event.url;
       }

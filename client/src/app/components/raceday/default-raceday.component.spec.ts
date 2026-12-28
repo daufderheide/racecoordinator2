@@ -14,7 +14,7 @@ import {
   TestBed,
   tick,
 } from "@angular/core/testing";
-import { ActivatedRoute, Router } from "@angular/router";
+import { ActivatedRoute, NavigationStart, Router } from "@angular/router";
 import { HeatConverter } from "@app/converters/heat.converter";
 import { DataService } from "@app/data.service";
 import { AudioConfig, Driver } from "@app/models/driver";
@@ -19321,6 +19321,20 @@ describe("DefaultRacedayComponent", () => {
         component.getNonGridWidgets().find((w: any) => w.id === "w-below")?.y,
       ).toBe(260);
       sub.unsubscribe();
+    });
+
+    it("unsubscribes router.events listener on destroy to prevent leaking component instances across races", () => {
+      const routerSubject = (mockRouter.events as any).source;
+      const localFixture = TestBed.createComponent(DefaultRacedayComponent);
+      const localComp = localFixture.componentInstance as any;
+      localFixture.detectChanges();
+
+      routerSubject.next(new NavigationStart(1, "/modify-heats"));
+      expect(localComp.pendingNavigationUrl).toBe("/modify-heats");
+
+      localFixture.destroy();
+      routerSubject.next(new NavigationStart(2, "/raceday-setup"));
+      expect(localComp.pendingNavigationUrl).toBe("/modify-heats");
     });
   });
 });

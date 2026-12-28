@@ -60,13 +60,14 @@ export function fitTextToWidth(
   const baseLetterSpacingPx = Number.isFinite(parsedLs) ? parsedLs : 0;
   const span = baseFontPx - minFontPx;
 
-  let appliedFontPx = minFontPx;
-  for (
-    let size = baseFontPx - stepPx;
-    size >= minFontPx - 0.001;
-    size -= stepPx
-  ) {
-    const clamped = Math.max(minFontPx, Math.round(size * 100) / 100);
+  const totalSteps = Math.max(
+    1,
+    Math.floor((baseFontPx - minFontPx + 0.001) / stepPx),
+  );
+
+  const applyStep = (stepIndex: number): number => {
+    const rawSize = baseFontPx - stepIndex * stepPx;
+    const clamped = Math.max(minFontPx, Math.round(rawSize * 100) / 100);
     el.style.fontSize = `${clamped}px`;
     if (baseLetterSpacingPx > minLetterSpacingPx && span > 0) {
       const ratio = (clamped - minFontPx) / span;
@@ -78,13 +79,31 @@ export function fitTextToWidth(
         ) / 100;
       el.style.letterSpacing = `${ls}px`;
     }
-    appliedFontPx = clamped;
+    return clamped;
+  };
+
+  // Binary search the smallest shrink step (largest font size) that fits.
+  let lo = 1;
+  let hi = totalSteps;
+  let bestStep = -1;
+
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    applyStep(mid);
     if (el.scrollWidth <= el.clientWidth + 1) {
-      return;
+      bestStep = mid;
+      hi = mid - 1;
+    } else {
+      lo = mid + 1;
     }
   }
 
-  el.style.fontSize = `${appliedFontPx}px`;
+  if (bestStep !== -1) {
+    applyStep(bestStep);
+    return;
+  }
+
+  applyStep(totalSteps);
   if (baseLetterSpacingPx > minLetterSpacingPx) {
     el.style.letterSpacing = `${minLetterSpacingPx}px`;
   }

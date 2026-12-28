@@ -228,3 +228,62 @@ export function calculateOptimalNonSummaryFontSize(params: {
   const optimalFont = Math.min(maxFontH, maxFontW);
   return Math.max(8, Math.min(48, Math.floor(optimalFont)));
 }
+
+export function calculateOptimalHeatGridFit(
+  n: number,
+  width: number,
+  height: number,
+): { columns: number; rows: number; scale: number } {
+  if (n <= 0) return { columns: 1, rows: 1, scale: 1 };
+
+  if (width > 0 && height > 0) {
+    const targetAspect = 2.2;
+    let bestCols = 1;
+    let bestRows = n;
+    let bestScore = Infinity;
+
+    const maxCols = Math.min(n, 12);
+    for (let c = 1; c <= maxCols; c++) {
+      const r = Math.ceil(n / c);
+      const cellW = (width - (c - 1) * 6) / c;
+      const cellH = (height - (r - 1) * 6) / r;
+      if (cellW <= 0 || cellH <= 0) continue;
+
+      const aspect = cellW / cellH;
+      const aspectDiff = Math.abs(Math.log(aspect / targetAspect));
+      const emptySlots = c * r - n;
+      const emptyPenalty = (emptySlots / n) * 0.25;
+      const squishPenalty = cellH < 35 ? (35 - cellH) * 0.1 : 0;
+
+      const totalScore = aspectDiff + emptyPenalty + squishPenalty;
+      if (totalScore < bestScore) {
+        bestScore = totalScore;
+        bestCols = c;
+        bestRows = r;
+      }
+    }
+
+    const finalCellW = (width - (bestCols - 1) * 6) / bestCols;
+    const finalCellH = (height - (bestRows - 1) * 6) / bestRows;
+    const scaleW = finalCellW / 240;
+    const scaleH = finalCellH / 110;
+    const scale = Math.max(0.4, Math.min(2.0, Math.min(scaleW, scaleH)));
+
+    return { columns: bestCols, rows: bestRows, scale };
+  }
+
+  let cols = 1;
+  if (n <= 2) cols = n;
+  else if (n <= 4) cols = 2;
+  else if (n <= 6) cols = 3;
+  else if (n <= 8) cols = 4;
+  else if (n <= 12) cols = 4;
+  else if (n <= 16) cols = 4;
+  else if (n <= 20) cols = 5;
+  else if (n <= 30) cols = 6;
+  else cols = 8;
+
+  const rows = Math.ceil(n / cols);
+  const scale = Math.max(0.4, Math.min(1.0, 1.2 / Math.sqrt(rows)));
+  return { columns: cols, rows, scale };
+}

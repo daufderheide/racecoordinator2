@@ -1,5 +1,13 @@
 import { CommonModule } from "@angular/common";
-import { Component, input, ViewEncapsulation } from "@angular/core";
+import {
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  inject,
+  input,
+  NgZone,
+  ViewEncapsulation,
+} from "@angular/core";
 import { RacedayFormatUtils } from "@app/components/raceday/utils/raceday-format.utils";
 import {
   getPartHorizontalOffset,
@@ -8,9 +16,12 @@ import {
 } from "@app/directives/part-text-style.directive";
 import { FinishMethod } from "@app/models/heat_scoring";
 import { AbsoluteWidgetNode, HighlightLapStyle } from "@app/models/settings";
+import { RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
+import { RaceTimeService } from "@app/services/race-time.service";
 import { isColorLight } from "@app/utils/color.utils";
 import { emptyValue } from "@app/utils/empty-value.utils";
+import { subscribeLiveRaceTime } from "@app/utils/race-time-sync.utils";
 import {
   formatTimerDisplay,
   TimerFormatOptions,
@@ -34,6 +45,47 @@ export class RacedayProgressGaugeComponent {
   orientation = input<"vertical" | "horizontal" | undefined>(undefined);
   bindingMode = input<string | undefined>(undefined);
   targetIndex = input<number | undefined>(undefined);
+
+  private raceTimeService = inject(RaceTimeService, { optional: true });
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
+  private ngZone = inject(NgZone, { optional: true });
+  private lastClockRenderKey = "";
+
+  constructor() {
+    const sub = subscribeLiveRaceTime({
+      raceTimeService: this.raceTimeService,
+      cdr: this.cdr,
+      ngZone: this.ngZone,
+      isActive: () =>
+        this.effectiveGaugeType === "heat-progress" && this.isTimedFinish,
+      onUpdate: () => {
+        if (
+          this.effectiveGaugeType !== "heat-progress" ||
+          !this.isTimedFinish
+        ) {
+          return false;
+        }
+        const key = `${this.labelText}|${Math.round(this.percentage * 2)}`;
+        if (key === this.lastClockRenderKey) {
+          return false;
+        }
+        this.lastClockRenderKey = key;
+        return true;
+      },
+    });
+    this.destroyRef.onDestroy(() => sub.unsubscribe());
+  }
+
+  private resolveCurrentTime(): number {
+    if (
+      this.raceTimeService &&
+      this.raceTimeService.raceState !== RaceState.UNKNOWN_STATE
+    ) {
+      return this.raceTimeService.time ?? 0;
+    }
+    return this.parent()?.time ?? 0;
+  }
 
   get effectiveSettings(): Record<string, any> {
     return this.widget()?.customSettings || {};
@@ -170,7 +222,7 @@ export class RacedayProgressGaugeComponent {
     if (!finishValue) return 0;
 
     if (this.isTimedFinish) {
-      const time = parent?.time ?? 0;
+      const time = this.resolveCurrentTime();
       return Math.min(100, Math.max(0, (time / finishValue) * 100));
     } else {
       const laps = this.targetDriver?.lapCount || 0;
@@ -196,7 +248,7 @@ export class RacedayProgressGaugeComponent {
       0;
 
     if (this.isTimedFinish) {
-      const time = parent?.time ?? 0;
+      const time = this.resolveCurrentTime();
       const timerOpts: TimerFormatOptions = {
         format:
           (this.effectiveSettings["timeDisplayFormat"] as any) || "dynamic",

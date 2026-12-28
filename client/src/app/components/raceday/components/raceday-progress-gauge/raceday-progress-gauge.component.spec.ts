@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { BehaviorSubject } from "rxjs";
 import { FinishMethod } from "@app/models/heat_scoring";
+import { RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
+import { RaceTimeService } from "@app/services/race-time.service";
 
 import { RacedayProgressGaugeComponent } from "./raceday-progress-gauge.component";
 
@@ -639,5 +642,40 @@ describe("RacedayProgressGaugeComponent", () => {
     expect(inner.style.position).toBe("relative");
     expect(inner.style.left).toBe("-4px");
     expect(inner.style.top).toBe("5px");
+  });
+
+  it("updates timed heat-progress gauge percentage and label from RaceTimeService during racing", () => {
+    const clock$ = new BehaviorSubject<string>("0:30");
+    const mockTimeService = {
+      time: 30,
+      raceState: RaceState.RACING,
+      interpolatedFormattedTime$: clock$.asObservable(),
+    };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [RacedayProgressGaugeComponent],
+      providers: [{ provide: RaceTimeService, useValue: mockTimeService }],
+    });
+
+    const localFixture = TestBed.createComponent(RacedayProgressGaugeComponent);
+    const localComp = localFixture.componentInstance;
+    mockParent.finishMethod = FinishMethod.Timed;
+    mockParent.finishValue = 60;
+    mockParent.time = 60; // static stale parent time
+    localFixture.componentRef.setInput("parent", mockParent);
+    localFixture.componentRef.setInput("gaugeType", "heat-progress");
+    localFixture.detectChanges();
+
+    expect(localComp.percentage).toBe(50);
+    expect(localComp.labelText).toBe("30");
+
+    mockTimeService.time = 15;
+    clock$.next("0:15");
+
+    expect(localComp.percentage).toBe(25);
+    expect(localComp.labelText).toBe("15");
+
+    localFixture.destroy();
+    expect(clock$.observed).toBeFalse();
   });
 });

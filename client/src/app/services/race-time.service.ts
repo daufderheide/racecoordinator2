@@ -234,7 +234,7 @@ export class RaceTimeService implements OnDestroy {
   handleRaceTimeUpdate(raceTime: IRaceTime): void {
     if (!raceTime) return;
 
-    const race = this.raceService?.getRace();
+    const race = this.raceService?.getRace?.();
     const canKeepCooldown =
       supportsRaceOverCooldown(race) &&
       (raceTime.autoAdvanceRemaining ?? 0) > 0;
@@ -296,7 +296,7 @@ export class RaceTimeService implements OnDestroy {
       this._autoStartRemaining = 0;
     }
 
-    const race = this.raceService?.getRace();
+    const race = this.raceService?.getRace?.();
     if (
       this._raceState === RaceState.HEAT_OVER ||
       (this._raceState === RaceState.RACE_OVER &&
@@ -459,7 +459,7 @@ export class RaceTimeService implements OnDestroy {
     state: RaceState,
     previousState: RaceState,
   ): void {
-    const race = this.raceService?.getRace();
+    const race = this.raceService?.getRace?.();
 
     if (state === RaceState.RACE_OVER) {
       this._autoStartRemaining = 0;
@@ -589,7 +589,7 @@ export class RaceTimeService implements OnDestroy {
     ) {
       return true;
     }
-    const race = this.raceService?.getRace();
+    const race = this.raceService?.getRace?.();
     const scoring = race?.heat_scoring;
     if (scoring) {
       const isTimed = scoring.finishMethod === FinishMethod.Timed;
@@ -761,7 +761,7 @@ export class RaceTimeService implements OnDestroy {
     if (
       (this._raceState === RaceState.HEAT_OVER ||
         (this._raceState === RaceState.RACE_OVER &&
-          supportsRaceOverCooldown(this.raceService?.getRace()))) &&
+          supportsRaceOverCooldown(this.raceService?.getRace?.()))) &&
       this._autoAdvanceRemaining > 0
     ) {
       return "RD_AUTO_ADVANCING";
@@ -778,7 +778,7 @@ export class RaceTimeService implements OnDestroy {
     ) {
       return false;
     }
-    const race = this.raceService?.getRace();
+    const race = this.raceService?.getRace?.();
     if (
       (this._raceState === RaceState.NOT_STARTED ||
         this._raceState === RaceState.UNKNOWN_STATE) &&
@@ -802,7 +802,7 @@ export class RaceTimeService implements OnDestroy {
     ) {
       return false;
     }
-    const race = this.raceService?.getRace();
+    const race = this.raceService?.getRace?.();
     if (
       (this._raceState === RaceState.HEAT_OVER ||
         (this._raceState === RaceState.RACE_OVER &&
@@ -829,7 +829,7 @@ export class RaceTimeService implements OnDestroy {
 
   get formattedTime(): string {
     const s = this._raceState;
-    const race = this.raceService?.getRace();
+    const race = this.raceService?.getRace?.();
 
     const showDurationOnly =
       race?.heat_scoring?.finishMethod === FinishMethod.Timed &&
