@@ -243,6 +243,12 @@ export interface RaceDetail {
   value: string;
 }
 
+/** One semantic row of race details with its column layout kind. */
+export interface RaceDetailRow {
+  kind: "cols-2" | "cols-3";
+  items: RaceDetail[];
+}
+
 function formatFinishDuration(
   totalSeconds: number,
   t: TranslationService,
@@ -326,56 +332,93 @@ function heatsText(host: RacedayLayoutHost, race: any): string {
   return host.heatCount ? String(host.heatCount) : "—";
 }
 
-/** The selected race's settings, as label and value in 2-column grid order. */
-export function raceDetails(
+/**
+ * The selected race's settings grouped into semantic rows:
+ * 1) Track + Layout, 2) Heat Ranking + Overall Ranking + Finish,
+ * 3) Heat Rotation + Heats, 4) Fuel + Hands Free + Warmup.
+ */
+export function raceDetailRows(
   host: RacedayLayoutHost,
   t: TranslationService,
-): RaceDetail[] {
+): RaceDetailRow[] {
   const race: any = host.selectedRace;
   if (!race) return [];
   const yesNo = (on: unknown) => t.translate(on ? "GEN_YES" : "GEN_NO");
   const track = trackOf(host);
-  const details: RaceDetail[] = [
+  const rows: RaceDetailRow[] = [
     {
-      labelKey: "RM_LABEL_TRACK",
-      value: track
-        ? t.translate("RDL_FACT_TRACK", {
-            track: track.name,
-            lanes: laneCount(host),
-          })
-        : "",
-    },
-    { labelKey: "RM_LABEL_LAYOUT", value: host.getLayoutDisplay(race) },
-    {
-      labelKey: "RM_LABEL_HEAT_RANKING",
-      value: host.getHeatRankingDisplay(race),
-    },
-    {
-      labelKey: "RM_LABEL_OVERALL_RANKING",
-      value: host.getOverallRankingDisplay(race),
+      kind: "cols-2",
+      items: [
+        {
+          labelKey: "RM_LABEL_TRACK",
+          value: track
+            ? t.translate("RDL_FACT_TRACK", {
+                track: track.name,
+                lanes: laneCount(host),
+              })
+            : "",
+        },
+        { labelKey: "RM_LABEL_LAYOUT", value: host.getLayoutDisplay(race) },
+      ],
     },
     {
-      labelKey: "RM_LABEL_HEAT_ROTATION",
-      value: host.getHeatRotationTypeDisplay(race.heat_rotation_type),
+      kind: "cols-3",
+      items: [
+        {
+          labelKey: "RM_LABEL_HEAT_RANKING",
+          value: host.getHeatRankingDisplay(race),
+        },
+        {
+          labelKey: "RM_LABEL_OVERALL_RANKING",
+          value: host.getOverallRankingDisplay(race),
+        },
+        {
+          labelKey: "RDL_LABEL_FINISH",
+          value: finishText(host, race, t),
+        },
+      ],
     },
     {
-      labelKey: "RDL_LABEL_HEATS",
-      value: heatsText(host, race),
+      kind: "cols-2",
+      items: [
+        {
+          labelKey: "RDL_LABEL_HEAT_ROTATION",
+          value: host.getHeatRotationTypeDisplay(race.heat_rotation_type),
+        },
+        {
+          labelKey: "RDL_LABEL_HEATS",
+          value: heatsText(host, race),
+        },
+      ],
     },
     {
-      labelKey: "RM_LABEL_FINISH_METHOD",
-      value: finishText(host, race, t),
+      kind: "cols-3",
+      items: [
+        {
+          labelKey: "RDL_LABEL_FUEL",
+          value: yesNo(
+            race.fuel_options?.enabled || race.digital_fuel_options?.enabled,
+          ),
+        },
+        { labelKey: "RM_LABEL_HANDS_FREE", value: yesNo(isHandsFree(race)) },
+        { labelKey: "RDL_LABEL_WARMUP", value: yesNo(hasWarmup(race)) },
+      ],
     },
-    {
-      labelKey: "RM_LABEL_FUEL_RACE",
-      value: yesNo(
-        race.fuel_options?.enabled || race.digital_fuel_options?.enabled,
-      ),
-    },
-    { labelKey: "RM_LABEL_HANDS_FREE", value: yesNo(isHandsFree(race)) },
-    { labelKey: "RM_LABEL_WARMUP_TIME", value: yesNo(hasWarmup(race)) },
   ];
-  return details.filter((d) => d.value);
+  return rows
+    .map((row) => ({
+      ...row,
+      items: row.items.filter((d) => d.value),
+    }))
+    .filter((row) => row.items.length > 0);
+}
+
+/** The selected race's settings, as a flat list of label and value. */
+export function raceDetails(
+  host: RacedayLayoutHost,
+  t: TranslationService,
+): RaceDetail[] {
+  return raceDetailRows(host, t).flatMap((row) => row.items);
 }
 
 /** The selected event: its races in order. */

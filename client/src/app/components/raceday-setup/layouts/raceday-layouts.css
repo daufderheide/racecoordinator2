@@ -515,15 +515,14 @@
   min-height: 160px;
 }
 
-/* Side-by-side Race and Season selectors */
-.rdl-select-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  align-items: start;
+/* Stacked Race and Season selectors so long names aren't truncated. */
+.rdl-select-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.rdl-select-col {
+.rdl-select-group {
   min-width: 0;
 }
 
@@ -531,8 +530,8 @@
 .rdl-box-head {
   display: flex;
   align-items: center;
-  min-height: 20px;
-  margin-bottom: 6px;
+  min-height: 18px;
+  margin-bottom: 4px;
 }
 
 .rdl-box-head .rdl-label {
@@ -547,16 +546,52 @@
   margin-top: 0;
 }
 
-/* The race's settings: two columns (label, value below) */
+/* The race's settings: grouped rows across 2 or 3 aligned columns. */
 .rdl-details {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin: 12px 0 0;
 }
 
-.rdl-details > div {
+.rdl-details-row {
+  gap: 8px;
+  margin: 0;
+}
+
+.rdl-details-row.cols-2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rdl-details-row.cols-2 .rdl-detail:first-child {
+  flex: 1 1 0;
+}
+
+.rdl-details-row.cols-2 .rdl-detail:last-child:not(:first-child) {
+  flex: 0 1 auto;
+}
+
+.rdl-details-row.cols-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rdl-detail {
   min-width: 0;
+}
+
+.rdl-details-row .rdl-detail:first-child {
+  text-align: left;
+}
+
+.rdl-details-row.cols-3 .rdl-detail:nth-child(2):not(:last-child) {
+  text-align: center;
+}
+
+.rdl-details-row .rdl-detail:last-child:not(:first-child) {
+  text-align: right;
 }
 
 .rdl-details dt {
@@ -575,10 +610,24 @@
   white-space: nowrap;
 }
 
-/* Short windows: tighter rows, so the season below keeps its room */
+/* Short windows: tighter rows and selectors, so the statistics box keeps its room */
 @media (max-height: 820px) {
+  .rdl-select-stack {
+    gap: 6px;
+  }
+
+  .rdl-box-head {
+    min-height: 16px;
+    margin-bottom: 3px;
+  }
+
+  .rdl-select-stack ::ng-deep .custom-select-trigger {
+    min-height: 34px;
+    padding: 4px 10px;
+  }
+
   .rdl-details {
-    gap: 3px 12px;
+    gap: 4px;
     margin-top: 8px;
   }
 

@@ -159,11 +159,11 @@ describe("Race Day layout parts", () => {
         getFinishValueDisplay: () => "10",
       });
       const f = create(RdlRaceBoxComponent, host);
-      const rows = all(f, ".rdl-details > div").map((d) =>
+      const cells = all(f, ".rdl-details .rdl-detail").map((d) =>
         d.textContent!.trim(),
       );
-      expect(rows).toContain("RM_LABEL_FINISH_METHODRDL_FINISH_LAPS value=10");
-      expect(rows).toContain("RM_LABEL_FUEL_RACEGEN_YES");
+      expect(cells).toContain("RDL_LABEL_FINISHRDL_FINISH_LAPS value=10");
+      expect(cells).toContain("RDL_LABEL_FUELGEN_YES");
       expect(
         f.nativeElement.querySelector("app-rdl-season-select"),
       ).not.toBeNull();
@@ -171,12 +171,33 @@ describe("Race Day layout parts", () => {
       expect(host.editSelectedRace).toHaveBeenCalled();
     });
 
-    it("lays out the race details in two fixed columns matching the paired order", () => {
+    it("stacks the race and season selectors vertically at full width", () => {
+      const host = makeHost({
+        selectedRace: race("r1"),
+        selectedSeason: { entity_id: "s1", name: "Winter" },
+      });
+      const f = create(RdlRaceBoxComponent, host);
+      (f.nativeElement as HTMLElement).style.width = "331px";
+      f.detectChanges();
+      const raceSelect = f.nativeElement.querySelector(
+        "app-custom-select[aria-labelledby='rdl-race-select-label']",
+      ) as HTMLElement;
+      const seasonSelect = f.nativeElement.querySelector(
+        "app-custom-select[aria-labelledby='rdl-season-select-label']",
+      ) as HTMLElement;
+      const raceRect = raceSelect.getBoundingClientRect();
+      const seasonRect = seasonSelect.getBoundingClientRect();
+      expect(seasonRect.top).toBeGreaterThan(raceRect.bottom);
+      expect(Math.abs(seasonRect.left - raceRect.left)).toBeLessThan(1);
+      expect(Math.abs(seasonRect.width - raceRect.width)).toBeLessThan(1);
+    });
+
+    it("lays out the race details in semantic 2- and 3-column rows without truncation", () => {
       const host = makeHost({
         selectedRace: race("r1", {
           track_entity_id: "t1",
           heat_rotation_type: "RoundRobin",
-          heat_scoring: { finish_method: "Timed", finish_value: 150 },
+          heat_scoring: { finish_method: "Lap", finish_value: 10 },
           fuel_options: { enabled: true },
         }),
         tracks: [{ entity_id: "t1", name: "Oval", lanes: [{}, {}] }],
@@ -185,33 +206,108 @@ describe("Race Day layout parts", () => {
         getHeatRankingDisplay: () => "Lap Count",
         getOverallRankingDisplay: () => "Total Time",
         getHeatRotationTypeDisplay: () => "Round Robin",
-        getFinishValueDisplay: () => "150",
+        getFinishValueDisplay: () => "10",
       });
       const f = create(RdlRaceBoxComponent, host);
-      (f.nativeElement as HTMLElement).style.width = "360px";
+      (f.nativeElement as HTMLElement).style.width = "331px";
       f.detectChanges();
-      const cells = all(f, ".rdl-details > div");
-      const labels = cells.map((c) =>
-        c.querySelector("dt")!.textContent!.trim(),
+      const rowEls = all(f, ".rdl-details-row");
+      expect(rowEls.length).toBe(4);
+      const rowLabels = rowEls.map((row) =>
+        Array.from(row.querySelectorAll("dt")).map((dt) =>
+          dt.textContent!.trim(),
+        ),
       );
-      expect(labels).toEqual([
-        "RM_LABEL_TRACK",
-        "RM_LABEL_LAYOUT",
-        "RM_LABEL_HEAT_RANKING",
-        "RM_LABEL_OVERALL_RANKING",
-        "RM_LABEL_HEAT_ROTATION",
-        "RDL_LABEL_HEATS",
-        "RM_LABEL_FINISH_METHOD",
-        "RM_LABEL_FUEL_RACE",
-        "RM_LABEL_HANDS_FREE",
-        "RM_LABEL_WARMUP_TIME",
+      expect(rowLabels).toEqual([
+        ["RM_LABEL_TRACK", "RM_LABEL_LAYOUT"],
+        [
+          "RM_LABEL_HEAT_RANKING",
+          "RM_LABEL_OVERALL_RANKING",
+          "RDL_LABEL_FINISH",
+        ],
+        ["RDL_LABEL_HEAT_ROTATION", "RDL_LABEL_HEATS"],
+        ["RDL_LABEL_FUEL", "RM_LABEL_HANDS_FREE", "RDL_LABEL_WARMUP"],
       ]);
-      const rects = cells.map((c) => c.getBoundingClientRect());
-      for (let row = 0; row < 5; row++) {
-        const left = rects[row * 2];
-        const right = rects[row * 2 + 1];
-        expect(Math.round(left.top)).toBe(Math.round(right.top));
-        expect(right.left).toBeGreaterThan(left.right);
+
+      rowEls.forEach((row, rowIndex) => {
+        const rects = Array.from(row.querySelectorAll(".rdl-detail")).map((c) =>
+          c.getBoundingClientRect(),
+        );
+        for (let i = 1; i < rects.length; i++) {
+          expect(Math.round(rects[i].top)).toBe(Math.round(rects[0].top));
+          expect(rects[i].left).toBeGreaterThan(rects[i - 1].right);
+        }
+        if (rowIndex > 0) {
+          const prevRect = rowEls[rowIndex - 1].getBoundingClientRect();
+          expect(rects[0].top).toBeGreaterThanOrEqual(prevRect.bottom);
+        }
+      });
+
+      // Rightmost columns align to the right edge; 3-column middle columns align in the center.
+      const rightRects = rowEls.map((row) =>
+        row.querySelector(".rdl-detail:last-child")!.getBoundingClientRect(),
+      );
+      for (let i = 1; i < rightRects.length; i++) {
+        expect(Math.round(rightRects[i].right)).toBe(
+          Math.round(rightRects[0].right),
+        );
+      }
+      const midRow2 = rowEls[1]
+        .querySelector(".rdl-detail:nth-child(2)")!
+        .getBoundingClientRect();
+      const midRow4 = rowEls[3]
+        .querySelector(".rdl-detail:nth-child(2)")!
+        .getBoundingClientRect();
+      expect(Math.round(midRow2.left)).toBe(Math.round(midRow4.left));
+      expect(Math.round(midRow2.width)).toBe(Math.round(midRow4.width));
+    });
+
+    it("fits real English and French race summary values at 1280px panel width without truncation", () => {
+      const frMap: Record<string, string> = {
+        RM_LABEL_TRACK: "CIRCUIT",
+        RM_LABEL_LAYOUT: "DISPOSITION",
+        RM_LABEL_HEAT_RANKING: "Classement de la Manche",
+        RM_LABEL_OVERALL_RANKING: "Classement Général",
+        RDL_LABEL_HEAT_ROTATION: "Rotation",
+        RDL_LABEL_HEATS: "Manches",
+        RDL_LABEL_FINISH: "Fin",
+        RDL_LABEL_FUEL: "Carburant",
+        RM_LABEL_HANDS_FREE: "Mains libres",
+        RDL_LABEL_WARMUP: "Échauffement",
+        GEN_YES: "Oui",
+        GEN_NO: "Non",
+      };
+      spyOn(translations, "translate").and.callFake(
+        (key: string, params?: Record<string, unknown>) => {
+          if (key === "RDL_FACT_TRACK") {
+            return `${params?.["track"]}, ${params?.["lanes"]} voies`;
+          }
+          if (key === "RDL_FINISH_LAPS") {
+            return `${params?.["value"]} tours`;
+          }
+          return frMap[key] ?? key;
+        },
+      );
+      const host = makeHost({
+        selectedRace: race("r1", {
+          track_entity_id: "t1",
+          heat_rotation_type: "RoundRobin",
+          heat_scoring: { finish_method: "Lap", finish_value: 10 },
+          fuel_options: { enabled: false },
+        }),
+        tracks: [{ entity_id: "t1", name: "Classic Circuit", lanes: [{}, {}] }],
+        heatCount: 15,
+        getLayoutDisplay: () => "Jour de Course (RC2)",
+        getHeatRankingDisplay: () => "Nombre de Tours",
+        getOverallRankingDisplay: () => "Nombre de Tours",
+        getHeatRotationTypeDisplay: () => "Round Robin",
+        getFinishValueDisplay: () => "10",
+      });
+      const f = create(RdlRaceBoxComponent, host);
+      (f.nativeElement as HTMLElement).style.width = "331px";
+      f.detectChanges();
+      for (const dd of all(f, ".rdl-details dd")) {
+        expect(dd.scrollWidth).toBeLessThanOrEqual(dd.clientWidth + 1);
       }
     });
 

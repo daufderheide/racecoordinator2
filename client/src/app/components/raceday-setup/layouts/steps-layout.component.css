@@ -102,6 +102,13 @@
   margin-top: 0;
 }
 
+@media (max-height: 820px) {
+  .rdl-season-box {
+    margin-top: 8px;
+    padding: 10px 12px;
+  }
+}
+
 /* Points that deserve a look, right above Start */
 .rdl-finish {
   flex: none;
