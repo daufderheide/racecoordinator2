@@ -1,7 +1,8 @@
+import { RacedayFormatUtils } from "@app/components/raceday/utils/raceday-format.utils";
 import { FinishMethod } from "@app/models/heat_scoring";
 import { RACE_SLOT_KEYS, resolveRaceAudioConfig } from "@app/models/race-media";
 import { HighlightLapStyle } from "@app/models/settings";
-import { LapType } from "@app/proto/antigravity";
+import { LapType, RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { AudioAssociation, AudioPriority } from "@app/services/audio.service";
 import {
@@ -67,6 +68,53 @@ export class RacedayLapAudioHelper {
     return triggerMode === "remaining" ? [20, 10, 5, 1] : [];
   }
 
+  static getScoredLapCount(lap: any, driverData?: DriverHeatData): number {
+    if (
+      lap?.adjustedLapCount !== undefined &&
+      lap?.adjustedLapCount !== null &&
+      !isNaN(lap.adjustedLapCount)
+    ) {
+      return lap.adjustedLapCount;
+    }
+    if (lap?.lapNumber !== undefined && lap?.lapNumber !== null) {
+      return lap.lapNumber;
+    }
+    return driverData?.lapCount ?? 0;
+  }
+
+  static syncLeaderLapsFromHeat(host: any): void {
+    const heat = host.raceService?.getCurrentHeat?.() || host.heat;
+    const drivers: any[] = heat?.heatDrivers || heat?.drivers || [];
+    let maxScoredLaps = 0;
+    for (const hd of drivers) {
+      if (!hd || hd.isDisqualified || RacedayFormatUtils.isEmptyDriver(hd)) {
+        continue;
+      }
+      const scored =
+        (hd.lapCount ?? 0) -
+        (host.raceState !== RaceState.HEAT_OVER &&
+        host.raceState !== RaceState.RACE_OVER
+          ? (hd.autoCalculatedLaps ?? 0)
+          : 0);
+      if (scored > maxScoredLaps) {
+        maxScoredLaps = scored;
+      }
+    }
+    if (maxScoredLaps > (host.leaderLaps ?? 0)) {
+      host.leaderLaps = maxScoredLaps;
+    }
+
+    const scoring = host.race?.heat_scoring || (host.race as any)?.heatScoring;
+    const fm: any = scoring?.finishMethod ?? (scoring as any)?.finish_method;
+    const isLap = fm === FinishMethod.Lap || fm === "Lap" || fm === 1;
+    const totalLaps = scoring?.finishValue ?? (scoring as any)?.finish_value;
+    if (isLap && totalLaps && totalLaps > 1 && !host.playedHalfway) {
+      if ((host.leaderLaps ?? 0) + 1e-9 >= totalLaps / 2) {
+        host.playedHalfway = true;
+      }
+    }
+  }
+
   static resolveLapsLeftCandidate(
     host: any,
     lap: any,
@@ -80,10 +128,10 @@ export class RacedayLapAudioHelper {
     const totalLaps = scoring.finishValue ?? (scoring as any)?.finish_value;
     if (!totalLaps || totalLaps <= 0) return null;
 
-    const lapNum = lap?.lapNumber ?? driverData?.lapCount ?? 0;
-    if (lapNum <= host.leaderLaps) return null;
+    const lapNum = RacedayLapAudioHelper.getScoredLapCount(lap, driverData);
+    if (lapNum <= (host.leaderLaps ?? 0) + 1e-9) return null;
 
-    const previousLeaderLaps = host.leaderLaps;
+    const previousLeaderLaps = host.leaderLaps ?? 0;
     const currentLeaderLaps = lapNum;
     const previousLapsLeft = totalLaps - previousLeaderLaps;
     const currentLapsLeft = totalLaps - currentLeaderLaps;
@@ -116,8 +164,8 @@ export class RacedayLapAudioHelper {
     );
     for (const threshold of thresholds) {
       if (
-        previousLapsLeft > threshold &&
-        currentLapsLeft <= threshold &&
+        previousLapsLeft > threshold + 1e-9 &&
+        currentLapsLeft <= threshold + 1e-9 &&
         !host.playedLapsLeft.has(threshold)
       ) {
         host.playedLapsLeft.add(threshold);
@@ -155,8 +203,8 @@ export class RacedayLapAudioHelper {
     const thresholds = RacedayLapAudioHelper.getLapsThresholds(host, "elapsed");
     for (const threshold of thresholds) {
       if (
-        previousLeaderLaps < threshold &&
-        currentLeaderLaps >= threshold &&
+        previousLeaderLaps < threshold - 1e-9 &&
+        currentLeaderLaps >= threshold - 1e-9 &&
         !host.playedLapsElapsed.has(threshold)
       ) {
         host.playedLapsElapsed.add(threshold);
@@ -198,8 +246,11 @@ export class RacedayLapAudioHelper {
     if (!totalLaps || totalLaps <= 1) return null;
 
     const halfwayLaps = totalLaps / 2;
-    const lapNum = lap?.lapNumber ?? driverData?.lapCount ?? 0;
-    if (lapNum > host.leaderLaps && lapNum >= halfwayLaps) {
+    const lapNum = RacedayLapAudioHelper.getScoredLapCount(lap, driverData);
+    if (
+      lapNum > (host.leaderLaps ?? 0) + 1e-9 &&
+      lapNum + 1e-9 >= halfwayLaps
+    ) {
       host.playedHalfway = true;
       const config = resolveRaceAudioConfig(
         host.race || host.raceService?.getRace?.(),
@@ -621,8 +672,8 @@ export class RacedayLapAudioHelper {
       association,
     );
 
-    const lapNum = lap?.lapNumber ?? driverData?.lapCount ?? 0;
-    if (lapNum > host.leaderLaps) {
+    const lapNum = RacedayLapAudioHelper.getScoredLapCount(lap, driverData);
+    if (lapNum > (host.leaderLaps ?? 0)) {
       host.leaderLaps = lapNum;
     }
 

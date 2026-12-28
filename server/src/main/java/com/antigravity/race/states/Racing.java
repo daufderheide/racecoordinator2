@@ -143,6 +143,10 @@ public class Racing implements IRaceState {
     logger.info("Racing: Analog fuel enabled: {}", executionManager.isAnalogFuelEnabled());
 
     race.startProtocols();
+    if (this.executionManager != null
+        && this.executionManager.getHeatLeaderParticipantId() != null) {
+      this.executionManager.updateProtocolStandings();
+    }
     initializeFalseStartTimePenalties();
     startScheduler();
   }

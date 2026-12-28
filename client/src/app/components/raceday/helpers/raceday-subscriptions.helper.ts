@@ -14,6 +14,7 @@ import {
 
 import { RacedayCountdownClockHelper } from "./raceday-countdown-clock.helper";
 import { RacedayDriverLaneSelectionHelper } from "./raceday-driver-lane-selection.helper";
+import { RacedayLapAudioHelper } from "./raceday-lap-audio.helper";
 import { RacedayWindowContextHelper } from "./raceday-window-context.helper";
 
 export class RacedaySubscriptionsHelper {
@@ -162,6 +163,12 @@ export class RacedaySubscriptionsHelper {
           }
           host.sortHeatDrivers();
           host.syncHeatDriversWithParticipants();
+          if (
+            isRacingState(host.raceState) ||
+            host.raceState === RaceState.PAUSED
+          ) {
+            RacedayLapAudioHelper.syncLeaderLapsFromHeat(host);
+          }
           if (host.isDriverView) {
             host.checkDriverStatus();
             host.updateRacedayLayout();

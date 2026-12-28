@@ -17,6 +17,8 @@ import {
 import { isRacingState } from "@app/utils/race-state.utils";
 import { TeammateUtils } from "@app/utils/teammate.utils";
 
+import { RacedayLapAudioHelper } from "./raceday-lap-audio.helper";
+
 export class RacedayDriverStandingsHelper {
   static updateLeaderboardEntries(host: any): void {
     const rankingMethod = host.race?.overall_scoring?.rankingMethod;
@@ -768,6 +770,12 @@ export class RacedayDriverStandingsHelper {
       next: (response: any) => {
         if (response && response.adjustedLapCount !== undefined) {
           hd.adjustedLapCount = response.adjustedLapCount;
+          if (
+            isRacingState(host.raceState) ||
+            host.raceState === RaceState.PAUSED
+          ) {
+            RacedayLapAudioHelper.syncLeaderLapsFromHeat(host);
+          }
           host.cdr?.markForCheck();
         }
       },
@@ -787,6 +795,12 @@ export class RacedayDriverStandingsHelper {
           hd.userLaps = event;
           if (response.totalTime !== undefined) {
             hd.totalTime = response.totalTime;
+          }
+          if (
+            isRacingState(host.raceState) ||
+            host.raceState === RaceState.PAUSED
+          ) {
+            RacedayLapAudioHelper.syncLeaderLapsFromHeat(host);
           }
           host.cdr?.markForCheck();
         }
@@ -864,6 +878,12 @@ export class RacedayDriverStandingsHelper {
           if (response.penaltyTime !== undefined) {
             hd.penaltyTime = response.penaltyTime;
           }
+          if (
+            isRacingState(host.raceState) ||
+            host.raceState === RaceState.PAUSED
+          ) {
+            RacedayLapAudioHelper.syncLeaderLapsFromHeat(host);
+          }
           host.cdr?.markForCheck();
         }
       },
@@ -914,6 +934,15 @@ export class RacedayDriverStandingsHelper {
             }
             if (response.penaltyTime !== undefined) {
               hd.penaltyTime = response.penaltyTime;
+            }
+            const currentHeat =
+              host.raceService?.getCurrentHeat?.() || host.heat;
+            if (
+              targetHeat === currentHeat &&
+              (isRacingState(host.raceState) ||
+                host.raceState === RaceState.PAUSED)
+            ) {
+              RacedayLapAudioHelper.syncLeaderLapsFromHeat(host);
             }
             host.cdr?.markForCheck();
           }

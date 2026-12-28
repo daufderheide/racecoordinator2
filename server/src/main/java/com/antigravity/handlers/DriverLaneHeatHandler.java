@@ -589,6 +589,7 @@ public class DriverLaneHeatHandler {
             race.getRaceModel().getHeatScoring(),
             race.getRaceModel().getOverallScoring(),
             race.getRaceModel().isPractice());
+        syncCurrentHeatProtocolStandings(race, heat);
       }
       race.updateAndBroadcastOverallStandings();
       race.updateScoreRecords();
@@ -661,12 +662,24 @@ public class DriverLaneHeatHandler {
         race.getRaceModel().getHeatScoring(),
         race.getRaceModel().getOverallScoring(),
         race.getRaceModel().isPractice());
+    syncCurrentHeatProtocolStandings(race, heat);
     race.updateAndBroadcastOverallStandings();
     race.updateScoreRecords();
     race.broadcast(race.createSnapshot());
 
     if (race.getHistoryRecordId() != null && !race.getHistoryRecordId().isEmpty()) {
       postProcessHistoryRaceAlteration(race);
+    }
+  }
+
+  private void syncCurrentHeatProtocolStandings(Race race, Heat heat) {
+    if (race != null
+        && heat != null
+        && heat == race.getCurrentHeat()
+        && race.getHeatExecutionManager() != null
+        && (race.getState() instanceof Racing || race.getState() instanceof Paused)
+        && race.getHeatExecutionManager().getHeatLeaderParticipantId() != null) {
+      race.getHeatExecutionManager().updateProtocolStandings();
     }
   }
 

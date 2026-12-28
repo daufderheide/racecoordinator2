@@ -164,8 +164,8 @@ export abstract class DefaultRacedayAudioEventsBase extends DefaultRacedayLayout
 
   protected checkHalfwayPoint(lap: any, driverData?: DriverHeatData): void {
     const candidate = this.resolveHalfwayCandidate(lap, driverData);
-    const lapNum = lap?.lapNumber ?? driverData?.lapCount ?? 0;
-    if (lapNum > (this as any).leaderLaps) {
+    const lapNum = RacedayLapAudioHelper.getScoredLapCount(lap, driverData);
+    if (lapNum > ((this as any).leaderLaps ?? 0)) {
       (this as any).leaderLaps = lapNum;
     }
     if (candidate) {
@@ -196,8 +196,8 @@ export abstract class DefaultRacedayAudioEventsBase extends DefaultRacedayLayout
 
   protected checkLapsLeftCallouts(lap: any, driverData: DriverHeatData): void {
     const candidate = this.resolveLapsLeftCandidate(lap, driverData);
-    const lapNum = lap?.lapNumber ?? driverData?.lapCount ?? 0;
-    if (lapNum > (this as any).leaderLaps) {
+    const lapNum = RacedayLapAudioHelper.getScoredLapCount(lap, driverData);
+    if (lapNum > ((this as any).leaderLaps ?? 0)) {
       (this as any).leaderLaps = lapNum;
     }
     if (candidate) {
