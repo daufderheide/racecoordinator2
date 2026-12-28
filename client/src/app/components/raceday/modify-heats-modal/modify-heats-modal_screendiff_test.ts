@@ -1,5 +1,5 @@
 import { expect, Page, test } from "@playwright/test";
-import { RaceState } from "@app/proto/antigravity";
+import { HeatRotationType, RaceState } from "@app/proto/antigravity";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 import { ModifyHeatsModalHarnessE2e } from "./testing/modify-heats-modal.harness.e2e";
@@ -320,8 +320,9 @@ test.describe("Modify Heats Modal Visuals", () => {
     const raceData = {
       race: {
         race: {
-          model: { entityId: "r1", stepUp: 2 },
+          model: { entityId: "r1" },
           name: "Step-Up Screendiff Race",
+          stepUp: 2,
           track: {
             model: { entityId: "t1" },
             name: "Test Track",
@@ -420,6 +421,107 @@ test.describe("Modify Heats Modal Visuals", () => {
       ["app-editor-title", ".modify-heats-mode-bar", ".heat-grid-aside"],
       [page.locator(".editor-panel"), page.locator(".heats-grid")],
       "modify-heats-step-up.png",
+    );
+  });
+
+  test("should show non-step-up Custom rotation race without step-up pool, step numbers, dividers, filters, or boundaries", async ({
+    page,
+  }) => {
+    const raceData = {
+      race: {
+        race: {
+          model: { entityId: "r1" },
+          name: "Custom Non-Step-Up Race",
+          heatRotationType: HeatRotationType.CUSTOM,
+          stepUp: 0,
+          customRotations: [
+            {
+              numDrivers: 4,
+              heats: [
+                {
+                  driverIndices: [1, 2, 3, 4],
+                  group: 0,
+                  step: 1,
+                  isStepUpBoundary: false,
+                },
+                {
+                  driverIndices: [2, 3, 4, 1],
+                  group: 0,
+                  step: 1,
+                  isStepUpBoundary: false,
+                },
+              ],
+            },
+          ],
+          track: {
+            model: { entityId: "t1" },
+            name: "Test Track",
+            lanes: [
+              buildLane("l1", "#ff0000", "#ffffff"),
+              buildLane("l2", "#00ff00", "#000000"),
+              buildLane("l3", "#0000ff", "#ffffff"),
+              buildLane("l4", "#ffff00", "#000000"),
+            ],
+          },
+        },
+        drivers: [
+          {
+            objectId: "rp1",
+            seed: 1,
+            driver: { model: { entityId: "d3" }, name: "Charlie" },
+          },
+          {
+            objectId: "rp2",
+            seed: 2,
+            driver: { model: { entityId: "d4" }, name: "Dave" },
+          },
+        ],
+        heats: [
+          {
+            objectId: "h1",
+            heatNumber: 1,
+            step: 1,
+            isStepUpBoundary: false,
+            heatDrivers: ["rp1", "rp2"].map((id, i) => ({
+              objectId: `hd${i + 1}`,
+              laneIndex: i,
+              driverId: id,
+              driver: { objectId: id },
+            })),
+          },
+          {
+            objectId: "h2",
+            heatNumber: 2,
+            step: 1,
+            isStepUpBoundary: false,
+            heatDrivers: ["rp2", "rp1"].map((id, i) => ({
+              objectId: `hd${i + 5}`,
+              laneIndex: i,
+              driverId: id,
+              driver: { objectId: id },
+            })),
+          },
+        ],
+        currentHeat: { objectId: "h1", heatNumber: 1 },
+        state: RaceState.NOT_STARTED,
+      },
+    };
+
+    await openModifyHeatsModal(page, raceData);
+    await page
+      .locator("#database-drivers .driver-item")
+      .first()
+      .waitFor({ state: "visible", timeout: 15000 });
+    await page
+      .locator("#driver-pool .driver-item")
+      .first()
+      .waitFor({ state: "visible", timeout: 15000 });
+
+    await captureClippedModalSection(
+      page,
+      ["app-editor-title", ".modify-heats-mode-bar", ".heat-grid-aside"],
+      [page.locator(".editor-panel"), page.locator(".heats-grid")],
+      "modify-heats-custom-non-step-up.png",
     );
   });
 

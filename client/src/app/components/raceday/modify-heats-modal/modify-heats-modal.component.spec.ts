@@ -4311,6 +4311,164 @@ describe("ModifyHeatsModalComponent", () => {
         expect(blocks[1].classList.contains("done")).toBeTrue();
         expect(blocks[2].classList.contains("done")).toBeFalse();
       });
+
+      it("should hide all step-up UI (pool, dividers, step numbers, filters, boundaries) for non-step-up Custom rotation races", () => {
+        const track = createMockTrack();
+        const customNonStepRace = new Race(
+          "r-custom-non-step",
+          "Custom Non-Step Race",
+          track,
+          "Custom",
+        );
+        Object.defineProperty(customNonStepRace, "custom_rotations", {
+          value: [
+            {
+              numDrivers: 2,
+              heats: [
+                {
+                  driverIndices: [1, 2],
+                  group: 0,
+                  step: 1,
+                  isStepUpBoundary: false,
+                },
+                {
+                  driverIndices: [2, 1],
+                  group: 0,
+                  step: 1,
+                  isStepUpBoundary: false,
+                },
+              ],
+            },
+          ],
+          writable: true,
+          configurable: true,
+        });
+
+        const p1 = createParticipantFromDriver(
+          new Driver("d1", "Charlie", "Speedy"),
+        );
+        const p2 = createParticipantFromDriver(
+          new Driver("d2", "Dave", "Noob"),
+        );
+        const h1 = new Heat(
+          "h1",
+          1,
+          [
+            new DriverHeatData("dhd1", p1, 0),
+            new DriverHeatData("dhd2", p2, 1),
+          ],
+          [],
+          false,
+        );
+        h1.step = 1;
+        const h2 = new Heat(
+          "h2",
+          2,
+          [
+            new DriverHeatData("dhd3", p2, 0),
+            new DriverHeatData("dhd4", p1, 1),
+          ],
+          [],
+          false,
+        );
+        h2.step = 1;
+
+        fixture.componentRef.setInput("raceInput", customNonStepRace);
+        fixture.componentRef.setInput("trackInput", track);
+        fixture.componentRef.setInput("heatsInput", [h1, h2]);
+        fixture.componentRef.setInput("participantsInput", [p1, p2]);
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(component["isStepUpEnabled"]).toBeFalse();
+        // Only Racing Drivers and Available Drivers sections exist (no Step-Up Drivers section)
+        expect(
+          fixture.nativeElement.querySelectorAll(".driver-pool-section").length,
+        ).toBe(2);
+        expect(fixture.nativeElement.querySelector("#step-up-pool")).toBeNull();
+        expect(
+          fixture.nativeElement.querySelector(".step-up-pool-section"),
+        ).toBeNull();
+        // No step filters, no step dividers toggle, no step dividers
+        expect(
+          fixture.nativeElement.querySelector(".step-filter-section"),
+        ).toBeNull();
+        expect(
+          fixture.nativeElement.querySelector(".btn-toggle-step-dividers"),
+        ).toBeNull();
+        expect(
+          fixture.nativeElement.querySelector("app-heats-grid-divider"),
+        ).toBeNull();
+        // No step number in heat header, no step badges, no step boundaries
+        const heatMetaText =
+          fixture.nativeElement.querySelector(".heat-meta")?.textContent || "";
+        expect(heatMetaText).not.toContain("RD_STEP_LADDER_STEP");
+        expect(
+          fixture.nativeElement.querySelector(".driver-step-badge"),
+        ).toBeNull();
+        expect(fixture.nativeElement.querySelector(".step-cutline")).toBeNull();
+        expect(fixture.nativeElement.querySelector(".step-gap")).toBeNull();
+      });
+
+      it("should show step-up UI for configured step-up races", () => {
+        const track = createMockTrack();
+        const stepRace = createMockRace(track, false);
+        Object.defineProperty(stepRace, "step_up", {
+          value: 2,
+          writable: true,
+        });
+
+        const p1 = createParticipantFromDriver(
+          new Driver("d1", "Charlie", "Speedy"),
+        );
+        const p2 = createParticipantFromDriver(
+          new Driver("d2", "Dave", "Noob"),
+        );
+        const h1 = new Heat(
+          "h1",
+          1,
+          [new DriverHeatData("dhd1", p1, 0)],
+          [],
+          false,
+        );
+        h1.step = 1;
+        h1.isStepUpBoundary = true;
+        const h2 = new Heat(
+          "h2",
+          2,
+          [new DriverHeatData("dhd2", p2, 0)],
+          [],
+          false,
+        );
+        h2.step = 2;
+
+        fixture.componentRef.setInput("raceInput", stepRace);
+        fixture.componentRef.setInput("trackInput", track);
+        fixture.componentRef.setInput("heatsInput", [h1, h2]);
+        fixture.componentRef.setInput("participantsInput", [p1, p2]);
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(component["isStepUpEnabled"]).toBeTrue();
+        expect(
+          fixture.nativeElement.querySelectorAll(".driver-pool-section").length,
+        ).toBe(3);
+        expect(
+          fixture.nativeElement.querySelector("#step-up-pool"),
+        ).toBeTruthy();
+        expect(
+          fixture.nativeElement.querySelector(".step-filter-section"),
+        ).toBeTruthy();
+        expect(
+          fixture.nativeElement.querySelector(".btn-toggle-step-dividers"),
+        ).toBeTruthy();
+        expect(
+          fixture.nativeElement.querySelector(".step-cutline"),
+        ).toBeTruthy();
+        const heatMetaText =
+          fixture.nativeElement.querySelector(".heat-meta")?.textContent || "";
+        expect(heatMetaText).toContain("RD_STEP_LADDER_STEP");
+      });
     });
   });
 });

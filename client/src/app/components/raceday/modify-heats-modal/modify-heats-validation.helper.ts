@@ -160,7 +160,6 @@ export function validateStepUpHeats(
   const isCustom = race?.heat_rotation_type === "Custom";
   const hasStepUp =
     (race?.step_up && race.step_up > 0) ||
-    isCustom ||
     localHeats.some(
       (h) =>
         h.isStepUpBoundary ||
