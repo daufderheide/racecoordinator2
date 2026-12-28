@@ -378,6 +378,15 @@ describe("assistant guided setup", () => {
       );
       expect(valueOf(defaults, "fuel_options.capacity")).toBe(80);
       expect(valueOf(defaults, "fuel_options.refuel_rate")).toBe(10);
+
+      const combinedAnswers = {
+        ...answers,
+        fuelout: "POWER_STUTTER_DO_NOT_COUNT_LAPS",
+      };
+      const combinedChanges = buildRaceChanges(combinedAnswers, "Combo race");
+      expect(valueOf(combinedChanges, "fuel_options.out_of_fuel_action")).toBe(
+        "POWER_STUTTER_DO_NOT_COUNT_LAPS",
+      );
       expect(
         valueOf(defaults, "fuel_options.reset_fuel_at_heat_start"),
       ).toBeTrue();

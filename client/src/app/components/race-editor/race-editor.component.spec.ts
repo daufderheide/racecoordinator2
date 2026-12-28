@@ -5297,6 +5297,12 @@ describe("RaceEditorComponent", () => {
           "RE_TIEBREAKER_FASTEST_LAP",
           "RE_TIEBREAKER_MEDIAN_LAP",
           "RE_TIEBREAKER_AVERAGE_LAP",
+          "RE_OUT_OF_FUEL_ACTION_DO_NOT_COUNT_LAPS",
+          "RE_OUT_OF_FUEL_ACTION_END_HEAT",
+          "RE_OUT_OF_FUEL_ACTION_POWER_STUTTER",
+          "RE_OUT_OF_FUEL_ACTION_POWER_STUTTER_DO_NOT_COUNT_LAPS",
+          "ASSISTANT_GUIDE_FUELOUT_POWER_STUTTER_DO_NOT_COUNT_LAPS",
+          "ASSISTANT_GUIDE_FUELOUT_POWER_STUTTER_DO_NOT_COUNT_LAPS_DESC",
         ];
 
         for (const key of keys) {
@@ -5310,6 +5316,38 @@ describe("RaceEditorComponent", () => {
               .toBeGreaterThan(0);
           }
         }
+      });
+
+      it("should expose POWER_STUTTER_DO_NOT_COUNT_LAPS and render power stutter inputs when selected", () => {
+        fixture.detectChanges();
+        component.editingRace = deepCopy(MOCK_RACES[0]);
+        component.sectionsExpanded.fuel_analog = true;
+        expect(component.outOfFuelActions).toContain(
+          "POWER_STUTTER_DO_NOT_COUNT_LAPS" as any,
+        );
+        expect(component.digitalOutOfFuelActions).not.toContain(
+          "POWER_STUTTER_DO_NOT_COUNT_LAPS" as any,
+        );
+        expect(component.isPowerStutterAction("POWER_STUTTER")).toBeTrue();
+        expect(
+          component.isPowerStutterAction("POWER_STUTTER_DO_NOT_COUNT_LAPS"),
+        ).toBeTrue();
+        expect(component.isPowerStutterAction("DO_NOT_COUNT_LAPS")).toBeFalse();
+
+        component.editingRace.fuel_options.enabled = true;
+        component.editingRace.fuel_options.out_of_fuel_action =
+          "POWER_STUTTER_DO_NOT_COUNT_LAPS";
+        component.cdr.markForCheck();
+        fixture.detectChanges();
+
+        const powerOnInput = fixture.nativeElement.querySelector(
+          "#fuel-power-stutter-on-input",
+        );
+        const powerOffInput = fixture.nativeElement.querySelector(
+          "#fuel-power-stutter-off-input",
+        );
+        expect(powerOnInput).toBeTruthy();
+        expect(powerOffInput).toBeTruthy();
       });
     });
   });

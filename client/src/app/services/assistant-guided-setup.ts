@@ -97,7 +97,12 @@ const CAR_CLASSES = [
 ];
 const HW_DEVICES = ["arduino", "trackmate", "phidget", "ds", "unsure"];
 const FUEL_LAPS = ["10", "20", "30", "50"];
-const FUEL_OUT = ["DO_NOT_COUNT_LAPS", "POWER_STUTTER", "END_HEAT"];
+const FUEL_OUT = [
+  "DO_NOT_COUNT_LAPS",
+  "POWER_STUTTER",
+  "POWER_STUTTER_DO_NOT_COUNT_LAPS",
+  "END_HEAT",
+];
 const FUEL_REFUEL: Record<string, number> = { fast: 20, normal: 10, slow: 5 };
 /** Average fuel used per lap with the default usage settings (3 to 5). */
 const FUEL_PER_LAP = 4;

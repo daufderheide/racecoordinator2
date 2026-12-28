@@ -3823,11 +3823,11 @@
                           <app-custom-option
                             [value]="action"
                             [disabled]="
-                              action === 'POWER_STUTTER' &&
+                              isPowerStutterAction(action) &&
                               !currentTrackHasPerLaneRelays
                             "
                             [title]="
-                              action === 'POWER_STUTTER' &&
+                              isPowerStutterAction(action) &&
                               !currentTrackHasPerLaneRelays
                                 ? ('RE_POWER_STUTTER_REQUIRES_RELAYS'
                                   | translate)
@@ -3848,8 +3848,9 @@
                     </div>
                   </div>
                   @if (
-                    editingRace.fuel_options.out_of_fuel_action ===
-                    "POWER_STUTTER"
+                    isPowerStutterAction(
+                      editingRace.fuel_options.out_of_fuel_action
+                    )
                   ) {
                     <div class="config-row">
                       <div class="config-section">

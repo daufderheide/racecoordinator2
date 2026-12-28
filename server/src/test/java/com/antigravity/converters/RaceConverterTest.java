@@ -772,6 +772,40 @@ public class RaceConverterTest {
   }
 
   @Test
+  public void testToProto_AnalogFuelOptions_PowerStutterDoNotCountLaps() {
+    AnalogFuelOptions fuelOptions =
+        new AnalogFuelOptions(
+            true,
+            false,
+            null,
+            com.antigravity.models.FuelOptions.OutOfFuelAction.POWER_STUTTER_DO_NOT_COUNT_LAPS,
+            100.0,
+            com.antigravity.models.FuelOptions.FuelUsageType.LINEAR,
+            4.0,
+            100.0,
+            10.0,
+            2.0,
+            6.0,
+            1.2,
+            0.8);
+    Race race =
+        new Race.Builder()
+            .withName("Power Stutter No Laps Race")
+            .withTrackEntityId("track-1")
+            .withFuelOptions(fuelOptions)
+            .build();
+    Track track = new Track.Builder().entityId("track-1").name("Track").build();
+
+    RaceModel proto = RaceConverter.toProto(race, track, new HashSet<>());
+    assertEquals(
+        com.antigravity.proto.OutOfFuelAction.POWER_STUTTER_DO_NOT_COUNT_LAPS,
+        proto.getFuelOptions().getOutOfFuelAction());
+    assertEquals(false, proto.getFuelOptions().getEndHeatOnOutOfFuel());
+    assertEquals(1.2, proto.getFuelOptions().getPowerStutterOnTime(), 0.001);
+    assertEquals(0.8, proto.getFuelOptions().getPowerStutterOffTime(), 0.001);
+  }
+
+  @Test
   public void testToProto_DigitalFuelOptions_CustomCurve() {
     List<FuelCurvePoint> curve =
         Arrays.asList(

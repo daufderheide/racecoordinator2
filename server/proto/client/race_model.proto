@@ -232,6 +232,7 @@ enum OutOfFuelAction {
   DO_NOT_COUNT_LAPS = 0;
   END_HEAT = 1;
   POWER_STUTTER = 2;
+  POWER_STUTTER_DO_NOT_COUNT_LAPS = 3;
 }
 
 message FuelCurvePoint {

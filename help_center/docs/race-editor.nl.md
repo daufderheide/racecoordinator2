@@ -482,6 +482,8 @@ Analoge brandstof simuleert het verbruik **per ronde**. Omdat analoge banen auto
         - *Vereist baanrelais*: Alleen selecteerbaar als de baaninterface afzonderlijke stroomrelais per baan/sleuf heeft.
         - **Stroom aan-tijd (s)**: Duur waarin de stroom tijdens elke puls aan blijft.
         - **Stroom uit-tijd (s)**: Duur waarin de stroom tijdens elke puls wordt onderbroken.
+    - **Stroomstoring & Ronden niet tellen**: Combineert **Vermogensstotteren** en **Ronden niet tellen**: de stroom op de baan pulseert bij een lege tank en gereden ronden tellen niet mee tot er is getankt.
+        - *Vereist baanrelais*: Vereist dezelfde relais per baan en gebruikt dezelfde instellingen voor **Stroom aan-tijd (s)** en **Stroom uit-tijd (s)**.
 
 #### Pitstops en racetijd bij analoge brandstof
 

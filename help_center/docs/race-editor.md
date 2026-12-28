@@ -523,6 +523,8 @@ Analog fuel simulates fuel consumption on a **per-lap basis**. Because analog tr
         - *Requires Track Relays*: This option is only selectable if the track interface includes individual per-lane power control relays.
         - **Power On Time (s)**: The duration lane power remains on during each stutter pulse.
         - **Power Off Time (s)**: The duration lane power is turned off during each stutter pulse.
+    - **Power Stutter & Do Not Count Laps**: Combines **Power Stutter** and **Do Not Count Laps**—power pulses on and off to the lane while empty, and any laps completed before refueling are not credited.
+        - *Requires Track Relays*: Uses the same per-lane relay requirement and **Power On Time** / **Power Off Time** settings as **Power Stutter**.
 
 ### Pit Stops and Racing Time in Analog Fuel
 

@@ -237,7 +237,12 @@ export const RACE_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
     path: "fuel_options.out_of_fuel_action",
     type: "string",
     label: "Out of Fuel Action",
-    enumValues: ["DO_NOT_COUNT_LAPS", "END_HEAT", "POWER_STUTTER"],
+    enumValues: [
+      "DO_NOT_COUNT_LAPS",
+      "END_HEAT",
+      "POWER_STUTTER",
+      "POWER_STUTTER_DO_NOT_COUNT_LAPS",
+    ],
   },
   {
     path: "fuel_options.refuel_rate",

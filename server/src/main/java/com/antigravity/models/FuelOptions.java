@@ -16,7 +16,16 @@ public abstract class FuelOptions {
   public enum OutOfFuelAction {
     DO_NOT_COUNT_LAPS,
     END_HEAT,
-    POWER_STUTTER
+    POWER_STUTTER,
+    POWER_STUTTER_DO_NOT_COUNT_LAPS;
+
+    public boolean isPowerStutter() {
+      return this == POWER_STUTTER || this == POWER_STUTTER_DO_NOT_COUNT_LAPS;
+    }
+
+    public boolean rejectsLapsWhenEmpty() {
+      return this != POWER_STUTTER;
+    }
   }
 
   @JsonProperty("enabled")

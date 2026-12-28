@@ -483,6 +483,8 @@ Le carburant analogique simule la consommation **au tour**. Les pistes analogiqu
         - *Nécessite des relais de voie* : Disponible uniquement si l'interface de piste possède des relais de coupure indépendants par voie.
         - **Temps allumé (s)** : Durée de maintien du courant lors de chaque impulsion.
         - **Temps éteint (s)** : Durée de coupure du courant lors de chaque impulsion.
+    - **Coupure d'alimentation intermittente et ne pas compter les tours** : Combine **Bégaiement de puissance** et **Ne pas compter les tours** : le courant de la voie alterne lorsque le réservoir est vide et les tours effectués avant le ravitaillement ne sont pas comptabilisés.
+        - *Nécessite des relais de voie* : Utilise la même exigence de relais par voie et les mêmes réglages **Temps allumé (s)** / **Temps éteint (s)**.
 
 #### Arrêts aux stands et temps de course en analogique
 

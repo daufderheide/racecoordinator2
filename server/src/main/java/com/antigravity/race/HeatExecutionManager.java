@@ -231,7 +231,8 @@ public class HeatExecutionManager {
       return;
     }
     AnalogFuelOptions analogFuel = race.getRaceModel().getFuelOptions();
-    if (analogFuel.getOutOfFuelAction() != FuelOptions.OutOfFuelAction.POWER_STUTTER) {
+    if (analogFuel.getOutOfFuelAction() == null
+        || !analogFuel.getOutOfFuelAction().isPowerStutter()) {
       return;
     }
 
@@ -493,8 +494,8 @@ public class HeatExecutionManager {
     if (outOfFuel
         && (outOfFuelEndHeatLanes.contains(lane)
             || (fuelOptions != null
-                && fuelOptions.getOutOfFuelAction()
-                    != FuelOptions.OutOfFuelAction.POWER_STUTTER))) {
+                && fuelOptions.getOutOfFuelAction() != null
+                && fuelOptions.getOutOfFuelAction().rejectsLapsWhenEmpty()))) {
       logger.info("Lane {} lap rejected due to out of fuel", lane);
       handleRejection(driverData, lane, lapTime, RejectionReason.OUT_OF_FUEL);
       return false;

@@ -2297,6 +2297,80 @@ public class HeatExecutionManagerTest {
   }
 
   @Test
+  public void testPowerStutterDoNotCountLapsOutOfFuelAction() {
+    AnalogFuelOptions fuelOptions =
+        new AnalogFuelOptions(
+            true, // enabled
+            false, // resetFuelAtHeatStart
+            null, // endHeatOnOutOfFuel
+            com.antigravity.models.FuelOptions.OutOfFuelAction
+                .POWER_STUTTER_DO_NOT_COUNT_LAPS, // outOfFuelAction
+            100.0, // capacity
+            AnalogFuelOptions.FuelUsageType.LINEAR, // usageType
+            4.0, // usageRate
+            100.0, // startLevel
+            10.0, // refuelRate
+            2.0, // pitStopDelay
+            5.0, // referenceTime
+            1.5, // powerStutterOnTime
+            0.5 // powerStutterOffTime
+            );
+
+    Race raceModel =
+        new Race.Builder()
+            .withName("Test Race")
+            .withTrackEntityId("track1")
+            .withFuelOptions(fuelOptions)
+            .withEntityId("race1")
+            .build();
+
+    race =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    executionManager = race.getHeatExecutionManager();
+    executionManager.initialize(track.getLanes().size());
+
+    DriverHeatData driverData = race.getCurrentHeat().getDrivers().get(0);
+    driverData.getDriver().setFuelLevel(0.0); // Run out of fuel
+
+    // Reaction time first
+    executionManager.onLap(0, 1.0, 1, false, true, false);
+    assertEquals(0, driverData.getLapCount());
+
+    // Initial state: power should be ON until processed
+    race.setLanePower(true, 0);
+
+    // Process ticker, stutterAccumulatedTime becomes 0.2 (< 0.5 offTime => Power OFF)
+    executionManager.processTicker(0.2f);
+    assertFalse("Power should be off during the stutter off time", race.isLanePower(0));
+
+    // Process ticker, stutterAccumulatedTime becomes 0.6 (>= 0.5 offTime => Power ON)
+    executionManager.processTicker(0.4f);
+    assertTrue("Power should be on during the stutter on time", race.isLanePower(0));
+
+    // Laps while out of fuel must NOT count
+    boolean lapResult = executionManager.onLap(0, 5.0, 1, false, true, false);
+    assertFalse(
+        "Lap should be rejected while out of fuel with POWER_STUTTER_DO_NOT_COUNT_LAPS", lapResult);
+    assertEquals(0, driverData.getLapCount());
+    assertEquals(5.0, driverData.getPendingLapTime(), 0.001);
+
+    // Refuel driver to > 0
+    driverData.getDriver().setFuelLevel(20.0);
+    executionManager.processTicker(0.1f);
+    assertTrue("Power should be restored and stutter cleared once fueled", race.isLanePower(0));
+
+    // Subsequent lap after refueling should count normally
+    boolean refueledLapResult = executionManager.onLap(0, 5.0, 1, false, true, false);
+    assertTrue("Lap should count once refueled", refueledLapResult);
+    assertEquals(1, driverData.getLapCount());
+  }
+
+  @Test
   public void testLapRace_AdjustDriftLaps() {
     Race raceModel =
         new Race.Builder()
