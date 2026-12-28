@@ -8,6 +8,14 @@ import com.antigravity.service.DatabaseService;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.UploadedFile;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.FilterInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -196,14 +204,53 @@ public class DatabaseManagementTaskHandler {
 
   public void exportDatabase(Context ctx) {
     String name = ctx.pathParam("name");
+    if (name == null
+        || name.trim().isEmpty()
+        || name.contains("..")
+        || name.contains("/")
+        || name.contains("\\")) {
+      ctx.status(400).result("Invalid database name");
+      return;
+    }
+
     String timeSuffix = EXPORT_TIMESTAMP_FORMATTER.format(LocalDateTime.now());
-    ctx.header("Content-Disposition", "attachment; filename=\"" + name + timeSuffix + ".zip\"");
-    ctx.contentType("application/zip");
+    Path tempZip = null;
+    boolean streamHandedOff = false;
     try {
-      databaseContext.exportDatabase(name, ctx.res.getOutputStream());
+      tempZip = Files.createTempFile("rc_db_export_", ".zip");
+      try (OutputStream fos = new BufferedOutputStream(Files.newOutputStream(tempZip))) {
+        databaseContext.exportDatabase(name, fos);
+      }
+      long contentLength = Files.size(tempZip);
+      Path fileToDelete = tempZip;
+      InputStream resultStream =
+          new FilterInputStream(new BufferedInputStream(Files.newInputStream(tempZip))) {
+            @Override
+            public void close() throws IOException {
+              try {
+                super.close();
+              } finally {
+                Files.deleteIfExists(fileToDelete);
+              }
+            }
+          };
+
+      ctx.header("Content-Disposition", "attachment; filename=\"" + name + timeSuffix + ".zip\"");
+      ctx.contentType("application/zip");
+      ctx.res.setContentLengthLong(contentLength);
+      ctx.result(resultStream);
+      streamHandedOff = true;
     } catch (Exception e) {
       logger.error("Error exporting database", e);
       ctx.status(500).result("Error exporting database: " + e.getMessage());
+    } finally {
+      if (!streamHandedOff && tempZip != null) {
+        try {
+          Files.deleteIfExists(tempZip);
+        } catch (IOException cleanupEx) {
+          logger.warn("Failed to clean up temporary export file {}", tempZip, cleanupEx);
+        }
+      }
     }
   }
 

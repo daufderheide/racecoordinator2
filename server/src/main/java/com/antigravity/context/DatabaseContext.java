@@ -8,6 +8,7 @@ import com.antigravity.util.DatabaseRepairUtils;
 import com.antigravity.util.GlobalIds;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -565,7 +566,10 @@ public class DatabaseContext {
   }
 
   public synchronized void exportDatabase(String dbName, OutputStream out) throws IOException {
-    File dbDir = new File(dataRoot + dbName);
+    if (dbName == null || dbName.trim().isEmpty()) {
+      throw new IOException("Database name is required");
+    }
+    File dbDir = new File(dataRoot, dbName);
     File dbFile = new File(dbDir, "database.db");
 
     Connection conn = null;
@@ -573,6 +577,9 @@ public class DatabaseContext {
     if (dbName.equals(currentDatabaseName) && connection != null) {
       conn = connection;
     } else {
+      if (!dbFile.exists()) {
+        throw new IOException("Database not found: " + dbName);
+      }
       try {
         conn = DriverManager.getConnection("jdbc:sqlite:" + dbFile.getAbsolutePath());
         closeNeeded = true;
@@ -581,7 +588,7 @@ public class DatabaseContext {
       }
     }
 
-    try (ZipOutputStream zos = new ZipOutputStream(out)) {
+    try (ZipOutputStream zos = new ZipOutputStream(new BufferedOutputStream(out, 65536))) {
       List<String> tableNames = new ArrayList<>();
       try (Statement stmt = conn.createStatement();
           ResultSet rs =

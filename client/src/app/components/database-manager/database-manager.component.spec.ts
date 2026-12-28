@@ -476,6 +476,14 @@ describe("DatabaseManagerComponent", () => {
       expect(component.ackModalMessage).toBe("DBM_ERR_EXPORT");
     });
 
+    it("should handle error when export returns empty blob", async () => {
+      dataService.exportDatabaseBlob.and.returnValue(of(new Blob([])));
+      component.selectedDatabase = MOCK_DATABASES[1];
+      await component.exportDatabase();
+      expect(component.showAckModal).toBeTrue();
+      expect(component.ackModalMessage).toBe("DBM_ERR_EXPORT");
+    });
+
     it("should ignore cancellation when user cancels showSaveFilePicker", async () => {
       const abortErr = new Error("User cancelled");
       abortErr.name = "AbortError";
@@ -486,6 +494,7 @@ describe("DatabaseManagerComponent", () => {
       component.selectedDatabase = MOCK_DATABASES[1];
       await component.exportDatabase();
       expect(component.showAckModal).toBeFalse();
+      expect(dataService.exportDatabaseBlob).not.toHaveBeenCalled();
     });
   });
 
