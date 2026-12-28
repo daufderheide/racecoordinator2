@@ -16,6 +16,7 @@ import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { of, Subject } from "rxjs";
 import { DefaultRacedayComponent } from "@app/components/raceday/default-raceday.component";
+import { AudioSelectorComponent } from "@app/components/shared/audio-selector/audio-selector.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { DataService } from "@app/data.service";
 import { CustomUI } from "@app/models/custom-ui";
@@ -3340,6 +3341,61 @@ describe("LayoutEditorComponent", () => {
             toggleGroup.clientWidth + 1,
           );
         }
+      });
+
+      it("should allow opening driver audio overrides and playing audio previews in view-only mode", () => {
+        component.isLoading = false;
+        component.editingLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {
+            lapAudio: { type: "preset", url: "default_beep" },
+          },
+        } as any;
+        component.originalLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {
+            lapAudio: { type: "preset", url: "default_beep" },
+          },
+        } as any;
+        component.undoManager.initialize(component.editingLayout!);
+        component.isEditMode = false;
+        fixture.detectChanges();
+
+        const openBtn = fixture.nativeElement.querySelector(
+          "#btn-driver-audio-overrides",
+        ) as HTMLButtonElement;
+        expect(openBtn).not.toBeNull();
+        expect(openBtn.disabled).toBeFalse();
+        openBtn.click();
+        fixture.detectChanges();
+
+        const selectorDebug = fixture.debugElement.query(
+          By.css("#driver-lap-audio app-audio-selector"),
+        );
+        expect(selectorDebug).not.toBeNull();
+        const selector =
+          selectorDebug.componentInstance as AudioSelectorComponent;
+        const playSpy = spyOn(selector, "play");
+
+        const playBtn = selectorDebug.nativeElement.querySelector(
+          ".btn-play",
+        ) as HTMLButtonElement;
+        const overrideToggle = selectorDebug.nativeElement.querySelector(
+          ".btn-override-toggle",
+        ) as HTMLButtonElement;
+
+        expect(playBtn).not.toBeNull();
+        expect(playBtn.disabled).toBeFalse();
+        expect(playBtn.matches(":disabled")).toBeFalse();
+        expect(getComputedStyle(playBtn).pointerEvents).not.toBe("none");
+        expect(overrideToggle.disabled).toBeTrue();
+
+        playBtn.click();
+        expect(playSpy).toHaveBeenCalledTimes(1);
       });
     });
 

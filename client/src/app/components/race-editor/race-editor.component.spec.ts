@@ -13,6 +13,7 @@ import { By } from "@angular/platform-browser";
 import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
 import { BehaviorSubject, of } from "rxjs";
 import { AnalyticsService } from "@app/analytics.service";
+import { AudioSelectorComponent } from "@app/components/shared/audio-selector/audio-selector.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { DataService } from "@app/data.service";
 import { FuelCurvePoint, FuelUsageType } from "@app/models/fuel_options";
@@ -4393,6 +4394,79 @@ describe("RaceEditorComponent", () => {
         "preset",
       );
       expect(btn.disabled).toBeFalse();
+    }));
+
+    it("should keep audio and driver-audio preview play buttons enabled and clickable in view-only mode", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      component.editingRace.audio_slots = {
+        ...component.editingRace.audio_slots,
+        "audio.yellowflag": { type: "preset", url: "default_yellow_flag" },
+        "audio.min_lap_time": { type: "tts", text: "Lap too fast" },
+      };
+      component.editingRace.driver_audio_overrides = {
+        lapAudio: { type: "preset", url: "default_beep" },
+      };
+      component.sectionsExpanded.media_audio = true;
+      component.sectionsExpanded.media_driver_audio = true;
+      component.isEditMode = false;
+      fixture.detectChanges();
+
+      const yellowSelectorDebug = fixture.debugElement.query(
+        By.css("#help-race-audio-yellowflag"),
+      );
+      const minLapSelectorDebug = fixture.debugElement.query(
+        By.css("#help-race-audio-min-lap-time"),
+      );
+      const driverLapSelectorDebug = fixture.debugElement.query(
+        By.css("#race-driver-audio-driver-lap-audio app-audio-selector"),
+      );
+
+      expect(yellowSelectorDebug).not.toBeNull();
+      expect(minLapSelectorDebug).not.toBeNull();
+      expect(driverLapSelectorDebug).not.toBeNull();
+
+      const yellowSelector =
+        yellowSelectorDebug.componentInstance as AudioSelectorComponent;
+      const minLapSelector =
+        minLapSelectorDebug.componentInstance as AudioSelectorComponent;
+      const driverLapSelector =
+        driverLapSelectorDebug.componentInstance as AudioSelectorComponent;
+
+      const yellowPlaySpy = spyOn(yellowSelector, "play");
+      const minLapPlaySpy = spyOn(minLapSelector, "play");
+      const driverLapPlaySpy = spyOn(driverLapSelector, "play");
+
+      const yellowBtn = yellowSelectorDebug.nativeElement.querySelector(
+        ".btn-play",
+      ) as HTMLButtonElement;
+      const minLapBtn = minLapSelectorDebug.nativeElement.querySelector(
+        ".btn-play",
+      ) as HTMLButtonElement;
+      const driverLapBtn = driverLapSelectorDebug.nativeElement.querySelector(
+        ".btn-play",
+      ) as HTMLButtonElement;
+      const overrideToggle = driverLapSelectorDebug.nativeElement.querySelector(
+        ".btn-override-toggle",
+      ) as HTMLButtonElement;
+
+      for (const playBtn of [yellowBtn, minLapBtn, driverLapBtn]) {
+        expect(playBtn).not.toBeNull();
+        expect(playBtn.disabled).toBeFalse();
+        expect(playBtn.matches(":disabled")).toBeFalse();
+        expect(getComputedStyle(playBtn).pointerEvents).not.toBe("none");
+        expect(getComputedStyle(playBtn).opacity).toBe("1");
+      }
+      expect(overrideToggle.disabled).toBeTrue();
+
+      yellowBtn.click();
+      minLapBtn.click();
+      driverLapBtn.click();
+
+      expect(yellowPlaySpy).toHaveBeenCalledTimes(1);
+      expect(minLapPlaySpy).toHaveBeenCalledTimes(1);
+      expect(driverLapPlaySpy).toHaveBeenCalledTimes(1);
     }));
 
     it("should set defaultRaceName and focus name input when isNew is true", fakeAsync(() => {

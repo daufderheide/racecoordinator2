@@ -5261,7 +5261,7 @@
                   </button>
                 </div>
               }
-              <div class="race-audio-grid">
+              <div class="race-audio-grid" card-unlocked>
                 @for (slot of audioSlotDefs; track slot.slot) {
                   <app-audio-selector
                     [attr.id]="slot.elementId"
@@ -5304,6 +5304,7 @@
               (toggle)="toggleSection('media_driver_audio', $event)"
             >
               <app-driver-audio-overrides
+                card-unlocked
                 overrideDescriptionKey="RE_DRIVER_AUDIO_OVERRIDES_HINT"
                 idPrefix="race-driver-audio"
                 [readonly]="!isEditMode"
