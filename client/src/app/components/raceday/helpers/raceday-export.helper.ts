@@ -111,6 +111,10 @@ export class RacedayExportHelper {
   }
 
   static async exportToXls(host: any): Promise<void> {
+    if (host.isExporting) {
+      return;
+    }
+    host.isExporting = true;
     try {
       const timestamp = RacedayExportHelper.getExportTimestamp(host);
       const timeStr = host.printService?.formatExportTimestamp(timestamp) ?? "";
@@ -120,6 +124,11 @@ export class RacedayExportHelper {
       const saved = await saveFileAs({
         suggestedName,
         data: async () => {
+          host.progressModalTitle = "RD_EXPORT_XLS_PROGRESS_TITLE";
+          host.progressModalMessage = "RD_EXPORT_XLS_PROGRESS_MSG";
+          host.showProgressModal = true;
+          host.cdr?.detectChanges?.();
+
           const template =
             host.settingsService?.getSettings()?.customExportTemplateBase64;
           const xlsData: Blob = await firstValueFrom(
@@ -151,6 +160,10 @@ export class RacedayExportHelper {
       } else {
         host.logger?.error("Failed to export XLS", err);
       }
+    } finally {
+      host.isExporting = false;
+      host.showProgressModal = false;
+      host.cdr?.markForCheck?.();
     }
   }
 }

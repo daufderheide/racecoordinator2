@@ -692,21 +692,36 @@ export function handleDownloadTemplate(comp: any): void {
 export const handleDownloadDefaultTemplate = handleDownloadTemplate;
 
 export function handleTestExport(comp: any): void {
+  if (comp.isExporting) {
+    return;
+  }
+  comp.isExporting = true;
   saveFileAs({
     suggestedName: "sample_race_export.xlsx",
-    data: () =>
-      firstValueFrom(
+    data: () => {
+      comp.progressModalTitle = "RD_EXPORT_XLS_PROGRESS_TITLE";
+      comp.progressModalMessage = "RD_EXPORT_XLS_PROGRESS_MSG";
+      comp.showProgressModal = true;
+      comp.cdr?.detectChanges?.();
+      return firstValueFrom(
         comp.dataService.testExportXls(
           comp.editingSettings?.customExportTemplateBase64,
         ),
-      ),
+      );
+    },
     mimeType:
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     description: "Excel Race Export",
     extension: ".xlsx",
-  }).catch((err: any) => {
-    comp.logger.error("Error generating test Excel export", err);
-  });
+  })
+    .catch((err: any) => {
+      comp.logger.error("Error generating test Excel export", err);
+    })
+    .finally(() => {
+      comp.isExporting = false;
+      comp.showProgressModal = false;
+      comp.cdr?.markForCheck?.();
+    });
 }
 
 export function exportMigrationDiagnostics(

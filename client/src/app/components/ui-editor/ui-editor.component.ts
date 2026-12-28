@@ -29,6 +29,7 @@ import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-
 import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
+import { ProgressModalComponent } from "@app/components/shared/progress-modal/progress-modal.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { DataService } from "@app/data.service";
 import { DirtyComponent } from "@app/interfaces/dirty-component";
@@ -147,6 +148,7 @@ function createUiEditorNav(translation: TranslationService): EditorCardNav {
     EditorPanelToggleComponent,
     ConfirmationModalComponent,
     AcknowledgementModalComponent,
+    ProgressModalComponent,
     TemplateVariablesModalComponent,
     EnterPathModalComponent,
     CustomSelectComponent,
@@ -167,6 +169,10 @@ export class UIEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   isLoading = true;
   isSaving = false;
+  isExporting = false;
+  showProgressModal = false;
+  progressModalTitle = "";
+  progressModalMessage = "";
   editingSettings: Settings = new Settings();
 
   customDirectoryName: string | null = null;

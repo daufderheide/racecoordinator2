@@ -40,17 +40,69 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.jxls.transform.poi.PoiTransformer;
+import org.jxls.util.JxlsHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class RaceExportSaveHandler {
 
   private static final Logger logger = LoggerFactory.getLogger(RaceExportSaveHandler.class);
+  private static final AtomicBoolean WARMUP_STARTED = new AtomicBoolean(false);
   private final DatabaseContext databaseContext;
 
   public RaceExportSaveHandler(DatabaseContext databaseContext) {
     this.databaseContext = databaseContext;
+  }
+
+  public static void warmUpAsync() {
+    if (!WARMUP_STARTED.compareAndSet(false, true)) {
+      return;
+    }
+    Thread thread =
+        new Thread(
+            () -> {
+              try {
+                warmUp();
+              } catch (Throwable t) {
+                logger.debug("Excel export warmup failed", t);
+              }
+            },
+            "excel-export-warmup");
+    thread.setDaemon(true);
+    thread.setPriority(Thread.MIN_PRIORITY);
+    thread.start();
+  }
+
+  static boolean warmUp() {
+    long startMs = System.currentTimeMillis();
+    InputStream is = RaceExportSaveHandler.class.getResourceAsStream("/race_export_template.xlsx");
+    if (is == null) {
+      is =
+          RaceExportSaveHandler.class
+              .getClassLoader()
+              .getResourceAsStream("race_export_template.xlsx");
+    }
+    if (is == null) {
+      return false;
+    }
+    try (InputStream templateStream = is) {
+      byte[] bytes =
+          new RaceExportSaveHandler(null)
+              .renderXlsExport(SampleRaceFactory.createSampleRace(), templateStream);
+      logger.info(
+          "Excel export warmup completed in {} ms ({} bytes)",
+          System.currentTimeMillis() - startMs,
+          bytes != null ? bytes.length : 0);
+      return bytes != null && bytes.length > 0;
+    } catch (Exception e) {
+      logger.debug("Excel export warmup failed", e);
+      return false;
+    }
   }
 
   public void exportRaceCsv(Context ctx) {
@@ -93,79 +145,87 @@ public class RaceExportSaveHandler {
 
   private byte[] postProcessExportWorkbook(
       byte[] rawBytes, Race race, List<String> heatSheetNames, List<String> driverSheetNames) {
-    try (org.apache.poi.xssf.usermodel.XSSFWorkbook outputWb =
-        new org.apache.poi.xssf.usermodel.XSSFWorkbook(new ByteArrayInputStream(rawBytes))) {
-      RaceStatisticsUtils.applyPostJxlsLaneColors(outputWb, race);
-      RaceStatisticsUtils.removeAllCommentsAndVmlDrawings(outputWb);
-      RaceStatisticsUtils.ensureRaceInformationLaneCount(outputWb, race);
-      RaceStatisticsUtils.adjustPostExportRaceInformation(outputWb, race);
-      RaceStatisticsUtils.enforceMaxThreeDecimalPlaces(outputWb);
-      RaceStatisticsUtils.leftJustifyAllCells(outputWb);
-      RaceStatisticsUtils.autoSizeAllColumns(outputWb);
-
-      int fastestLapIdx = outputWb.getSheetIndex("Fastest Lap Times");
-      if (fastestLapIdx == -1) {
-        fastestLapIdx = outputWb.getSheetIndex("Fastest Lap");
-      }
-      if (fastestLapIdx != -1) {
-        String fastestLapName = outputWb.getSheetName(fastestLapIdx);
-
-        int lastHeatIdx = -1;
-        for (int i = 0; i < outputWb.getNumberOfSheets(); i++) {
-          if (i == fastestLapIdx) {
-            continue;
-          }
-          String sName = outputWb.getSheetName(i);
-          if (heatSheetNames != null && heatSheetNames.contains(sName)) {
-            lastHeatIdx = Math.max(lastHeatIdx, i);
-          } else if (sName.matches("(?i)^Heat\\s+\\d+$")) {
-            lastHeatIdx = Math.max(lastHeatIdx, i);
-          }
-        }
-
-        int firstDriverIdx = -1;
-        for (int i = 0; i < outputWb.getNumberOfSheets(); i++) {
-          if (i == fastestLapIdx) {
-            continue;
-          }
-          String sName = outputWb.getSheetName(i);
-          if (driverSheetNames != null && driverSheetNames.contains(sName)) {
-            firstDriverIdx = i;
-            break;
-          } else if (firstDriverIdx == -1 && sName.matches("(?i)^Driver\\s+\\d+$")) {
-            firstDriverIdx = i;
-          }
-        }
-
-        if (lastHeatIdx != -1) {
-          int targetPos = (fastestLapIdx < lastHeatIdx) ? lastHeatIdx : lastHeatIdx + 1;
-          targetPos = Math.max(0, Math.min(targetPos, outputWb.getNumberOfSheets() - 1));
-          outputWb.setSheetOrder(fastestLapName, targetPos);
-        } else if (firstDriverIdx != -1) {
-          int targetPos = (fastestLapIdx < firstDriverIdx) ? firstDriverIdx - 1 : firstDriverIdx;
-          targetPos = Math.max(0, Math.min(targetPos, outputWb.getNumberOfSheets() - 1));
-          outputWb.setSheetOrder(fastestLapName, targetPos);
-        } else {
-          int heatListIdx = outputWb.getSheetIndex("Heat List");
-          if (heatListIdx != -1) {
-            int targetPos = (fastestLapIdx < heatListIdx) ? heatListIdx : heatListIdx + 1;
-            targetPos = Math.max(0, Math.min(targetPos, outputWb.getNumberOfSheets() - 1));
-            outputWb.setSheetOrder(fastestLapName, targetPos);
-          }
-        }
-      }
-
-      int lapDataIdx = outputWb.getSheetIndex("Lap Data");
-      if (lapDataIdx != -1) {
-        outputWb.setSheetOrder("Lap Data", outputWb.getNumberOfSheets() - 1);
-      }
-
-      ByteArrayOutputStream cleanOs = new ByteArrayOutputStream();
-      outputWb.write(cleanOs);
-      return cleanOs.toByteArray();
+    try (XSSFWorkbook outputWb = new XSSFWorkbook(new ByteArrayInputStream(rawBytes))) {
+      return postProcessWorkbook(outputWb, race, heatSheetNames, driverSheetNames);
     } catch (Exception e) {
       logger.warn("Failed to clean up workbook comments/vml drawings; returning raw bytes", e);
       return rawBytes;
+    }
+  }
+
+  private byte[] postProcessWorkbook(
+      XSSFWorkbook outputWb, Race race, List<String> heatSheetNames, List<String> driverSheetNames)
+      throws Exception {
+    RaceStatisticsUtils.applyPostJxlsLaneColors(outputWb, race);
+    RaceStatisticsUtils.removeAllCommentsAndVmlDrawings(outputWb);
+    RaceStatisticsUtils.ensureRaceInformationLaneCount(outputWb, race);
+    RaceStatisticsUtils.adjustPostExportRaceInformation(outputWb, race);
+    RaceStatisticsUtils.finalizeCellFormatting(outputWb);
+    RaceStatisticsUtils.autoSizeAllColumns(outputWb);
+    reorderExportSheets(outputWb, heatSheetNames, driverSheetNames);
+
+    ByteArrayOutputStream cleanOs = new ByteArrayOutputStream();
+    outputWb.write(cleanOs);
+    return cleanOs.toByteArray();
+  }
+
+  private void reorderExportSheets(
+      XSSFWorkbook outputWb, List<String> heatSheetNames, List<String> driverSheetNames) {
+    int fastestLapIdx = outputWb.getSheetIndex("Fastest Lap Times");
+    if (fastestLapIdx == -1) {
+      fastestLapIdx = outputWb.getSheetIndex("Fastest Lap");
+    }
+    if (fastestLapIdx != -1) {
+      String fastestLapName = outputWb.getSheetName(fastestLapIdx);
+
+      int lastHeatIdx = -1;
+      for (int i = 0; i < outputWb.getNumberOfSheets(); i++) {
+        if (i == fastestLapIdx) {
+          continue;
+        }
+        String sName = outputWb.getSheetName(i);
+        if (heatSheetNames != null && heatSheetNames.contains(sName)) {
+          lastHeatIdx = Math.max(lastHeatIdx, i);
+        } else if (sName.matches("(?i)^Heat\\s+\\d+$")) {
+          lastHeatIdx = Math.max(lastHeatIdx, i);
+        }
+      }
+
+      int firstDriverIdx = -1;
+      for (int i = 0; i < outputWb.getNumberOfSheets(); i++) {
+        if (i == fastestLapIdx) {
+          continue;
+        }
+        String sName = outputWb.getSheetName(i);
+        if (driverSheetNames != null && driverSheetNames.contains(sName)) {
+          firstDriverIdx = i;
+          break;
+        } else if (firstDriverIdx == -1 && sName.matches("(?i)^Driver\\s+\\d+$")) {
+          firstDriverIdx = i;
+        }
+      }
+
+      if (lastHeatIdx != -1) {
+        int targetPos = (fastestLapIdx < lastHeatIdx) ? lastHeatIdx : lastHeatIdx + 1;
+        targetPos = Math.max(0, Math.min(targetPos, outputWb.getNumberOfSheets() - 1));
+        outputWb.setSheetOrder(fastestLapName, targetPos);
+      } else if (firstDriverIdx != -1) {
+        int targetPos = (fastestLapIdx < firstDriverIdx) ? firstDriverIdx - 1 : firstDriverIdx;
+        targetPos = Math.max(0, Math.min(targetPos, outputWb.getNumberOfSheets() - 1));
+        outputWb.setSheetOrder(fastestLapName, targetPos);
+      } else {
+        int heatListIdx = outputWb.getSheetIndex("Heat List");
+        if (heatListIdx != -1) {
+          int targetPos = (fastestLapIdx < heatListIdx) ? heatListIdx : heatListIdx + 1;
+          targetPos = Math.max(0, Math.min(targetPos, outputWb.getNumberOfSheets() - 1));
+          outputWb.setSheetOrder(fastestLapName, targetPos);
+        }
+      }
+    }
+
+    int lapDataIdx = outputWb.getSheetIndex("Lap Data");
+    if (lapDataIdx != -1) {
+      outputWb.setSheetOrder("Lap Data", outputWb.getNumberOfSheets() - 1);
     }
   }
 
@@ -316,10 +376,17 @@ public class RaceExportSaveHandler {
   }
 
   private byte[] renderXlsExport(Race race, InputStream is) throws Exception {
-    ByteArrayOutputStream os = new ByteArrayOutputStream();
+    long totalStartMs = System.currentTimeMillis();
+    long sanitizeMs;
+    long jxlsMs;
+    long postProcessMs;
 
     List<String> heatSheetNames = new ArrayList<>();
     List<String> driverSheetNames = new ArrayList<>();
+
+    byte[] templateBytes = readStreamBytes(is);
+    XSSFWorkbook inMemoryWb = null;
+    byte[] fallbackRawBytes = null;
 
     synchronized (race) {
       List<RaceParticipant> driversCopy = new ArrayList<>();
@@ -384,12 +451,72 @@ public class RaceExportSaveHandler {
       FastestLapsSummary fastestLaps = FastestLapsSummary.from(race, runHeats, activeLanes);
       jxlsContext.putVar("fastestLaps", fastestLaps);
 
-      InputStream sanitizedIs = RaceStatisticsUtils.sanitizeWorkbookTemplate(is, activeLanes, race);
-      org.jxls.util.JxlsHelper.getInstance().processTemplate(sanitizedIs, os, jxlsContext);
+      long sanitizeStartMs = System.currentTimeMillis();
+      inMemoryWb =
+          RaceStatisticsUtils.sanitizeWorkbookTemplateToWorkbook(
+              new ByteArrayInputStream(templateBytes), activeLanes, race);
+      sanitizeMs = System.currentTimeMillis() - sanitizeStartMs;
+
+      long jxlsStartMs = System.currentTimeMillis();
+      if (inMemoryWb != null) {
+        InMemoryPoiTransformer transformer = new InMemoryPoiTransformer(inMemoryWb);
+        new JxlsHelper().processTemplate(jxlsContext, transformer);
+      } else {
+        ByteArrayOutputStream os = new ByteArrayOutputStream();
+        new JxlsHelper().processTemplate(new ByteArrayInputStream(templateBytes), os, jxlsContext);
+        fallbackRawBytes = os.toByteArray();
+      }
+      jxlsMs = System.currentTimeMillis() - jxlsStartMs;
     }
 
-    byte[] rawBytes = os.toByteArray();
-    return postProcessExportWorkbook(rawBytes, race, heatSheetNames, driverSheetNames);
+    long postStartMs = System.currentTimeMillis();
+    byte[] result;
+    if (inMemoryWb != null) {
+      try (XSSFWorkbook wbToClose = inMemoryWb) {
+        result = postProcessWorkbook(wbToClose, race, heatSheetNames, driverSheetNames);
+      }
+    } else {
+      result = postProcessExportWorkbook(fallbackRawBytes, race, heatSheetNames, driverSheetNames);
+    }
+    postProcessMs = System.currentTimeMillis() - postStartMs;
+    logger.info(
+        "Excel export rendered in {} ms (sanitize={} ms, jxls={} ms, postProcess={} ms, size={} bytes)",
+        System.currentTimeMillis() - totalStartMs,
+        sanitizeMs,
+        jxlsMs,
+        postProcessMs,
+        result != null ? result.length : 0);
+    return result;
+  }
+
+  private static byte[] readStreamBytes(InputStream is) throws Exception {
+    ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+    byte[] data = new byte[8192];
+    int nRead;
+    while ((nRead = is.read(data, 0, data.length)) != -1) {
+      buffer.write(data, 0, nRead);
+    }
+    return buffer.toByteArray();
+  }
+
+  private static final class InMemoryPoiTransformer extends PoiTransformer {
+    private InMemoryPoiTransformer(XSSFWorkbook workbook) {
+      super(workbook, false);
+    }
+
+    @Override
+    public void write() {
+      Workbook wb = getWorkbook();
+      if (wb == null) {
+        throw new IllegalStateException("Cannot write an uninitialized workbook");
+      }
+      if (isEvaluateFormulas()) {
+        wb.getCreationHelper().createFormulaEvaluator().evaluateAll();
+      }
+      if (isFullFormulaRecalculationOnOpening()) {
+        wb.setForceFormulaRecalculation(true);
+      }
+    }
   }
 
   @SuppressWarnings("unchecked")

@@ -622,6 +622,14 @@
     </app-confirmation-modal>
   }
 
+  <!-- Progress Modal -->
+  <app-progress-modal
+    [visible]="showProgressModal"
+    [title]="progressModalTitle"
+    [message]="progressModalMessage"
+  >
+  </app-progress-modal>
+
   <!-- Success Acknowledgement Modal -->
   <app-acknowledgement-modal
     [visible]="showSuccessModal"

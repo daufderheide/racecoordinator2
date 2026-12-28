@@ -388,10 +388,31 @@ describe("UIEditorComponent", () => {
       spyOn(window.URL, "createObjectURL").and.returnValue("blob:mock");
       spyOn(window.URL, "revokeObjectURL").and.stub();
 
+      const exportSubject = new Subject<Blob>();
+      mockDataService.testExportXls.and.returnValue(
+        exportSubject.asObservable(),
+      );
+
       component.editingSettings.customExportTemplateBase64 = "custom-b64";
       component.testExport();
       tick();
+
       expect(mockDataService.testExportXls).toHaveBeenCalledWith("custom-b64");
+      expect(component.isExporting).toBeTrue();
+      expect(component.showProgressModal).toBeTrue();
+      expect(component.progressModalTitle).toBe("RD_EXPORT_XLS_PROGRESS_TITLE");
+      expect(component.progressModalMessage).toBe("RD_EXPORT_XLS_PROGRESS_MSG");
+
+      // Ignore duplicate click while export is in progress
+      component.testExport();
+      expect(mockDataService.testExportXls).toHaveBeenCalledTimes(1);
+
+      exportSubject.next(new Blob(["mock xls"]));
+      exportSubject.complete();
+      tick();
+
+      expect(component.isExporting).toBeFalse();
+      expect(component.showProgressModal).toBeFalse();
 
       (window as any).showSaveFilePicker = origPicker;
     }));

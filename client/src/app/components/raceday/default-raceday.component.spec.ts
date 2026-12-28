@@ -14375,6 +14375,60 @@ describe("DefaultRacedayComponent", () => {
 
       expect(clickSpy).toHaveBeenCalled();
     });
+
+    it("should show and clear the progress modal while generating Excel export in fallback mode", fakeAsync(() => {
+      delete (window as any).showSaveFilePicker;
+      spyOn(HTMLAnchorElement.prototype, "click");
+      const xlsSubject = new Subject<Blob>();
+      mockDataService.exportRaceToXls.and.returnValue(
+        xlsSubject.asObservable(),
+      );
+
+      let completed = false;
+      component.exportToXls().then(() => {
+        completed = true;
+      });
+      tick();
+
+      expect(component.isExporting).toBeTrue();
+      expect(component.showProgressModal).toBeTrue();
+      expect(component.progressModalTitle).toBe("RD_EXPORT_XLS_PROGRESS_TITLE");
+      expect(component.progressModalMessage).toBe("RD_EXPORT_XLS_PROGRESS_MSG");
+      const progressContent = fixture.nativeElement.querySelector(
+        "app-progress-modal .modal-content",
+      );
+      expect(progressContent).toBeTruthy();
+
+      // Re-entrant export attempts while exporting should be ignored
+      component.exportToXls();
+      expect(mockDataService.exportRaceToXls).toHaveBeenCalledTimes(1);
+
+      xlsSubject.next(new Blob(["xls bytes"]));
+      xlsSubject.complete();
+      tick();
+
+      expect(completed).toBeTrue();
+      expect(component.isExporting).toBeFalse();
+      expect(component.showProgressModal).toBeFalse();
+    }));
+
+    it("should clear the progress modal if Excel export fails", fakeAsync(() => {
+      delete (window as any).showSaveFilePicker;
+      const xlsSubject = new Subject<Blob>();
+      mockDataService.exportRaceToXls.and.returnValue(
+        xlsSubject.asObservable(),
+      );
+
+      component.exportToXls();
+      tick();
+      expect(component.showProgressModal).toBeTrue();
+
+      xlsSubject.error(new Error("Export failed"));
+      tick();
+
+      expect(component.isExporting).toBeFalse();
+      expect(component.showProgressModal).toBeFalse();
+    }));
   });
 
   describe("Audio Relevance Filtering by Layout Widgets", () => {

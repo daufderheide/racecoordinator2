@@ -1825,4 +1825,48 @@ public class RaceStatisticsUtilsTest {
       org.junit.Assert.fail("Unexpected exception: " + e.getMessage());
     }
   }
+
+  @Test
+  public void testFinalizeCellFormatting_RoundsDecimalsAndLeftJustifiesInSinglePass() {
+    try (XSSFWorkbook wb = new XSSFWorkbook()) {
+      Sheet sheet = wb.createSheet("Summary");
+      Row r0 = sheet.createRow(0);
+      Cell numCell = r0.createCell(0);
+      numCell.setCellValue(12.34567);
+
+      Cell strNumCell = r0.createCell(1);
+      strNumCell.setCellValue("9.87654");
+
+      Cell textCell = r0.createCell(2);
+      textCell.setCellValue("Driver");
+
+      RaceStatisticsUtils.finalizeCellFormatting(wb);
+
+      org.junit.Assert.assertEquals(12.346, numCell.getNumericCellValue(), 0.0001);
+      org.junit.Assert.assertEquals("9.877", strNumCell.getStringCellValue());
+      org.junit.Assert.assertEquals(
+          org.apache.poi.ss.usermodel.HorizontalAlignment.LEFT,
+          numCell.getCellStyle().getAlignment());
+      org.junit.Assert.assertEquals(
+          org.apache.poi.ss.usermodel.HorizontalAlignment.LEFT,
+          strNumCell.getCellStyle().getAlignment());
+      org.junit.Assert.assertEquals(
+          org.apache.poi.ss.usermodel.HorizontalAlignment.LEFT,
+          textCell.getCellStyle().getAlignment());
+    } catch (Exception e) {
+      org.junit.Assert.fail("Unexpected exception: " + e.getMessage());
+    }
+  }
+
+  @Test
+  public void testSanitizeWorkbookTemplateToWorkbook_ReturnsNullForInvalidStream() {
+    java.io.ByteArrayInputStream invalid =
+        new java.io.ByteArrayInputStream("not an xlsx".getBytes());
+    org.junit.Assert.assertNull(
+        RaceStatisticsUtils.sanitizeWorkbookTemplateToWorkbook(
+            invalid, Collections.emptyList(), null));
+    org.junit.Assert.assertNull(
+        RaceStatisticsUtils.sanitizeWorkbookTemplateToWorkbook(
+            null, Collections.emptyList(), null));
+  }
 }
