@@ -653,4 +653,21 @@ describe("AssistantDrawerComponent guided setup", () => {
     fixture.detectChanges();
     expect(() => component.scrollMessagesIntoView()).not.toThrow();
   });
+
+  it("includes release lifecycle and downgrade quick prompts on raceday-setup", () => {
+    assistant.registerContext({
+      page: "raceday-setup",
+      getEditorState: () => ({}),
+      allowedFields: [],
+      getUiTargets: () => [],
+      resolveHelpSteps: () => [],
+      startReview: () => {},
+    });
+
+    const prompts = component.getQuickPrompts();
+    expect(prompts).toContain(
+      "What do Alpha, Beta, and Official releases mean?",
+    );
+    expect(prompts).toContain("How do upgrades and downgrades work?");
+  });
 });

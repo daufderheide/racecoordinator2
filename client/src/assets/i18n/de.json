@@ -5707,5 +5707,10 @@
   "RDS_VIEWER_SAVED_DRIVER_STATION": "Gespeicherte Ansicht: Fahrerstation (Spur {{lane}})",
   "RDS_VIEWER_SAVED_DRIVER_VIEW": "Gespeicherte Ansicht: Fahreransicht",
   "RDS_VIEWER_SAVED_CUSTOM_VIEW": "Gespeicherte Ansicht: Benutzerdefinierte Ansicht",
-  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Gespeicherte Ansicht löschen"
+  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Gespeicherte Ansicht löschen",
+  "RDS_ABOUT_RELEASE_GUIDE_BTN": "Release- & Update-Leitfaden",
+  "RDS_ABOUT_ASK_ASSISTANT_BTN": "KI zu Releases fragen",
+  "RDS_ABOUT_ASK_RELEASES_PROMPT": "Was bedeuten Alpha-, Beta- und offizielle Releases, und wie funktionieren Upgrades und Downgrades?",
+  "RDS_UPDATE_DOWNGRADE_LEARN_MORE": "Mehr über Up- & Downgrades",
+  "RDS_UPDATE_RELEASE_GUIDE": "Release-Leitfaden"
 }

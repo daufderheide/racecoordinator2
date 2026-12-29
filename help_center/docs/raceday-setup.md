@@ -69,7 +69,7 @@ When your lineup and format are ready, use the footer buttons at the bottom righ
 
 - **Startup Splash & Connection Lost**: While connecting to the backend (or if connection drops), the splash screen displays client/server versions and address plus a **Server** button to change target settings.
 - **Server Settings & Director Password (`Settings → Server`)**: Configure Server IP/Port or enter the **Director Password** when server authentication is enabled to unlock Admin/Director editing and launch permissions.
-- **Software Updates & Channels (`Settings → Check for Updates`)**: Switch between **Alpha**, **Beta**, and **Official** release channels or manually check for updates. When an update is available, the top banner lets you **Install Now** (or download), **Install Later**, or **Skip Version**, showing download/install progress with **Retry**, **Cancel**, and **Downgrade Confirmation** prompts when switching channels.
+- **Software Updates & Channels (`Settings → Automatic Updates`)**: Switch between **Production Releases**, **Beta Releases**, **Alpha Daily Builds**, and **Disabled**, or click **Check for Updates**. When an update is available, the top banner lets you **Install Now** (or **Download Update**), **Install Later**, or **Skip This Version**, with download/install progress, **Retry**, **Cancel**, and **Confirm Downgrade** prompts when moving to an older version. See **[Releases, Channels & Upgrades](release-process.md)** for guidance on release tiers, downgrading, and **Read-Only** / **Duplicate to Run** race locks.
 
 ## Menu Bar {: #menu-bar }
 

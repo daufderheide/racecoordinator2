@@ -5707,5 +5707,10 @@
   "RDS_VIEWER_SAVED_DRIVER_STATION": "Vista salvata: Postazione pilota (Corsia {{lane}})",
   "RDS_VIEWER_SAVED_DRIVER_VIEW": "Vista salvata: Vista pilota",
   "RDS_VIEWER_SAVED_CUSTOM_VIEW": "Vista salvata: Vista personalizzata",
-  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Cancella vista salvata"
+  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Cancella vista salvata",
+  "RDS_ABOUT_RELEASE_GUIDE_BTN": "Guida a rilasci e aggiornamenti",
+  "RDS_ABOUT_ASK_ASSISTANT_BTN": "Chiedi all'IA sui rilasci",
+  "RDS_ABOUT_ASK_RELEASES_PROMPT": "Cosa significano i rilasci Alpha, Beta e Ufficiali, e come funzionano aggiornamenti e downgrade?",
+  "RDS_UPDATE_DOWNGRADE_LEARN_MORE": "Scopri di più su upgrade e downgrade",
+  "RDS_UPDATE_RELEASE_GUIDE": "Guida ai rilasci"
 }

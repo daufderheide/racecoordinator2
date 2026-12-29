@@ -4,6 +4,8 @@
 
 Race Coordinator 2 bietet mehrere Update-Kanäle, sodass Rennleiter den für ihre Anforderungen passenden Release-Stream wählen können. Sie können Ihren Kanal jederzeit unter **Einstellungen → Automatische Updates** im Bildschirm Renntag-Setup anpassen.
 
+> 📖 Ausführliche Erklärungen zu **Alpha-**, **Beta-** und **Offiziellen Releases**, Up- und Downgrades sowie Empfehlungen finden Sie unter **[Releases, Kanäle & Upgrades](release-process.de.md)**.
+
 ### 🟢 Produktions-Releases
 Offizielle, produktionsbereite Versionen, die umfassend getestet und für alle Club-, Turnier- und allgemeinen Rennbetriebe vollständig validiert sind. Empfohlen, wenn maximale Betriebsstabilität oberste Priorität hat.
 

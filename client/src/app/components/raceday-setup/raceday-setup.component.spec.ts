@@ -1442,6 +1442,39 @@ describe("RacedaySetupComponent", () => {
       expect(component.showUpToDateModal).toBeFalse();
     });
 
+    it("should open release guide from update banner and downgrade help from modal", () => {
+      const mockResult = {
+        updateAvailable: true,
+        latestVersion: "v1.2.3",
+        releaseNotes: "",
+        downloadUrl: "http://example.com/dl",
+        releaseUrl: "http://example.com/release",
+        isWindows: true,
+      };
+      mockUpdateService.checkForUpdates.and.returnValue(of(mockResult));
+      fixture.detectChanges();
+
+      component.checkForUpdates(true);
+      fixture.detectChanges();
+
+      const guideBtn = fixture.nativeElement.querySelector(
+        '[data-testid="update-banner-release-guide-btn"]',
+      ) as HTMLButtonElement;
+      expect(guideBtn).not.toBeNull();
+      guideBtn.click();
+
+      expect(mockHelpLinkService.openHelp).toHaveBeenCalledWith(
+        "release-process",
+        "release-lifecycle",
+      );
+
+      component.openDowngradeHelp();
+      expect(mockHelpLinkService.openHelp).toHaveBeenCalledWith(
+        "release-process",
+        "upgrading-and-downgrading",
+      );
+    });
+
     it("should not show up-to-date acknowledgement modal during automatic update check", () => {
       const mockResult = {
         updateAvailable: false,

@@ -4,6 +4,8 @@
 
 Race Coordinator 2 biedt meerdere updatekanalen, zodat racedirecteuren de releasestroom kunnen kiezen die het beste bij hun behoeften past. U kunt uw kanaal op elk gewenst moment configureren via **Instellingen → Automatische updates** op het scherm Racedag Instellen.
 
+> 📖 Raadpleeg **[Releases, Kanalen & Upgrades](release-process.nl.md)** voor uitgebreide uitleg over **Alpha**, **Beta** en **Officieel**, upgraden, downgraden en aanbevelingen.
+
 ### 🟢 Productiereleases
 Officiële, productierijpe releases die uitgebreid zijn geverifieerd en volledig gevalideerd voor alle club-, toernooi- en algemene race-activiteiten. Aanbevolen wanneer maximale operationele stabiliteit uw hoogste prioriteit is.
 

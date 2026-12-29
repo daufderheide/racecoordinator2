@@ -67,7 +67,7 @@ Encima del selector de carreras, dos tarjetas de **Inicio Rápido** muestran los
 
 - **Pantalla de Carga y Conexión Perdida**: Al iniciar o si se pierde conexión, muestra versiones y un botón **Servidor** para ajustar el destino.
 - **Servidor y Contraseña de Director (`Configuración → Servidor`)**: Configure IP/Puerto o introduzca la **Contraseña de Director** para habilitar permisos de edición y dirección cuando la autenticación esté activa.
-- **Actualizaciones y Canales (`Configuración → Buscar actualizaciones`)**: Cambie entre **Alpha**, **Beta** y **Oficial** o verifique manualmente. El banner superior permite **Instalar ahora**, **Más tarde**, **Omitir versión**, **Reintentar/Cancelar** y confirma degradaciones de canal.
+- **Actualizaciones y Canales (`Configuración → Actualizaciones automáticas`)**: Cambie entre **Versiones de producción**, **Versiones Beta**, **Compilaciones Alpha diarias** y **Desactivado**, o pulse **Buscar actualizaciones**. El banner superior permite **Instalar ahora**, **Más tarde**, **Omitir versión**, **Reintentar/Cancelar** y confirma degradaciones. Véase **[Versiones, Canales y Actualizaciones](release-process.es.md)** para detalles sobre estabilidad, downgrade y bloqueos de solo lectura (**Duplicar para ejecutar**).
 
 ## Barra de Menú {: #menu-bar }
 

@@ -5707,5 +5707,10 @@
   "RDS_VIEWER_SAVED_DRIVER_STATION": "Saved view: Driver Station (Lane {{lane}})",
   "RDS_VIEWER_SAVED_DRIVER_VIEW": "Saved view: Driver View",
   "RDS_VIEWER_SAVED_CUSTOM_VIEW": "Saved view: Custom View",
-  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Clear saved view"
+  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Clear saved view",
+  "RDS_ABOUT_RELEASE_GUIDE_BTN": "Release & Update Guide",
+  "RDS_ABOUT_ASK_ASSISTANT_BTN": "Ask AI About Releases",
+  "RDS_ABOUT_ASK_RELEASES_PROMPT": "What do Alpha, Beta, and Official releases mean, and how do upgrades and downgrades work?",
+  "RDS_UPDATE_DOWNGRADE_LEARN_MORE": "Learn about upgrading & downgrading",
+  "RDS_UPDATE_RELEASE_GUIDE": "Release Guide"
 }

@@ -4,6 +4,8 @@
 
 O Race Coordinator 2 oferece vários canais de atualização para que os diretores de prova possam escolher o fluxo de versões que melhor atende às suas necessidades. Você pode configurar seu canal a qualquer momento em **Configurações → Atualizações automáticas** na tela Configuração do dia da corrida.
 
+> 📖 Para detalhes completos sobre o que significam versões **Alpha**, **Beta** e **Oficiais**, upgrades, downgrades e recomendações, consulte **[Versões, Canais e Atualizações](release-process.pt.md)**.
+
 ### 🟢 Versões de produção
 Versões oficiais prontas para produção que passaram por verificações abrangentes e estão totalmente validadas para todas as operações gerais, torneios e corridas de clubes. Recomendado quando a estabilidade operacional máxima for sua principal prioridade.
 

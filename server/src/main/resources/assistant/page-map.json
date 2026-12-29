@@ -23,7 +23,8 @@
         "Change the seeding: drag drivers in the Racing list, or use Randomize / Sort by Ranking (ELO)",
         "Fix an incompatible race with a lock/warning badge: click Duplicate to Run to create an editable copy",
         "Load a saved or auto-saved race: File > Load Race (supports Rename and Delete); view completed results in File > Race History",
-        "Change server IP/port, enter Director password, switch language, or check Alpha/Beta/Official updates: Options menu"
+        "Change server IP/port, enter Director password, switch language, or check Alpha/Beta/Official updates: Settings menu (Automatic Updates, Server, Language)",
+        "Check your Client/Server version or report a bug: Help > About or Help > Report a Bug"
       ],
       "notHere": [
         "Race rules (laps, time, scoring, practice) are set in race-editor",

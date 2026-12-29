@@ -745,6 +745,17 @@ export class RacedaySetupComponent implements OnInit, OnDestroy {
     this.updateCoordinator.cancelDowngradeUpdate();
   }
 
+  public openReleaseGuide() {
+    this.helpLinkService?.openHelp("release-process", "release-lifecycle");
+  }
+
+  public openDowngradeHelp() {
+    this.helpLinkService?.openHelp(
+      "release-process",
+      "upgrading-and-downgrading",
+    );
+  }
+
   public cancelUpdate() {
     this.updateCoordinator.cancelUpdate();
   }

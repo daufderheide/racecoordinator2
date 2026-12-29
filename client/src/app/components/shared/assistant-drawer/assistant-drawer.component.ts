@@ -265,6 +265,14 @@ export class AssistantDrawerComponent {
         "How do I configure Arduino lap sensors and debounce?",
       ];
     }
+    if (page === "raceday-setup") {
+      return [
+        "How do I set up a new track and race?",
+        "What do Alpha, Beta, and Official releases mean?",
+        "How do upgrades and downgrades work?",
+        "Where do I configure driver ELO rankings?",
+      ];
+    }
     return [
       "How do I set up a new track and race?",
       "Where do I configure driver ELO rankings?",

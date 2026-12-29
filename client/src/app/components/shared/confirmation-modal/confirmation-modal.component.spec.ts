@@ -1,16 +1,10 @@
 import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
-import { Pipe, PipeTransform } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { of } from "rxjs";
+import { TranslationService } from "@app/services/translation.service";
 
 import { ConfirmationModalComponent } from "./confirmation-modal.component";
 import { ConfirmationModalHarness } from "./testing/confirmation-modal.harness";
-
-@Pipe({ name: "translate" })
-class MockTranslatePipe implements PipeTransform {
-  transform(value: string): string {
-    return `TRANSLATED_${value}`;
-  }
-}
 
 describe("ConfirmationModalComponent", () => {
   let component: ConfirmationModalComponent;
@@ -19,7 +13,16 @@ describe("ConfirmationModalComponent", () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ConfirmationModalComponent, MockTranslatePipe],
+      imports: [ConfirmationModalComponent],
+      providers: [
+        {
+          provide: TranslationService,
+          useValue: {
+            translate: (key: string) => `TRANSLATED_${key}`,
+            getTranslationsLoaded: () => of(true),
+          },
+        },
+      ],
     }).compileComponents();
   });
 
@@ -96,5 +99,37 @@ describe("ConfirmationModalComponent", () => {
     const confirmBtn = fixture.nativeElement.querySelector(".btn-confirm");
     expect(confirmBtn).not.toBeNull();
     expect(confirmBtn.classList.contains("btn-primary")).toBeTrue();
+  });
+
+  it("should not render help link when helpLinkText is empty", () => {
+    fixture.componentRef.setInput("visible", true);
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        '[data-testid="confirmation-modal-help-link"]',
+      ),
+    ).toBeNull();
+  });
+
+  it("should render help link and emit helpClick when helpLinkText is set", () => {
+    spyOn(component.helpClick, "emit");
+    fixture.componentRef.setInput("visible", true);
+    fixture.componentRef.setInput(
+      "helpLinkText",
+      "RDS_UPDATE_DOWNGRADE_LEARN_MORE",
+    );
+    fixture.detectChanges();
+
+    const helpLink = fixture.nativeElement.querySelector(
+      '[data-testid="confirmation-modal-help-link"]',
+    ) as HTMLButtonElement;
+    expect(helpLink).not.toBeNull();
+    expect(helpLink.textContent).toContain(
+      "TRANSLATED_RDS_UPDATE_DOWNGRADE_LEARN_MORE",
+    );
+
+    helpLink.click();
+    expect(component.helpClick.emit).toHaveBeenCalled();
   });
 });

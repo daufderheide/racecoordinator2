@@ -63,7 +63,7 @@ Boven de selector tonen twee **Snelstartkaarten** de twee laatst verreden races 
 
 - **Opstartscherm & Verbinding Verbroken**: Toont versies en een **Server**-knop bij verbinden of verbindingsverlies.
 - **Server & Regisseurswachtwoord (`Instellingen → Server`)**: Wijzig IP/Poort of voer het **Regisseurswachtwoord** in om beheer- en startrechten vrij te geven wanneer authenticatie actief is.
-- **Software-updates & Kanalen (`Instellingen → Controleren op updates`)**: Wissel tussen **Alpha**, **Beta** en **Officieel** of controleer handmatig. De bovenbalk biedt **Nu installeren**, **Later**, **Versie overslaan**, voortgang met **Opnieuw/Annuleren** en downgrade-bevestiging.
+- **Software-updates & Kanalen (`Instellingen → Automatische updates`)**: Wissel tussen **Productiereleases**, **Beta-releases**, **Dagelijkse Alpha-builds** en **Uitgeschakeld**, of klik op **Controleren op updates**. De bovenbalk biedt **Nu installeren**, **Later**, **Versie overslaan**, voortgang met **Opnieuw/Annuleren** en downgrade-bevestiging. Zie **[Releases, Kanalen & Upgrades](release-process.nl.md)** voor uitleg over releasestatus, downgraden en **Alleen-lezen** / **Dupliceren om uit te voeren**.
 
 ## Menubalk {: #menu-bar }
 

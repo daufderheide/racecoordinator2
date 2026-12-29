@@ -5707,5 +5707,10 @@
   "RDS_VIEWER_SAVED_DRIVER_STATION": "Vue enregistrée : Poste pilote (Voie {{lane}})",
   "RDS_VIEWER_SAVED_DRIVER_VIEW": "Vue enregistrée : Vue pilote",
   "RDS_VIEWER_SAVED_CUSTOM_VIEW": "Vue enregistrée : Vue personnalisée",
-  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Effacer la vue enregistrée"
+  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Effacer la vue enregistrée",
+  "RDS_ABOUT_RELEASE_GUIDE_BTN": "Guide des versions et mises à jour",
+  "RDS_ABOUT_ASK_ASSISTANT_BTN": "Demander à l'IA sur les versions",
+  "RDS_ABOUT_ASK_RELEASES_PROMPT": "Que signifient les versions Alpha, Bêta et Officielles, et comment fonctionnent les mises à niveau et rétrogradations ?",
+  "RDS_UPDATE_DOWNGRADE_LEARN_MORE": "En savoir plus sur la rétrogradation",
+  "RDS_UPDATE_RELEASE_GUIDE": "Guide des versions"
 }

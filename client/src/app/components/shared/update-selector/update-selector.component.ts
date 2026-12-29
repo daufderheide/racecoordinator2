@@ -206,7 +206,7 @@ export class UpdateSelectorComponent implements OnInit, OnDestroy {
   openLearnMore(event: Event) {
     event.stopPropagation();
     event.preventDefault();
-    this.helpLinkService.openHelp("downloads", "release-channels");
+    this.helpLinkService.openHelp("release-process", "release-channels");
   }
 
   @HostListener("window:rc-submenu-opened", ["$event"])

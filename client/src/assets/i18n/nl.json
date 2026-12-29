@@ -5707,5 +5707,10 @@
   "RDS_VIEWER_SAVED_DRIVER_STATION": "Opgeslagen weergave: Coureursstation (Baan {{lane}})",
   "RDS_VIEWER_SAVED_DRIVER_VIEW": "Opgeslagen weergave: Coureursweergave",
   "RDS_VIEWER_SAVED_CUSTOM_VIEW": "Opgeslagen weergave: Aangepaste weergave",
-  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Opgeslagen weergave wissen"
+  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Opgeslagen weergave wissen",
+  "RDS_ABOUT_RELEASE_GUIDE_BTN": "Release- & updategids",
+  "RDS_ABOUT_ASK_ASSISTANT_BTN": "Vraag AI over releases",
+  "RDS_ABOUT_ASK_RELEASES_PROMPT": "Wat betekenen Alpha-, Beta- en Officiële releases, en hoe werken upgrades en downgrades?",
+  "RDS_UPDATE_DOWNGRADE_LEARN_MORE": "Meer over upgraden en downgraden",
+  "RDS_UPDATE_RELEASE_GUIDE": "Releasegids"
 }

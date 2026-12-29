@@ -526,7 +526,38 @@ Page: `raceday-setup`
 ### How do I switch release channels (Alpha / Beta / Official), change the Server IP/Port, or enter the Director Password?
 
 On **Race Day Setup**:
-- **Server connection & Director login:** Open **Options > Server** (or click **Server** on the startup splash screen if disconnected) to change the server IP/port or enter the **Director Password** when server authentication is turned on.
-- **Updates & channels:** Open **Options > Check for Updates** to switch between **Alpha**, **Beta**, and **Official** channels or check manually. When an update is found, the top banner lets you **Install Now**, **Install Later**, or **Skip Version** (or confirm a downgrade if moving from Alpha/Beta back to Official).
+- **Server connection & Director login:** Open **Settings > Server** (or click **Server** on the startup splash screen if disconnected) to change the server IP/port or enter the **Director Password** when server authentication is turned on.
+- **Updates & channels:** Open **Settings > Automatic Updates** to click **Check for Updates** or choose between **Production Releases** (Official), **Beta Releases**, **Alpha Daily Builds**, and **Disabled**. When an update is found, the top banner lets you **Install Now** (or **Download Update**), **Install Later**, or **Skip This Version**, and shows **Confirm Downgrade** if moving back to an older version.
+
+Page: `raceday-setup`
+
+### What is the difference between Alpha, Beta, and Official releases?
+
+RC2 uses three release tiers so you can tell how recent and how tested a build is:
+- **Alpha (`vX.Y.Z-alpha.*`):** Where all new code changes start. Alpha builds preview upcoming features and can change significantly from day to day; regressions or partially finished features can happen.
+- **Beta (`vX.Y.Z-beta.N`):** Once an Alpha cycle is feature-complete and appears stable, it is promoted to Beta. New features are not added in Beta—only bug fixes—so each Beta gets more stable. How long it stays in Beta depends on community testing and feedback.
+- **Official / Production (`vX.Y.Z`):** Promoted from Beta once community testing shows no unresolved issues. Official releases only receive safe, low-risk bug fixes as patch releases (for example `1.1.0` to `1.1.1` to `1.1.2`). Riskier fixes go into an active Beta (or Alpha) instead of risking instability in the Official release.
+
+Page: `raceday-setup`
+
+### Can I downgrade to an older version of RC2? Why is a race locked or Read-Only after downgrading?
+
+Yes—unlike RC1, RC2 supports downgrading between versions (for example from a `1.2.0` Alpha or Beta back to `1.1.0` Official). The updater shows a **Confirm Downgrade** warning before proceeding.
+
+If a saved race uses features or scoring options from the newer version that do not exist in the older version:
+- **Read-Only (Downgraded Version) (`lock` badge):** RC2 locks the race against edits and disables **Start Race** and **Demo Race** so your newer settings are not lost. Click **Duplicate to Run** (`content_copy`) on Race Day Setup (or duplicate it in the Race Editor) to create an editable, runnable copy using fallback settings while keeping the original intact for when you upgrade again.
+- **Settings Ignored (`warning_amber` badge):** If only minor optional settings are unrecognized, the race can still run and RC2 preserves those newer fields when you save other changes.
+
+Upgrading forward (for example `1.1.0` to `1.2.0`) always works and preserves your database. Frequent switching back and forth is not recommended, and you should export a database backup (**Settings > Databases > Export Database**, `.zip`) before upgrading or downgrading.
+
+Page: `raceday-setup`
+
+### Should I update right before race night? How do I check which version I am running?
+
+Never update right before an important race night unless you have time to test your track hardware, sensors, and race formats (for example with **Demo Race** or practice laps), or you specifically need a bug fix, need a new feature, or are catching up after falling several versions behind. Before major upgrades or any downgrade, export a database backup in **Settings > Databases > Export Database**.
+
+To check your exact version, open **Help > About** (which shows both **Client Version** and **Server Version**). Always include your exact version (for example `v1.1.0` or `v1.2.0-beta.1`) when asking questions or submitting a bug via **Help > Report a Bug**.
+
+Community testing across **Alpha**, **Beta**, and **Official** helps find issues before Official releases ship, and bug fixes are generally prioritized ahead of new feature work across all release tiers.
 
 Page: `raceday-setup`
