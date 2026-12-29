@@ -317,8 +317,22 @@ describe("Race Day layout parts", () => {
         selectedSeason: { entity_id: "s1", name: "Winter" },
       });
       const f = create(RdlRaceBoxComponent, host);
-      f.nativeElement.querySelector("#rdl-edit-race").click();
-      f.nativeElement.querySelector("#rdl-edit-season").click();
+      const raceEditBtn = f.nativeElement.querySelector(
+        "#rdl-edit-race",
+      ) as HTMLButtonElement;
+      const seasonEditBtn = f.nativeElement.querySelector(
+        "#rdl-edit-season",
+      ) as HTMLButtonElement;
+      expect(raceEditBtn.textContent?.trim()).toBe("edit");
+      expect(seasonEditBtn.textContent?.trim()).toBe("edit");
+      expect(raceEditBtn.getAttribute("aria-label")).toBe(
+        "RDS_TOOLTIP_EDIT_RACE",
+      );
+      expect(seasonEditBtn.getAttribute("aria-label")).toBe(
+        "RDS_BTN_EDIT_SEASON",
+      );
+      raceEditBtn.click();
+      seasonEditBtn.click();
       expect(host.editSelectedRace).toHaveBeenCalled();
       expect(host.editSelectedSeason).toHaveBeenCalled();
     });
@@ -342,6 +356,8 @@ describe("Race Day layout parts", () => {
       ) as HTMLButtonElement;
       expect(editBtn).not.toBeNull();
       expect(editBtn.title).toBe("RDS_TOOLTIP_EDIT_EVENT");
+      expect(editBtn.getAttribute("aria-label")).toBe("RDS_TOOLTIP_EDIT_EVENT");
+      expect(editBtn.textContent?.trim()).toBe("edit");
       editBtn.click();
       expect(host.editSelectedEvent).toHaveBeenCalled();
       expect(host.editSelectedRace).not.toHaveBeenCalled();
@@ -372,7 +388,12 @@ describe("Race Day layout parts", () => {
       ).toBeNull();
       const host = makeHost({ selectedSeason: { entity_id: "s1" } });
       const f = create(RdlSeasonSelectComponent, host);
-      f.nativeElement.querySelector("#rdl-edit-season").click();
+      const editBtn = f.nativeElement.querySelector(
+        "#rdl-edit-season",
+      ) as HTMLButtonElement;
+      expect(editBtn.textContent?.trim()).toBe("edit");
+      expect(editBtn.getAttribute("aria-label")).toBe("RDS_BTN_EDIT_SEASON");
+      editBtn.click();
       expect(host.editSelectedSeason).toHaveBeenCalled();
     });
   });

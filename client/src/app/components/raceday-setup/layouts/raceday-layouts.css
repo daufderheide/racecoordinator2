@@ -351,16 +351,24 @@
 
 .rdl-edit-link {
   margin-left: auto;
-  background: none;
-  border: 0;
-  color: #38bdf8;
-  cursor: pointer;
-  font: 600 12px var(--app-font-family);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  text-transform: none;
-  letter-spacing: 0;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #38bdf8;
+  cursor: pointer;
+}
+
+.rdl-edit-link:hover,
+.rdl-edit-link:focus-visible {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.3);
+  outline: none;
 }
 
 /* Start / demo: one row, Start takes all the room Demo leaves */
