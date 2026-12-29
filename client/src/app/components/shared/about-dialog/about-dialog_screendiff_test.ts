@@ -61,6 +61,10 @@ test.describe("About Dialog", () => {
       expect(await harness.isVisible()).toBe(true);
     }).toPass();
 
+    await TestSetupHelper.waitForImagesLoaded(
+      dialogHost.locator(".modal-content"),
+    );
+
     return harness;
   }
 

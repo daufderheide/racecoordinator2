@@ -141,4 +141,102 @@ test.describe("Audio Selector Visuals", () => {
       { animations: "disabled" },
     );
   });
+
+  test("should display TTS mode with help trigger", async ({ page }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/driver-editor?id=d1"),
+    );
+    await page.locator(".page-container").waitFor();
+
+    await enterEditMode(page);
+
+    const audioSelector = page.locator("app-audio-selector").first();
+    await audioSelector.waitFor({ state: "visible" });
+
+    // Toggle to TTS (middle option in single-mode toggle group; label is localized in French)
+    await audioSelector.locator(".toggle-group span").nth(1).click();
+    await audioSelector
+      .locator(".tts-vars-trigger-btn")
+      .waitFor({ state: "visible" });
+
+    await TestSetupHelper.blurActiveElement(page);
+    await page.mouse.move(0, 0);
+    await waitForStableRender(page, "app-audio-selector");
+
+    await expect(audioSelector).toHaveScreenshot("audio-selector-tts.png", {
+      animations: "disabled",
+    });
+  });
+
+  test("should display TTS help and variables popover", async ({ page }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/driver-editor?id=d1"),
+    );
+    await page.locator(".page-container").waitFor();
+
+    await enterEditMode(page);
+
+    const audioSelector = page.locator("app-audio-selector").first();
+    await audioSelector.waitFor({ state: "visible" });
+
+    // Toggle to TTS (middle option in single-mode toggle group; label is localized in French)
+    await audioSelector.locator(".toggle-group span").nth(1).click();
+
+    const triggerBtn = audioSelector.locator(".tts-vars-trigger-btn");
+    await triggerBtn.waitFor({ state: "visible" });
+    await triggerBtn.click();
+
+    const popover = audioSelector.locator(".tts-variables-popover");
+    await popover.waitFor({ state: "visible" });
+
+    await TestSetupHelper.blurActiveElement(page);
+    await page.mouse.move(0, 0);
+    await waitForStableRender(page, ".tts-variables-popover");
+
+    await expect(popover).toHaveScreenshot("audio-selector-tts-popover.png", {
+      animations: "disabled",
+    });
+  });
+
+  test("should display TTS help and variables popover in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, { language: "fr" });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/driver-editor?id=d1"),
+    );
+    await page.locator(".page-container").waitFor();
+
+    await enterEditMode(page);
+
+    const audioSelector = page.locator("app-audio-selector").first();
+    await audioSelector.waitFor({ state: "visible" });
+
+    // Toggle to TTS (middle option in single-mode toggle group; label is localized in French)
+    await audioSelector.locator(".toggle-group span").nth(1).click();
+
+    const triggerBtn = audioSelector.locator(".tts-vars-trigger-btn");
+    await triggerBtn.waitFor({ state: "visible" });
+    await triggerBtn.click();
+
+    const popover = audioSelector.locator(".tts-variables-popover");
+    await popover.waitFor({ state: "visible" });
+
+    await TestSetupHelper.blurActiveElement(page);
+    await page.mouse.move(0, 0);
+    await waitForStableRender(page, ".tts-variables-popover");
+
+    await expect(popover).toHaveScreenshot(
+      "audio-selector-tts-popover-fr.png",
+      {
+        animations: "disabled",
+      },
+    );
+  });
 });
