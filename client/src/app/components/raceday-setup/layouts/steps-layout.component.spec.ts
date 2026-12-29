@@ -306,6 +306,62 @@ describe("StepsLayoutComponent", () => {
       }
     });
 
+    it("updates the first driver heat text after width measurement when firstHeats changes", async () => {
+      const origTranslate = translations.translate;
+      translations.translate = (
+        key: string,
+        params?: Record<string, unknown>,
+      ) => {
+        if (key === "RDL_FIRST_HEAT") return `Heat ${params?.["heat"]}`;
+        return origTranslate(key, params);
+      };
+      try {
+        render({
+          selectedParticipants: [
+            driver("d1", "Driver 1"),
+            driver("d2", "Driver 2"),
+            driver("d3", "Driver 3"),
+            driver("d4", "Driver 4"),
+          ],
+          firstHeats: {
+            1: { heat: 1, lane: 1 },
+            2: { heat: 1, lane: 4 },
+            3: { heat: 1, lane: 2 },
+            4: { heat: 1, lane: 3 },
+          },
+        });
+        await sizeRacing(640, 240);
+
+        host.selectedParticipants = [
+          ...host.selectedParticipants,
+          driver("d5", "Driver 5"),
+        ];
+        host.firstHeats = {
+          1: { heat: 5, lane: 1 },
+          2: { heat: 5, lane: 4 },
+          3: { heat: 5, lane: 2 },
+          4: { heat: 5, lane: 3 },
+          5: { heat: 1, lane: 1 },
+        };
+        fixture.detectChanges();
+        await Promise.resolve();
+        fixture.detectChanges();
+
+        const heatTexts = all(fixture, ".rdl-lane .rdl-first-heat").map((el) =>
+          el.textContent?.trim(),
+        );
+        expect(heatTexts).toEqual([
+          "Heat 5",
+          "Heat 5",
+          "Heat 5",
+          "Heat 5",
+          "Heat 1",
+        ]);
+      } finally {
+        translations.translate = origTranslate;
+      }
+    });
+
     it("shows each seed's real first heat and lane, in the lane's colour", () => {
       render({
         selectedRace: { entity_id: "r", name: "R", track_entity_id: "t" },

@@ -229,7 +229,10 @@ export class StepsLayoutComponent
       const w = Math.ceil(badge.getBoundingClientRect().width);
       if (w > maxFirst) maxFirst = w;
     }
-    maxFirst = Math.max(maxFirst, this.measureTwoDigitHeatWidth(badges[0]));
+    maxFirst = Math.max(
+      maxFirst,
+      this.measureTwoDigitHeatWidth(listEl, badges[0]),
+    );
 
     if (maxFirst > 0) {
       listEl.style.setProperty("--rdl-first-width", `${maxFirst}px`);
@@ -247,15 +250,30 @@ export class StepsLayoutComponent
     }
   }
 
-  /** Reserves at least two-digit heat width so crossing from 9 to 10+ heats never shifts rows. */
-  private measureTwoDigitHeatWidth(sampleBadge: HTMLElement): number {
-    const heatEl = sampleBadge.querySelector<HTMLElement>(".rdl-first-heat");
+  /**
+   * Reserves at least two-digit heat width so crossing from 9 to 10+ heats never shifts rows.
+   * Clones the badge into an offscreen node rather than mutating Angular's live text node.
+   */
+  private measureTwoDigitHeatWidth(
+    listEl: HTMLElement,
+    sampleBadge: HTMLElement,
+  ): number {
+    const clone = sampleBadge.cloneNode(true) as HTMLElement;
+    const heatEl = clone.querySelector<HTMLElement>(".rdl-first-heat");
     if (!heatEl) return 0;
-    const origText = heatEl.textContent;
     heatEl.textContent = this.t.translate("RDL_FIRST_HEAT", { heat: 88 });
-    const w = Math.ceil(sampleBadge.getBoundingClientRect().width);
-    heatEl.textContent = origText;
-    return w;
+    clone.style.position = "absolute";
+    clone.style.left = "0";
+    clone.style.top = "0";
+    clone.style.visibility = "hidden";
+    clone.style.pointerEvents = "none";
+    clone.style.minWidth = "auto";
+    listEl.appendChild(clone);
+    try {
+      return Math.ceil(clone.getBoundingClientRect().width);
+    } finally {
+      clone.remove();
+    }
   }
 
   /** Computes how many 190px-min columns fit across the available drivers pool. */
