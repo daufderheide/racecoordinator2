@@ -704,6 +704,7 @@ export function handleColumnGapSettingsSync(
     "lastLapComparison",
     "lastLapCustomTime",
     "lastLapArrowDirection",
+    "showMinLapTime",
   ];
   if (!keysToSync.some((k) => targetWidget.customSettings?.[k] !== undefined)) {
     return;

@@ -220,6 +220,7 @@ export function buildLaneColumnInsetSettings(
     lastLapCustomTime: anchorCfg?.lastLapCustomTime,
     lastLapArrowDirection: anchorCfg?.lastLapArrowDirection,
     showPartialHeats: anchorCfg?.showPartialHeats ?? settings.showPartialHeats,
+    showMinLapTime: Boolean(anchorCfg?.showMinLapTime),
     insetsConfig: settings.insetsConfig,
     insetTimeDecimalPlaces: insetTimeDec,
     insetLapDecimalPlaces: insetLapDec,

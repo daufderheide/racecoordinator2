@@ -1277,6 +1277,7 @@ describe("RaceConnectionService", () => {
         type: LapType.MIN_LAP_TIME,
       });
       expect(driverData.isMinLapTime).toBeTrue();
+      expect(driverData.lastMinLapTime).toBe(0.9);
 
       (service as any).handleLapIncoming({
         objectId: "hd1",
@@ -1289,6 +1290,7 @@ describe("RaceConnectionService", () => {
         type: LapType.LAP,
       });
       expect(driverData.isMinLapTime).toBeFalse();
+      expect(driverData.lastMinLapTime).toBe(0);
     });
 
     it("should set isFalseStart on FALSE_START lap event, keep on MIN_LAP_TIME, and clear on next counted lap", () => {

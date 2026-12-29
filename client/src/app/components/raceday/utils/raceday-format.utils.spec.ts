@@ -4176,6 +4176,71 @@ describe("RacedayFormatUtils", () => {
       ).toBe("");
     });
 
+    it("resolves lastLapTime to lastMinLapTime only when showMinLapTime is enabled and isMinLapTime is active", () => {
+      const hdWithMinLap: any = {
+        lastLapTime: 9.31,
+        isMinLapTime: true,
+        lastMinLapTime: 1.751,
+      };
+      // Default (unset / false) preserves previous legal lap time
+      expect(
+        RacedayFormatUtils.getPropertyValue(hdWithMinLap, "lastLapTime", {}),
+      ).toBe(9.31);
+      expect(
+        RacedayFormatUtils.getPropertyValue(hdWithMinLap, "lastLapTime", {
+          showMinLapTime: false,
+        }),
+      ).toBe(9.31);
+
+      // Enabled displays min lap time while isMinLapTime is true
+      expect(
+        RacedayFormatUtils.getPropertyValue(hdWithMinLap, "lastLapTime", {
+          showMinLapTime: true,
+        }),
+      ).toBe(1.751);
+
+      // Once next valid lap clears isMinLapTime, returns lastLapTime
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          { lastLapTime: 9.5, isMinLapTime: false, lastMinLapTime: 0 } as any,
+          "lastLapTime",
+          { showMinLapTime: true },
+        ),
+      ).toBe(9.5);
+
+      // Supports per-column lane-view setting and per-inset config independently
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          hdWithMinLap,
+          "lastLapTime",
+          { columnShowMinLapTime: { lastLapTime: true } },
+          "center-center",
+        ),
+      ).toBe(1.751);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          hdWithMinLap,
+          "lastLapTime",
+          {
+            showMinLapTime: true,
+            insetsConfig: { "top-right": { showMinLapTime: false } },
+          },
+          "top-right",
+        ),
+      ).toBe(9.31);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          hdWithMinLap,
+          "lastLapTime",
+          {
+            showMinLapTime: false,
+            insetsConfig: { "top-right": { showMinLapTime: true } },
+          },
+          "top-right",
+        ),
+      ).toBe(1.751);
+    });
+
     it("formats falseStartIndicator using isFalseStart and falseStartText", () => {
       const falseStartHd: any = {
         isFalseStart: true,

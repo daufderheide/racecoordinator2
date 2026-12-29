@@ -408,6 +408,17 @@
                 <span class="col-decimals-unit">dec</span>
               </div>
             }
+            @if (isLastLapTimeColumn(col)) {
+              <button
+                type="button"
+                class="icon-btn col-format-toggle-btn"
+                [class.active]="isColumnLastLapOptionsExpanded(col)"
+                (click)="toggleColumnLastLapOptions(col)"
+                [title]="'UE_INSPECTOR_LAST_LAP_SECTION' | translate"
+              >
+                <span class="material-icons">tune</span>
+              </button>
+            }
             <button
               class="icon-btn delete-btn"
               (click)="deleteColumn(col)"
@@ -416,6 +427,28 @@
               <span class="material-icons">delete</span>
             </button>
           </div>
+          @if (
+            isLastLapTimeColumn(col) && isColumnLastLapOptionsExpanded(col)
+          ) {
+            <div class="col-time-format-panel">
+              <div class="inspector-section">
+                <label class="form-check-label">
+                  <input
+                    type="checkbox"
+                    class="form-checkbox"
+                    [ngModel]="getColumnShowMinLapTime(col)"
+                    (ngModelChange)="setColumnShowMinLapTime(col, $event)"
+                  />
+                  <span>{{
+                    "UE_INSPECTOR_SHOW_MIN_LAP_TIME" | translate
+                  }}</span>
+                </label>
+                <span class="inspector-hint-text">
+                  {{ "UE_INSPECTOR_SHOW_MIN_LAP_TIME_DESC" | translate }}
+                </span>
+              </div>
+            </div>
+          }
           @if (
             isLastLapIndicatorColumn(col) && isColumnLastLapOptionsExpanded(col)
           ) {

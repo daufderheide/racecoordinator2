@@ -350,10 +350,12 @@ export class RaceConnectionService implements OnDestroy {
         interfaceId: lap.interfaceId,
       });
     } else if (lap.type === LapType.MIN_LAP_TIME) {
+      const minLapVal = Number(lap.lapTime ?? (lap as any).lap_time ?? 0);
       this.logger.debug(
         `Lap on lane ${driverData.laneIndex} was below min lap time: ${lap.lapTime}`,
       );
       driverData.isMinLapTime = true;
+      driverData.lastMinLapTime = minLapVal;
       if (allHeats && allHeats.length > 0) {
         const targetHeat = allHeats.find(
           (h) =>
@@ -365,6 +367,7 @@ export class RaceConnectionService implements OnDestroy {
           DriverMatchingUtils.findDriverForLap(targetHeat.heatDrivers, lap);
         if (targetHd && targetHd !== driverData) {
           targetHd.isMinLapTime = true;
+          targetHd.lastMinLapTime = minLapVal;
         }
       }
       this.lapSubject.next(lap);

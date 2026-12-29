@@ -1019,6 +1019,8 @@ export class RacedayDriverStandingsHelper {
         dhd.lapCount = 0;
         dhd.bestLapTime = 0;
         dhd.lastLapTime = 0;
+        dhd.isMinLapTime = false;
+        dhd.lastMinLapTime = 0;
         dhd.averageLapTime = 0;
         dhd.medianLapTime = 0;
         dhd.adjustedLapCount = 0;

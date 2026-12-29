@@ -1222,6 +1222,59 @@ describe("RacedayLaneColumnComponent", () => {
     expect(insetBadge.textContent.trim()).toBe("MIN LAP!");
   });
 
+  it("should display lastMinLapTime in lastLapTime widget only when showMinLapTime is enabled and isMinLapTime is true", () => {
+    const testDriver: any = {
+      ...mockDrivers[1],
+      lastLapTime: 9.31,
+      isMinLapTime: true,
+      lastMinLapTime: 1.751,
+    };
+    const testParent = {
+      ...mockParent,
+      heatDrivers: [mockDrivers[0], testDriver],
+      heat: {
+        heatDrivers: [mockDrivers[0], testDriver],
+        standings: [testDriver.objectId, mockDrivers[0].objectId],
+      },
+      formatValue: (_prop: string, val: any) =>
+        typeof val === "number" ? val.toFixed(3) : String(val ?? "--"),
+    };
+    fixture.componentRef.setInput("parent", testParent);
+    fixture.componentRef.setInput(
+      "widget",
+      createWidget({
+        targetIndex: 1,
+        columnKey: "lastLapTime",
+      }),
+    );
+    fixture.detectChanges();
+    expect(component.formattedValue).toBe("9.310");
+
+    fixture.componentRef.setInput(
+      "widget",
+      createWidget({
+        targetIndex: 1,
+        columnKey: "lastLapTime",
+        showMinLapTime: true,
+      }),
+    );
+    fixture.detectChanges();
+    expect(component.formattedValue).toBe("1.751");
+
+    // Inset lastLapTime respects inset showMinLapTime independently
+    fixture.componentRef.setInput(
+      "widget",
+      createWidget({
+        targetIndex: 1,
+        columnKey: "lapCount",
+        insets: { "top-right": "lastLapTime" },
+        insetsConfig: { "top-right": { showMinLapTime: true } },
+      }),
+    );
+    fixture.detectChanges();
+    expect(component.getInsetValue("top-right")).toBe("1.751");
+  });
+
   it("should render false start indicator column, inset badge, and text styling options when driver has isFalseStart", () => {
     mockDrivers[1].isFalseStart = true;
     mockDrivers[0].isFalseStart = false;

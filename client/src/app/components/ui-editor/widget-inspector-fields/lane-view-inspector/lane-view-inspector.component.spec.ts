@@ -1055,5 +1055,29 @@ describe("LaneViewInspectorComponent", () => {
         component.settings().columnLastLapComparison["lastLapTimeIndicator"],
       ).toBeUndefined();
     });
+
+    it("should toggle and persist showMinLapTime for lastLapTime column", () => {
+      fixture.componentRef.setInput("globalSettings", {
+        racedayColumns: ["lastLapTime"],
+        practiceRacedayColumns: [],
+        columnVisibility: {},
+        practiceColumnVisibility: {},
+      });
+      fixture.detectChanges();
+
+      expect(component.isLastLapTimeColumn("lastLapTime")).toBeTrue();
+      expect(component.getColumnShowMinLapTime("lastLapTime")).toBeFalse();
+
+      component.setColumnShowMinLapTime("lastLapTime", true);
+      expect(component.getColumnShowMinLapTime("lastLapTime")).toBeTrue();
+      expect(
+        component.settings().columnShowMinLapTime["lastLapTime"],
+      ).toBeTrue();
+
+      component.deleteColumn("lastLapTime");
+      expect(
+        component.settings().columnShowMinLapTime["lastLapTime"],
+      ).toBeUndefined();
+    });
   });
 });

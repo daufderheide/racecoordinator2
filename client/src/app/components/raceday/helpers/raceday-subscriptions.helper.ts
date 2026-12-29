@@ -513,6 +513,9 @@ export class RacedaySubscriptionsHelper {
           );
         } else if (lap.type === LapType.MIN_LAP_TIME) {
           driverData.isMinLapTime = true;
+          driverData.lastMinLapTime = Number(
+            lap.lapTime ?? (lap as any).lap_time ?? 0,
+          );
         } else {
           RacedaySubscriptionsHelper.applyLapTimeToDriver(
             driverData,
@@ -611,6 +614,9 @@ export class RacedaySubscriptionsHelper {
           );
         } else if (lap.type === LapType.MIN_LAP_TIME) {
           localHd.isMinLapTime = true;
+          localHd.lastMinLapTime = Number(
+            lap.lapTime ?? (lap as any).lap_time ?? 0,
+          );
         } else {
           RacedaySubscriptionsHelper.applyLapTimeToDriver(
             localHd,
@@ -641,6 +647,9 @@ export class RacedaySubscriptionsHelper {
             );
           } else if (lap.type === LapType.MIN_LAP_TIME) {
             targetHd.isMinLapTime = true;
+            targetHd.lastMinLapTime = Number(
+              lap.lapTime ?? (lap as any).lap_time ?? 0,
+            );
           } else {
             RacedaySubscriptionsHelper.applyLapTimeToDriver(
               targetHd,

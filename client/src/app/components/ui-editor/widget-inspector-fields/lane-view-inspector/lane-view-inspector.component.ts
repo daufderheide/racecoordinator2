@@ -412,6 +412,7 @@ export class LaneViewInspectorComponent implements OnInit {
       "columnLastLapComparison",
       "columnLastLapCustomTime",
       "columnLastLapArrowDirection",
+      "columnShowMinLapTime",
     ]) {
       if (this.widget()?.customSettings?.[mapKey]) {
         delete this.widget().customSettings[mapKey][colKey];
@@ -844,6 +845,27 @@ export class LaneViewInspectorComponent implements OnInit {
     val: LastLapArrowDirection,
   ): void {
     this.setColumnMapSetting("columnLastLapArrowDirection", colKey, val);
+  }
+
+  isLastLapTimeColumn(colKey: string): boolean {
+    const prop = this.getPrimaryProperty(colKey);
+    const baseProp = prop.split("_")[0];
+    const baseCol = colKey.split("_")[0];
+    return (
+      baseProp === "lastLapTime" ||
+      baseProp === "lapTime" ||
+      baseCol === "lastLapTime" ||
+      baseCol === "lapTime"
+    );
+  }
+
+  getColumnShowMinLapTime(colKey: string): boolean {
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    return Boolean(s?.columnShowMinLapTime?.[colKey]);
+  }
+
+  setColumnShowMinLapTime(colKey: string, val: boolean): void {
+    this.setColumnMapSetting("columnShowMinLapTime", colKey, Boolean(val));
   }
 
   private setColumnMapSetting(mapKey: string, colKey: string, val: any): void {

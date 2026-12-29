@@ -307,5 +307,20 @@ describe("DriverHeatData", () => {
       heatData.reset();
       expect(heatData.isFalseStart).toBeFalse();
     });
+
+    it("should initialize lastMinLapTime to 0, clear it on counted lap, and reset it on reset()", () => {
+      expect(heatData.lastMinLapTime).toBe(0);
+      heatData.isMinLapTime = true;
+      heatData.lastMinLapTime = 1.751;
+      heatData.addLapTime(1, 5.2, 5.2, 5.2, 5.2, 1);
+      expect(heatData.isMinLapTime).toBeFalse();
+      expect(heatData.lastMinLapTime).toBe(0);
+
+      heatData.isMinLapTime = true;
+      heatData.lastMinLapTime = 2.125;
+      heatData.reset();
+      expect(heatData.isMinLapTime).toBeFalse();
+      expect(heatData.lastMinLapTime).toBe(0);
+    });
   });
 });
