@@ -361,13 +361,34 @@ When a race finishes, its auto-save is removed.
 
 Page: `raceday-setup`
 
+### What does File > Export Browser Settings / Import Browser Settings do? Why didn't it restore my tracks, drivers, or layouts?
+
+**File > Export Browser Settings** only saves your **browser-local preferences** (stored in browser storage) into a `racecoordinator_settings.json` file, and **File > Import Browser Settings** loads that `.json` file back into your browser.
+
+What it includes: language, server IP/port, page transitions, log levels, master volume and Text-to-Speech (TTS) voice/speed/pitch settings, your custom Excel export template, demo mode settings, saved window positions, and the IDs of your last-selected race, season, drivers, and results layouts.
+
+What it does **not** include: tracks, hardware interfaces, pins, drivers, teams, slot cars, race formats, events, seasons, screen layouts, Asset Manager images/audio/rotations, saved races, or race history. All of those live in the **SQLite database** on the server.
+
+To back up or restore your tracks, drivers, cars, races, layouts, assets, and history, use **Settings > Databases** (**Export Database** / **Import Database**, `.zip`).
+
+Remember that **every Export and Import in RC2 is paired and page-specific**—you must import a file from the same page or menu where it was exported:
+- **Database (`.zip`)**: `Settings > Databases` (Database Manager toolbar)
+- **Browser settings (`racecoordinator_settings.json`)**: `File > Export Browser Settings` / `File > Import Browser Settings`
+- **Race configuration (`.rccfg.zip`)**: `Race Setup > Race` (Race Editor toolbar)
+- **Completed race package (`.rcpack`)**: `View > Race History` or `Race Setup > Seasons`
+- **Drivers / Slot cars (`.zip`, `.csv`, `.xlsx`, `.json`)**: `Drivers & Cars > Drivers` or `Drivers & Cars > Slot Cars`
+- **Screen layouts (`.json`)**: `Edit > Layout Editor` (enter Edit Mode to import)
+- **Custom rotations (`.json`, `.txt`)**: `Edit > Assets` > Custom Rotation Editor
+
+Page: `raceday-setup`
+
 ### How do I back up my data or move RC2 to a new PC?
 
-Back up the database: Race Day Setup: Manage > Databases. Select the database and click Export Database. This saves one .zip file with drivers, tracks, races, seasons and results.
+Back up the database: open **Settings > Databases** (Database Manager). Select your database and click **Export Database**. This saves one `.zip` file containing your SQLite database and all stored assets (tracks, drivers, teams, slot cars, races, events, seasons, custom layouts, images, audio, and race history).
 
-On the new PC: install RC2, open Manage > Databases, click Import Database, pick the .zip and give it a name. Then select it and click Use Database.
+On the new PC: install and open RC2, go to **Settings > Databases**, click **Import Database**, pick the `.zip` file, and give it a name. Make sure it is marked **Active** (or select it and click **Use Database**). Then check your interface **COM Port** in **Race Setup > Tracks**.
 
-App settings are separate: File > Export Settings saves them to a file, and File > Import Settings loads them.
+Browser preferences are separate: **File > Export Browser Settings** saves only browser-local preferences (`racecoordinator_settings.json`, such as TTS voice/volume, language, and custom Excel export template), and **File > Import Browser Settings** loads them. Importing `racecoordinator_settings.json` alone will not restore tracks, drivers, layouts, or races.
 
 Copy Database makes a spare copy on the same PC.
 
@@ -375,12 +396,12 @@ Page: `database-manager`
 
 ### How do I export or print race results?
 
-On the Race Day screen, open the File menu:
-- Export to CSV: a spreadsheet-friendly text file.
-- Export to Excel: an .xlsx file. You can use your own Excel template in Options > Customize UI (Custom Excel Template).
-- Export PDF: a PDF report to print or share.
+On the Race Day screen, open the **File** menu and choose **Export**:
+- **Export to CSV**: a spreadsheet-friendly text file.
+- **Export to Excel**: an `.xlsx` file. You can use your own Excel template in **Edit > Customize UI** (Excel Template).
+- **Export to PDF**: a PDF report to print or share.
 
-Past races: File > Race History, on Race Day or on Race Day Setup.
+Past races: open **View > Race History** on Race Day Setup, pick the race run, and click **Export CSV** / **Export Package** (`.rcpack`), or open it on the Race Day screen to export CSV, Excel, or PDF.
 
 Page: `raceday`
 

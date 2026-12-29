@@ -423,4 +423,16 @@ public class DatabaseContextTest {
     databaseContext.switchDatabase("imported_legacy_sys_db");
     assertEquals("1.1.0", databaseContext.getSystemInfo("backfill_version"));
   }
+
+  @Test(expected = java.io.IOException.class)
+  public void testExportDatabase_MissingDatabaseThrows() throws Exception {
+    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+    databaseContext.exportDatabase("does_not_exist", baos);
+  }
+
+  @Test(expected = java.io.IOException.class)
+  public void testExportDatabase_EmptyNameThrows() throws Exception {
+    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+    databaseContext.exportDatabase("  ", baos);
+  }
 }

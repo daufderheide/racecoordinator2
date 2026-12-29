@@ -90,13 +90,13 @@ So entfernen Sie eine Datenbank dauerhaft:
 
 ## Werkseinstellungen & gelöschte Standardrennen wiederherstellen {: #factory-reset }
 
-Wenn Sie die Standardrennen (*Lap Based*, *Fuel Race*, *Practice*), Standardstrecken oder Standardfahrer gelöscht haben, können Sie sie im **Datenbank-Manager** (`Verwalten → Datenbanken`) wiederherstellen:
+Wenn Sie die Standardrennen (*Lap Based*, *Fuel Race*, *Practice*), Standardstrecken oder Standardfahrer gelöscht haben, können Sie sie im **Datenbank-Manager** (`Einstellungen → Datenbanken`) wiederherstellen:
 
 1. **Aktive Datenbank zurücksetzen**: Wählen Sie die aktive Datenbank aus und klicken Sie in der Symbolleiste auf **Zurücksetzen** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>). Nach Bestätigung werden alle benutzerdefinierten Fahrer, Strecken, Rennen und Assets durch die Werkseinstellungen ersetzt (erstellen Sie bei Bedarf vorher ein `.zip`-Backup).
 2. **Neue Datenbank mit Werkseinstellungen erstellen**: Klicken Sie in der Symbolleiste auf **Hinzufügen** (`+`), um eine separate Datenbank mit allen Standardrennen und Werkseinstellungen anzulegen, ohne Ihre bestehende Datenbank zu überschreiben.
 
 > [!TIP]
-> Wenn Sie nur ein Standard-**Layout** (statt eines Rennens) gelöscht haben, öffnen Sie den **Layout-Editor** (`Verwalten → Layouts`) und klicken Sie auf **Layout hinzufügen** (`+` / Neues Layout erstellen), um ein Standardlayout aus einer Vorlage neu zu erstellen.
+> Wenn Sie nur ein Standard-**Layout** (statt eines Rennens) gelöscht haben, öffnen Sie den **Layout-Editor** (`Bearbeiten → Layout-Editor`) und klicken Sie auf **Layout hinzufügen** (`+` / Neues Layout erstellen), um ein Standardlayout aus einer Vorlage neu zu erstellen.
 
 ---
 
@@ -118,3 +118,6 @@ So importieren Sie ein zuvor exportiertes Datenbankarchiv:
 2. Wählen Sie ein `.zip`-Archiv von Ihrem Computer aus.
 3. Geben Sie einen eindeutigen Namen für die importierte Datenbank ein.
 4. Race Coordinator 2 entpackt und registriert die Datenbank in Ihrer lokalen Installation.
+
+> [!IMPORTANT]
+> **Datenbank-`.zip` vs. `Datei → Browsereinstellungen exportieren`**: Der Datenbank-Manager sichert Ihre komplette SQLite-Datenbank (Strecken, Fahrer, Slotcars, Rennen, Saisons, Layouts, Assets und Rennhistorie) als `.zip`. **Datei → Browsereinstellungen exportieren / importieren** speichert nur lokale Browser-Einstellungen (`racecoordinator_settings.json`) und kann kein Datenbank-`.zip` importieren. Siehe [Daten Exportieren & Importieren](exporting-data.de.md).

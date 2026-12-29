@@ -90,13 +90,13 @@ Para eliminar permanentemente una base de datos:
 
 ## Restablecimiento de Fábrica y Recuperación de Carreras Predeterminadas {: #factory-reset }
 
-Si eliminó por error las carreras predeterminadas de fábrica (*Lap Based*, *Fuel Race*, *Practice*), pistas o pilotos iniciales, puede recuperarlos desde el **Gestor de Bases de Datos** (`Administrar → Bases de datos`):
+Si eliminó por error las carreras predeterminadas de fábrica (*Lap Based*, *Fuel Race*, *Practice*), pistas o pilotos iniciales, puede recuperarlos desde el **Gestor de Bases de Datos** (`Configuración → Bases de datos`):
 
 1. **Restablecer la base activa**: Seleccione la base activa, haga clic en el botón **Restablecer** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) en la barra de herramientas y confirme el aviso. Todos los pilotos, pistas, carreras y recursos personalizados se sustituirán por los valores de fábrica (exporte antes una copia `.zip` si desea conservarlos).
 2. **Crear una base nueva sin borrar la actual**: Haga clic en **Añadir** (`+`) en la barra de herramientas del Gestor de Bases de Datos para crear una base aparte inicializada con todas las carreras, pistas y pilotos predeterminados.
 
 > [!TIP]
-> Si solo eliminó un **diseño de pantalla** predeterminado (en lugar de una carrera), abra el **Editor de Diseños** (`Administrar → Diseños`) y haga clic en **Añadir Diseño** (`+` / Crear nuevo diseño) para recrearlo desde una plantilla sin reiniciar su base de datos.
+> Si solo eliminó un **diseño de pantalla** predeterminado (en lugar de una carrera), abra el **Editor de Diseños** (`Editar → Editor de diseños`) y haga clic en **Añadir Diseño** (`+` / Crear nuevo diseño) para recrearlo desde una plantilla sin reiniciar su base de datos.
 
 ---
 
@@ -118,3 +118,6 @@ Para importar un archivo de base de datos exportado previamente:
 2. Seleccione un archivo `.zip` de su equipo.
 3. Introduzca un nombre único para la base de datos importada.
 4. Race Coordinator 2 extraerá y registrará la base de datos en su instalación local.
+
+> [!IMPORTANT]
+> **Base de datos `.zip` vs. `Archivo → Exportar ajustes del navegador`**: El Gestor de bases de datos exporta e importa toda su base de datos SQLite (pistas, pilotos, coches de slot, carreras, temporadas, diseños, recursos e historial) como `.zip`. **Archivo → Exportar / Importar ajustes del navegador** solo guarda preferencias locales del navegador (`racecoordinator_settings.json`) y no puede importar un `.zip` de base de datos. Véase [Exportar e Importar Datos](exporting-data.es.md).

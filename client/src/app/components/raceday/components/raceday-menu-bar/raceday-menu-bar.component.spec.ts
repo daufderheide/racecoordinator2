@@ -162,13 +162,14 @@ describe("RacedayMenuBarComponent", () => {
     );
   });
 
-  it("should emit fileMenuSelect with RACE_HISTORY when Race History menu item is clicked in View menu", async () => {
-    spyOn(component.fileMenuSelect, "emit");
+  it("should not render Race History in View menu", async () => {
     await harness.clickMenuButton("MENU_VIEW");
     fixture.detectChanges();
 
-    await harness.clickMenuItem("RD_MENU_RACE_HISTORY");
-    expect(component.fileMenuSelect.emit).toHaveBeenCalledWith("RACE_HISTORY");
+    const items = Array.from(
+      fixture.nativeElement.querySelectorAll(".top-dropdown > .menu-item"),
+    ).map((el: any) => el.textContent.trim());
+    expect(items).not.toContain("RD_MENU_RACE_HISTORY");
   });
 
   // https://github.com/daufderheide/racecoordinator2/issues/679
@@ -524,11 +525,7 @@ describe("RacedayMenuBarComponent", () => {
       const items = Array.from(
         fixture.nativeElement.querySelectorAll(".top-dropdown > .menu-item"),
       ).map((el: any) => el.textContent.trim());
-      expect(items).toEqual([
-        "Final Standings",
-        "Pit Wall Board",
-        "RD_MENU_RACE_HISTORY",
-      ]);
+      expect(items).toEqual(["Final Standings", "Pit Wall Board"]);
 
       const raceEntry = fixture.nativeElement.querySelector(
         ".top-dropdown > .menu-item",
@@ -602,12 +599,10 @@ describe("RacedayMenuBarComponent", () => {
         "RD_WIN_HEAT_RESULTS",
         "---",
         "RD_WIN_RACE_RESULTS",
-        "---",
-        "RD_MENU_RACE_HISTORY",
       ]);
     });
 
-    it("should render only Race History when configured windowsMenuItems is explicitly empty", () => {
+    it("should render no dropdown items when configured windowsMenuItems is explicitly empty", () => {
       fixture.componentRef.setInput("widget", {
         id: "menu",
         widgetType: "menu-bar",
@@ -620,11 +615,8 @@ describe("RacedayMenuBarComponent", () => {
 
       const dropdown = fixture.nativeElement.querySelector(
         ".top-dropdown",
-      ) as HTMLElement;
-      const children = Array.from(dropdown.children).map((el: any) =>
-        el.classList.contains("menu-separator") ? "---" : el.textContent.trim(),
-      );
-      expect(children).toEqual(["RD_MENU_RACE_HISTORY"]);
+      ) as HTMLElement | null;
+      expect(dropdown).toBeNull();
     });
   });
 

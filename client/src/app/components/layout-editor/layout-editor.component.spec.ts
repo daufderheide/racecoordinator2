@@ -1463,6 +1463,96 @@ describe("LayoutEditorComponent", () => {
           component.pasteStyle();
           expect(note).toHaveBeenCalledWith("UE_STYLE_NOTHING");
         });
+
+        it("copies and pastes styling between Driver Station lane-column widgets", () => {
+          component.editingLayout!.layoutJson = JSON.stringify({
+            widgets: [
+              {
+                id: "ds-1",
+                widgetType: "lane-column",
+                x: 0,
+                y: 0,
+                width: 200,
+                height: 100,
+                customSettings: {
+                  columnKey: "driver.nickname",
+                  bindingMode: "hostLane",
+                  useLaneColors: false,
+                  textColor: "#38bdf8",
+                  valueTextColor: "#38bdf8",
+                  backgroundColor: "#12305e",
+                  maxFontSize: 42,
+                },
+              },
+              {
+                id: "ds-2",
+                widgetType: "lane-column",
+                x: 220,
+                y: 0,
+                width: 200,
+                height: 100,
+                customSettings: {
+                  columnKey: "lapCount",
+                  bindingMode: "hostLane",
+                  useLaneColors: true,
+                  textColor: "#ffffff",
+                  valueTextColor: "#ffffff",
+                  backgroundColor: "#0d1a33",
+                  maxFontSize: 60,
+                },
+              },
+              {
+                id: "legacy",
+                widgetType: "unknown-legacy-widget",
+                x: 440,
+                y: 0,
+                width: 100,
+                height: 100,
+                customSettings: {},
+              },
+            ],
+          });
+          component.parsedLayouts.clear();
+          component.onWidgetSelected("ds-1");
+          expect(component.canCopySelectedStyle).toBeTrue();
+
+          component.copyStyle();
+          expect(component.hasCopiedStyle).toBeTrue();
+
+          component.onWidgetSelected("ds-2");
+          const capture = spyOn(component, "captureState").and.callThrough();
+          component.pasteStyle();
+          expect(capture).toHaveBeenCalledTimes(1);
+          expect(layoutWidget("ds-2").customSettings.useLaneColors).toBeFalse();
+          expect(layoutWidget("ds-2").customSettings.textColor).toBe("#38bdf8");
+          expect(layoutWidget("ds-2").customSettings.valueTextColor).toBe(
+            "#38bdf8",
+          );
+          expect(layoutWidget("ds-2").customSettings.backgroundColor).toBe(
+            "#12305e",
+          );
+          expect(layoutWidget("ds-2").customSettings.maxFontSize).toBe(42);
+
+          component.onWidgetSelected("legacy");
+          expect(component.canCopySelectedStyle).toBeFalse();
+          const note = jasmine.createSpy("showCanvasNote");
+          (component as any).racedayComp = { showCanvasNote: note };
+          component.pasteStyle();
+          expect(note).toHaveBeenCalledWith("UE_STYLE_NO_MATCH");
+        });
+
+        it("applies grid style sync via inspectorActions.applyGridStyle", () => {
+          const w: any = {
+            id: "g-1",
+            widgetType: "lane-column",
+            customSettings: { gridId: "grid-1" },
+          };
+          const changeSpy = spyOn(component, "onWidgetInspectorChange");
+          component.inspectorActions.applyGridStyle?.(w, "header");
+          expect(w.customSettings._forceAllColumns).toBeTrue();
+          expect(w.customSettings._syncAction).toBe("header");
+          expect(changeSpy).toHaveBeenCalledWith(w);
+        });
       });
 
       describe("duplicate (phase 5c)", () => {

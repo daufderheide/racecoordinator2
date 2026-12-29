@@ -90,13 +90,13 @@ Om een database definitief te verwijderen:
 
 ## Fabrieksinstellingen Herstellen & Verwijderde Standaardraces Terughalen {: #factory-reset }
 
-Als u de standaard fabrieksraces (*Lap Based*, *Fuel Race*, *Practice*), standaardbanen of standaardcoureurs hebt verwijderd, kunt u ze terughalen via **Databasebeheer** (`Beheren → Databases`):
+Als u de standaard fabrieksraces (*Lap Based*, *Fuel Race*, *Practice*), standaardbanen of standaardcoureurs hebt verwijderd, kunt u ze terughalen via **Databasebeheer** (`Instellingen → Databases`):
 
 1. **Actieve database resetten**: Selecteer de actieve database, klik op **Resetten** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) op de werkbalk en bevestig de waarschuwingen. Alle aangepaste coureurs, banen, races en assets worden vervangen door schone fabrieksinstellingen (maak eventueel eerst een `.zip`-back-up).
 2. **Nieuwe database aanmaken zonder verlies van huidige gegevens**: Klik op **Toevoegen** (`+`) in Databasebeheer om een aparte database met alle standaardraces en fabrieksinstellingen aan te maken.
 
 > [!TIP]
-> Als u alleen een standaard **scherm-lay-out** hebt verwijderd (en geen race), opent u de **Lay-out Editor** (`Beheren → Lay-outs`) en klikt u op **Lay-out toevoegen** (`+` / Nieuwe lay-out maken) om deze opnieuw aan te maken vanuit de ingebouwde sjablonen.
+> Als u alleen een standaard **scherm-lay-out** hebt verwijderd (en geen race), opent u de **Lay-out Editor** (`Bewerken → Lay-outeditor`) en klikt u op **Lay-out toevoegen** (`+` / Nieuwe lay-out maken) om deze opnieuw aan te maken vanuit de ingebouwde sjablonen.
 
 ---
 
@@ -118,3 +118,6 @@ Om een eerder geëxporteerd database-archief te importeren:
 2. Selecteer een `.zip`-archief vanaf uw computer.
 3. Voer een unieke naam in voor de geïmporteerde database.
 4. Race Coordinator 2 pakt de database uit en registreert deze in uw lokale installatie.
+
+> [!IMPORTANT]
+> **Database-`.zip` vs. `Bestand → Browserinstellingen exporteren`**: Databasebeheerder exporteert en importeert uw volledige SQLite-database (banen, coureurs, slotcars, races, seizoenen, lay-outs, assets en racehistorie) als `.zip`. **Bestand → Browserinstellingen exporteren / importeren** slaat alleen lokale browservoorkeuren op (`racecoordinator_settings.json`) en kan geen database-`.zip` importeren. Zie [Gegevens Exporteren & Importeren](exporting-data.nl.md).

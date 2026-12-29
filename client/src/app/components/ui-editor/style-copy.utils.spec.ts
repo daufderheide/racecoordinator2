@@ -143,4 +143,138 @@ describe("copy / paste style (phase 5a)", () => {
     expect(nextHeatKeys).not.toContain("customTitle");
     expect(nextHeatKeys).not.toContain("showTitle");
   });
+
+  it("copies and pastes lane-column styles including Driver Station widgets", () => {
+    const laneColSchema = getInspectorSchema("lane-column")!;
+    const src = {
+      widgetType: "lane-column",
+      customSettings: {
+        columnKey: "driver.nickname",
+        useLaneColors: false,
+        backgroundColor: "#12305e",
+        textColor: "#38bdf8",
+        valueTextColor: "#38bdf8",
+        valueFontFamily: "Orbitron",
+        minFontSize: 16,
+        maxFontSize: 48,
+        valueFontBold: false,
+        valueFontItalic: true,
+        valueAlignment: "start",
+        headerFontFamily: "Rajdhani",
+        headerFontSize: 18,
+        headerTextColor: "#7dd3fc",
+        borderRadius: 16,
+        highlightLapStyle: "glow-border",
+      },
+    };
+    const dst: any = {
+      widgetType: "lane-column",
+      customSettings: {
+        columnKey: "lapCount",
+        useLaneColors: true,
+        backgroundColor: "#0d1a33",
+        textColor: "#ffffff",
+        valueTextColor: "#ffffff",
+      },
+    };
+    const copy = copyStyle(laneColSchema, src)!;
+    expect(copy).not.toBeNull();
+    // primary part is value, not header
+    expect(copy.main.font).toBe("Orbitron");
+    expect(copy.main.maxSize).toBe(48);
+    expect(copy.main.size).toBe(48);
+
+    const written = pasteStyle(copy, laneColSchema, dst);
+    expect(written).toBeGreaterThan(10);
+    expect(dst.customSettings.useLaneColors).toBeFalse();
+    expect(dst.customSettings.backgroundColor).toBe("#12305e");
+    expect(dst.customSettings.textColor).toBe("#38bdf8");
+    expect(dst.customSettings.valueTextColor).toBe("#38bdf8");
+    expect(dst.customSettings.valueFontFamily).toBe("Orbitron");
+    expect(dst.customSettings.minFontSize).toBe(16);
+    expect(dst.customSettings.maxFontSize).toBe(48);
+    expect(dst.customSettings.valueFontBold).toBeFalse();
+    expect(dst.customSettings.valueFontItalic).toBeTrue();
+    expect(dst.customSettings.valueAlignment).toBe("start");
+    expect(dst.customSettings.headerFontFamily).toBe("Rajdhani");
+    expect(dst.customSettings.headerFontSize).toBe(18);
+    expect(dst.customSettings.headerTextColor).toBe("#7dd3fc");
+    expect(dst.customSettings.borderRadius).toBe(16);
+    expect(dst.customSettings.highlightLapStyle).toBe("glow-border");
+    expect(dst.customSettings.highlightRowOnLap).toBeTrue();
+  });
+
+  it("cross-pastes label style onto lane-column value only and disables useLaneColors", () => {
+    const labelSchema = getInspectorSchema("label")!;
+    const laneColSchema = getInspectorSchema("lane-column")!;
+    const src = {
+      widgetType: "label",
+      customSettings: {
+        fontFamily: "Orbitron",
+        fontSize: 32,
+        textColor: "#f59e0b",
+        backgroundColor: "#111827",
+        fontBold: true,
+        fontItalic: true,
+        alignment: "left",
+        borderRadius: 10,
+      },
+    };
+    const dst: any = {
+      widgetType: "lane-column",
+      customSettings: {
+        useLaneColors: true,
+        minFontSize: 40,
+        maxFontSize: 60,
+        headerFontFamily: "Inter",
+        headerFontSize: 14,
+        headerTextColor: "#7dd3fc",
+        insetFontFamily: "Roboto",
+        insetFontSize: 12,
+      },
+    };
+
+    pasteStyle(copyStyle(labelSchema, src), laneColSchema, dst);
+    expect(dst.customSettings.useLaneColors).toBeFalse();
+    expect(dst.customSettings.backgroundColor).toBe("#111827");
+    expect(dst.customSettings.textColor).toBe("#f59e0b");
+    expect(dst.customSettings.valueTextColor).toBe("#f59e0b");
+    expect(dst.customSettings.valueFontFamily).toBe("Orbitron");
+    expect(dst.customSettings.maxFontSize).toBe(32);
+    expect(dst.customSettings.minFontSize).toBe(32);
+    expect(dst.customSettings.valueFontBold).toBeTrue();
+    expect(dst.customSettings.valueFontItalic).toBeTrue();
+    expect(dst.customSettings.valueAlignment).toBe("start");
+    expect(dst.customSettings.borderRadius).toBe(10);
+    // header and inset are left untouched on cross-type paste
+    expect(dst.customSettings.headerFontFamily).toBe("Inter");
+    expect(dst.customSettings.headerFontSize).toBe(14);
+    expect(dst.customSettings.headerTextColor).toBe("#7dd3fc");
+    expect(dst.customSettings.insetFontFamily).toBe("Roboto");
+    expect(dst.customSettings.insetFontSize).toBe(12);
+  });
+
+  it("cross-pastes lane-column value style onto label normalizing alignment and weight", () => {
+    const laneColSchema = getInspectorSchema("lane-column")!;
+    const labelSchema = getInspectorSchema("label")!;
+    const src = {
+      widgetType: "lane-column",
+      customSettings: {
+        valueFontFamily: "Rajdhani",
+        maxFontSize: 44,
+        textColor: "#22c55e",
+        valueFontBold: true,
+        valueFontItalic: false,
+        valueAlignment: "end",
+      },
+    };
+    const dst: any = { widgetType: "label", customSettings: {} };
+    pasteStyle(copyStyle(laneColSchema, src), labelSchema, dst);
+    expect(dst.customSettings.fontFamily).toBe("Rajdhani");
+    expect(dst.customSettings.fontSize).toBe(44);
+    expect(dst.customSettings.textColor).toBe("#22c55e");
+    expect(dst.customSettings.fontBold).toBeTrue();
+    expect(dst.customSettings.fontItalic).toBeFalse();
+    expect(dst.customSettings.alignment).toBe("right");
+  });
 });

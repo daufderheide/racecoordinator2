@@ -33,6 +33,49 @@
   border: 1px solid var(--k-part-line, rgba(255, 255, 255, 0.1));
 }
 
+.windows-menu-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 24px;
+  flex-shrink: 0;
+  font-size: 16px;
+  color: var(--k-muted, #94a3b8);
+  cursor: grab;
+  user-select: none;
+  transition: color 0.15s;
+}
+
+.windows-menu-drag-handle:hover {
+  color: var(--k-text, #f8fafc);
+}
+
+.windows-menu-drag-handle:active {
+  cursor: grabbing;
+}
+
+.windows-menu-row.cdk-drag-preview {
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.45);
+  border-color: var(--k-focus, #38bdf8);
+  background: var(--k-solid, rgba(15, 23, 42, 0.95));
+  box-sizing: border-box;
+  z-index: 1000;
+}
+
+.windows-menu-row.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.windows-menu-row.cdk-drag-animating {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.windows-menu-list.cdk-drop-list-dragging
+  .windows-menu-row:not(.cdk-drag-placeholder) {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
 .windows-menu-separator-preview {
   flex: 1;
   min-width: 0;

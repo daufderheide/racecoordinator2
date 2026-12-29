@@ -51,11 +51,11 @@ Below is a complete description of each action icon that may appear on the edito
 
 ### Import {: #import }
 - **Icon**: `download` / `file_upload` (downward arrow / tray)
-- **Description**: Opens a file dialog to import profiles, databases, or asset configurations from external files (`.json`, `.zip`, `.csv`).
+- **Description**: Opens a file dialog to import profiles, databases, layouts, race configs, or asset configurations from external files (`.json`, `.zip`, `.csv`, `.xlsx`). Import buttons are **page-specific and paired** with the Export button on that same screen—for example, a database `.zip` must be imported in **Settings → Databases**, not via **File → Import Browser Settings**. See [Exporting & Importing Data](exporting-data.md).
 
 ### Export {: #export }
 - **Icon**: `upload` / `file_download` (upward arrow)
-- **Description**: Exports the current configuration or database to an external archive (`.zip`, `.xlsx`, `.csv`) for backup or sharing.
+- **Description**: Exports the current item, configuration, or database on this screen to an external file or archive (`.zip`, `.xlsx`, `.csv`, `.json`) for backup or sharing. Always re-import exported files using the paired Import button on the same screen. See [Exporting & Importing Data](exporting-data.md).
 
 ### Reset to Factory Defaults {: #reset }
 - **Icon**: `restart_alt` (counter-clockwise reset arrow)

@@ -8,7 +8,7 @@ L'écran est divisé en trois zones :
 
 - **Zone des Pilotes (Gauche)** : Répartie en **Pilotes Disponibles** (l'effectif prêt à courir) et **Pilotes en Course** (les participants sélectionnés et leur ordre de départ).
 - **Configuration & Contrôles (Droite)** : Cartes de démarrage rapide pour les courses récentes, sélecteurs de course et de saison, résumés de configuration et boutons de lancement.
-- **Barre de Menu Supérieure** : Cinq menus (Accueil, Préparation de course, Personnalisation, Paramètres et Aide) donnent un accès rapide aux courses enregistrées, à tous les éditeurs et aux paramètres de l'application.
+- **Barre de Menu Supérieure** : Sept menus (**Fichier**, **Édition**, **Affichage**, **Préparation de course**, **Pilotes & voitures**, **Paramètres** et **Aide**) plus l'icône **Accueil** donnent accès aux courses sauvegardées, paramètres client et éditeurs.
 
 ## Pilotes Disponibles {: #available-drivers }
 
@@ -55,22 +55,25 @@ Au-dessus du sélecteur, deux cartes **Démarrage Rapide** proposent un accès d
 ## Courses Sauvegardées, Sauvegarde Auto & Historique {: #saved-races }
 
 - **Reprise Automatique** : Après une interruption imprévue pendant une course, Race Day Setup propose automatiquement de charger la **sauvegarde automatique** au démarrage (supprimée après une fin normale).
-- **Charger Course (`Fichier → Charger une course`)** : Affiche les sauvegardes avec badges **Démo** et **Corrompue**, et permet de **Renommer** (`edit`), **Supprimer** (`delete`) ou **Charger**.
-- **Historique des Courses (`Fichier → Historique`)** : Consulte les résultats enregistrés des courses terminées.
-- **Exporter / Importer les Paramètres (`Fichier`)** : Sauvegarde ou restaure les préférences client au format `racecoordinator_settings.json`.
+- **Reprendre une course enregistrée (`Fichier → Reprendre une course enregistrée`)** : Affiche les sauvegardes avec badges **Démo** et **Corrompue**, et permet de **Renommer** (`edit`), **Supprimer** (`delete`) ou **Charger**.
+- **Historique des courses (`Affichage → Historique des courses`)** : Consulte les résultats enregistrés des courses terminées.
+- **Exporter / Importer les paramètres du navigateur (`Fichier → Exporter les paramètres du navigateur` / `Importer les paramètres du navigateur`)** : Sauvegarde ou restaure **uniquement les préférences locales du navigateur** dans `racecoordinator_settings.json` (langue, IP/port serveur, transitions, audio/TTS, modèle Excel, config démo, fenêtres et IDs récents). N'inclut **pas** les pistes, pilotes, voitures, courses, mises en page, assets ou résultats — utilisez **Paramètres → Bases de données**. Voir [Exporter et Importer des Données](exporting-data.fr.md).
 
 ## Mises à Jour, Connexion Serveur & Accès {: #updates-and-connection }
 
 - **Écran d'Accueil & Perte de Connexion** : Affiche les versions client/serveur, l'adresse et le bouton **Serveur** en cas d'attente ou de coupure.
-- **Serveur & Mot de Passe Directeur (`Options → Serveur`)** : Modifiez IP/Port ou saisissez le **Mot de passe Directeur** lorsque l'authentification serveur est activée.
-- **Mises à Jour & Canaux (`Options → Rechercher les mises à jour`)** : Changez de canal (**Alpha**, **Beta**, **Officiel**) ou vérifiez manuellement. La bannière supérieure offre **Installer maintenant**, **Plus tard**, **Ignorer cette version**, suivi d'avancement, **Réessayer/Annuler** et confirmation de rétrogradation.
+- **Serveur & Mot de Passe Directeur (`Paramètres → Serveur`)** : Modifiez IP/Port ou saisissez le **Mot de passe Directeur** lorsque l'authentification serveur est activée.
+- **Mises à Jour & Canaux (`Paramètres → Vérifier les mises à jour`)** : Changez de canal (**Alpha**, **Beta**, **Officiel**) ou vérifiez manuellement. La bannière supérieure offre **Installer maintenant**, **Plus tard**, **Ignorer cette version**, suivi d'avancement, **Réessayer/Annuler** et confirmation de rétrogradation.
 
 ## Barre de Menu {: #menu-bar }
 
-La barre de menu supérieure regroupe tout selon ce que vous voulez faire. L'écran de course utilise les mêmes noms : ce que vous apprenez ici s'applique aussi là-bas.
+La barre de menu supérieure regroupe tout selon ce que vous voulez faire. L'écran de course reprend ces mêmes noms lorsque applicable.
 
-- **Accueil** : Reprendre une course enregistrée, ouvrir l'Historique des courses ou l'Explorateur ELO, ou quitter l'application.
-- **Préparation de course** : Tout ce qui compose une course : Pilotes, Équipes, Voitures slot, Pistes, Course, Événements et Saisons, ainsi que Configurer la course démo.
-- **Personnalisation** : L'apparence de Race Coordinator 2 : l'Éditeur de mises en page, l'Éditeur de thèmes, Personnaliser l'UI et la bibliothèque d'Assets.
-- **Paramètres** : Langue, Serveur, Bases de données, mises à jour du logiciel, Exporter les paramètres et Importer les paramètres (une sauvegarde de vos paramètres au format JSON), et les Niveaux de log du client et du serveur.
-- **Aide** : Ouvrir le Centre d'aide ou la boîte de dialogue À propos.
+- **Accueil** : Revenir à la Configuration du Jour de Course.
+- **Fichier** : **Reprendre une course enregistrée**, **Importer les paramètres du navigateur** / **Exporter les paramètres du navigateur** (préférences locales du navigateur dans `racecoordinator_settings.json`, pas la base de données) et **Quitter**.
+- **Édition** : **Annuler**, **Rétablir**, **Éditeur de mises en page**, **Personnaliser l'UI** et **Assets**.
+- **Affichage** : **Historique des courses** et **Explorateur de classement**.
+- **Préparation de course** : **Course**, **Événements**, **Saisons** et **Pistes** (la config démo est sous la roue dentée près de **Course Démo**).
+- **Pilotes & voitures** : **Pilotes**, **Équipes** et **Voitures slot**.
+- **Paramètres** : **Langue**, **Serveur**, **Bases de données** (sauvegarde `.zip` complète), **Vérifier les mises à jour** et **Niveaux de log**.
+- **Aide** : **Centre d'aide**, **Signaler un bug**, **Raccourcis clavier** (`?`) et **À propos**.

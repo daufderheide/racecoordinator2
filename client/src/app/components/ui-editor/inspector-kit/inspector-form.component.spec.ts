@@ -744,4 +744,59 @@ describe("InspectorFormComponent", () => {
     expect(frameSummary).toContain("1px");
     expect(frameSummary).toContain("8px");
   });
+
+  it("renders lane-column text size range bounds with min<=max clamping and syncs valueTextColor", () => {
+    settings = {
+      columnKey: "lapCount",
+      useLaneColors: false,
+      minFontSize: 12,
+      maxFontSize: 40,
+      textColor: "#ffffff",
+      valueTextColor: "#ffffff",
+      gridId: "grid-1",
+    };
+    fixture.componentRef.setInput("schema", getInspectorSchema("lane-column")!);
+    fixture.componentRef.setInput("settings", settings);
+    render();
+    q("#kit-folder-text")?.click();
+    render();
+    q('[data-field="value"] .kit-part-head')?.click();
+    render();
+
+    const minInput = q("#kit-value-min-size") as HTMLInputElement;
+    const maxInput = q("#kit-value-max-size") as HTMLInputElement;
+    expect(minInput).not.toBeNull();
+    expect(maxInput).not.toBeNull();
+
+    // Increasing minFontSize above maxFontSize clamps maxFontSize upward.
+    minInput.value = "48";
+    minInput.dispatchEvent(new Event("change"));
+    render();
+    expect(settings["minFontSize"]).toBe(48);
+    expect(settings["maxFontSize"]).toBe(48);
+    expect(settings["_syncAction"]).toBe("value");
+
+    // Decreasing maxFontSize below minFontSize clamps minFontSize downward.
+    maxInput.value = "24";
+    maxInput.dispatchEvent(new Event("change"));
+    render();
+    expect(settings["maxFontSize"]).toBe(24);
+    expect(settings["minFontSize"]).toBe(24);
+
+    // Updating textColor updates valueTextColor in tandem.
+    const colorInput = q("#kit-value-color") as HTMLInputElement;
+    colorInput.value = "#38bdf8";
+    colorInput.dispatchEvent(new Event("change"));
+    render();
+    expect(settings["textColor"]).toBe("#38bdf8");
+    expect(settings["valueTextColor"]).toBe("#38bdf8");
+
+    // Resetting the value part restores defaults and syncs valueTextColor.
+    const resetBtn = q('[data-reset="value"]') as HTMLButtonElement;
+    expect(resetBtn).not.toBeNull();
+    resetBtn.click();
+    render();
+    expect(settings["textColor"]).toBe("#ffffff");
+    expect(settings["valueTextColor"]).toBe("#ffffff");
+  });
 });

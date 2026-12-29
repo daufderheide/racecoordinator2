@@ -8,7 +8,7 @@ Het scherm is opgedeeld in drie gebieden:
 
 - **Deelnemerspool (Linkerpaneel)**: Verdeeld in **Beschikbare Coureurs** (alle beschikbare coureurs in uw database) en **Deelnemende Coureurs** (de actieve coureurs en hun startvolgorde).
 - **Raceconfiguratie & Bediening (Rechterpaneel)**: Snelstartkaarten voor recente races, race- en seizoensselectie, configuratieoverzichten en startknoppen.
-- **Bovenste Menubalk**: Vijf menu's (Start, Race voorbereiden, Aanpassen, Instellingen en Help) geven snel toegang tot opgeslagen races, alle editors en de applicatie-instellingen.
+- **Bovenste Menubalk**: Zeven menu's (**Bestand**, **Bewerken**, **Weergave**, **Race voorbereiden**, **Coureurs & auto's**, **Instellingen** en **Help**) plus het **Start**-pictogram bieden snelle toegang tot opgeslagen races, clientinstellingen en alle editors.
 
 ## Beschikbare Coureurs {: #available-drivers }
 
@@ -55,22 +55,25 @@ Boven de selector tonen twee **Snelstartkaarten** de twee laatst verreden races 
 ## Opgeslagen Races, Auto-Save & Geschiedenis {: #saved-races }
 
 - **Auto-Save Herstel**: Na onverwacht afsluiten tijdens een actieve race vraagt Racedag Instellen bij opstarten of de **auto-saved race** geladen moet worden (verdwijnt na normaal einde).
-- **Race Laden (`Bestand → Race laden`)**: Toont opgeslagen bestanden met **Demo**- en **Beschadigd**-badges; ondersteunt **Hernoemen** (`edit`), **Verwijderen** (`delete`) en **Laden**.
-- **Racegeschiedenis (`Bestand → Racegeschiedenis`)**: Bekijkt opgeslagen uitslagen van voltooide races.
-- **Instellingen Ex-/Importeren (`Bestand`)**: Bewaart of herstelt clientvoorkeuren via `racecoordinator_settings.json`.
+- **Opgeslagen race hervatten (`Bestand → Opgeslagen race hervatten`)**: Toont opgeslagen bestanden met **Demo**- en **Beschadigd**-badges; ondersteunt **Hernoemen** (`edit`), **Verwijderen** (`delete`) en **Laden**.
+- **Racehistorie (`Weergave → Racehistorie`)**: Bekijkt opgeslagen uitslagen van voltooide races.
+- **Browserinstellingen ex-/importeren (`Bestand → Browserinstellingen exporteren` / `Browserinstellingen importeren`)**: Bewaart of herstelt **alleen lokale browservoorkeuren** via `racecoordinator_settings.json` (taal, server-IP/poort, overgangen, audio/TTS, Excel-sjabloon, demo-config, vensters en laatst gekozen ID's). Bevat **geen** banen, coureurs, auto's, races, lay-outs, assets of racehistorie — gebruik daarvoor **Instellingen → Databases**. Zie [Gegevens Exporteren & Importeren](exporting-data.nl.md).
 
 ## Updates, Serververbinding & Toegang {: #updates-and-connection }
 
 - **Opstartscherm & Verbinding Verbroken**: Toont versies en een **Server**-knop bij verbinden of verbindingsverlies.
-- **Server & Regisseurswachtwoord (`Opties → Server`)**: Wijzig IP/Poort of voer het **Regisseurswachtwoord** in om beheer- en startrechten vrij te geven wanneer authenticatie actief is.
-- **Software-updates & Kanalen (`Opties → Controleren op updates`)**: Wissel tussen **Alpha**, **Beta** en **Officieel** of controleer handmatig. De bovenbalk biedt **Nu installeren**, **Later**, **Versie overslaan**, voortgang met **Opnieuw/Annuleren** en downgrade-bevestiging.
+- **Server & Regisseurswachtwoord (`Instellingen → Server`)**: Wijzig IP/Poort of voer het **Regisseurswachtwoord** in om beheer- en startrechten vrij te geven wanneer authenticatie actief is.
+- **Software-updates & Kanalen (`Instellingen → Controleren op updates`)**: Wissel tussen **Alpha**, **Beta** en **Officieel** of controleer handmatig. De bovenbalk biedt **Nu installeren**, **Later**, **Versie overslaan**, voortgang met **Opnieuw/Annuleren** en downgrade-bevestiging.
 
 ## Menubalk {: #menu-bar }
 
-De bovenste menubalk groepeert alles naar wat u wilt doen. Het racescherm gebruikt dezelfde namen, dus wat u hier leert, werkt daar ook.
+De bovenste menubalk groepeert alles naar wat u wilt doen. Het racescherm gebruikt waar mogelijk dezelfde namen.
 
-- **Start**: Een opgeslagen race hervatten, de Racehistorie of de ELO-verkenner openen, of de applicatie afsluiten.
-- **Race voorbereiden**: Alles wat in een race gaat: Coureurs, Teams, Slotcars, Banen, Race, Evenementen en Seizoenen, plus Demorace instellen.
-- **Aanpassen**: Hoe Race Coordinator 2 eruitziet: de Lay-outeditor, de Thema-editor, UI Aanpassen en de Assets-bibliotheek.
-- **Instellingen**: Taal, Server, Databases, software-updates, Instellingen exporteren en Instellingen importeren (een back-up van uw instellingen als JSON), en de Logniveaus van client en server.
-- **Help**: Het Helpcentrum of het venster Over openen.
+- **Start**: Terug naar Racedag Instellen.
+- **Bestand**: **Opgeslagen race hervatten**, **Browserinstellingen importeren** / **Browserinstellingen exporteren** (lokale browservoorkeuren als `racecoordinator_settings.json`, niet de database) en **Afsluiten**.
+- **Bewerken**: **Ongedaan maken**, **Opnieuw**, **Lay-outeditor**, **UI Aanpassen** en **Assets**.
+- **Weergave**: **Racehistorie** en **Ranglijstverkenner**.
+- **Race voorbereiden**: **Race**, **Evenementen**, **Seizoenen** en **Banen** (demo-instellingen vindt u onder het tandwiel naast **Demorace**).
+- **Coureurs & auto's**: **Coureurs**, **Teams** en **Slotcars**.
+- **Instellingen**: **Taal**, **Server**, **Databases** (volledige `.zip`-back-up), **Controleren op updates** en **Logniveaus**.
+- **Help**: **Helpcentrum**, **Een bug melden**, **Sneltoetsen** (`?`) en **Over**.

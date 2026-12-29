@@ -400,6 +400,9 @@ export class InspectorFormComponent {
 
   private setKey(field: InspectorField, key: string, value: any): void {
     writeFieldKey(field, this.settings(), this.widget(), key, value);
+    if (field.type === "textPart" && field.onPartWrite) {
+      field.onPartWrite(this.settings(), key, value, this.context());
+    }
     this.localRevision++;
     this.settingsChange.emit();
   }
@@ -426,6 +429,35 @@ export class InspectorFormComponent {
     if (key) this.setKey(field, key, value);
   }
 
+  setPartSizeBound(
+    field: TextPartField,
+    bound: "minSize" | "maxSize",
+    value: number,
+  ): void {
+    const key = field.keys[bound];
+    if (!key) return;
+    const s = this.settings();
+    if (!s) return;
+    const num = Math.max(0, Number(value) || 0);
+    writeFieldKey(field, s, this.widget(), key, num);
+    field.onPartWrite?.(s, key, num, this.context());
+    const otherBound = bound === "minSize" ? "maxSize" : "minSize";
+    const otherKey = field.keys[otherBound];
+    if (otherKey) {
+      const currentOther = this.partValue(field, otherBound);
+      if (
+        currentOther != null &&
+        ((bound === "minSize" && Number(currentOther) < num) ||
+          (bound === "maxSize" && Number(currentOther) > num))
+      ) {
+        writeFieldKey(field, s, this.widget(), otherKey, num);
+        field.onPartWrite?.(s, otherKey, num, this.context());
+      }
+    }
+    this.localRevision++;
+    this.settingsChange.emit();
+  }
+
   toggle(key: string, current: boolean): void {
     this.set(key, !current);
   }
@@ -437,22 +469,37 @@ export class InspectorFormComponent {
       this.widget(),
       this.defaults(),
     );
+    this.notifyFieldReset(field);
     this.settingsChange.emit();
     this.reset.emit({ labelKey: field.labelKey, label: field.label });
   }
 
   resetFolder(folder: InspectorFolder): void {
     for (const field of folder.groups.flatMap((g) => g.fields)) {
-      if (this.isChanged(field))
+      if (this.isChanged(field)) {
         resetFieldWhereStored(
           field,
           this.settings(),
           this.widget(),
           this.defaults(),
         );
+        this.notifyFieldReset(field);
+      }
     }
     this.settingsChange.emit();
     this.reset.emit({ labelKey: FOLDER_META[folder.id].labelKey });
+  }
+
+  private notifyFieldReset(field: InspectorField): void {
+    const s = this.settings();
+    if (!s) return;
+    const ctx = this.context();
+    if (field.type === "textPart" && field.onPartWrite) {
+      for (const k of fieldKeys(field)) {
+        field.onPartWrite(s, k, s[k], ctx);
+      }
+    }
+    field.onReset?.(s, ctx);
   }
 
   // ----- text parts -----
@@ -485,7 +532,13 @@ export class InspectorFormComponent {
   partMeta(field: TextPartField): string {
     const font = this.partValue(field, "font") || this.t("UE_KIT_THEME_FONT");
     const size = this.partValue(field, "size");
-    return size ? `${font} · ${size}px` : font;
+    if (size) return `${font} · ${size}px`;
+    if (field.keys.minSize || field.keys.maxSize) {
+      const min = this.partValue(field, "minSize") ?? 0;
+      const max = this.partValue(field, "maxSize") ?? 60;
+      return `${font} · ${min}–${max}px`;
+    }
+    return font;
   }
 
   // ----- geometry -----

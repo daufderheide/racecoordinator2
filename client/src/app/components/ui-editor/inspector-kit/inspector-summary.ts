@@ -21,7 +21,11 @@ export function folderSummary(
     for (const f of fields.filter(
       (x): x is TextPartField => x.type === "textPart",
     )) {
-      const size = f.keys.size ? settings[f.keys.size] : undefined;
+      const size = f.keys.size
+        ? settings[f.keys.size]
+        : f.keys.maxSize
+          ? settings[f.keys.maxSize]
+          : undefined;
       parts.push(size ? `${t(f.labelKey)} ${size}` : t(f.labelKey));
     }
     return parts.join(" · ");

@@ -1291,6 +1291,22 @@ describe("AssetManagerComponent", () => {
       expect(card.classList.contains("layout-large")).toBeTrue();
     });
 
+    it("should reserve top padding on asset-grid so top-row card hover lift is not clipped", () => {
+      fixture.detectChanges();
+      const grid = fixture.nativeElement.querySelector(
+        ".asset-grid",
+      ) as HTMLElement;
+      expect(
+        parseFloat(getComputedStyle(grid).paddingTop),
+      ).toBeGreaterThanOrEqual(8);
+
+      component.layoutMode = "list";
+      fixture.detectChanges();
+      expect(
+        parseFloat(getComputedStyle(grid).paddingTop),
+      ).toBeGreaterThanOrEqual(8);
+    });
+
     describe("updateListGridDimensions", () => {
       let mockGrid: {
         clientWidth: number;

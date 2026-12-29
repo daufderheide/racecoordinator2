@@ -7,6 +7,17 @@ import {
 } from "@app/components/ui-editor/inspector-kit/inspector-schema";
 import { partSettingKey } from "@app/directives/part-text-style.directive";
 
+export const HIGHLIGHT_LAP_STYLES = [
+  ["none", "UE_INSPECTOR_HIGHLIGHT_STYLE_NONE"],
+  ["classic", "UE_INSPECTOR_HIGHLIGHT_STYLE_CLASSIC"],
+  ["full-glow", "UE_INSPECTOR_HIGHLIGHT_STYLE_FULL_GLOW"],
+  ["glow-border", "UE_INSPECTOR_HIGHLIGHT_STYLE_GLOW_BORDER"],
+  ["tint-wash", "UE_INSPECTOR_HIGHLIGHT_STYLE_TINT_WASH"],
+  ["shimmer", "UE_INSPECTOR_HIGHLIGHT_STYLE_SHIMMER"],
+  ["scale-pulse", "UE_INSPECTOR_HIGHLIGHT_STYLE_SCALE_PULSE"],
+  ["adaptive-dip", "UE_INSPECTOR_HIGHLIGHT_STYLE_ADAPTIVE_DIP"],
+] as const;
+
 /**
  * Shared folders so every widget gets the same Colours & frame and Layout.
  * They point at the existing keys: backgroundColor, showBorder, borderStyle,

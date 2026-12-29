@@ -1249,6 +1249,31 @@ describe("CustomRotationEditorComponent", () => {
       expect(mockWritable.close).toHaveBeenCalled();
     });
 
+    it("should include rotation description in filename when exportSingleRotation is called with a named rotation", async () => {
+      fixture.detectChanges();
+      component.internalAssetName = "Reversed";
+      component.internalNumLanes = 4;
+      const rot = {
+        numDrivers: 8,
+        description: "my 8 drivers",
+        heats: [{ driverIndices: [1, 2, 3, 4] }],
+      };
+
+      await component.exportSingleRotation(rot);
+
+      expect((window as any).showSaveFilePicker).toHaveBeenCalledWith({
+        suggestedName: "Reversed_my 8 drivers_L4_D8.json",
+        types: [
+          {
+            description: "JSON Files",
+            accept: { "application/json": [".json"] },
+          },
+        ],
+      });
+      expect(mockWritable.write).toHaveBeenCalled();
+      expect(mockWritable.close).toHaveBeenCalled();
+    });
+
     it("should format combined exported JSON with correct property names, Version, and 1-based group indices", async () => {
       fixture.detectChanges();
       component.internalAssetName = "FormatTest";

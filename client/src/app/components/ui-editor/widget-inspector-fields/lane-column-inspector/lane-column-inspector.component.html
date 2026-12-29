@@ -2194,10 +2194,11 @@
   }
 
   @if (
-    isHeaderWidget ||
-    (currentSettings["gridId"]
-      ? gridHeaderPlacement !== "none"
-      : currentSettings["showHeader"] !== false)
+    !styleExcluded() &&
+    (isHeaderWidget ||
+      (currentSettings["gridId"]
+        ? gridHeaderPlacement !== "none"
+        : currentSettings["showHeader"] !== false))
   ) {
     <div class="inspector-section">
       <app-kit-font-config
@@ -2298,7 +2299,7 @@
     }
   }
 
-  @if (!isHeaderWidget) {
+  @if (!styleExcluded() && !isHeaderWidget) {
     <hr class="inspector-divider" />
 
     <!-- Data Cell Styling Section -->
@@ -2491,31 +2492,33 @@
     }
   }
 
-  <hr class="inspector-divider" />
+  @if (!styleExcluded()) {
+    <hr class="inspector-divider" />
 
-  <!-- Card & Border Styling -->
-  <app-widget-border-inspector
-    [settings]="currentSettings"
-    [defaultBorderRadius]="8"
-    [defaultBorderWidth]="1"
-    defaultBorderColor="#ffffff"
-    [defaultShowBorder]="true"
-    (change)="onFieldChange()"
-  ></app-widget-border-inspector>
+    <!-- Card & Border Styling -->
+    <app-widget-border-inspector
+      [settings]="currentSettings"
+      [defaultBorderRadius]="8"
+      [defaultBorderWidth]="1"
+      defaultBorderColor="#ffffff"
+      [defaultShowBorder]="true"
+      (change)="onFieldChange()"
+    ></app-widget-border-inspector>
 
-  @if (currentSettings["gridId"]) {
-    <div class="inspector-section">
-      <button
-        type="button"
-        class="btn btn-sm btn-secondary w-100"
-        (click)="applyBorderStyleToAll()"
-      >
-        <span class="material-icons me-1" style="font-size: 14px"
-          >format_paint</span
+    @if (currentSettings["gridId"]) {
+      <div class="inspector-section">
+        <button
+          type="button"
+          class="btn btn-sm btn-secondary w-100"
+          (click)="applyBorderStyleToAll()"
         >
-        {{ "UE_GRID_APPLY_BORDER_TO_ALL" | translate }}
-      </button>
-    </div>
+          <span class="material-icons me-1" style="font-size: 14px"
+            >format_paint</span
+          >
+          {{ "UE_GRID_APPLY_BORDER_TO_ALL" | translate }}
+        </button>
+      </div>
+    }
   }
 
   @if (!isHeaderWidget) {
@@ -2808,64 +2811,66 @@
     </div>
 
     @if (hasAnyInsets) {
-      <hr class="inspector-divider" />
+      @if (!styleExcluded()) {
+        <hr class="inspector-divider" />
 
-      <!-- Inset Typography -->
-      <div class="inspector-section">
-        <app-kit-font-config
-          [fontFamily]="currentSettings['insetFontFamily'] || ''"
-          [fontSize]="currentSettings['insetFontSize'] || 18"
-          [sizeMin]="8"
-          [sizeMax]="maxWidgetFontSize"
-          [sizeDisabled]="disableFontSizes()"
-          [textColor]="currentSettings['insetTextColor'] || ''"
-          colorPlaceholder="#ffffff"
-          [showHorizontalOffset]="true"
-          [horizontalOffset]="currentSettings['insetHorizontalOffset'] ?? 0"
-          [showVerticalOffset]="true"
-          [verticalOffset]="currentSettings['insetVerticalOffset'] ?? 0"
-          weightMode="auto-regular-bold"
-          [fontWeight]="currentSettings['insetFontWeight'] || ''"
-          italicMode="auto-regular-italic"
-          [fontStyle]="currentSettings['insetFontStyle'] || ''"
-          [showSpacing]="true"
-          [letterSpacing]="currentSettings['insetLetterSpacing'] ?? 0"
-          [showCase]="true"
-          [textTransform]="currentSettings['insetTextTransform'] || ''"
-          fontInputId="lane-col-inset-font"
-          sizeInputId="lane-col-inset-size"
-          colorInputId="lane-col-inset-color"
-          (fontFamilyChange)="
-            currentSettings['insetFontFamily'] = $event; onFieldChange()
-          "
-          (fontSizeChange)="
-            currentSettings['insetFontSize'] = $event; onFieldChange()
-          "
-          (textColorChange)="
-            $event
-              ? setBackgroundColorValue('insetTextColor', $event)
-              : resetInsetTextColor()
-          "
-          (horizontalOffsetChange)="
-            currentSettings['insetHorizontalOffset'] = $event; onFieldChange()
-          "
-          (verticalOffsetChange)="
-            currentSettings['insetVerticalOffset'] = $event; onFieldChange()
-          "
-          (fontWeightChange)="
-            currentSettings['insetFontWeight'] = $event; onFieldChange()
-          "
-          (fontStyleChange)="
-            currentSettings['insetFontStyle'] = $event; onFieldChange()
-          "
-          (letterSpacingChange)="
-            currentSettings['insetLetterSpacing'] = $event; onFieldChange()
-          "
-          (textTransformChange)="
-            currentSettings['insetTextTransform'] = $event; onFieldChange()
-          "
-        ></app-kit-font-config>
-      </div>
+        <!-- Inset Typography -->
+        <div class="inspector-section">
+          <app-kit-font-config
+            [fontFamily]="currentSettings['insetFontFamily'] || ''"
+            [fontSize]="currentSettings['insetFontSize'] || 18"
+            [sizeMin]="8"
+            [sizeMax]="maxWidgetFontSize"
+            [sizeDisabled]="disableFontSizes()"
+            [textColor]="currentSettings['insetTextColor'] || ''"
+            colorPlaceholder="#ffffff"
+            [showHorizontalOffset]="true"
+            [horizontalOffset]="currentSettings['insetHorizontalOffset'] ?? 0"
+            [showVerticalOffset]="true"
+            [verticalOffset]="currentSettings['insetVerticalOffset'] ?? 0"
+            weightMode="auto-regular-bold"
+            [fontWeight]="currentSettings['insetFontWeight'] || ''"
+            italicMode="auto-regular-italic"
+            [fontStyle]="currentSettings['insetFontStyle'] || ''"
+            [showSpacing]="true"
+            [letterSpacing]="currentSettings['insetLetterSpacing'] ?? 0"
+            [showCase]="true"
+            [textTransform]="currentSettings['insetTextTransform'] || ''"
+            fontInputId="lane-col-inset-font"
+            sizeInputId="lane-col-inset-size"
+            colorInputId="lane-col-inset-color"
+            (fontFamilyChange)="
+              currentSettings['insetFontFamily'] = $event; onFieldChange()
+            "
+            (fontSizeChange)="
+              currentSettings['insetFontSize'] = $event; onFieldChange()
+            "
+            (textColorChange)="
+              $event
+                ? setBackgroundColorValue('insetTextColor', $event)
+                : resetInsetTextColor()
+            "
+            (horizontalOffsetChange)="
+              currentSettings['insetHorizontalOffset'] = $event; onFieldChange()
+            "
+            (verticalOffsetChange)="
+              currentSettings['insetVerticalOffset'] = $event; onFieldChange()
+            "
+            (fontWeightChange)="
+              currentSettings['insetFontWeight'] = $event; onFieldChange()
+            "
+            (fontStyleChange)="
+              currentSettings['insetFontStyle'] = $event; onFieldChange()
+            "
+            (letterSpacingChange)="
+              currentSettings['insetLetterSpacing'] = $event; onFieldChange()
+            "
+            (textTransformChange)="
+              currentSettings['insetTextTransform'] = $event; onFieldChange()
+            "
+          ></app-kit-font-config>
+        </div>
+      }
 
       @if (hasTimeInset) {
         <!-- Inset Time Decimal Places -->

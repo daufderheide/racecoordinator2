@@ -73,6 +73,7 @@ export class LaneColumnInspectorComponent
   widget = input<AbsoluteWidgetNode>();
   availableColumns = input<{ key: string; label: string }[]>([]);
   disableFontSizes = input<boolean>(false);
+  styleExcluded = input<boolean>(false);
   totalLanes = input<number>(4);
   selectedAnchor = input<string | null>(null);
   selectionToken = input<number>(0);

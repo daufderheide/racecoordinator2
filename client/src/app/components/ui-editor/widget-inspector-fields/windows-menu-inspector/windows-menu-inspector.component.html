@@ -13,12 +13,28 @@
     </button>
   </div>
 
-  <div class="windows-menu-list">
+  <div
+    class="windows-menu-list"
+    cdkDropList
+    [cdkDropListAutoScrollDisabled]="true"
+    (cdkDropListDropped)="dropItem($event)"
+  >
     @for (item of items; track item.id; let i = $index) {
       <div
         class="windows-menu-row"
         [class.is-separator-row]="item.kind === 'separator'"
+        cdkDrag
+        [cdkDragData]="item"
+        [cdkDragPreviewContainer]="'parent'"
+        (cdkDragMoved)="onDragMoved($event)"
+        (cdkDragEnded)="stopAutoScroll()"
       >
+        <span
+          class="material-icons windows-menu-drag-handle"
+          cdkDragHandle
+          aria-hidden="true"
+          >drag_indicator</span
+        >
         @if (item.kind === "separator") {
           <div class="windows-menu-separator-preview">
             <span class="windows-menu-separator-line"></span>
@@ -79,7 +95,9 @@
   <div class="windows-menu-add-row">
     <div class="select-container select-sm windows-menu-item-select">
       <app-custom-select
-        [(ngModel)]="selectedItemToAdd"
+        #addItemSelect
+        [value]="selectedItemToAdd"
+        (change)="onItemSelected($event, addItemSelect)"
         [placeholder]="'UE_INSPECTOR_WINDOWS_MENU_SELECT_ITEM' | translate"
       >
         <app-custom-option value="separator">
@@ -97,14 +115,5 @@
         }
       </app-custom-select>
     </div>
-    <button
-      type="button"
-      class="ghost-icon-btn"
-      [disabled]="!selectedItemToAdd"
-      [title]="'UE_INSPECTOR_WINDOWS_MENU_ADD_ITEM' | translate"
-      (click)="addItem()"
-    >
-      <span class="material-icons">add</span>
-    </button>
   </div>
 </div>

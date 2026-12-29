@@ -618,12 +618,17 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.cdr.detectChanges();
     try {
-      const blob = await firstValueFrom(
-        this.dataService.exportDatabaseBlob(dbName),
-      );
       await saveFileAs({
         suggestedName,
-        data: blob,
+        data: async () => {
+          const blob = await firstValueFrom(
+            this.dataService.exportDatabaseBlob(dbName),
+          );
+          if (!blob || blob.size === 0) {
+            throw new Error("Received empty database export");
+          }
+          return blob;
+        },
         mimeType: "application/zip",
         description: "ZIP Files",
         extension: ".zip",

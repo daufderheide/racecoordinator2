@@ -161,13 +161,22 @@ export function downloadJsonFile(
   });
 }
 
+function sanitizeExportFileNamePart(value: string | null | undefined): string {
+  return (value || "").trim().replace(/[\\/:*?"<>|]/g, "_");
+}
+
 export function buildSingleRotationExportJson(
   assetName: string,
   numLanes: number,
   rotation: ICustomRotation,
 ): { fileName: string; jsonContent: string } {
   const numDrivers = rotation.numDrivers || 0;
-  const fileName = `${assetName}_L${numLanes}_D${numDrivers}.json`;
+  const safeAssetName = sanitizeExportFileNamePart(assetName);
+  const safeDescription = sanitizeExportFileNamePart(rotation.description);
+  const namePrefix = [safeAssetName, safeDescription]
+    .filter((part) => part.length > 0)
+    .join("_");
+  const fileName = `${namePrefix ? `${namePrefix}_` : ""}L${numLanes}_D${numDrivers}.json`;
 
   const exportObj = {
     Version: "1.0",
@@ -194,7 +203,8 @@ export function buildRotationsAssetExportJson(
   numLanes: number,
   rotations: ICustomRotation[],
 ): { fileName: string; jsonContent: string } {
-  const fileName = `${assetName}_L${numLanes}_Asset.json`;
+  const safeAssetName = sanitizeExportFileNamePart(assetName);
+  const fileName = `${safeAssetName ? `${safeAssetName}_` : ""}L${numLanes}_Asset.json`;
 
   const exportObj = {
     Version: "1.0",

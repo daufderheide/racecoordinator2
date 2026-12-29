@@ -24,7 +24,7 @@ export const RACEDAY_PAGE_TARGET_TUPLES: Record<string, UiTargetTuple[]> = {
       "setup-menu-bar",
       "RDS_MENU_FILE",
       "File Menu",
-      "file menu load saved race autosave history elo explorer export import settings quit",
+      "file menu load saved race autosave history elo explorer export import browser settings quit",
       "bottom",
     ],
     [

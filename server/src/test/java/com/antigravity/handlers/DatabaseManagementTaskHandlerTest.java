@@ -1,8 +1,11 @@
 package com.antigravity.handlers;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -12,19 +15,34 @@ import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import javax.servlet.ServletOutputStream;
+import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.mockito.ArgumentCaptor;
 
 public class DatabaseManagementTaskHandlerTest {
+
+  @Rule public TemporaryFolder tempFolder = new TemporaryFolder();
 
   private DatabaseContext mockDbCtx;
   private Javalin mockJavalin;
@@ -196,10 +214,17 @@ public class DatabaseManagementTaskHandlerTest {
   public void testExportDatabase_Success() throws Exception {
     HttpServletRequest req = mock(HttpServletRequest.class);
     HttpServletResponse res = mock(HttpServletResponse.class);
-    ServletOutputStream outStream = mock(ServletOutputStream.class);
-    when(res.getOutputStream()).thenReturn(outStream);
     Context ctx = org.mockito.Mockito.spy(new Context(req, res, new HashMap<>()));
     org.mockito.Mockito.doReturn("RaceCoordinator_2_DB").when(ctx).pathParam("name");
+    byte[] payload = "zip-payload".getBytes(StandardCharsets.UTF_8);
+    doAnswer(
+            invocation -> {
+              OutputStream out = invocation.getArgument(1);
+              out.write(payload);
+              return null;
+            })
+        .when(mockDbCtx)
+        .exportDatabase(eq("RaceCoordinator_2_DB"), any(OutputStream.class));
 
     handler.exportDatabase(ctx);
 
@@ -211,15 +236,25 @@ public class DatabaseManagementTaskHandlerTest {
             .getValue()
             .matches(
                 "attachment; filename=\"RaceCoordinator_2_DB--\\d{4}-\\d{2}-\\d{2}--\\d{2}-\\d{2}-\\d{2}_(AM|PM)\\.zip\""));
-    verify(mockDbCtx).exportDatabase(eq("RaceCoordinator_2_DB"), eq(outStream));
+    verify(res).setContentLengthLong((long) payload.length);
+    verify(mockDbCtx).exportDatabase(eq("RaceCoordinator_2_DB"), any(OutputStream.class));
+
+    try (InputStream resultStream = ctx.resultStream()) {
+      assertNotNull(resultStream);
+      ByteArrayOutputStream actual = new ByteArrayOutputStream();
+      byte[] buf = new byte[1024];
+      int n;
+      while ((n = resultStream.read(buf)) != -1) {
+        actual.write(buf, 0, n);
+      }
+      assertEquals("zip-payload", actual.toString("UTF-8"));
+    }
   }
 
   @Test
   public void testExportDatabase_Exception() throws Exception {
     HttpServletRequest req = mock(HttpServletRequest.class);
     HttpServletResponse res = mock(HttpServletResponse.class);
-    ServletOutputStream outStream = mock(ServletOutputStream.class);
-    when(res.getOutputStream()).thenReturn(outStream);
     Context ctx = org.mockito.Mockito.spy(new Context(req, res, new HashMap<>()));
     org.mockito.Mockito.doReturn("bad_db").when(ctx).pathParam("name");
     doThrow(new IOException("Disk error")).when(mockDbCtx).exportDatabase(eq("bad_db"), any());
@@ -227,6 +262,97 @@ public class DatabaseManagementTaskHandlerTest {
     handler.exportDatabase(ctx);
 
     verify(res).setStatus(500);
+    assertEquals("Error exporting database: Disk error", ctx.resultString());
+  }
+
+  @Test
+  public void testExportDatabase_InvalidName() {
+    HttpServletRequest req = mock(HttpServletRequest.class);
+    HttpServletResponse res = mock(HttpServletResponse.class);
+    Context ctx = org.mockito.Mockito.spy(new Context(req, res, new HashMap<>()));
+    org.mockito.Mockito.doReturn("../bad").when(ctx).pathParam("name");
+
+    handler.exportDatabase(ctx);
+
+    verify(res).setStatus(400);
+  }
+
+  @Test
+  public void testExportDatabase_HttpWire() throws Exception {
+    String rootDir = tempFolder.newFolder("http_db_root").getAbsolutePath() + File.separator;
+    DatabaseContext realDbCtx = new DatabaseContext("test_db", null, rootDir);
+    realDbCtx.ensureTable("drivers");
+    realDbCtx.getNextSequence("drivers");
+    File assetDir = new File(new File(rootDir, "test_db"), "assets");
+    assetDir.mkdirs();
+    File sampleAsset = new File(assetDir, "sample.txt");
+    Files.write(sampleAsset.toPath(), "asset-content".getBytes(StandardCharsets.UTF_8));
+
+    Javalin server =
+        Javalin.create(
+            config -> {
+              config.enableCorsForAllOrigins();
+              config.accessManager((h, ctx, roles) -> h.handle(ctx));
+            });
+    new DatabaseManagementTaskHandler(realDbCtx, server);
+    server.after(
+        "/api/*",
+        ctx -> {
+          if (ctx.res != null && ctx.res.getHeader("Cache-Control") == null) {
+            ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
+          }
+        });
+
+    try {
+      server.start(0);
+      int port = server.port();
+
+      HttpURLConnection conn =
+          (HttpURLConnection)
+              new URL("http://localhost:" + port + "/api/databases/test_db/export")
+                  .openConnection();
+      conn.setRequestMethod("GET");
+
+      assertEquals(200, conn.getResponseCode());
+      assertEquals("application/zip", conn.getContentType());
+      String disposition = conn.getHeaderField("Content-Disposition");
+      assertNotNull(disposition);
+      assertTrue(
+          disposition.matches(
+              "attachment; filename=\"test_db--\\d{4}-\\d{2}-\\d{2}--\\d{2}-\\d{2}-\\d{2}_(AM|PM)\\.zip\""));
+      assertEquals("no-cache, no-store, must-revalidate", conn.getHeaderField("Cache-Control"));
+
+      long contentLength = conn.getContentLengthLong();
+      assertTrue(contentLength > 0);
+
+      ByteArrayOutputStream body = new ByteArrayOutputStream();
+      try (InputStream is = conn.getInputStream()) {
+        byte[] buf = new byte[4096];
+        int n;
+        while ((n = is.read(buf)) != -1) {
+          body.write(buf, 0, n);
+        }
+      }
+      byte[] zipBytes = body.toByteArray();
+      assertEquals(contentLength, zipBytes.length);
+
+      Set<String> entryNames = new HashSet<>();
+      try (ZipInputStream zis = new ZipInputStream(new java.io.ByteArrayInputStream(zipBytes))) {
+        ZipEntry entry;
+        while ((entry = zis.getNextEntry()) != null) {
+          entryNames.add(entry.getName());
+          zis.closeEntry();
+        }
+      }
+      assertTrue(entryNames.contains("data/counters.json"));
+      assertTrue(entryNames.contains("data/drivers.json"));
+      assertTrue(entryNames.contains("assets/sample.txt"));
+    } finally {
+      server.stop();
+      if (realDbCtx.getConnection() != null) {
+        realDbCtx.getConnection().close();
+      }
+    }
   }
 
   @Test
