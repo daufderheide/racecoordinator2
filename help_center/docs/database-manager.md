@@ -90,13 +90,13 @@ To permanently remove a database:
 
 ## Factory Reset & Restoring Deleted Default Races {: #factory-reset }
 
-If you accidentally deleted the factory default races (such as *Lap Based*, *Fuel Race*, or *Practice*), default tracks, or default drivers, you can get them back in **Database Manager** (`Manage → Databases`):
+If you accidentally deleted the factory default races (such as *Lap Based*, *Fuel Race*, or *Practice*), default tracks, or default drivers, you can get them back in **Database Manager** (`Settings → Databases`):
 
 1. **Reset the Active Database**: Select the active database and click the **Reset** (**Reset to Factory**, <span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) button on the toolbar, then confirm the warning modals. All custom drivers, tracks, races, and assets in that database will be replaced with clean factory defaults (export a `.zip` backup first if you want to keep custom items).
 2. **Create a Fresh Database Without Wiping Your Current One**: Click **Add** (<span class="material-icons" style="vertical-align: middle;">add</span>) on the Database Manager toolbar to create a separate database initialized with all factory default races, tracks, drivers, and assets.
 
 > [!TIP]
-> If you only deleted or modified a default **screen layout** (rather than a race), open the **Layout Editor** (`Manage → Layouts`) and click **Add Layout** (`+` / Create New Layout) to recreate any built-in default layout without resetting your database.
+> If you only deleted or modified a default **screen layout** (rather than a race), open the **Layout Editor** (`Edit → Layout Editor`) and click **Add Layout** (`+` / Create New Layout) to recreate any built-in default layout without resetting your database.
 
 ---
 
@@ -118,3 +118,6 @@ To import a previously exported database archive:
 2. Select a `.zip` archive from your computer.
 3. Enter a unique name for the imported database.
 4. Race Coordinator 2 extracts and registers the database into your local installation.
+
+> [!IMPORTANT]
+> **Database `.zip` vs. `File → Export Browser Settings`**: Database Manager exports/imports your entire SQLite database (tracks, drivers, slot cars, races, seasons, layouts, assets, and race history) as a `.zip` file. **File → Export Browser Settings / Import Browser Settings** only saves/restores browser-local preferences (`racecoordinator_settings.json`) and cannot import a database `.zip`. Every Export and Import button in RC2 is paired to its own page—see [Exporting & Importing Data](exporting-data.md).

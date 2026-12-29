@@ -8,7 +8,7 @@ La pantalla está organizada en tres áreas:
 
 - **Panel de Pilotos (Izquierda)**: Dividido en **Pilotos Disponibles** (el plantel listo para correr) y **Pilotos en Carrera** (los participantes activos y su orden de salida).
 - **Configuración de Carrera y Controles (Derecha)**: Incluye tarjetas de Inicio Rápido de carreras recientes, selectores de carrera y temporada, resúmenes en tiempo real y botones para iniciar la carrera.
-- **Barra de Menú Superior**: Cinco menús (Inicio, Preparación de carrera, Personalización, Configuración y Ayuda) dan acceso rápido a las carreras guardadas, a todos los editores y a la configuración de la aplicación.
+- **Barra de Menú Superior**: Siete menús (**Archivo**, **Editar**, **Ver**, **Preparación de carrera**, **Pilotos y coches**, **Configuración** y **Ayuda**) más el icono **Inicio** dan acceso rápido a carreras guardadas, ajustes del cliente y todos los editores.
 
 ## Pilotos Disponibles {: #available-drivers }
 
@@ -59,22 +59,25 @@ Encima del selector de carreras, dos tarjetas de **Inicio Rápido** muestran los
 ## Carreras Guardadas, Auto-Guardado e Historial {: #saved-races }
 
 - **Recuperación Automática**: Si una sesión se cierra inesperadamente en plena carrera, Race Day Setup ofrece cargar el **auto-guardado** al iniciar (se elimina al completar una carrera normalmente).
-- **Cargar Carrera (`Archivo → Cargar Carrera`)**: Muestra archivos guardados con etiquetas **Demo** y **Corrupto**; permite **Renombrar** (`edit`), **Eliminar** (`delete`) y **Cargar**.
-- **Historial de Carreras (`Archivo → Historial`)**: Muestra resultados guardados de carreras terminadas.
-- **Exportar / Importar Ajustes (`Archivo`)**: Guarda o restaura preferencias del cliente en `racecoordinator_settings.json`.
+- **Reanudar carrera guardada (`Archivo → Reanudar carrera guardada`)**: Muestra archivos guardados con etiquetas **Demo** y **Corrupto**; permite **Renombrar** (`edit`), **Eliminar** (`delete`) y **Cargar**.
+- **Historial de carreras (`Ver → Historial de carreras`)**: Muestra resultados guardados de carreras terminadas.
+- **Exportar / Importar ajustes del navegador (`Archivo → Exportar ajustes del navegador` / `Importar ajustes del navegador`)**: Guarda o restaura **únicamente preferencias locales del navegador** en `racecoordinator_settings.json` (idioma, IP/puerto del servidor, transiciones, audio/TTS, plantilla Excel, config demo, ventanas e IDs recientes). **No** incluye pistas, pilotos, coches, carreras, diseños, recursos ni historial; para eso use **Configuración → Bases de datos**. Véase [Exportar e Importar Datos](exporting-data.es.md).
 
 ## Actualizaciones, Conexión al Servidor y Acceso {: #updates-and-connection }
 
 - **Pantalla de Carga y Conexión Perdida**: Al iniciar o si se pierde conexión, muestra versiones y un botón **Servidor** para ajustar el destino.
-- **Servidor y Contraseña de Director (`Opciones → Servidor`)**: Configure IP/Puerto o introduzca la **Contraseña de Director** para habilitar permisos de edición y dirección cuando la autenticación esté activa.
-- **Actualizaciones y Canales (`Opciones → Buscar actualizaciones`)**: Cambie entre **Alpha**, **Beta** y **Oficial** o verifique manualmente. El banner superior permite **Instalar ahora**, **Más tarde**, **Omitir versión**, **Reintentar/Cancelar** y confirma degradaciones de canal.
+- **Servidor y Contraseña de Director (`Configuración → Servidor`)**: Configure IP/Puerto o introduzca la **Contraseña de Director** para habilitar permisos de edición y dirección cuando la autenticación esté activa.
+- **Actualizaciones y Canales (`Configuración → Buscar actualizaciones`)**: Cambie entre **Alpha**, **Beta** y **Oficial** o verifique manualmente. El banner superior permite **Instalar ahora**, **Más tarde**, **Omitir versión**, **Reintentar/Cancelar** y confirma degradaciones de canal.
 
 ## Barra de Menú {: #menu-bar }
 
-La barra de menú superior agrupa todo según lo que quiera hacer. La pantalla de carrera usa los mismos nombres, así que lo que aprenda aquí también sirve allí.
+La barra de menú superior agrupa todo según lo que quiera hacer. La pantalla de carrera usa los mismos nombres en lo aplicable.
 
-- **Inicio**: Reanudar una carrera guardada, abrir el Historial de carreras o el Explorador ELO, o salir de la aplicación.
-- **Preparación de carrera**: Todo lo que forma parte de una carrera: Pilotos, Equipos, Coches de slot, Pistas, Carrera, Eventos y Temporadas, además de Configurar carrera demo.
-- **Personalización**: El aspecto de Race Coordinator 2: el Editor de diseños, el Editor de temas, Personalizar UI y la biblioteca de Recursos.
-- **Configuración**: Idioma, Servidor, Bases de datos, actualizaciones de software, Exportar ajustes e Importar ajustes (una copia de seguridad de su configuración en JSON), y los Niveles de log del cliente y del servidor.
-- **Ayuda**: Abrir el Centro de ayuda o el diálogo Acerca de.
+- **Inicio**: Volver a Configuración del Día de Carrera.
+- **Archivo**: **Reanudar carrera guardada**, **Importar ajustes del navegador** / **Exportar ajustes del navegador** (preferencias locales del navegador en `racecoordinator_settings.json`, no la base de datos) y **Salir**.
+- **Editar**: **Deshacer**, **Rehacer**, **Editor de diseños**, **Personalizar UI** y **Recursos**.
+- **Ver**: **Historial de carreras** y **Explorador de clasificación**.
+- **Preparación de carrera**: **Carrera**, **Eventos**, **Temporadas** y **Pistas** (la configuración demo está en el icono de engranaje junto a **Carrera Demo**).
+- **Pilotos y coches**: **Pilotos**, **Equipos** y **Coches de slot**.
+- **Configuración**: **Idioma**, **Servidor**, **Bases de datos** (copia `.zip` completa), **Buscar actualizaciones** y **Niveles de log**.
+- **Ayuda**: **Centro de ayuda**, **Informar de un error**, **Atajos de teclado** (`?`) y **Acerca de**.

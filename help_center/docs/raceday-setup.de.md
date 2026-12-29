@@ -8,7 +8,7 @@ Die Renntag-Einrichtung gliedert sich in drei Bereiche:
 
 - **Fahrer-Pool (Linker Bereich)**: Aufgeteilt in **Verfügbare Fahrer** (alle Fahrer Ihrer Datenbank, die startbereit sind) und **Teilnehmende Fahrer** (die für das Rennen ausgewählten Fahrer samt ihrer Startreihenfolge).
 - **Rennkonfiguration & Steuerung (Rechter Bereich)**: Beinhaltet Schnellstart-Karten für zuletzt gefahrene Rennen, Renn- und Saison-Auswahl, Konfigurationsübersichten und Schaltflächen zum Starten offizieller oder simulierter Rennen.
-- **Obere Menüleiste**: Fünf Menüs (Start, Rennvorbereitung, Anpassen, Einstellungen und Hilfe) bieten schnellen Zugriff auf gespeicherte Rennen, alle Editoren und die Programmeinstellungen.
+- **Obere Menüleiste**: Sieben Menüs (**Datei**, **Bearbeiten**, **Ansicht**, **Rennvorbereitung**, **Fahrer & Autos**, **Einstellungen** und **Hilfe**) sowie das **Start**-Symbol bieten schnellen Zugriff auf gespeicherte Rennen, Client-Einstellungen, alle Editoren und Programmeinstellungen.
 
 ## Verfügbare Fahrer {: #available-drivers }
 
@@ -59,22 +59,25 @@ Wählen Sie das Wettbewerbsformat und prüfen Sie die Live-Übersicht rechts:
 ## Gespeicherte Rennen, Auto-Speicherung & Verlauf {: #saved-races }
 
 - **Auto-Speicherung (Wiederherstellung)**: Wurde ein laufendes Rennen unerwartet unterbrochen, fragt Race Day Setup beim Start automatisch nach dem Laden des **automatisch gespeicherten Rennens** (wird nach normalem Rennende gelöscht).
-- **Rennen laden (`Datei → Rennen laden`)**: Listet gespeicherte Dateien inklusive **Demo**- und **Beschädigt**-Abzeichen auf; unterstützt direktes **Umbenennen** (`edit`), **Löschen** (`delete`) und **Laden**.
-- **Rennverlauf (`Datei → Rennverlauf`)**: Öffnet gespeicherte Ergebnisse abgeschlossener Rennen.
-- **Einstellungen ex-/importieren (`Datei`)**: Sichert oder lädt Client-Einstellungen als `racecoordinator_settings.json`.
+- **Gespeichertes Rennen fortsetzen (`Datei → Gespeichertes Rennen fortsetzen`)**: Listet gespeicherte Dateien inklusive **Demo**- und **Beschädigt**-Abzeichen auf; unterstützt direktes **Umbenennen** (`edit`), **Löschen** (`delete`) und **Laden**.
+- **Rennhistorie (`Ansicht → Rennhistorie`)**: Öffnet gespeicherte Ergebnisse abgeschlossener Rennen.
+- **Browsereinstellungen ex-/importieren (`Datei → Browsereinstellungen exportieren` / `Browsereinstellungen importieren`)**: Sichert oder lädt **nur lokale Browser-Einstellungen** als `racecoordinator_settings.json` (Sprache, Server-IP/Port, Seitenübergänge, Audio/TTS, Excel-Vorlage, Demo-Konfiguration, Fensterpositionen und zuletzt gewählte IDs). Enthält **keine** Strecken, Fahrer, Slotcars, Rennen, Layouts, Assets oder Rennhistorie – nutzen Sie dafür **Einstellungen → Datenbanken**. Siehe [Daten Exportieren & Importieren](exporting-data.de.md).
 
 ## Updates, Serververbindung & Zugriffssteuerung {: #updates-and-connection }
 
 - **Startbildschirm & Verbindungsverlust**: Zeigt während der Verbindung (oder bei Verbindungsabbruch) Client-/Server-Version, Adresse und die Schaltfläche **Server** an.
-- **Server-Einstellungen & Rennleiter-Passwort (`Optionen → Server`)**: Ändern Sie IP/Port oder melden Sie sich mit dem **Rennleiter-Passwort** an, um Editoren und Rennsteuerung bei aktiver Authentifizierung freizuschalten.
-- **Software-Updates & Kanäle (`Optionen → Nach Updates suchen`)**: Wechseln Sie zwischen **Alpha**, **Beta** und **Offiziell** bzw. prüfen Sie manuell auf Updates. Bei verfügbaren Updates bietet das Banner **Jetzt installieren**, **Später installieren**, **Version überspringen** sowie Fortschritt, **Wiederholen**, **Abbrechen** und eine Bestätigung bei Kanalwechsel/Downgrade.
+- **Server-Einstellungen & Rennleiter-Passwort (`Einstellungen → Server`)**: Ändern Sie IP/Port oder melden Sie sich mit dem **Rennleiter-Passwort** an, um Editoren und Rennsteuerung bei aktiver Authentifizierung freizuschalten.
+- **Software-Updates & Kanäle (`Einstellungen → Nach Updates suchen`)**: Wechseln Sie zwischen **Alpha**, **Beta** und **Offiziell** bzw. prüfen Sie manuell auf Updates. Bei verfügbaren Updates bietet das Banner **Jetzt installieren**, **Später installieren**, **Version überspringen** sowie Fortschritt, **Wiederholen**, **Abbrechen** und eine Bestätigung bei Kanalwechsel/Downgrade.
 
 ## Menüleiste {: #menu-bar }
 
 Die obere Menüleiste ordnet alles danach, was Sie tun möchten. Der Rennbildschirm verwendet dieselben Namen, sodass Sie sich dort sofort zurechtfinden.
 
-- **Start**: Ein gespeichertes Rennen fortsetzen, die Rennhistorie oder den ELO-Explorer öffnen oder das Programm beenden.
-- **Rennvorbereitung**: Alles, was zu einem Rennen gehört: Fahrer, Teams, Slotcars, Strecken, Rennen, Events und Saisons sowie Demo-Rennen einrichten.
-- **Anpassen**: Wie Race Coordinator 2 aussieht: der Layout-Editor, der Theme-Editor, UI anpassen und die Asset-Bibliothek.
-- **Einstellungen**: Sprache, Server, Datenbanken, Software-Updates, Einstellungen exportieren und Einstellungen importieren (eine Sicherung Ihrer Einstellungen als JSON) sowie die Protokollebenen von Client und Server.
-- **Hilfe**: Das Hilfezentrum oder den Über-Dialog öffnen.
+- **Start**: Zurück zur Renntag-Einrichtung.
+- **Datei**: **Gespeichertes Rennen fortsetzen**, **Browsereinstellungen importieren** / **Browsereinstellungen exportieren** (lokale Browser-Einstellungen als `racecoordinator_settings.json` – nicht die Datenbank) und **Beenden**.
+- **Bearbeiten**: **Rückgängig**, **Wiederholen**, **Layout-Editor**, **UI anpassen** und **Assets**.
+- **Ansicht**: **Rennhistorie** und **Ranglisten-Explorer** (ELO-Explorer).
+- **Rennvorbereitung**: **Rennen**, **Events**, **Saisons** und **Strecken** (Demo-Einstellungen über das Zahnrad neben **Demo-Rennen**).
+- **Fahrer & Autos**: **Fahrer**, **Teams** und **Slotcars**.
+- **Einstellungen**: **Sprache**, **Server**, **Datenbanken** (komplette `.zip`-Datenbanksicherung), **Nach Updates suchen** und **Protokollebenen**.
+- **Hilfe**: **Hilfezentrum**, **Fehler melden**, **Tastenkürzel** (`?`) und **Über**.

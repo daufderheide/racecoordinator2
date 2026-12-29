@@ -8,7 +8,7 @@ A tela é organizada em três regiões:
 
 - **Painel de Pilotos (Esquerda)**: Dividido em **Pilotos Disponíveis** (todos os pilotos disponíveis para correr) e **Pilotos na Corrida** (os participantes ativos e sua ordem de largada).
 - **Configuração e Controles (Direita)**: Cartões de Início Rápido para corridas recentes, seletores de corrida e temporada, resumos de configuração em tempo real e botões de largada.
-- **Barra de Menus Superior**: Cinco menus (Início, Preparação da corrida, Personalização, Configurações e Ajuda) dão acesso rápido às corridas salvas, a todos os editores e às configurações do aplicativo.
+- **Barra de Menus Superior**: Sete menus (**Arquivo**, **Editar**, **Exibir**, **Preparação da corrida**, **Pilotos e carros**, **Configurações** e **Ajuda**) mais o ícone **Início** dão acesso rápido às corridas salvas, configurações do cliente e todos os editores.
 
 ## Pilotos Disponíveis {: #available-drivers }
 
@@ -55,22 +55,25 @@ Acima do seletor de corridas, dois cartões de **Início Rápido** exibem as dua
 ## Corridas Salvas, Salvamento Automático e Histórico {: #saved-races }
 
 - **Recuperação Automática**: Após encerramento inesperado com corrida ativa, a tela pergunta ao iniciar se deseja retomar o **auto-salvamento** (removido ao concluir normalmente).
-- **Carregar Corrida (`Arquivo → Carregar Corrida`)**: Lista arquivos salvos com selos **Demo** e **Corrompido**; permite **Renomear** (`edit`), **Excluir** (`delete`) e **Carregar**.
-- **Histórico de Corridas (`Arquivo → Histórico`)**: Exibe resultados salvos de corridas finalizadas.
-- **Exportar / Importar Ajustes (`Arquivo`)**: Salva ou restaura preferências do cliente em `racecoordinator_settings.json`.
+- **Retomar corrida salva (`Arquivo → Retomar corrida salva`)**: Lista arquivos salvos com selos **Demo** e **Corrompido**; permite **Renomear** (`edit`), **Excluir** (`delete`) e **Carregar**.
+- **Histórico de corridas (`Exibir → Histórico de corridas`)**: Exibe resultados salvos de corridas finalizadas.
+- **Exportar / Importar configurações do navegador (`Arquivo → Exportar configurações do navegador` / `Importar configurações do navegador`)**: Salva ou restaura **apenas preferências locais do navegador** em `racecoordinator_settings.json` (idioma, IP/porta do servidor, transições, áudio/TTS, modelo Excel, config demo, janelas e IDs recentes). **Não** inclui pistas, pilotos, carros, corridas, layouts, ativos ou histórico — use **Configurações → Bancos de dados**. Veja [Exportar e Importar Dados](exporting-data.pt.md).
 
 ## Atualizações, Servidor e Acesso {: #updates-and-connection }
 
 - **Tela Inicial e Perda de Conexão**: Exibe versões cliente/servidor, endereço e botão **Servidor** ao conectar ou perder conexão.
-- **Servidor e Senha do Diretor (`Opções → Servidor`)**: Altere IP/Porta ou informe a **Senha do Diretor** para liberar edição e controle quando a autenticação estiver ativa.
-- **Atualizações e Canais (`Opções → Verificar Atualizações`)**: Alterne entre **Alpha**, **Beta** e **Oficial** ou verifique manualmente. O banner permite **Instalar agora**, **Mais tarde**, **Pular versão**, progresso com **Tentar novamente/Cancelar** e confirmação de downgrade.
+- **Servidor e Senha do Diretor (`Configurações → Servidor`)**: Altere IP/Porta ou informe a **Senha do Diretor** para liberar edição e controle quando a autenticação estiver ativa.
+- **Atualizações e Canais (`Configurações → Verificar atualizações`)**: Alterne entre **Alpha**, **Beta** e **Oficial** ou verifique manualmente. O banner permite **Instalar agora**, **Mais tarde**, **Pular versão**, progresso com **Tentar novamente/Cancelar** e confirmação de downgrade.
 
 ## Barra de Menus {: #menu-bar }
 
-A barra de menus superior agrupa tudo pelo que você quer fazer. A tela de corrida usa os mesmos nomes, então o que você aprende aqui também vale lá.
+A barra de menus superior agrupa tudo pelo que você quer fazer. A tela de corrida usa os mesmos nomes quando aplicável.
 
-- **Início**: Retomar uma corrida salva, abrir o Histórico de corridas ou o Explorador ELO, ou sair do aplicativo.
-- **Preparação da corrida**: Tudo o que faz parte de uma corrida: Pilotos, Equipas, Carros slot, Pistas, Corrida, Eventos e Temporadas, além de Configurar corrida demo.
-- **Personalização**: A aparência do Race Coordinator 2: o Editor de layouts, o Editor de temas, Personalizar UI e a biblioteca de Ativos.
-- **Configurações**: Idioma, Servidor, Bancos de dados, atualizações de software, Exportar configurações e Importar configurações (um backup das suas configurações em JSON), e os Níveis de log do cliente e do servidor.
-- **Ajuda**: Abrir a Central de ajuda ou a janela Sobre.
+- **Início**: Voltar à Configuração do Dia de Corrida.
+- **Arquivo**: **Retomar corrida salva**, **Importar configurações do navegador** / **Exportar configurações do navegador** (preferências locais do navegador em `racecoordinator_settings.json`, não o banco de dados) e **Sair**.
+- **Editar**: **Desfazer**, **Refazer**, **Editor de layouts**, **Personalizar UI** e **Ativos**.
+- **Exibir**: **Histórico de corridas** e **Explorador de classificação**.
+- **Preparação da corrida**: **Corrida**, **Eventos**, **Temporadas** e **Pistas** (as definições demo ficam na engrenagem junto a **Corrida Demo**).
+- **Pilotos e carros**: **Pilotos**, **Equipas** e **Carros slot**.
+- **Configurações**: **Idioma**, **Servidor**, **Bancos de dados** (backup completo `.zip`), **Verificar atualizações** e **Níveis de log**.
+- **Ajuda**: **Central de ajuda**, **Reportar um bug**, **Atalhos de teclado** (`?`) e **Sobre**.

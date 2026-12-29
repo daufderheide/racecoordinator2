@@ -8,7 +8,7 @@ Race Day Setup is organized into three areas:
 
 - **Driver Pool (Left Panel)**: Split into **Available Drivers** (your full roster ready to race) and **Racing Drivers** (the active drivers participating in the event and their seeding order).
 - **Race Configuration & Controls (Right Panel)**: Includes Quick Start cards for recently run races, format and season selectors, real-time configuration summaries, and buttons to start an official or demo race.
-- **Top Menu Bar**: Five menus (Home, Race Setup, Customization, Settings and Help) give quick access to saved races, every editor, and application settings.
+- **Top Menu Bar**: Seven menus (**File**, **Edit**, **View**, **Race Setup**, **Drivers & Cars**, **Settings**, and **Help**) plus the **Home** icon give quick access to saved races, client settings, every editor, and application settings.
 
 ## Available Drivers {: #available-drivers }
 
@@ -61,23 +61,25 @@ When your lineup and format are ready, use the footer buttons at the bottom righ
 ## Saved Races, Auto-Save & History {: #saved-races }
 
 - **Auto-Save Recovery**: If the server or browser exits unexpectedly while a race is active, Race Day Setup automatically prompts at startup to resume the **auto-saved race**. Auto-saves are removed once a race completes normally.
-- **Load Race (`File → Load Race`)**: Opens the Saved Races dialog showing manually saved and auto-saved race files, along with **Demo** and **Corrupt** badges. Hover/use the inline action icons on any file to **Rename** (`edit`) or **Delete** (`delete`) it, or select a file and click **Load**.
-- **Race History (`File → Race History`)**: Opens past completed race results stored in the database.
-- **Export / Import Settings (`File → Export Settings` / `Import Settings`)**: Saves or restores client preferences as a `racecoordinator_settings.json` file.
+- **Resume Saved Race (`File → Resume Saved Race`)**: Opens the Saved Races dialog showing manually saved and auto-saved race files, along with **Demo** and **Corrupt** badges. Hover/use the inline action icons on any file to **Rename** (`edit`) or **Delete** (`delete`) it, or select a file and click **Load**.
+- **Race History (`View → Race History`)**: Opens past completed race results stored in the database.
+- **Export / Import Browser Settings (`File → Export Browser Settings` / `Import Browser Settings`)**: Saves or restores **browser-local preferences only** as a `racecoordinator_settings.json` file (language, server IP/port, page transitions, audio/TTS settings, custom Excel export template, demo configuration, saved window layouts, and last-selected lineup/race IDs). It does **not** back up or restore tracks, drivers, slot cars, races, layouts, assets, or race history—use **Settings → Databases** (**Export Database** / **Import Database**) for full database backups. See [Exporting & Importing Data](exporting-data.md).
 
 ## Updates, Server Connection & Access Control {: #updates-and-connection }
 
 - **Startup Splash & Connection Lost**: While connecting to the backend (or if connection drops), the splash screen displays client/server versions and address plus a **Server** button to change target settings.
-- **Server Settings & Director Password (`Options → Server`)**: Configure Server IP/Port or enter the **Director Password** when server authentication is enabled to unlock Admin/Director editing and launch permissions.
-- **Software Updates & Channels (`Options → Check for Updates`)**: Switch between **Alpha**, **Beta**, and **Official** release channels or manually check for updates. When an update is available, the top banner lets you **Install Now** (or download), **Install Later**, or **Skip Version**, showing download/install progress with **Retry**, **Cancel**, and **Downgrade Confirmation** prompts when switching channels.
+- **Server Settings & Director Password (`Settings → Server`)**: Configure Server IP/Port or enter the **Director Password** when server authentication is enabled to unlock Admin/Director editing and launch permissions.
+- **Software Updates & Channels (`Settings → Check for Updates`)**: Switch between **Alpha**, **Beta**, and **Official** release channels or manually check for updates. When an update is available, the top banner lets you **Install Now** (or download), **Install Later**, or **Skip Version**, showing download/install progress with **Retry**, **Cancel**, and **Downgrade Confirmation** prompts when switching channels.
 
 ## Menu Bar {: #menu-bar }
 
-The top menu bar groups everything by what you want to do. The race screen uses the same names, so what you learn here works there too.
+The top menu bar groups everything by what you want to do. The race screen uses the same structure where applicable.
 
-- **Home**: Back to Race Day, resume a saved race, open Race History or the ELO Explorer, or quit the application.
-- **Race Setup**: Tracks, Race, Events and Seasons. The demo settings are under the gear next to **Demo Race**.
-- **Drivers & Cars**: Drivers, Teams and Slot Cars. Each opens on an overview of everyone; click a card to edit it.
-- **Customization**: The Layout Editor and the Assets library.
-- **Settings**: Language, Server, Databases, software updates, Export Settings and Import Settings (a backup of your settings as JSON), and client and server Log Levels.
-- **Help**: Open the Help Center, the Keyboard Shortcuts list (also the **?** key), or the About dialog.
+- **Home**: Return to Race Day Setup.
+- **File**: **Resume Saved Race**, **Import Browser Settings** / **Export Browser Settings** (browser-local preferences as `racecoordinator_settings.json` — not the database), and **Quit**.
+- **Edit**: **Undo**, **Redo**, **Layout Editor**, **Customize UI**, and **Assets**.
+- **View**: **Race History** and **Rankings Explorer** (ELO Explorer).
+- **Race Setup**: **Race** (Race Formats), **Events**, **Seasons**, and **Tracks**. (Demo settings are under the gear icon next to **Demo Race**.)
+- **Drivers & Cars**: **Drivers**, **Teams**, and **Slot Cars**.
+- **Settings**: **Language**, **Server**, **Databases** (full `.zip` database backup/restore), **Check for Updates**, and **Log Levels** (client and server).
+- **Help**: **Help Center**, **Report a Bug**, **Keyboard Shortcuts** (also the **?** key), and **About**.

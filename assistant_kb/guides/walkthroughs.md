@@ -182,27 +182,27 @@ A deleted screen layout is made again in Manage > Layouts with Add (+) and its t
 Pages: `database-manager`, `race-editor`
 
 ### How to back up RC2 and move it to a new PC
+Every Export and Import in RC2 is paired to its own screen/menu. Database backups and browser settings are separate:
 On the old PC:
-1. Manage > Databases. Select your database and click Export Database. Save the .zip (drivers, tracks, races, results and assets).
-2. Optional: File > Export Settings saves app settings as a .json file.
+1. **Settings > Databases**. Select your database and click **Export Database**. Save the `.zip` (tracks, drivers, teams, slot cars, races, layouts, assets, and race history).
+2. Optional: **File > Export Browser Settings** saves only browser-local preferences (language, audio/TTS, Excel template, window positions) as `racecoordinator_settings.json`. It does not include tracks, drivers, or layouts.
 3. Copy the files to a USB stick or cloud drive.
 On the new PC:
 4. Install RC2 and open it.
-5. Manage > Databases, click Import Database, pick the .zip, type a name and click OK. The imported database becomes the active one.
-6. Optional: File > Import Settings and pick the .json.
-7. Manage > Tracks: check the COM Port of your interface, it is often different on a new PC.
-To switch between databases later: select one and click Use Database.
+5. **Settings > Databases**, click **Import Database**, pick the `.zip`, type a name and click OK. Make sure the imported database is Active (or click **Use Database**).
+6. Optional: **File > Import Browser Settings** and pick `racecoordinator_settings.json`.
+7. **Race Setup > Tracks**: check the COM Port of your interface, it is often different on a new PC.
+To switch between databases later: select one and click **Use Database**.
 Pages: `database-manager`, `raceday-setup`, `track-editor`
 
 ### How to export race results (CSV, Excel, PDF)
-1. During or after a race, on the Race Day screen open File.
-2. Choose Export to CSV, Export to Excel or Export to PDF.
+1. During or after a race, on the Race Day screen open **File > Export**.
+2. Choose **Export to CSV**, **Export to Excel** or **Export to PDF**.
 For an older race:
-3. On Race Day Setup: File > Race History.
-4. Search or pick the race, click Open Race. It opens on the Race Day screen.
-5. Use File > Export to CSV, Export to Excel or Export to PDF there.
-Race History also has Export Package to share a whole race file.
-The look of the Excel file can be changed with a template in Options > Customize UI.
+3. On Race Day Setup: **View > Race History**.
+4. Search or pick the race, click **Open** to open it on the Race Day screen (or click **Export CSV** / **Export Package** directly in Race History).
+5. Use **File > Export** (Export to CSV, Export to Excel or Export to PDF) there.
+The look of the Excel file can be changed with a template in **Edit > Customize UI**.
 Pages: `raceday`, `raceday-setup`
 
 ### How to change a race's screen layout

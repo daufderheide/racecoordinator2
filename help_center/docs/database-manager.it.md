@@ -90,13 +90,13 @@ Per rimuovere definitivamente un database:
 
 ## Ripristino di Fabbrica & Recupero Gare Predefinite {: #factory-reset }
 
-Se hai eliminato le gare predefinite di fabbrica (*Lap Based*, *Fuel Race*, *Practice*), piste o piloti iniziali, puoi ripristinarli in **Gestione Database** (`Gestisci → Database`):
+Se hai eliminato le gare predefinite di fabbrica (*Lap Based*, *Fuel Race*, *Practice*), piste o piloti iniziali, puoi ripristinarli in **Gestione Database** (`Impostazioni → Database`):
 
 1. **Ripristina il database attivo**: Seleziona il database attivo, fai clic su **Ripristina** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) nella barra degli strumenti e conferma gli avvisi. Tutti i piloti, le piste, le gare e le risorse personalizzate verranno sostituiti con i valori predefiniti di fabbrica (esporta prima un backup `.zip` se vuoi conservarli).
 2. **Crea un nuovo database senza cancellare quello attuale**: Fai clic su **Aggiungi** (`+`) in Gestione Database per creare un database separato inizializzato con tutte le gare, piste e piloti di fabbrica.
 
 > [!TIP]
-> Se hai eliminato solo un **layout schermata** predefinito (invece di una gara), apri l'**Editor Layout** (`Gestisci → Layout`) e fai clic su **Aggiungi Layout** (`+` / Crea nuovo layout) per ricrearlo dai modelli predefiniti senza azzerare il database.
+> Se hai eliminato solo un **layout schermata** predefinito (invece di una gara), apri l'**Editor Layout** (`Modifica → Editor dei layout`) e fai clic su **Aggiungi Layout** (`+` / Crea nuovo layout) per ricrearlo dai modelli predefiniti senza azzerare il database.
 
 ---
 
@@ -118,3 +118,6 @@ Per importare un archivio di database esportato in precedenza:
 2. Seleziona un archivio `.zip` dal tuo computer.
 3. Inserisci un nome univoco per il database importato.
 4. Race Coordinator 2 decomprime e registra il database nella tua installazione locale.
+
+> [!IMPORTANT]
+> **Database `.zip` vs `File → Esporta impostazioni del browser`**: Il Gestore database esporta e importa l'intero database SQLite (piste, piloti, auto slot, gare, stagioni, layout, asset e cronologia) in formato `.zip`. **File → Esporta / Importa impostazioni del browser** salva solo le preferenze locali del browser (`racecoordinator_settings.json`) e non può importare un file `.zip`. Vedi [Esportare e Importare Dati](exporting-data.it.md).

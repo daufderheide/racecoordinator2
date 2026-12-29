@@ -595,5 +595,23 @@
     "topKbChunksInclude": ["Custom Rotation Set", "Enable Groups", "Min Advancing"],
     "answerMustContainAny": ["Custom Rotation", "custom rotation", "Enable Groups", "Min Advancing"],
     "expectedNavigateTo": null
+  },
+  {
+    "id": "raceday-file-export-import-settings",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "What does File > Export Browser Settings and Import Browser Settings do?",
+    "topKbChunksInclude": ["racecoordinator_settings.json", "browser-local preferences"],
+    "helpStepIdsInclude": ["setup-menu-file"],
+    "answerMustContainAny": ["racecoordinator_settings.json", "browser", "database", "Settings > Databases"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "raceday-import-settings-missing-tracks-database",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "I imported my settings file on a new PC, why didn't my tracks, drivers, or layouts come back?",
+    "topKbChunksInclude": ["Settings > Databases", "Export Database"],
+    "answerMustContainAny": ["Settings > Databases", "Export Database", "Import Database", ".zip"]
   }
 ]

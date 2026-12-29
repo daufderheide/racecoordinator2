@@ -90,13 +90,13 @@ Para excluir permanentemente um banco de dados:
 
 ## Redefinição de Fábrica e Recuperação de Corridas Padrão {: #factory-reset }
 
-Se você excluiu as corridas padrão de fábrica (*Lap Based*, *Fuel Race*, *Practice*), pistas ou pilotos iniciais, pode recuperá-los no **Gerenciador de Bancos de Dados** (`Gerenciar → Bancos de dados`):
+Se você excluiu as corridas padrão de fábrica (*Lap Based*, *Fuel Race*, *Practice*), pistas ou pilotos iniciais, pode recuperá-los no **Gerenciador de Bancos de Dados** (`Configurações → Bancos de dados`):
 
 1. **Redefinir o banco ativo**: Selecione o banco ativo, clique no botão **Redefinir** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) na barra de ferramentas e aprove os avisos. Todos os pilotos, pistas, corridas e recursos personalizados serão substituídos pelos padrões de fábrica (exporte um backup `.zip` antes, se desejar).
 2. **Criar um novo banco sem apagar seus dados atuais**: Clique em **Adicionar** (`+`) no Gerenciador de Bancos de Dados para criar um banco separado já inicializado com todas as corridas e padrões de fábrica.
 
 > [!TIP]
-> Se você excluiu apenas um **layout de tela** padrão (em vez de uma corrida), abra o **Editor de Layouts** (`Gerenciar → Layouts`) e clique em **Adicionar Layout** (`+` / Criar novo layout) para recriá-lo a partir dos modelos sem redefinir o banco de dados.
+> Se você excluiu apenas um **layout de tela** padrão (em vez de uma corrida), abra o **Editor de Layouts** (`Editar → Editor de layouts`) e clique em **Adicionar Layout** (`+` / Criar novo layout) para recriá-lo a partir dos modelos sem redefinir o banco de dados.
 
 ---
 
@@ -118,3 +118,6 @@ Para importar um arquivo de banco de dados exportado anteriormente:
 2. Selecione um arquivo `.zip` no seu computador.
 3. Insira um nome exclusivo para o banco importado.
 4. O Race Coordinator 2 descompactará e registrará o banco de dados na sua instalação local.
+
+> [!IMPORTANT]
+> **Banco de dados `.zip` vs. `Arquivo → Exportar configurações do navegador`**: O Gerenciador de bancos de dados exporta e importa todo o seu banco SQLite (pistas, pilotos, carros slot, corridas, temporadas, layouts, ativos e histórico) em `.zip`. **Arquivo → Exportar / Importar configurações do navegador** grava apenas preferências locais do navegador (`racecoordinator_settings.json`) e não importa um `.zip` de banco de dados. Veja [Exportar e Importar Dados](exporting-data.pt.md).

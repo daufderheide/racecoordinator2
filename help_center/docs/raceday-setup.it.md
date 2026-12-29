@@ -8,7 +8,7 @@ La schermata è divisa in tre zone:
 
 - **Gruppo Piloti (Pannello Sinistro)**: Diviso in **Piloti Disponibili** (i piloti pronti a gareggiare) e **Piloti in Gara** (i partecipanti attivi con il loro ordine di partenza).
 - **Configurazione e Controlli (Pannello Destro)**: Schede Avvio Rapido per gare recenti, selettori di gara e stagione, riepiloghi in tempo reale e pulsanti di avvio.
-- **Barra dei Menu Superiore**: Cinque menu (Home, Preparazione gara, Personalizzazione, Impostazioni e Aiuto) danno accesso rapido alle gare salvate, a tutti gli editor e alle impostazioni dell'applicazione.
+- **Barra dei Menu Superiore**: Sette menu (**File**, **Modifica**, **Visualizza**, **Preparazione gara**, **Piloti e auto**, **Impostazioni** e **Aiuto**) più l'icona **Home** offrono accesso rapido alle gare salvate, impostazioni client e tutti gli editor.
 
 ## Piloti Disponibili {: #available-drivers }
 
@@ -55,22 +55,25 @@ Sopra il selettore gare, due schede **Avvio Rapido** offrono l'accesso immediato
 ## Gare Salvate, Salvataggio Automatico e Storico {: #saved-races }
 
 - **Ripristino Automatico**: Dopo un'interruzione imprevista durante una gara, all'avvio viene chiesto se caricare il **salvataggio automatico** (eliminato al termine regolare).
-- **Carica Gara (`File → Carica Gara`)**: Elenca i file salvati con badge **Demo** e **Corrotto**, consentendo **Rinomina** (`edit`), **Elimina** (`delete`) e **Carica**.
-- **Storico Gare (`File → Storico Gare`)**: Consulta i risultati delle gare concluse.
-- **Esporta / Importa Impostazioni (`File`)**: Salva o ripristina le preferenze client in `racecoordinator_settings.json`.
+- **Riprendi gara salvata (`File → Riprendi gara salvata`)**: Elenca i file salvati con badge **Demo** e **Corrotto**, consentendo **Rinomina** (`edit`), **Elimina** (`delete`) e **Carica**.
+- **Cronologia gare (`Visualizza → Cronologia gare`)**: Consulta i risultati delle gare concluse.
+- **Esporta / Importa impostazioni del browser (`File → Esporta impostazioni del browser` / `Importa impostazioni del browser`)**: Salva o ripristina **solo le preferenze locali del browser** in `racecoordinator_settings.json` (lingua, IP/porta server, transizioni, audio/TTS, modello Excel, config demo, posizioni finestre e ID recenti). **Non** include piste, piloti, auto, gare, layout, asset o storico — usa **Impostazioni → Database**. Vedi [Esportare e Importare Dati](exporting-data.it.md).
 
 ## Aggiornamenti, Connessione Server e Accesso {: #updates-and-connection }
 
 - **Schermata Iniziale e Disconnessione**: Mostra versioni client/server, indirizzo e il pulsante **Server** in attesa o perdita di connessione.
-- **Server e Password Direttore (`Opzioni → Server`)**: Imposta IP/Porta o inserisci la **Password Direttore** quando l'autenticazione server è attiva.
-- **Aggiornamenti e Canali (`Opzioni → Controlla aggiornamenti`)**: Passa tra **Alpha**, **Beta** e **Ufficiale** o verifica manualmente. Il banner in alto offre **Installa ora**, **Più tardi**, **Salta versione**, barra avanzamento con **Riprova/Annulla** e conferma downgrade.
+- **Server e Password Direttore (`Impostazioni → Server`)**: Imposta IP/Porta o inserisci la **Password Direttore** quando l'autenticazione server è attiva.
+- **Aggiornamenti e Canali (`Impostazioni → Controlla aggiornamenti`)**: Passa tra **Alpha**, **Beta** e **Ufficiale** o verifica manualmente. Il banner in alto offre **Installa ora**, **Più tardi**, **Salta versione**, barra avanzamento con **Riprova/Annulla** e conferma downgrade.
 
 ## Barra dei Menu {: #menu-bar }
 
-La barra dei menu superiore raggruppa tutto in base a ciò che vuoi fare. La schermata di gara usa gli stessi nomi, quindi ciò che impari qui vale anche lì.
+La barra dei menu superiore raggruppa tutto in base a ciò che vuoi fare. La schermata di gara usa gli stessi nomi dove applicabile.
 
-- **Home**: Riprendi una gara salvata, apri la Cronologia gare o Esplora ELO, oppure esci dall'applicazione.
-- **Preparazione gara**: Tutto ciò che serve per una gara: Piloti, Squadre, Auto slot, Piste, Gara, Eventi e Stagioni, oltre a Configura gara demo.
-- **Personalizzazione**: L'aspetto di Race Coordinator 2: l'Editor dei layout, l'Editor dei temi, Personalizza UI e la libreria degli Asset.
-- **Impostazioni**: Lingua, Server, Database, aggiornamenti software, Esporta impostazioni e Importa impostazioni (un backup delle impostazioni in JSON) e i Livelli di log di client e server.
-- **Aiuto**: Apri il Centro assistenza o la finestra Informazioni.
+- **Home**: Torna alla Configurazione Giorno di Gara.
+- **File**: **Riprendi gara salvata**, **Importa impostazioni del browser** / **Esporta impostazioni del browser** (preferenze locali del browser in `racecoordinator_settings.json`, non il database) ed **Esci**.
+- **Modifica**: **Annulla**, **Ripeti**, **Editor dei layout**, **Personalizza UI** e **Asset**.
+- **Visualizza**: **Cronologia gare** ed **Esplora classifiche**.
+- **Preparazione gara**: **Gara**, **Eventi**, **Stagioni** e **Piste** (le impostazioni demo sono sotto l'ingranaggio vicino a **Gara Demo**).
+- **Piloti e auto**: **Piloti**, **Squadre** e **Auto slot**.
+- **Impostazioni**: **Lingua**, **Server**, **Database** (backup completo `.zip`), **Controlla aggiornamenti** e **Livelli di log**.
+- **Aiuto**: **Centro assistenza**, **Segnala un bug**, **Scorciatoie da tastiera** (`?`) e **Informazioni**.
