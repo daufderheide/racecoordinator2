@@ -7,11 +7,15 @@ import {
   input,
   NgZone,
   OnDestroy,
+  Optional,
   output,
   signal,
 } from "@angular/core";
 import * as QRCode from "qrcode";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
+import { HelpLinkService } from "@app/services/help-link.service";
+import { TranslationService } from "@app/services/translation.service";
 
 import { GRIEVING_FAMILIES_BANNER_BASE64 } from "./banner-image";
 
@@ -175,6 +179,30 @@ export class CreditsScrollDirective implements AfterViewInit, OnDestroy {
                     | translate: { version: serverVersion() }
                 }}
               </p>
+              <div class="version-help-links">
+                <button
+                  type="button"
+                  class="version-help-btn"
+                  data-testid="about-release-guide-btn"
+                  (click)="openReleaseGuide()"
+                >
+                  <span class="material-icons" aria-hidden="true"
+                    >menu_book</span
+                  >
+                  <span>{{ "RDS_ABOUT_RELEASE_GUIDE_BTN" | translate }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="version-help-btn"
+                  data-testid="about-ask-assistant-btn"
+                  (click)="askAssistantAboutReleases()"
+                >
+                  <span class="material-icons" aria-hidden="true"
+                    >smart_toy</span
+                  >
+                  <span>{{ "RDS_ABOUT_ASK_ASSISTANT_BTN" | translate }}</span>
+                </button>
+              </div>
               @if (serverIp()) {
                 <p>
                   {{
@@ -494,6 +522,37 @@ export class CreditsScrollDirective implements AfterViewInit, OnDestroy {
       }
       .version-info .version-line {
         margin: 4px 0;
+      }
+      .version-help-links {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 6px 0 4px 0;
+      }
+      .version-help-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 5px 12px;
+        background: #383838;
+        color: #fff;
+        border: 1px solid #555;
+        border-radius: 6px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .version-help-btn .material-icons {
+        font-size: 16px;
+        color: #ffa500;
+      }
+      .version-help-btn:hover {
+        background: #484848;
+        color: #ffa500;
+        border-color: #ffa500;
       }
       .qr-container {
         margin-top: 10px;
@@ -823,7 +882,12 @@ export class AboutDialogComponent {
 
   close = output<void>();
 
-  constructor(private el: ElementRef<HTMLElement>) {
+  constructor(
+    private el: ElementRef<HTMLElement>,
+    @Optional() private helpLinkService?: HelpLinkService,
+    @Optional() private assistantService?: AssistantService,
+    @Optional() private translationService?: TranslationService,
+  ) {
     QRCode.toDataURL(this.donateUrl, { margin: 1, width: 180 })
       .then((dataUrl) => this.donateQrCodeUrl.set(dataUrl))
       .catch((err) => console.error("Donate QR Code generation failed", err));
@@ -865,6 +929,19 @@ export class AboutDialogComponent {
   toggleRewind() {
     this.isRewinding.update((val) => !val);
     this.isCreditsPlaying.set(true);
+  }
+
+  openReleaseGuide() {
+    this.helpLinkService?.openHelp("release-process");
+  }
+
+  askAssistantAboutReleases() {
+    const prompt =
+      this.translationService?.translate("RDS_ABOUT_ASK_RELEASES_PROMPT") ||
+      "What do Alpha, Beta, and Official releases mean, and how do upgrades and downgrades work?";
+    this.close.emit();
+    this.assistantService?.open("menu");
+    void this.assistantService?.ask(prompt, true);
   }
 
   onClose() {

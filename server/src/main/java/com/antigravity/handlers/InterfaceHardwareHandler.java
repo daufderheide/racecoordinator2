@@ -43,6 +43,7 @@ import org.slf4j.LoggerFactory;
 public class InterfaceHardwareHandler {
 
   private static final Logger logger = LoggerFactory.getLogger(InterfaceHardwareHandler.class);
+  private static final Object PROTOCOL_LIFECYCLE_LOCK = new Object();
 
   public InterfaceHardwareHandler() {}
 
@@ -121,16 +122,19 @@ public class InterfaceHardwareHandler {
       }
 
       ProtocolDelegate finalProtocol = new ProtocolDelegate(protocols);
-      ClientSubscriptionManager.getInstance().setProtocol(finalProtocol);
+      boolean success;
+      synchronized (PROTOCOL_LIFECYCLE_LOCK) {
+        ClientSubscriptionManager.getInstance().setProtocol(finalProtocol);
 
-      boolean success = finalProtocol.open();
-      if (success) {
-        logger.info(
-            "Interface initialized successfully. Setting initial relay power state to OFF for {} lanes.",
-            request.getLaneCount());
-        finalProtocol.setMainPower(false);
-        for (int i = 0; i < request.getLaneCount(); i++) {
-          finalProtocol.setLanePower(false, i);
+        success = finalProtocol.open();
+        if (success) {
+          logger.info(
+              "Interface initialized successfully. Setting initial relay power state to OFF for {} lanes.",
+              request.getLaneCount());
+          finalProtocol.setMainPower(false);
+          for (int i = 0; i < request.getLaneCount(); i++) {
+            finalProtocol.setLanePower(false, i);
+          }
         }
       }
 
@@ -164,7 +168,7 @@ public class InterfaceHardwareHandler {
     }
   }
 
-  private List<IProtocol> createProtocolsFromRequest(InitializeInterfaceRequest request) {
+  protected List<IProtocol> createProtocolsFromRequest(InitializeInterfaceRequest request) {
     List<IProtocol> protocols = new ArrayList<>();
     int interfaceIndex = 0;
     for (com.antigravity.proto.ArduinoConfig protoConfig // fqn-collision
@@ -491,7 +495,9 @@ public class InterfaceHardwareHandler {
   public void closeInterface(Context ctx) {
     try {
       logger.info("Explicit close-interface requested");
-      ClientSubscriptionManager.getInstance().setProtocol(null);
+      synchronized (PROTOCOL_LIFECYCLE_LOCK) {
+        ClientSubscriptionManager.getInstance().setProtocol(null);
+      }
       ctx.status(200).result("OK");
     } catch (Exception e) {
       logger.error("Error closing interface", e);

@@ -90,6 +90,6 @@ Voici la description complète de chaque icône d'action de la barre d'outils :
 - **Description** : Démarre un guide interactif étape par étape sur la page active.
 
 
-### Assistant IA {: #assistant }
+### Assistant d'aide {: #assistant }
 - **Icône** : `smart_toy` (robot)
-- **Description** : Ouvre le panneau de l'Assistant IA pour poser des questions, localiser des réglages ou examiner des modifications proposées dans les éditeurs de Course et de Piste.
+- **Description** : Ouvre le panneau de l'Assistant d'aide pour poser des questions, localiser des réglages ou examiner des modifications proposées dans les éditeurs de Course et de Piste.

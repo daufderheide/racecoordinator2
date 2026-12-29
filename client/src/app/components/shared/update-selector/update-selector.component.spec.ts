@@ -352,7 +352,7 @@ describe("UpdateSelectorComponent", () => {
     );
   });
 
-  it("should call helpLinkService.openHelp with downloads and release-channels when clicking Learn More link", () => {
+  it("should call helpLinkService.openHelp with release-process and release-channels when clicking Learn More link", () => {
     component.isUpdateDropdownOpen = true;
     component.onChannelHover("BETA");
     fixture.detectChanges();
@@ -369,7 +369,7 @@ describe("UpdateSelectorComponent", () => {
     component.openLearnMore(event);
 
     expect(mockHelpLinkService.openHelp).toHaveBeenCalledWith(
-      "downloads",
+      "release-process",
       "release-channels",
     );
     expect(event.stopPropagation).toHaveBeenCalled();
@@ -392,7 +392,7 @@ describe("UpdateSelectorComponent", () => {
     infoIcon.triggerEventHandler("click", event);
 
     expect(mockHelpLinkService.openHelp).toHaveBeenCalledWith(
-      "downloads",
+      "release-process",
       "release-channels",
     );
     expect(mockUpdateService.setUpdateChannel).not.toHaveBeenCalled();

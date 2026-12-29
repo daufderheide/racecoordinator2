@@ -101,7 +101,7 @@ export function buildAssistantReproSnapshot(params: {
 
 function summarizeQuestionForTitle(question: string): string {
   const compact = (question || "").replace(/\s+/g, " ").trim();
-  if (!compact) return "Unhelpful AI Assistant response";
+  if (!compact) return "Unhelpful Help Assistant response";
   if (compact.length <= 64) return compact;
   return `${compact.slice(0, 61)}...`;
 }
@@ -117,7 +117,7 @@ export function buildAssistantBugReportPrefill(
   const locale = snap?.locale || "en";
   const question = (msg.query || "").trim() || "(unavailable)";
   const shortQ = summarizeQuestionForTitle(question);
-  const title = `[AI Assistant (${page})] ${shortQ}`;
+  const title = `[Help Assistant (${page})] ${shortQ}`;
 
   const citationsText = msg.citations?.length
     ? msg.citations
@@ -143,13 +143,13 @@ export function buildAssistantBugReportPrefill(
 
   const lines = [
     "### What happened?",
-    "I rated this AI Assistant response as **Not useful**. Please review why this answer or action was inaccurate.",
+    "I rated this Help Assistant response as **Not useful**. Please review why this answer or action was inaccurate.",
     "",
     "**Optional note on what I expected instead:**",
     "",
     "### Steps to reproduce",
     `1. Set language to \`${locale}\` and open \`/${page}\`.`,
-    "2. Open the **AI Assistant** drawer (`#assistant-btn`).",
+    "2. Open the **Help Assistant** drawer (`#assistant-btn`).",
     `3. Ask the exact question below and compare the answer, UI highlights, navigation, and proposed changes.`,
     "",
     "### Exact Prompt",
@@ -210,7 +210,7 @@ export function buildAssistantBugReportPrefill(
   return {
     title,
     body: lines.join("\n"),
-    pageName: `AI Assistant (${pageDisplayName || page})`,
+    pageName: `Help Assistant (${pageDisplayName || page})`,
     includeLogs: true,
   };
 }

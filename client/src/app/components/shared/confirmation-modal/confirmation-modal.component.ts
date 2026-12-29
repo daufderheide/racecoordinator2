@@ -19,6 +19,21 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
           <p class="modal-message">
             {{ message() | translate: $any(messageParams() || {}) }}
           </p>
+          @if (helpLinkText()) {
+            <div class="modal-help-row">
+              <button
+                type="button"
+                class="modal-help-link"
+                data-testid="confirmation-modal-help-link"
+                (click)="onHelpClick()"
+              >
+                <span class="material-icons" aria-hidden="true"
+                  >help_outline</span
+                >
+                <span>{{ helpLinkText() | translate }}</span>
+              </button>
+            </div>
+          }
           <div class="modal-actions">
             <button
               class="btn-confirm"
@@ -73,6 +88,32 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
         font-size: 1.1em;
         white-space: pre-line;
       }
+      .modal-help-row {
+        margin: -8px 0 18px;
+        display: flex;
+        justify-content: center;
+      }
+      .modal-help-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        color: #38bdf8;
+        font-size: 0.9rem;
+        font-weight: 500;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
+      .modal-help-link .material-icons {
+        font-size: 16px;
+      }
+      .modal-help-link:hover {
+        background: rgba(56, 189, 248, 0.15);
+        text-decoration: underline;
+      }
       .modal-actions {
         display: flex;
         justify-content: center;
@@ -120,9 +161,11 @@ export class ConfirmationModalComponent {
   confirmText = input("YES");
   className = input("");
   showCancel = input(true);
+  helpLinkText = input("");
 
   cancel = output<void>();
   confirm = output<void>();
+  helpClick = output<void>();
 
   onCancel() {
     this.cancel.emit();
@@ -130,5 +173,9 @@ export class ConfirmationModalComponent {
 
   onConfirm() {
     this.confirm.emit();
+  }
+
+  onHelpClick() {
+    this.helpClick.emit();
   }
 }

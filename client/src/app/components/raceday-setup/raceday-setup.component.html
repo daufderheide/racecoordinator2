@@ -98,6 +98,14 @@
           <button (click)="skipVersion()" class="update-btn-secondary">
             {{ "RDS_UPDATE_BTN_SKIP_VERSION" | translate }}
           </button>
+          <button
+            type="button"
+            (click)="openReleaseGuide()"
+            class="update-btn-secondary"
+            data-testid="update-banner-release-guide-btn"
+          >
+            {{ "RDS_UPDATE_RELEASE_GUIDE" | translate }}
+          </button>
         } @else {
           <div class="update-progress-container">
             @if (!isIndeterminateProgress && !updateTimedOut) {
@@ -410,7 +418,9 @@
     [messageParams]="downgradeMessageParams"
     confirmText="GEN_YES"
     cancelText="GEN_NO"
+    helpLinkText="RDS_UPDATE_DOWNGRADE_LEARN_MORE"
     (confirm)="confirmDowngradeUpdate()"
     (cancel)="cancelDowngradeUpdate()"
+    (helpClick)="openDowngradeHelp()"
   ></app-confirmation-modal>
 </div>

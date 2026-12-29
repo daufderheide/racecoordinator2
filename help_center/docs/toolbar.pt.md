@@ -90,6 +90,6 @@ Abaixo segue a descrição de cada ícone de ação da barra de ferramentas:
 - **Descrição**: Inicia um passo a passo interativo explicando as seções da página.
 
 
-### Assistente de IA {: #assistant }
+### Assistente de ajuda {: #assistant }
 - **Ícone**: `smart_toy` (robô)
-- **Descrição**: Abre o painel do Assistente de IA para fazer perguntas, localizar opções ou revisar alterações propostas nos editores de Corrida e Pista.
+- **Descrição**: Abre o painel do Assistente de ajuda para fazer perguntas, localizar opções ou revisar alterações propostas nos editores de Corrida e Pista.

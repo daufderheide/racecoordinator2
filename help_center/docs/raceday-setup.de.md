@@ -67,7 +67,7 @@ Wählen Sie das Wettbewerbsformat und prüfen Sie die Live-Übersicht rechts:
 
 - **Startbildschirm & Verbindungsverlust**: Zeigt während der Verbindung (oder bei Verbindungsabbruch) Client-/Server-Version, Adresse und die Schaltfläche **Server** an.
 - **Server-Einstellungen & Rennleiter-Passwort (`Einstellungen → Server`)**: Ändern Sie IP/Port oder melden Sie sich mit dem **Rennleiter-Passwort** an, um Editoren und Rennsteuerung bei aktiver Authentifizierung freizuschalten.
-- **Software-Updates & Kanäle (`Einstellungen → Nach Updates suchen`)**: Wechseln Sie zwischen **Alpha**, **Beta** und **Offiziell** bzw. prüfen Sie manuell auf Updates. Bei verfügbaren Updates bietet das Banner **Jetzt installieren**, **Später installieren**, **Version überspringen** sowie Fortschritt, **Wiederholen**, **Abbrechen** und eine Bestätigung bei Kanalwechsel/Downgrade.
+- **Software-Updates & Kanäle (`Einstellungen → Automatische Updates`)**: Wechseln Sie zwischen **Produktions-Releases**, **Beta-Releases**, **Tägliche Alpha-Builds** und **Deaktiviert** oder klicken Sie auf **Nach Updates suchen**. Bei verfügbaren Updates bietet das Banner **Jetzt installieren**, **Später installieren**, **Version überspringen** sowie Fortschritt, **Wiederholen**, **Abbrechen** und eine Bestätigung beim Downgrade. Siehe **[Releases, Kanäle & Upgrades](release-process.de.md)** für Details zu Release-Stufen, Downgrades und schreibgeschützten Rennen (**Duplizieren zum Starten**).
 
 ## Menüleiste {: #menu-bar }
 

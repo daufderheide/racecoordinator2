@@ -8,14 +8,17 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.antigravity.context.DatabaseContext;
 import com.antigravity.service.ServerConfigService;
 import com.antigravity.util.NativeDirectoryChooser;
+import com.antigravity.util.NativeFolderOpener;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.io.File;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -45,6 +48,7 @@ public class CustomDirectoryTaskHandlerTest {
   @After
   public void tearDown() {
     NativeDirectoryChooser.setCommandRunner(null);
+    NativeFolderOpener.setCommandRunner(null);
   }
 
   @Test
@@ -297,5 +301,165 @@ public class CustomDirectoryTaskHandlerTest {
     handler.hasWidgetFile(ctx);
     verify(ctx).json(captor.capture());
     assertEquals(false, captor.getValue().get("exists"));
+  }
+
+  @Test
+  public void testGetDirectories_RemoteAndHeadlessReasons() {
+    when(ctx.ip()).thenReturn("192.168.1.50");
+    ArgumentCaptor<Map<String, Object>> captor = ArgumentCaptor.forClass(Map.class);
+    handler.getDirectories(ctx);
+    verify(ctx).json(captor.capture());
+    assertEquals(false, captor.getValue().get("isLocalhost"));
+    assertEquals(false, captor.getValue().get("canOpenFolders"));
+    assertEquals("NOT_LOCALHOST", captor.getValue().get("openFoldersUnavailableReason"));
+
+    CustomDirectoryTaskHandler headlessHandler =
+        new CustomDirectoryTaskHandler(app, configService) {
+          @Override
+          boolean isFolderOpeningSupported() {
+            return false;
+          }
+        };
+    org.mockito.Mockito.reset(ctx);
+    when(ctx.status(anyInt())).thenReturn(ctx);
+    when(ctx.ip()).thenReturn("127.0.0.1");
+    captor = ArgumentCaptor.forClass(Map.class);
+    headlessHandler.getDirectories(ctx);
+    verify(ctx).json(captor.capture());
+    assertEquals(true, captor.getValue().get("isLocalhost"));
+    assertEquals(false, captor.getValue().get("canOpenFolders"));
+    assertEquals("HEADLESS", captor.getValue().get("openFoldersUnavailableReason"));
+  }
+
+  @Test
+  public void testOpenFolder_DatabaseRootAndInstallDir() throws Exception {
+    File dbRoot = tempFolder.newFolder("db_root");
+    File installRoot = tempFolder.newFolder("install_root");
+    DatabaseContext dbContext = mock(DatabaseContext.class);
+    when(dbContext.getDataRoot()).thenReturn(dbRoot.getAbsolutePath());
+
+    CustomDirectoryTaskHandler dbHandler =
+        new CustomDirectoryTaskHandler(app, configService, dbContext) {
+          @Override
+          boolean isFolderOpeningSupported() {
+            return true;
+          }
+        };
+    dbHandler.setInstallDirectoryOverride(installRoot.toPath());
+
+    AtomicReference<String[]> capturedCmd = new AtomicReference<>();
+    NativeFolderOpener.setCommandRunner((cmd, wait) -> capturedCmd.set(cmd));
+
+    String prevOs = System.getProperty("os.name");
+    try {
+      System.setProperty("os.name", "Mac OS X");
+      when(ctx.ip()).thenReturn("127.0.0.1");
+
+      CustomDirectoryTaskHandler.OpenFolderRequest req =
+          new CustomDirectoryTaskHandler.OpenFolderRequest();
+      req.target = "database";
+      when(ctx.bodyAsClass(CustomDirectoryTaskHandler.OpenFolderRequest.class)).thenReturn(req);
+
+      ArgumentCaptor<Map<String, Object>> captor = ArgumentCaptor.forClass(Map.class);
+      dbHandler.openFolder(ctx);
+      verify(ctx).json(captor.capture());
+      assertEquals(true, captor.getValue().get("success"));
+      assertEquals(
+          dbRoot.toPath().toAbsolutePath().normalize().toString(), captor.getValue().get("path"));
+      assertEquals(dbRoot.toPath().toAbsolutePath().normalize().toString(), capturedCmd.get()[1]);
+
+      org.mockito.Mockito.reset(ctx);
+      when(ctx.status(anyInt())).thenReturn(ctx);
+      when(ctx.ip()).thenReturn("127.0.0.1");
+      req.target = "install";
+      when(ctx.bodyAsClass(CustomDirectoryTaskHandler.OpenFolderRequest.class)).thenReturn(req);
+
+      captor = ArgumentCaptor.forClass(Map.class);
+      dbHandler.openFolder(ctx);
+      verify(ctx).json(captor.capture());
+      assertEquals(true, captor.getValue().get("success"));
+      assertEquals(
+          installRoot.toPath().toAbsolutePath().normalize().toString(),
+          captor.getValue().get("path"));
+      assertEquals(
+          installRoot.toPath().toAbsolutePath().normalize().toString(), capturedCmd.get()[1]);
+    } finally {
+      System.setProperty("os.name", prevOs);
+    }
+  }
+
+  @Test
+  public void testOpenFolder_ValidationAndErrors() throws Exception {
+    // 1. Remote blocked
+    when(ctx.ip()).thenReturn("10.0.0.5");
+    handler.openFolder(ctx);
+    verify(ctx).status(400);
+
+    // 2. Headless blocked
+    CustomDirectoryTaskHandler headlessHandler =
+        new CustomDirectoryTaskHandler(app, configService) {
+          @Override
+          boolean isFolderOpeningSupported() {
+            return false;
+          }
+        };
+    org.mockito.Mockito.reset(ctx);
+    when(ctx.status(anyInt())).thenReturn(ctx);
+    when(ctx.ip()).thenReturn("127.0.0.1");
+    headlessHandler.openFolder(ctx);
+    verify(ctx).status(400);
+
+    // 3. Invalid target
+    CustomDirectoryTaskHandler supportedHandler =
+        new CustomDirectoryTaskHandler(app, configService) {
+          @Override
+          boolean isFolderOpeningSupported() {
+            return true;
+          }
+        };
+    org.mockito.Mockito.reset(ctx);
+    when(ctx.status(anyInt())).thenReturn(ctx);
+    when(ctx.ip()).thenReturn("127.0.0.1");
+    CustomDirectoryTaskHandler.OpenFolderRequest badReq =
+        new CustomDirectoryTaskHandler.OpenFolderRequest();
+    badReq.target = "unknown";
+    when(ctx.bodyAsClass(CustomDirectoryTaskHandler.OpenFolderRequest.class)).thenReturn(badReq);
+    supportedHandler.openFolder(ctx);
+    verify(ctx).status(400);
+
+    // 4. Missing target directory
+    org.mockito.Mockito.reset(ctx);
+    when(ctx.status(anyInt())).thenReturn(ctx);
+    when(ctx.ip()).thenReturn("127.0.0.1");
+    supportedHandler.setInstallDirectoryOverride(
+        tempFolder.getRoot().toPath().resolve("missing_dir"));
+    CustomDirectoryTaskHandler.OpenFolderRequest installReq =
+        new CustomDirectoryTaskHandler.OpenFolderRequest();
+    installReq.target = "install";
+    when(ctx.bodyAsClass(CustomDirectoryTaskHandler.OpenFolderRequest.class))
+        .thenReturn(installReq);
+    supportedHandler.openFolder(ctx);
+    verify(ctx).status(404);
+
+    // 5. Runner error returns 500
+    File existingDir = tempFolder.newFolder("open_fail_dir");
+    supportedHandler.setInstallDirectoryOverride(existingDir.toPath());
+    NativeFolderOpener.setCommandRunner(
+        (cmd, wait) -> {
+          throw new RuntimeException("explorer failed");
+        });
+    String prevOs = System.getProperty("os.name");
+    try {
+      System.setProperty("os.name", "Mac OS X");
+      org.mockito.Mockito.reset(ctx);
+      when(ctx.status(anyInt())).thenReturn(ctx);
+      when(ctx.ip()).thenReturn("127.0.0.1");
+      when(ctx.bodyAsClass(CustomDirectoryTaskHandler.OpenFolderRequest.class))
+          .thenReturn(installReq);
+      supportedHandler.openFolder(ctx);
+      verify(ctx).status(500);
+    } finally {
+      System.setProperty("os.name", prevOs);
+    }
   }
 }

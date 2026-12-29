@@ -241,6 +241,7 @@ export class AssistantDrawerComponent {
 
   // Editable settings form state
   providerMode = "HYBRID";
+  private lastOnlineProviderMode = "HYBRID";
   apiKeyInput = "";
   clearStoredApiKey = false;
   modelInput = "";
@@ -263,6 +264,14 @@ export class AssistantDrawerComponent {
       return [
         "Set up a 4-lane 1:32 club track",
         "How do I configure Arduino lap sensors and debounce?",
+      ];
+    }
+    if (page === "raceday-setup") {
+      return [
+        "How do I set up a new track and race?",
+        "What do Alpha, Beta, and Official releases mean?",
+        "How do upgrades and downgrades work?",
+        "Where do I configure driver ELO rankings?",
       ];
     }
     return [
@@ -356,6 +365,9 @@ export class AssistantDrawerComponent {
 
   async toggleSettings(): Promise<void> {
     const next = !this.showSettings();
+    if (!next) {
+      await this.flushPendingTextSettings();
+    }
     this.showSettings.set(next);
     this.settingsMessage.set(null);
     this.suggestGuided = this.guided.suggestionsEnabled();
@@ -367,6 +379,9 @@ export class AssistantDrawerComponent {
       const cfg = this.assistant.settings();
       if (cfg) {
         this.providerMode = cfg.providerMode || "HYBRID";
+        if (this.providerMode !== "LOCAL_ONLY") {
+          this.lastOnlineProviderMode = this.providerMode;
+        }
         this.modelInput = cfg.model || "";
         this.ollamaUrlInput = cfg.ollamaUrl || "http://localhost:11434";
         this.communityHubUrlInput = cfg.communityHubUrl || "";
@@ -376,6 +391,13 @@ export class AssistantDrawerComponent {
         this.clearStoredApiKey = false;
       }
     }
+  }
+
+  closeDrawer(): void {
+    if (this.showSettings()) {
+      void this.flushPendingTextSettings();
+    }
+    this.assistant.close();
   }
 
   async onRefreshKb(): Promise<void> {
@@ -388,22 +410,87 @@ export class AssistantDrawerComponent {
     );
   }
 
+  onProviderModeChange(mode: string): void {
+    this.providerMode = mode;
+    if (mode !== "LOCAL_ONLY") {
+      this.lastOnlineProviderMode = mode;
+    }
+    void this.onSaveSettings();
+  }
+
+  onToggleDisableAi(disabled: boolean): void {
+    if (disabled) {
+      if (this.providerMode !== "LOCAL_ONLY") {
+        this.lastOnlineProviderMode = this.providerMode;
+      }
+      this.providerMode = "LOCAL_ONLY";
+    } else {
+      this.providerMode =
+        this.lastOnlineProviderMode &&
+        this.lastOnlineProviderMode !== "LOCAL_ONLY"
+          ? this.lastOnlineProviderMode
+          : "HYBRID";
+    }
+    void this.onSaveSettings();
+  }
+
+  onAutoUpdateKbChange(enabled: boolean): void {
+    this.autoUpdateKb = enabled;
+    void this.onSaveSettings();
+  }
+
+  onSuggestGuidedChange(enabled: boolean): void {
+    this.suggestGuided = enabled;
+    this.guided.setSuggestionsEnabled(enabled);
+    this.settingsMessage.set("ASSISTANT_SETTINGS_SAVED");
+  }
+
+  onTextSettingBlur(): void {
+    void this.flushPendingTextSettings();
+  }
+
+  private hasPendingTextChanges(): boolean {
+    const cfg = this.assistant.settings();
+    if (this.apiKeyInput.trim().length > 0) {
+      return true;
+    }
+    const savedModel = cfg?.model || "";
+    if (this.modelInput.trim() !== savedModel) {
+      return true;
+    }
+    const savedOllamaUrl = cfg?.ollamaUrl || "http://localhost:11434";
+    const currentOllamaUrl =
+      this.ollamaUrlInput.trim() || "http://localhost:11434";
+    return currentOllamaUrl !== savedOllamaUrl;
+  }
+
+  private async flushPendingTextSettings(): Promise<void> {
+    if (this.hasPendingTextChanges()) {
+      await this.onSaveSettings();
+    }
+  }
+
   onClearApiKey(): void {
     this.apiKeyInput = "";
     this.clearStoredApiKey = true;
+    void this.onSaveSettings();
   }
 
   async onSaveSettings(): Promise<void> {
+    const apiKey = this.clearStoredApiKey
+      ? ""
+      : this.apiKeyInput.trim()
+        ? this.apiKeyInput.trim()
+        : null;
+    this.apiKeyInput = "";
+    this.clearStoredApiKey = false;
+
     this.isSavingSettings.set(true);
     this.settingsMessage.set(null);
     this.guided.setSuggestionsEnabled(this.suggestGuided);
     const ok = await this.assistant.saveSettings({
       providerMode: this.providerMode,
-      apiKey: this.clearStoredApiKey
-        ? ""
-        : this.apiKeyInput.trim()
-          ? this.apiKeyInput.trim()
-          : null,
+      apiKey,
       model: this.modelInput.trim() || null,
       ollamaUrl: this.ollamaUrlInput.trim() || "http://localhost:11434",
       communityHubUrl: this.communityHubUrlInput.trim() || null,
@@ -411,8 +498,6 @@ export class AssistantDrawerComponent {
       autoUpdateKb: this.autoUpdateKb,
     });
     this.isSavingSettings.set(false);
-    this.apiKeyInput = "";
-    this.clearStoredApiKey = false;
     this.settingsMessage.set(
       ok ? "ASSISTANT_SETTINGS_SAVED" : "ASSISTANT_SETTINGS_ERROR",
     );

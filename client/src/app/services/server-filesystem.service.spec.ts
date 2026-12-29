@@ -224,4 +224,34 @@ describe("ServerFileSystemService", () => {
     const getRes = await getPromise;
     expect(getRes).toBe("<div>Custom HTML</div>");
   });
+
+  it("should openFolder for database and install targets", async () => {
+    const dbPromise = service.openFolder("database");
+    const dbReq = httpMock.expectOne(
+      "http://localhost:7070/api/filesystem/open-folder",
+    );
+    expect(dbReq.request.method).toBe("POST");
+    expect(dbReq.request.body).toEqual({ target: "database" });
+    dbReq.flush({ success: true, path: "/data/root" });
+
+    const dbRes = await dbPromise;
+    expect(dbRes.success).toBeTrue();
+    expect(dbRes.path).toBe("/data/root");
+
+    const installPromise = service.openFolder("install");
+    const installReq = httpMock.expectOne(
+      "http://localhost:7070/api/filesystem/open-folder",
+    );
+    expect(installReq.request.method).toBe("POST");
+    expect(installReq.request.body).toEqual({ target: "install" });
+    installReq.flush(
+      { success: false, error: "Remote blocked", reason: "NOT_LOCALHOST" },
+      { status: 400, statusText: "Bad Request" },
+    );
+
+    const installRes = await installPromise;
+    expect(installRes.success).toBeFalse();
+    expect(installRes.error).toBe("Remote blocked");
+    expect(installRes.reason).toBe("NOT_LOCALHOST");
+  });
 });

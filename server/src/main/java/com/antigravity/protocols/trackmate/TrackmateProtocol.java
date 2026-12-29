@@ -21,13 +21,26 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
   // so every "digits LF" part is a clock step of its own.
   private static final int MAX_TIME_DIGITS = 4;
   private static final long MAX_TIME_STEP_MS = 5000;
+  // Trackmate repeats a blocked sensor's lane byte every ~256 ms; >550 ms tolerates one
+  // missed repeat (2 * 256 = 512 ms) while still releasing on the ~600 ms clock tick.
+  private static final long SENSOR_RELEASE_TIMEOUT_MS = 550;
+  // Require a car to remain on a PIT_IN_OUT sensor for at least 500 ms before entering pits
+  // so fast crossings (< 500 ms) never trigger refueling on short pit-stop delays.
+  private static final long MIN_PIT_HOLD_MS = 500;
   private final List<Long> pendingTimeSteps = new ArrayList<>();
   private long timeDigits = 0;
   private int timeLength = 0;
   private boolean timeInvalid = false;
+  private long hwClockMs = 0;
 
   private final long[] lastHitTimeMs = new long[8];
+  private final long[] firstHitTimeMs = new long[8];
+  private final long[] lastHitHwMs = new long[8];
+  private final long[] firstHitHwMs = new long[8];
+  private final boolean[] hasHwClockSinceLastHit = new boolean[8];
+  private final boolean[] hasHwClockSinceFirstHit = new boolean[8];
   private final boolean[] isSensorActive = new boolean[8];
+  private final boolean[] isPitHoldActive = new boolean[8];
 
   private static final byte START_COMMAND = 0x53; // 'S'
 
@@ -65,6 +78,7 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
     logger.info("Connected to {}. Initializing hardware.", config.commPort);
     // A message cut off by the disconnect must not spoil the first clock step after it.
     resetTimeMessage();
+    hwClockMs = 0;
     clearSensorStates();
     initializeHardware();
   }
@@ -135,9 +149,39 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
       handlePitOutPulse(lane);
     } else if (behavior >= PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE
         && behavior < PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE + 1000) {
-      int lane = behavior - PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE;
-      handlePitInOut(lane, state);
+      int activeState = isNormallyClosedLaneSensors() ? 1 : 0;
+      if (state != activeState) {
+        int lane = behavior - PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE;
+        handlePitInOut(lane, state);
+      }
     }
+  }
+
+  private void triggerHeldPitInOut(int pinIndex) {
+    if (config.lapPinBehaviors == null || pinIndex >= config.lapPinBehaviors.size()) {
+      return;
+    }
+    Integer behavior = config.lapPinBehaviors.get(pinIndex);
+    if (behavior == null) {
+      return;
+    }
+    if (behavior >= PinBehavior.BEHAVIOR_LAP_BASE_VALUE
+        && behavior < PinBehavior.BEHAVIOR_SEGMENT_BASE_VALUE) {
+      if (getLapPinPitBehavior() == ArduinoConfig.LapPinPitBehavior.PIT_IN_OUT
+          && pitManager != null) {
+        int lane = behavior - PinBehavior.BEHAVIOR_LAP_BASE_VALUE;
+        pitManager.handleLapPinPit(lane, ArduinoConfig.LapPinPitBehavior.PIT_IN_OUT, true);
+      }
+    } else if (behavior >= PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE
+        && behavior < PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE + 1000) {
+      int lane = behavior - PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE;
+      handlePitInOut(lane, isNormallyClosedLaneSensors() ? 1 : 0);
+    }
+  }
+
+  @Override
+  protected boolean deferLapPinPitInOutEntry() {
+    return true;
   }
 
   @Override
@@ -150,10 +194,14 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
         commitTime();
       } else if (data == TERMINATOR_LF) {
         endTimePart();
-        // Line feed acts as a heartbeat, use it for debounce/pit checking
+        // When no hardware clock steps have arrived since the hit (e.g. bare-LF tests), fall
+        // back to PC wall clock so silent sensors still release.
         long currentTime = now();
         for (int i = 0; i < 8; i++) {
-          if (isSensorActive[i] && (currentTime - lastHitTimeMs[i] > 500)) {
+          if (isSensorActive[i]
+              && !hasHwClockSinceLastHit[i]
+              && pendingTimeSteps.isEmpty()
+              && (currentTime - lastHitTimeMs[i] > SENSOR_RELEASE_TIMEOUT_MS)) {
             deactivateSensorPin(i);
           }
         }
@@ -162,11 +210,18 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
         // that message got lost, its finished "digits LF" parts still belong before this lap.
         commitFinishedTimeParts();
         int pinIndex = data - 0x41;
-        lastHitTimeMs[pinIndex] = now();
+        long currentTime = now();
+        lastHitTimeMs[pinIndex] = currentTime;
+        lastHitHwMs[pinIndex] = hwClockMs;
+        hasHwClockSinceLastHit[pinIndex] = false;
         int activeState = isNormallyClosedLaneSensors() ? 1 : 0;
 
         if (!isSensorActive[pinIndex]) {
           isSensorActive[pinIndex] = true;
+          isPitHoldActive[pinIndex] = false;
+          firstHitTimeMs[pinIndex] = currentTime;
+          firstHitHwMs[pinIndex] = hwClockMs;
+          hasHwClockSinceFirstHit[pinIndex] = false;
           if (listener != null) {
             listener.onInterfaceEvent(
                 InterfaceEvent.newBuilder()
@@ -183,6 +238,15 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
             if (behavior != null) {
               triggerPinBehavior(behavior, activeState, pinIndex);
             }
+          }
+        } else if (!isPitHoldActive[pinIndex]) {
+          long heldMs =
+              hasHwClockSinceFirstHit[pinIndex]
+                  ? (hwClockMs - firstHitHwMs[pinIndex])
+                  : (currentTime - firstHitTimeMs[pinIndex]);
+          if (heldMs >= MIN_PIT_HOLD_MS) {
+            isPitHoldActive[pinIndex] = true;
+            triggerHeldPitInOut(pinIndex);
           }
         }
       } else if (data == 0x57) { // 'W' Call button
@@ -247,8 +311,28 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
         hwLapTime[i].add(timeUs);
         hwSegmentTime[i].add(timeUs);
       }
+      hwClockMs += ms;
+      if (ms > 0) {
+        for (int i = 0; i < 8; i++) {
+          if (isSensorActive[i]) {
+            hasHwClockSinceLastHit[i] = true;
+            hasHwClockSinceFirstHit[i] = true;
+          }
+        }
+        checkHardwareClockReleaseTimeouts();
+      }
     }
     pendingTimeSteps.clear();
+  }
+
+  private void checkHardwareClockReleaseTimeouts() {
+    for (int i = 0; i < 8; i++) {
+      if (isSensorActive[i]
+          && hasHwClockSinceLastHit[i]
+          && (hwClockMs - lastHitHwMs[i] > SENSOR_RELEASE_TIMEOUT_MS)) {
+        deactivateSensorPin(i);
+      }
+    }
   }
 
   private void resetTimeMessage() {
@@ -260,6 +344,9 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
 
   private void deactivateSensorPin(int pinIndex) {
     isSensorActive[pinIndex] = false;
+    isPitHoldActive[pinIndex] = false;
+    hasHwClockSinceLastHit[pinIndex] = false;
+    hasHwClockSinceFirstHit[pinIndex] = false;
     int inactiveState = isNormallyClosedLaneSensors() ? 0 : 1;
     if (listener != null) {
       listener.onInterfaceEvent(
@@ -286,6 +373,12 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
         deactivateSensorPin(i);
       }
       lastHitTimeMs[i] = 0;
+      firstHitTimeMs[i] = 0;
+      lastHitHwMs[i] = 0;
+      firstHitHwMs[i] = 0;
+      hasHwClockSinceLastHit[i] = false;
+      hasHwClockSinceFirstHit[i] = false;
+      isPitHoldActive[i] = false;
     }
   }
 
@@ -447,7 +540,8 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
       }
       if (behavior >= PinBehavior.BEHAVIOR_LAP_BASE_VALUE
           && behavior < PinBehavior.BEHAVIOR_SEGMENT_BASE_VALUE) {
-        if (pitBehavior != null && pitBehavior != ArduinoConfig.LapPinPitBehavior.NONE) {
+        if (pitBehavior == ArduinoConfig.LapPinPitBehavior.PIT_IN
+            || (pitBehavior == ArduinoConfig.LapPinPitBehavior.PIT_IN_OUT && isPitHoldActive[i])) {
           int lane = behavior - PinBehavior.BEHAVIOR_LAP_BASE_VALUE;
           pitManager.handleLapPinPit(lane, pitBehavior, true);
         }
@@ -457,8 +551,10 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
         pitManager.handlePitIn(lane, true);
       } else if (behavior >= PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE
           && behavior < PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE + 1000) {
-        int lane = behavior - PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE;
-        pitManager.handlePitInOut(lane, true);
+        if (isPitHoldActive[i]) {
+          int lane = behavior - PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE;
+          pitManager.handlePitInOut(lane, true);
+        }
       }
     }
   }

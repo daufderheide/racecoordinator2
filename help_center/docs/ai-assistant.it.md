@@ -1,10 +1,10 @@
-# Assistente IA
+# Assistente guida
 
-L'**Assistente IA** integrato ti aiuta a comprendere le funzionalità di Race Coordinator 2, individuare le impostazioni nell'interfaccia ed esaminare le modifiche proposte prima di applicarle.
+L'**Assistente guida** integrato ti aiuta a comprendere le funzionalità di Race Coordinator 2, individuare le impostazioni nell'interfaccia ed esaminare le modifiche proposte prima di applicarle.
 
 ## Aprire l'assistente {: #opening }
 
-Fai clic sull'icona **Assistente IA** (`smart_toy`) sul lato destro della barra degli strumenti in qualsiasi pagina di configurazione. L'assistente riconosce automaticamente la pagina corrente (come **Editor Gara** o **Editor Pista**), la lingua attiva e la versione installata.
+Fai clic sull'icona **Assistente guida** (`smart_toy`) sul lato destro della barra degli strumenti in qualsiasi pagina di configurazione. L'assistente riconosce automaticamente la pagina corrente (come **Editor Gara** o **Editor Pista**), la lingua attiva e la versione installata.
 
 ## Fare domande e trovare i controlli {: #asking }
 
@@ -39,7 +39,7 @@ Ogni risposta dell'assistente mostra in alto a destra i pulsanti discreti **Util
 
 ### Solo guida locale e preimpostazioni (Offline) {: #local-only }
 
-- **100 % offline (`LOCAL_ONLY`):** Usa solo il Centro Assistenza locale, le preimpostazioni e **Mostrami dove** senza alcuna chiamata IA in rete.
+- **100 % offline (`LOCAL_ONLY`):** Seleziona **Disattiva modalità IA (solo guida e preset offline)** nelle **Impostazioni assistente** per usare solo il Centro Assistenza locale, le preimpostazioni e **Mostrami dove** senza alcuna chiamata IA in rete.
 
 ### Google Gemini (Chiave API gratuita) {: #gemini-setup }
 
@@ -47,7 +47,7 @@ Usa una chiave Gemini personale sul piano gratuito Google senza alcun addebito:
 
 1. Apri [Google AI Studio](https://aistudio.google.com) e accedi con un normale account Google.
 2. Fai clic su **Get API key** → **Create API key** in un progetto **senza** carta di credito né account di fatturazione collegato. *(Senza fatturazione attiva, le richieste si fermano al limite gratuito senza costi.)*
-3. In Race Coordinator 2, apri **Impostazioni assistente** (`tune`), imposta **Google Gemini**, incolla la chiave e salva.
+3. In Race Coordinator 2, apri **Impostazioni assistente** (`tune`), imposta **Google Gemini** e incolla la chiave (le modifiche vengono salvate automaticamente).
 4. **Selezione modello:** Lascia vuoto **Modello** per usare `gemini-3.5-flash-lite`, oppure inserisci un altro modello gratuito supportato (es. `gemini-2.5-flash-lite`).
 
 ### Groq (Chiave API gratuita) {: #groq-setup }
@@ -55,7 +55,7 @@ Usa una chiave Gemini personale sul piano gratuito Google senza alcun addebito:
 Usa una chiave gratuita Groq per modelli Llama veloci:
 
 1. Accedi a [GroqCloud Console](https://console.groq.com) e apri **API Keys** → **Create API Key** (nessuna carta richiesta per i limiti gratuiti di base).
-2. In **Impostazioni assistente** (`tune`), scegli **Groq**, incolla la chiave e salva.
+2. In **Impostazioni assistente** (`tune`), scegli **Groq** e incolla la chiave (salvataggio automatico).
 3. **Selezione modello:** Lascia vuoto per `llama-3.1-8b-instant` oppure specifica un altro modello Groq come `llama-3.3-70b-versatile`.
 
 ### Server locale Ollama {: #ollama-setup }
@@ -64,4 +64,4 @@ Esegui modelli in locale sul tuo computer senza quote cloud o chiavi API:
 
 1. Installa [Ollama](https://ollama.com) e scarica un modello (es. `ollama pull llama3.2`).
 2. Assicurati che Ollama sia in esecuzione (endpoint predefinito: `http://localhost:11434`).
-3. In **Impostazioni assistente** (`tune`), scegli **Ollama**, conferma `http://localhost:11434`, lascia vuoto **Modello** per `llama3.2` (o inserisci il modello scelto) e salva.
+3. In **Impostazioni assistente** (`tune`), scegli **Ollama**, conferma `http://localhost:11434` e lascia vuoto **Modello** per `llama3.2` (o inserisci il modello scelto; salvataggio automatico).

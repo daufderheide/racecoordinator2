@@ -63,7 +63,7 @@ Sopra il selettore gare, due schede **Avvio Rapido** offrono l'accesso immediato
 
 - **Schermata Iniziale e Disconnessione**: Mostra versioni client/server, indirizzo e il pulsante **Server** in attesa o perdita di connessione.
 - **Server e Password Direttore (`Impostazioni → Server`)**: Imposta IP/Porta o inserisci la **Password Direttore** quando l'autenticazione server è attiva.
-- **Aggiornamenti e Canali (`Impostazioni → Controlla aggiornamenti`)**: Passa tra **Alpha**, **Beta** e **Ufficiale** o verifica manualmente. Il banner in alto offre **Installa ora**, **Più tardi**, **Salta versione**, barra avanzamento con **Riprova/Annulla** e conferma downgrade.
+- **Aggiornamenti e Canali (`Impostazioni → Aggiornamenti automatici`)**: Passa tra **Rilasci di produzione**, **Rilasci Beta**, **Build Alpha giornaliere** e **Disabilitato** oppure clicca **Controlla aggiornamenti**. Il banner in alto offre **Installa ora**, **Più tardi**, **Salta versione**, barra avanzamento con **Riprova/Annulla** e conferma downgrade. Vedi **[Rilasci, Canali & Aggiornamenti](release-process.it.md)** per dettagli su livelli di rilascio, downgrade e blocco in sola lettura (**Duplica per eseguire**).
 
 ## Barra dei Menu {: #menu-bar }
 

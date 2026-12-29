@@ -1,10 +1,10 @@
-# AI Assistant
+# Help Assistant
 
-The built-in **AI Assistant** helps you understand Race Coordinator 2 features, locate settings in the interface, and review proposed configurations before applying them.
+The built-in **Help Assistant** helps you understand Race Coordinator 2 features, locate settings in the interface, and review proposed configurations before applying them.
 
 ## Opening the Assistant {: #opening }
 
-Click the **AI Assistant** (`smart_toy`) icon on the right side of the toolbar on any configuration page. The assistant automatically sees which page you are on (such as **Race Editor** or **Track Editor**), your active language, and your installed app version.
+Click the **Help Assistant** (`smart_toy`) icon on the right side of the toolbar on any configuration page. The assistant automatically sees which page you are on (such as **Race Editor** or **Track Editor**), your active language, and your installed app version.
 
 ## Asking Questions & Finding Controls {: #asking }
 
@@ -39,7 +39,7 @@ Every assistant reply includes subtle **Helpful** (`thumb_up`) and **Not helpful
 
 ### Local Help & Presets Only (Offline) {: #local-only }
 
-- **100% offline (`LOCAL_ONLY`):** Uses only your local Help Center knowledge base, configuration presets, and **Show me where** UI targeting without sending any network AI requests.
+- **100% offline (`LOCAL_ONLY`):** Check **Disable AI mode (use offline help & presets only)** in **Assistant Settings** to use only your local Help Center knowledge base, configuration presets, and **Show me where** UI targeting without sending any network AI requests.
 
 ### Google Gemini (Free-Tier API Key) {: #gemini-setup }
 
@@ -47,7 +47,7 @@ Use a personal Gemini key to get full AI answers outside the shared community qu
 
 1. Open [Google AI Studio](https://aistudio.google.com) and sign in with a standard Google account.
 2. Click **Get API key** → **Create API key** in a project **without** a linked credit card or Google Cloud billing account. *(Without billing linked, Google stops at free-tier rate limits rather than ever charging you.)*
-3. In Race Coordinator 2, open **Assistant Settings** (`tune`), set **Provider Mode** to **Google Gemini**, paste your API key, and click **Save Settings**.
+3. In Race Coordinator 2, open **Assistant Settings** (`tune`), set **Model** to **Google Gemini**, and paste your API key (changes save automatically).
 4. **Model selection:** Leave **Model** blank to use the built-in default (`gemini-3.5-flash-lite`), or enter another Gemini model supported on your free key (for example `gemini-2.5-flash-lite`).
 
 ### Groq (Free-Tier API Key) {: #groq-setup }
@@ -55,7 +55,7 @@ Use a personal Gemini key to get full AI answers outside the shared community qu
 Use a personal Groq key for fast open-weight Llama inference on Groq's free tier:
 
 1. Sign in at [GroqCloud Console](https://console.groq.com) and open **API Keys** → **Create API Key** (free tier requires no credit card for standard developer/personal limits).
-2. In Race Coordinator 2, open **Assistant Settings** (`tune`), set **Provider Mode** to **Groq**, paste your API key, and click **Save Settings**.
+2. In Race Coordinator 2, open **Assistant Settings** (`tune`), set **Model** to **Groq**, and paste your API key (changes save automatically).
 3. **Model selection:** Leave **Model** blank to use the built-in default (`llama-3.1-8b-instant`), or specify another Groq chat model such as `llama-3.3-70b-versatile`.
 
 ### Local Ollama Server {: #ollama-setup }
@@ -64,4 +64,4 @@ Run AI models completely locally on your own computer with zero cloud quotas or 
 
 1. Install [Ollama](https://ollama.com) on your machine and download a model (for example `ollama pull llama3.2`).
 2. Make sure Ollama is running locally (default endpoint: `http://localhost:11434`).
-3. In Race Coordinator 2, open **Assistant Settings** (`tune`), set **Provider Mode** to **Ollama**, confirm the **Endpoint URL** (`http://localhost:11434`), leave **Model** blank for `llama3.2` (or enter the model tag you pulled), and click **Save Settings**.
+3. In Race Coordinator 2, open **Assistant Settings** (`tune`), set **Model** to **Ollama**, confirm the **Endpoint URL** (`http://localhost:11434`), and leave **Model** blank for `llama3.2` (or enter the model tag you pulled; changes save automatically).

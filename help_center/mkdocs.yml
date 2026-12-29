@@ -53,6 +53,7 @@ nav:
     - Introduction: introduction.md
     - System Overview: system-overview.md
     - Downloads & Releases: downloads.md
+    - Releases, Channels & Upgrades: release-process.md
     - Release Notes & Changelog: changelog.md
     - Installation: installation.md
     - Arduino UNO Q Setup: arduino-uno-q.md
@@ -91,7 +92,7 @@ nav:
     - Saving & Loading Races: saving-loading.md
     - Exporting Data: exporting-data.md
   - Reference:
-    - AI Assistant: ai-assistant.md
+    - Help Assistant: ai-assistant.md
     - Toolbar Actions: toolbar.md
     - Race Formats: race-formats.md
     - Keyboard Shortcuts: keyboard-shortcuts.md

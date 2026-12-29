@@ -115,10 +115,27 @@ describe("TrakmateEditorComponent", () => {
     );
   });
 
-  it("should emit change on config change", () => {
-    spyOn(component.change, "emit");
+  it("should emit configChange on config change", () => {
+    spyOn(component.configChange, "emit");
     component.onConfigChange();
-    expect(component.change.emit).toHaveBeenCalled();
+    expect(component.configChange.emit).toHaveBeenCalled();
+  });
+
+  it("should emit configChange once when a checkbox is toggled without bubbling a duplicate change event", () => {
+    const configChangeSpy = jasmine.createSpy("configChange");
+    const nativeChangeSpy = jasmine.createSpy("nativeChange");
+    component.configChange.subscribe(configChangeSpy);
+    fixture.nativeElement.addEventListener("change", nativeChangeSpy);
+
+    const checkbox: HTMLInputElement = fixture.nativeElement.querySelector(
+      "#trakmate-nc-sensors-0",
+    );
+    expect(checkbox).not.toBeNull();
+    checkbox.click();
+    fixture.detectChanges();
+
+    expect(configChangeSpy).toHaveBeenCalledTimes(1);
+    expect(nativeChangeSpy).toHaveBeenCalledTimes(1);
   });
 
   it("should emit remove on remove click", () => {
@@ -167,7 +184,7 @@ describe("TrakmateEditorComponent", () => {
     expect(component.readBadges[1]).toBeFalse();
   }));
 
-  it("should update readBadges on digitalPin event when tripped", fakeAsync(() => {
+  it("should latch readBadges on digitalPin event until inactive digitalPin event arrives", fakeAsync(() => {
     expect(component.readBadges[3]).toBeFalse();
 
     // normallyClosedLaneSensors is false in test config, so state 0 is a trip
@@ -176,9 +193,46 @@ describe("TrakmateEditorComponent", () => {
     });
     expect(component.readBadges[3]).toBeTrue();
 
-    tick(500);
+    // Remains active past 500ms while the car is parked over the sensor
+    tick(1000);
+    expect(component.readBadges[3]).toBeTrue();
+
+    // Turns off only when the inactive digitalPin event (state 1) arrives
+    getInterfaceEventsSubject.next({
+      digitalPin: { interfaceIndex: 0, pin: 3, state: 1 },
+    });
     expect(component.readBadges[3]).toBeFalse();
   }));
+
+  it("should keep readBadges latched when digitalPin trip is followed by a lap event", fakeAsync(() => {
+    getInterfaceEventsSubject.next({
+      digitalPin: { interfaceIndex: 0, pin: 1, state: 0 },
+    });
+    getInterfaceEventsSubject.next({
+      lap: { interfaceIndex: 0, interfaceId: 1 },
+    });
+    expect(component.readBadges[1]).toBeTrue();
+
+    tick(1000);
+    expect(component.readBadges[1]).toBeTrue();
+
+    getInterfaceEventsSubject.next({
+      digitalPin: { interfaceIndex: 0, pin: 1, state: 1 },
+    });
+    expect(component.readBadges[1]).toBeFalse();
+  }));
+
+  it("should clear latched readBadges when interface disconnects", () => {
+    getInterfaceEventsSubject.next({
+      digitalPin: { interfaceIndex: 0, pin: 0, state: 0 },
+    });
+    expect(component.readBadges[0]).toBeTrue();
+
+    getInterfaceEventsSubject.next({
+      status: { interfaceIndex: 0, status: InterfaceStatus.DISCONNECTED },
+    });
+    expect(component.readBadges[0]).toBeFalse();
+  });
 
   it("should not update readBadges on digitalPin event when not tripped", fakeAsync(() => {
     expect(component.readBadges[3]).toBeFalse();
@@ -307,10 +361,10 @@ describe("TrakmateEditorComponent", () => {
       expect(component.relayStatuses[0]).toBeFalse();
     });
 
-    it("should not emit change on onConfigChange in read-only mode", () => {
-      spyOn(component.change, "emit");
+    it("should not emit configChange on onConfigChange in read-only mode", () => {
+      spyOn(component.configChange, "emit");
       component.onConfigChange();
-      expect(component.change.emit).not.toHaveBeenCalled();
+      expect(component.configChange.emit).not.toHaveBeenCalled();
     });
 
     it("should not emit remove on onRemove in read-only mode", () => {

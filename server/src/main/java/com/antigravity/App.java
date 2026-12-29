@@ -878,7 +878,7 @@ public class App {
     new CustomUITaskHandler(databaseContext, app);
     new SettingsTaskHandler(app, configService);
     new BugReportTaskHandler(app);
-    new CustomDirectoryTaskHandler(app, configService);
+    new CustomDirectoryTaskHandler(app, configService, databaseContext);
     new AssistantTaskHandler(app, assistantService);
   }
 

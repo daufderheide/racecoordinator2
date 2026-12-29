@@ -23,6 +23,9 @@ import { AuthService } from "@app/services/auth.service";
 import { BugReportService } from "@app/services/bug-report.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.service";
+import { LoggerService } from "@app/services/logger.service";
+import { ServerFileSystemService } from "@app/services/server-filesystem.service";
+import { TranslationService } from "@app/services/translation.service";
 
 import {
   MainMenuAction,
@@ -74,11 +77,24 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly shortcuts = inject(KeyboardShortcutsService);
   private readonly authService = inject(AuthService, { optional: true });
+  private readonly serverFileSystem = inject(ServerFileSystemService, {
+    optional: true,
+  });
+  private readonly translationService = inject(TranslationService, {
+    optional: true,
+  });
+  private readonly logger = inject(LoggerService, { optional: true });
 
   readonly currentRole = toSignal(
     this.authService?.currentRole$ || of(Role.ADMIN),
     { initialValue: this.authService?.currentRole ?? Role.ADMIN },
   );
+
+  readonly canOpenFolders = signal(false);
+  readonly openFoldersUnavailableReason = signal<
+    "NOT_LOCALHOST" | "HEADLESS" | "UNAVAILABLE"
+  >("UNAVAILABLE");
+  private folderCapabilityLoaded = false;
 
   private static readonly DIRECTOR_ACTIONS = new Set<MainMenuAction>([
     "resume-saved-race",
@@ -97,10 +113,35 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   ]);
 
   isActionDisabled(action: MainMenuAction): boolean {
+    if (action === "open-database-folder" || action === "open-install-folder") {
+      return !this.canOpenFolders();
+    }
     return (
       this.currentRole() === Role.VIEWER &&
       MainMenuComponent.DIRECTOR_ACTIONS.has(action)
     );
+  }
+
+  getActionTooltip(action: MainMenuAction): string {
+    if (action === "open-database-folder" || action === "open-install-folder") {
+      if (this.canOpenFolders()) {
+        return "";
+      }
+      const reason = this.openFoldersUnavailableReason();
+      const key =
+        reason === "NOT_LOCALHOST" ||
+        (reason !== "HEADLESS" && this.currentRole() !== Role.ADMIN)
+          ? "RDS_MENU_OPEN_FOLDER_REMOTE_TOOLTIP"
+          : reason === "HEADLESS"
+            ? "RDS_MENU_OPEN_FOLDER_HEADLESS_TOOLTIP"
+            : "RDS_MENU_OPEN_FOLDER_UNAVAILABLE_TOOLTIP";
+      return this.translationService?.translate(key) ?? key;
+    }
+    return this.isActionDisabled(action)
+      ? (this.translationService?.translate(
+          "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
+        ) ?? "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP")
+      : "";
   }
 
   /** The URL of the page this menu sits on. */
@@ -337,6 +378,42 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     return this.openMenu === id;
   }
 
+  async refreshFolderCapability(): Promise<void> {
+    if (!this.serverFileSystem) {
+      this.canOpenFolders.set(false);
+      this.openFoldersUnavailableReason.set("UNAVAILABLE");
+      return;
+    }
+    const dirs = await this.serverFileSystem.getDirectories();
+    if (this.destroyed) return;
+    if (dirs.failed) {
+      this.folderCapabilityLoaded = false;
+      this.canOpenFolders.set(false);
+      this.openFoldersUnavailableReason.set(
+        this.currentRole() !== Role.ADMIN ? "NOT_LOCALHOST" : "UNAVAILABLE",
+      );
+    } else {
+      this.folderCapabilityLoaded = true;
+      const canOpen = Boolean(dirs.canOpenFolders ?? dirs.isLocalhost);
+      this.canOpenFolders.set(canOpen);
+      if (canOpen) {
+        this.openFoldersUnavailableReason.set("UNAVAILABLE");
+      } else if (
+        dirs.openFoldersUnavailableReason === "HEADLESS" ||
+        dirs.openFoldersUnavailableReason === "NOT_LOCALHOST"
+      ) {
+        this.openFoldersUnavailableReason.set(
+          dirs.openFoldersUnavailableReason,
+        );
+      } else {
+        this.openFoldersUnavailableReason.set(
+          dirs.isLocalhost ? "HEADLESS" : "NOT_LOCALHOST",
+        );
+      }
+    }
+    this.cdr.detectChanges();
+  }
+
   toggleMenu(id: MainMenuId, event: Event): void {
     event.stopPropagation();
     // Hovering onto another top menu already opened it; clicking right after
@@ -347,7 +424,12 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     }
     const wasOpen = this.openMenu === id;
     this.closeAll();
-    if (!wasOpen) this.openMenu = id;
+    if (!wasOpen) {
+      this.openMenu = id;
+      if (id === "settings" && !this.folderCapabilityLoaded) {
+        void this.refreshFolderCapability();
+      }
+    }
     this.cdr.detectChanges();
   }
 
@@ -357,6 +439,9 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     this.closeAll();
     this.openMenu = id;
     this.hoverOpenedMenu = id;
+    if (id === "settings" && !this.folderCapabilityLoaded) {
+      void this.refreshFolderCapability();
+    }
     this.cdr.detectChanges();
   }
 
@@ -383,7 +468,24 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
       this.shortcuts.open();
       return;
     }
+    if (action === "open-database-folder" || action === "open-install-folder") {
+      const target = action === "open-database-folder" ? "database" : "install";
+      void this.openServerFolder(target);
+      return;
+    }
     this.menu.run(action);
+  }
+
+  private async openServerFolder(
+    target: "database" | "install",
+  ): Promise<void> {
+    if (!this.serverFileSystem) return;
+    const result = await this.serverFileSystem.openFolder(target);
+    if (!result.success) {
+      this.logger?.warn?.(
+        `Failed to open ${target} folder: ${result.error || "unknown error"}`,
+      );
+    }
   }
 
   onBrandingClick(): void {

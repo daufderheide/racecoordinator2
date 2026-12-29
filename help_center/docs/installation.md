@@ -111,6 +111,7 @@ When you first launch Race Coordinator 2:
 Upgrading to a newer version of Race Coordinator 2 is seamless:
 
 * **Your Data is Preserved**: Your database (`racecoordinator.db`), race statistics, custom driver profiles, track configurations, and custom themes are stored in your user application data folder and are **not** overwritten when updating the app.
+* **Back Up First & Test**: Before major upgrades (or any downgrade), export a database backup via **Settings → Databases → Export Database** (`.zip`), and avoid updating right before race night without time to test. See **[Releases, Channels & Upgrades](release-process.md#upgrading-and-downgrading)** for details on upgrading, downgrading, and version compatibility.
 * **To Upgrade on Windows**: Simply run the downloaded installer over your existing installation, or click **Install Now** in the in-app update banner.
 * **To Upgrade on Linux / Arduino Uno Q / Raspberry Pi**: Run `sudo /opt/racecoordinator2/scripts/update_app.sh /path/to/RaceCoordinator2-Linux-ARM64*.tar.gz` or extract the archive and run `sudo ./install.sh`. See the [Arduino UNO Q Guide](arduino-uno-q.md#updating-an-existing-installation) or [Raspberry Pi Guide](raspberry-pi.md#updating-an-existing-installation) for step-by-step instructions.
 

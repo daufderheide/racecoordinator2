@@ -161,7 +161,7 @@ When a microcontroller resets unexpectedly during racing:
 
 ## Automatic Update Issues {: #update-failures }
 
-When checking for or installing updates from GitHub fails, Race Coordinator 2 displays an error banner with the specific reason. You can always install the latest version manually from the [GitHub Releases Page](https://github.com/daufderheide/racecoordinator2/releases).
+When checking for or installing updates from GitHub fails, Race Coordinator 2 displays an error banner with the specific reason. You can always install the latest version manually from the [GitHub Releases Page](https://github.com/daufderheide/racecoordinator2/releases). For details on release channels, downgrading, and **Read-Only (Downgraded Version)** race locks, see **[Releases, Channels & Upgrades](release-process.md)**.
 
 ### DNS Resolution Failure (`Could not resolve host`) {: #update-dns-resolution }
 - **Symptom**: Checking for or installing an update fails with *"Could not resolve host: api.github.com"* (or `github.com`), and the server log records `Failed to check for updates from GitHub: api.github.com`.

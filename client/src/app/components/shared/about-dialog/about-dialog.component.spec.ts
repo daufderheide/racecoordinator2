@@ -7,6 +7,8 @@ import {
 } from "@angular/core/testing";
 import { of } from "rxjs";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
+import { HelpLinkService } from "@app/services/help-link.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { AboutDialogComponent } from "./about-dialog.component";
@@ -17,12 +19,20 @@ describe("AboutDialogComponent", () => {
   let fixture: ComponentFixture<AboutDialogComponent>;
   let harness: AboutDialogHarness;
   let translationServiceSpy: jasmine.SpyObj<TranslationService>;
+  let helpLinkServiceSpy: jasmine.SpyObj<HelpLinkService>;
+  let assistantServiceSpy: jasmine.SpyObj<AssistantService>;
 
   beforeEach(async () => {
     translationServiceSpy = jasmine.createSpyObj("TranslationService", [
       "translate",
       "getTranslationsLoaded",
     ]);
+    helpLinkServiceSpy = jasmine.createSpyObj("HelpLinkService", ["openHelp"]);
+    assistantServiceSpy = jasmine.createSpyObj("AssistantService", [
+      "open",
+      "ask",
+    ]);
+    assistantServiceSpy.ask.and.resolveTo();
     translationServiceSpy.translate.and.callFake(
       (key: string, params?: any) => {
         if (params && params.version) return `${key}: ${params.version}`;
@@ -36,6 +46,8 @@ describe("AboutDialogComponent", () => {
       imports: [AboutDialogComponent, TranslatePipe],
       providers: [
         { provide: TranslationService, useValue: translationServiceSpy },
+        { provide: HelpLinkService, useValue: helpLinkServiceSpy },
+        { provide: AssistantService, useValue: assistantServiceSpy },
       ],
     }).compileComponents();
 
@@ -141,5 +153,37 @@ describe("AboutDialogComponent", () => {
     await harness.clickClose();
 
     expect(component.close.emit).toHaveBeenCalled();
+  });
+
+  it("should open release guide when clicking Release & Update Guide button", () => {
+    fixture.componentRef.setInput("visible", true);
+    fixture.detectChanges();
+
+    const btn = fixture.nativeElement.querySelector(
+      '[data-testid="about-release-guide-btn"]',
+    ) as HTMLButtonElement;
+    expect(btn).not.toBeNull();
+    btn.click();
+
+    expect(helpLinkServiceSpy.openHelp).toHaveBeenCalledWith("release-process");
+  });
+
+  it("should close about dialog and ask Help Assistant about releases", () => {
+    spyOn(component.close, "emit");
+    fixture.componentRef.setInput("visible", true);
+    fixture.detectChanges();
+
+    const btn = fixture.nativeElement.querySelector(
+      '[data-testid="about-ask-assistant-btn"]',
+    ) as HTMLButtonElement;
+    expect(btn).not.toBeNull();
+    btn.click();
+
+    expect(component.close.emit).toHaveBeenCalled();
+    expect(assistantServiceSpy.open).toHaveBeenCalledWith("menu");
+    expect(assistantServiceSpy.ask).toHaveBeenCalledWith(
+      "RDS_ABOUT_ASK_RELEASES_PROMPT",
+      true,
+    );
   });
 });

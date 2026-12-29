@@ -55,7 +55,7 @@ export class TrakmateEditorComponent implements OnInit, OnDestroy, OnChanges {
   /** Shown inside a card on the Track Editor: the card supplies the title bar and remove button. */
   embedded = input<boolean>(false);
 
-  change = output<void>();
+  configChange = output<void>();
   remove = output<void>();
 
   serialPorts: string[] = [];
@@ -71,6 +71,7 @@ export class TrakmateEditorComponent implements OnInit, OnDestroy, OnChanges {
   lapPinBehaviors: { label: string; value: number; lane?: number }[] = [];
 
   readBadges: boolean[] = Array(8).fill(false);
+  private latchedDigitalPins: boolean[] = Array(8).fill(false);
   relayStatuses: boolean[] = Array(8).fill(false);
   mainRelayStatus: boolean = false;
   callbuttonStatus: boolean = false;
@@ -162,10 +163,7 @@ export class TrakmateEditorComponent implements OnInit, OnDestroy, OnChanges {
               const state = event.digitalPin.state ?? 0;
               const nc = this.config()?.normallyClosedLaneSensors;
               const isTrip = nc ? state === 1 : state === 0;
-
-              if (isTrip) {
-                this.triggerPinActivity(pin);
-              }
+              this.handleDigitalPinEvent(pin, isTrip);
             }
           } else if (event.callbutton) {
             this.logger.info(
@@ -192,6 +190,7 @@ export class TrakmateEditorComponent implements OnInit, OnDestroy, OnChanges {
                 this.status = "NO_DATA";
               } else {
                 this.status = "DISCONNECTED";
+                this.clearPinBadges();
               }
               this.cdr.detectChanges();
             }
@@ -258,7 +257,7 @@ export class TrakmateEditorComponent implements OnInit, OnDestroy, OnChanges {
     if (!this.isEditMode()) {
       return;
     }
-    this.change.emit();
+    this.configChange.emit();
   }
 
   onPortChange() {
@@ -284,8 +283,35 @@ export class TrakmateEditorComponent implements OnInit, OnDestroy, OnChanges {
     );
   }
 
+  private handleDigitalPinEvent(pin: number, isTrip: boolean) {
+    if (pin < 0 || pin >= 8) {
+      return;
+    }
+    this.latchedDigitalPins[pin] = isTrip;
+    this.readBadges[pin] = isTrip;
+    if (this.readTimeouts[pin]) {
+      clearTimeout(this.readTimeouts[pin]);
+      this.readTimeouts[pin] = undefined;
+    }
+    this.cdr.detectChanges();
+  }
+
+  private clearPinBadges() {
+    for (let i = 0; i < 8; i++) {
+      this.latchedDigitalPins[i] = false;
+      this.readBadges[i] = false;
+      if (this.readTimeouts[i]) {
+        clearTimeout(this.readTimeouts[i]);
+        this.readTimeouts[i] = undefined;
+      }
+    }
+  }
+
   private triggerPinActivity(interfaceId: number) {
     if (interfaceId >= 0 && interfaceId < 8) {
+      if (this.latchedDigitalPins[interfaceId]) {
+        return;
+      }
       this.readBadges[interfaceId] = true;
       this.cdr.detectChanges();
 
@@ -294,8 +320,10 @@ export class TrakmateEditorComponent implements OnInit, OnDestroy, OnChanges {
       }
 
       this.readTimeouts[interfaceId] = setTimeout(() => {
-        this.readBadges[interfaceId] = false;
-        this.cdr.detectChanges();
+        if (!this.latchedDigitalPins[interfaceId]) {
+          this.readBadges[interfaceId] = false;
+          this.cdr.detectChanges();
+        }
       }, 500);
     }
   }

@@ -475,37 +475,52 @@ public class TrackmateProtocolTest {
     protocol.setListener(listener);
     protocol.open();
 
-    // 1. Trigger sensor for Lane 0 ('A')
+    // 1. Initial trigger counts lap, but fast crossing (< 500 ms hold) does NOT enter pits
     protocol.currentTime = 1000;
     serialConnection.injectData(new byte[] {0x41});
-    org.junit.Assert.assertTrue("Car should enter pits on sensor trigger", listener.laneInPits[0]);
+    assertEquals(1, listener.lapCount);
+    org.junit.Assert.assertFalse(
+        "Fast crossing must not enter pits before 500ms hold", listener.laneInPits[0]);
 
-    // 2. Advance time by 100ms - Car should still be in pits
-    protocol.currentTime = 1100;
+    // 2. Repeat pulse at +256ms is still < 500ms -> not in pits yet
+    protocol.currentTime = 1256;
+    serialConnection.injectData(new byte[] {0x41});
+    org.junit.Assert.assertFalse(
+        "Hold under 500ms must not enter pits yet", listener.laneInPits[0]);
+
+    // 3. Repeat pulse at +512ms (>= 500ms) -> car enters pits without a second lap
+    protocol.currentTime = 1512;
+    serialConnection.injectData(new byte[] {0x41});
+    assertEquals(1, listener.lapCount);
+    org.junit.Assert.assertTrue("Car should enter pits after >=500ms hold", listener.laneInPits[0]);
+
+    // 4. Advance time by 100ms - Car should remain in pits
+    protocol.currentTime = 1612;
     serialConnection.injectData(new byte[] {0x0A});
     org.junit.Assert.assertTrue("Car should remain in pits after 100ms", listener.laneInPits[0]);
 
-    // 3. Advance time by 600ms total - Car should leave pits
-    protocol.currentTime = 1600;
+    // 5. Advance time by >550ms without pulse - Car leaves pits
+    protocol.currentTime = 2112;
     serialConnection.injectData(new byte[] {0x0A});
     org.junit.Assert.assertFalse(
-        "Car should leave pits after 500ms without trigger", listener.laneInPits[0]);
+        "Car should leave pits after >550ms without trigger", listener.laneInPits[0]);
 
-    // 4. Trigger again - ensure it can re-enter pits
-    protocol.currentTime = 1800;
+    // 6. Trigger again and hold >= 500ms - ensure it can re-enter pits
+    protocol.currentTime = 2300;
     serialConnection.injectData(new byte[] {0x41});
-    org.junit.Assert.assertTrue("Car should re-enter pits", listener.laneInPits[0]);
+    assertEquals(2, listener.lapCount);
+    org.junit.Assert.assertFalse(
+        "New pass does not enter pits immediately", listener.laneInPits[0]);
 
-    // 5. Trigger once more before timeout - resets timeout
-    protocol.currentTime = 2000;
+    protocol.currentTime = 2812;
     serialConnection.injectData(new byte[] {0x41});
-    org.junit.Assert.assertTrue("Car still in pits", listener.laneInPits[0]);
+    org.junit.Assert.assertTrue("Car re-enters pits after >=500ms hold", listener.laneInPits[0]);
 
-    protocol.currentTime = 2100;
+    protocol.currentTime = 2912;
     serialConnection.injectData(new byte[] {0x0A}); // 100ms since last hit
     org.junit.Assert.assertTrue("Car still in pits", listener.laneInPits[0]);
 
-    protocol.currentTime = 2600;
+    protocol.currentTime = 3412;
     serialConnection.injectData(new byte[] {0x0A}); // 600ms since last hit
     org.junit.Assert.assertFalse("Car leaves pits", listener.laneInPits[0]);
   }
@@ -817,36 +832,55 @@ public class TrackmateProtocolTest {
     protocol.setListener(listener);
     protocol.open();
 
-    // Activate Lane 0 sensor -> counts initial lap and enters pits
+    // Activate Lane 0 sensor and hold >= 500ms -> counts initial lap and enters pits
     protocol.currentTime = 1000;
     serialConnection.injectData(new byte[] {0x41});
     assertEquals(1, listener.lapCount);
-    assertTrue("Car should enter pits on sensor trigger", listener.laneInPits[0]);
+    assertFalse("Initial pass does not enter pits before 500ms hold", listener.laneInPits[0]);
+
+    protocol.currentTime = 1256;
+    serialConnection.injectData(
+        "200\n\r56\n\rA".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+    assertFalse(listener.laneInPits[0]);
+
+    protocol.currentTime = 1512;
+    serialConnection.injectData(
+        "200\n\r56\n\rA".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+    assertEquals(1, listener.lapCount);
+    assertTrue("Car should enter pits after >=500ms hold", listener.laneInPits[0]);
 
     // Timer reset (e.g. Starting -> Racing after yellow flag) while car stays parked on sensor
-    protocol.currentTime = 1100;
+    protocol.currentTime = 1600;
     protocol.startTimer();
     assertTrue(
         "Car should remain in pits across timer reset while sensor is active",
         listener.laneInPits[0]);
 
     // Subsequent ~256ms hardware repeat pulses must NOT emit a phantom lap or re-trigger pit entry
-    protocol.currentTime = 1200;
-    serialConnection.injectData(new byte[] {0x35, 0x36, 0x0A, 0x0D, 0x41});
+    protocol.currentTime = 1768;
+    serialConnection.injectData(
+        "200\n\r56\n\rA".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
     assertEquals("Parked car repeat pulse must not count a phantom lap", 1, listener.lapCount);
     assertTrue("Car should remain in pits on repeat pulse", listener.laneInPits[0]);
 
-    // Once the car leaves (>500ms without pulse), the LF heartbeat deactivates the sensor
-    protocol.currentTime = 1800;
-    serialConnection.injectData(new byte[] {0x0A});
-    assertFalse("Car should leave pits 500ms after repeat pulses stop", listener.laneInPits[0]);
+    // Once hardware clock advances >550ms without pulse, the sensor deactivates
+    protocol.currentTime = 2400;
+    serialConnection.injectData(
+        "200\n\r200\n\r200\n\r".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+    assertFalse("Car should leave pits >550ms after repeat pulses stop", listener.laneInPits[0]);
     assertEquals(1, listener.lastDigitalPinEvent.getState());
 
-    // Next pass counts a real lap and re-enters pits
-    protocol.currentTime = 2000;
+    // Next pass counts a real lap and re-enters pits after >=500ms hold
+    protocol.currentTime = 2600;
     serialConnection.injectData(new byte[] {0x41});
     assertEquals(2, listener.lapCount);
-    assertTrue("Car should re-enter pits on next pass", listener.laneInPits[0]);
+    assertFalse(listener.laneInPits[0]);
+
+    protocol.currentTime = 3112;
+    serialConnection.injectData(
+        "200\n\r56\n\r200\n\r56\n\rA".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+    assertEquals(2, listener.lapCount);
+    assertTrue("Car should re-enter pits on next held stop", listener.laneInPits[0]);
   }
 
   @Test
@@ -857,8 +891,10 @@ public class TrackmateProtocolTest {
     protocol.setListener(listener);
     protocol.open();
 
-    // Car is parked on Lane 0 sensor
+    // Car is parked on Lane 0 sensor (>= 500ms hold)
     protocol.currentTime = 1000;
+    serialConnection.injectData(new byte[] {0x41});
+    protocol.currentTime = 1512;
     serialConnection.injectData(new byte[] {0x41});
     assertEquals(1, listener.lapCount);
     assertTrue(listener.laneInPits[0]);
@@ -871,9 +907,43 @@ public class TrackmateProtocolTest {
         listener.laneInPits[0]);
 
     // Repeat pulse from still-parked car must not count a phantom lap
-    protocol.currentTime = 1200;
+    protocol.currentTime = 1768;
     serialConnection.injectData(new byte[] {0x41});
     assertEquals(1, listener.lapCount);
+  }
+
+  @Test
+  public void testSensorReleaseTimeout_ToleratesSingleMissed256msRepeat() {
+    config.lapPinPitBehavior =
+        com.antigravity.protocols.arduino.ArduinoConfig.LapPinPitBehavior.PIT_IN_OUT;
+    protocol = new TestableTrackmateProtocol(config, 2, scheduler, serialConnection);
+    protocol.setListener(listener);
+    protocol.open();
+
+    // Car enters and holds on sensor (>= 500ms)
+    protocol.currentTime = 1000;
+    serialConnection.injectData(new byte[] {0x41});
+    protocol.currentTime = 1512;
+    serialConnection.injectData(new byte[] {0x41});
+    assertEquals(1, listener.lapCount);
+    assertTrue(listener.laneInPits[0]);
+
+    // Clock LF arrives at 505 ms (simulating one missed 256 ms repeat before 512 ms) -> stays
+    // active
+    protocol.currentTime = 2017;
+    serialConnection.injectData(new byte[] {0x0A});
+    assertTrue("Single missed 256ms repeat must not deactivate sensor", listener.laneInPits[0]);
+
+    // Next repeat arrives at 512 ms -> must NOT trigger a phantom lap
+    protocol.currentTime = 2024;
+    serialConnection.injectData(new byte[] {0x41});
+    assertEquals(1, listener.lapCount);
+    assertTrue(listener.laneInPits[0]);
+
+    // Once >550 ms elapses without repeats, LF deactivates the sensor
+    protocol.currentTime = 2624;
+    serialConnection.injectData(new byte[] {0x0A});
+    assertFalse(listener.laneInPits[0]);
   }
 
   @Test
@@ -886,9 +956,92 @@ public class TrackmateProtocolTest {
 
     protocol.currentTime = 1000;
     serialConnection.injectData(new byte[] {0x41});
+    protocol.currentTime = 1512;
+    serialConnection.injectData(new byte[] {0x41});
     assertTrue(listener.laneInPits[0]);
 
     protocol.close();
     assertFalse("Closing protocol should clear active pit state", listener.laneInPits[0]);
+  }
+
+  @Test
+  public void testHardwareClockPreventsFalseReleaseDuringUsbStall() {
+    config.lapPinPitBehavior =
+        com.antigravity.protocols.arduino.ArduinoConfig.LapPinPitBehavior.PIT_IN_OUT;
+    protocol = new TestableTrackmateProtocol(config, 2, scheduler, serialConnection);
+    protocol.setListener(listener);
+    protocol.open();
+
+    // Car enters and parks for 512 ms using hardware clock messages
+    protocol.currentTime = 1000;
+    serialConnection.injectData(new byte[] {0x41});
+    protocol.currentTime = 1256;
+    serialConnection.injectData(
+        "200\n\r56\n\rA".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+    protocol.currentTime = 1512;
+    serialConnection.injectData(
+        "200\n\r56\n\rA".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+    assertEquals(1, listener.lapCount);
+    assertTrue(listener.laneInPits[0]);
+
+    // Simulate a 900 ms USB-serial stall on PC wall clock before delivering the next 256 ms
+    // hardware packet ("200\n\r56\n\rA"). Hardware clock only advanced 256 ms, so sensor MUST
+    // stay active with zero phantom laps.
+    protocol.currentTime = 2412;
+    serialConnection.injectData(
+        "200\n\r56\n\rA".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+    assertEquals("USB stall must not cause phantom lap", 1, listener.lapCount);
+    assertTrue("USB stall must not falsely deactivate sensor", listener.laneInPits[0]);
+
+    // Car leaves: hardware clock advances 600 ms with no lane bytes (even without PC wall clock
+    // advancing further) -> sensor releases
+    serialConnection.injectData(
+        "200\n\r200\n\r200\n\r".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+    assertFalse("Hardware clock >550ms silence should release sensor", listener.laneInPits[0]);
+  }
+
+  @Test
+  public void testDedicatedPitInOutChannel_FiltersFastPassAndEntersAfter500ms() {
+    config.lapPinBehaviors = new ArrayList<>();
+    config.lapPinBehaviors.add(PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE + 0);
+    config.lapPinBehaviors.add(PinBehavior.BEHAVIOR_LAP_BASE_VALUE + 1);
+    protocol = new TestableTrackmateProtocol(config, 2, scheduler, serialConnection);
+    protocol.setListener(listener);
+    protocol.open();
+
+    // Fast crossing (<500ms) never enters pits
+    protocol.currentTime = 1000;
+    serialConnection.injectData(new byte[] {0x41});
+    assertFalse(listener.laneInPits[0]);
+
+    protocol.currentTime = 1256;
+    serialConnection.injectData(
+        "200\n\r56\n\rA".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+    assertFalse(listener.laneInPits[0]);
+
+    // Holding >=500ms enters pits; >550ms hardware silence exits pits
+    protocol.currentTime = 1512;
+    serialConnection.injectData(
+        "200\n\r56\n\rA".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+    assertTrue(listener.laneInPits[0]);
+
+    serialConnection.injectData(
+        "200\n\r200\n\r200\n\r".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+    assertFalse(listener.laneInPits[0]);
+  }
+
+  @Test
+  public void testLapPinPitBehaviorPitIn_EntersImmediatelyOnSinglePass() {
+    config.lapPinPitBehavior =
+        com.antigravity.protocols.arduino.ArduinoConfig.LapPinPitBehavior.PIT_IN;
+    protocol = new TestableTrackmateProtocol(config, 2, scheduler, serialConnection);
+    protocol.setListener(listener);
+    protocol.open();
+
+    protocol.currentTime = 1000;
+    serialConnection.injectData(new byte[] {0x41});
+    assertEquals(1, listener.lapCount);
+    assertTrue(
+        "PIT_IN gate behavior must trigger immediately on first hit", listener.laneInPits[0]);
   }
 }

@@ -63,7 +63,7 @@ Acima do seletor de corridas, dois cartões de **Início Rápido** exibem as dua
 
 - **Tela Inicial e Perda de Conexão**: Exibe versões cliente/servidor, endereço e botão **Servidor** ao conectar ou perder conexão.
 - **Servidor e Senha do Diretor (`Configurações → Servidor`)**: Altere IP/Porta ou informe a **Senha do Diretor** para liberar edição e controle quando a autenticação estiver ativa.
-- **Atualizações e Canais (`Configurações → Verificar atualizações`)**: Alterne entre **Alpha**, **Beta** e **Oficial** ou verifique manualmente. O banner permite **Instalar agora**, **Mais tarde**, **Pular versão**, progresso com **Tentar novamente/Cancelar** e confirmação de downgrade.
+- **Atualizações e Canais (`Configurações → Atualizações Automáticas`)**: Alterne entre **Versões de Produção**, **Versões Beta**, **Compilações Alpha Diárias** e **Desativado**, ou clique em **Verificar Atualizações**. O banner permite **Instalar agora**, **Mais tarde**, **Pular versão**, progresso com **Tentar novamente/Cancelar** e confirmação de downgrade. Veja **[Versões, Canais e Atualizações](release-process.pt.md)** para detalhes sobre estabilidade, downgrade e bloqueios (**Duplicar para Executar**).
 
 ## Barra de Menus {: #menu-bar }
 

@@ -6,6 +6,8 @@ import { Role } from "@app/models/role";
 import { BugReportService } from "@app/services/bug-report.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.service";
+import { LoggerService } from "@app/services/logger.service";
+import { ServerFileSystemService } from "@app/services/server-filesystem.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { provideMockAuthService } from "@app/testing/mock-auth.service";
@@ -27,6 +29,7 @@ describe("MainMenuComponent", () => {
   let helpLink: jasmine.SpyObj<HelpLinkService>;
   let bugReport: jasmine.SpyObj<BugReportService>;
   let shortcuts: jasmine.SpyObj<KeyboardShortcutsService>;
+  let serverFileSystem: jasmine.SpyObj<ServerFileSystemService>;
   let settings: any;
   let routerEvents: Subject<any>;
   const router: any = { url: "/driver-editor", navigate: jasmine.createSpy() };
@@ -48,6 +51,16 @@ describe("MainMenuComponent", () => {
     helpLink = jasmine.createSpyObj("HelpLinkService", ["openHelp"]);
     bugReport = jasmine.createSpyObj("BugReportService", ["open"]);
     shortcuts = jasmine.createSpyObj("KeyboardShortcutsService", ["open"]);
+    serverFileSystem = jasmine.createSpyObj("ServerFileSystemService", [
+      "getDirectories",
+      "openFolder",
+    ]);
+    serverFileSystem.getDirectories.and.resolveTo({
+      isLocalhost: true,
+      canOpenFolders: true,
+      openFoldersUnavailableReason: null,
+    });
+    serverFileSystem.openFolder.and.resolveTo({ success: true });
     await TestBed.configureTestingModule({
       imports: [MainMenuComponent],
       providers: [
@@ -56,6 +69,17 @@ describe("MainMenuComponent", () => {
         { provide: HelpLinkService, useValue: helpLink },
         { provide: BugReportService, useValue: bugReport },
         { provide: KeyboardShortcutsService, useValue: shortcuts },
+        { provide: ServerFileSystemService, useValue: serverFileSystem },
+        {
+          provide: LoggerService,
+          useValue: {
+            setLevel: jasmine.createSpy("setLevel"),
+            info: jasmine.createSpy("info"),
+            warn: jasmine.createSpy("warn"),
+            error: jasmine.createSpy("error"),
+            debug: jasmine.createSpy("debug"),
+          },
+        },
         { provide: Router, useValue: router },
         {
           provide: SettingsService,
@@ -637,5 +661,114 @@ describe("MainMenuComponent", () => {
     historyItem.click();
     expect(viewerMenuService.run).toHaveBeenCalledWith("race-history");
     viewerFixture.destroy();
+  });
+
+  it("renders Open Database Folder and Open Install Folder in their own Settings group and opens them when available", async () => {
+    open("settings");
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const text = dropdownText();
+    expect(text).toContain(
+      "app-log-level-selector | RDS_MENU_OPEN_DATABASE_FOLDER RDS_MENU_OPEN_INSTALL_FOLDER",
+    );
+
+    const dbItem = el().querySelector(
+      '[data-testid="menu-open-database-folder"]',
+    ) as HTMLElement;
+    const installItem = el().querySelector(
+      '[data-testid="menu-open-install-folder"]',
+    ) as HTMLElement;
+    expect(dbItem.classList.contains("disabled")).toBeFalse();
+    expect(dbItem.getAttribute("title")).toBe("");
+    expect(installItem.classList.contains("disabled")).toBeFalse();
+
+    dbItem.click();
+    expect(serverFileSystem.openFolder).toHaveBeenCalledWith("database");
+    expect(component.openMenu).toBeNull();
+
+    open("settings");
+    (
+      el().querySelector(
+        '[data-testid="menu-open-install-folder"]',
+      ) as HTMLElement
+    ).click();
+    expect(serverFileSystem.openFolder).toHaveBeenCalledWith("install");
+    expect(menuService.run).not.toHaveBeenCalled();
+  });
+
+  it("disables folder actions with tooltips when remote, headless, or unavailable", async () => {
+    serverFileSystem.getDirectories.and.resolveTo({
+      isLocalhost: false,
+      canOpenFolders: false,
+      openFoldersUnavailableReason: "NOT_LOCALHOST",
+    });
+    await component.refreshFolderCapability();
+    open("settings");
+    fixture.detectChanges();
+
+    let dbItem = el().querySelector(
+      '[data-testid="menu-open-database-folder"]',
+    ) as HTMLElement;
+    let installItem = el().querySelector(
+      '[data-testid="menu-open-install-folder"]',
+    ) as HTMLElement;
+    expect(dbItem.classList.contains("disabled")).toBeTrue();
+    expect(dbItem.getAttribute("title")).toBe(
+      "RDS_MENU_OPEN_FOLDER_REMOTE_TOOLTIP",
+    );
+    expect(installItem.classList.contains("disabled")).toBeTrue();
+    expect(installItem.getAttribute("title")).toBe(
+      "RDS_MENU_OPEN_FOLDER_REMOTE_TOOLTIP",
+    );
+    dbItem.click();
+    installItem.click();
+    expect(serverFileSystem.openFolder).not.toHaveBeenCalled();
+
+    serverFileSystem.getDirectories.and.resolveTo({
+      isLocalhost: true,
+      canOpenFolders: false,
+      openFoldersUnavailableReason: "HEADLESS",
+    });
+    await component.refreshFolderCapability();
+    fixture.detectChanges();
+    dbItem = el().querySelector(
+      '[data-testid="menu-open-database-folder"]',
+    ) as HTMLElement;
+    expect(dbItem.classList.contains("disabled")).toBeTrue();
+    expect(dbItem.getAttribute("title")).toBe(
+      "RDS_MENU_OPEN_FOLDER_HEADLESS_TOOLTIP",
+    );
+
+    serverFileSystem.getDirectories.and.resolveTo({
+      isLocalhost: false,
+      canOpenFolders: false,
+      failed: true,
+    });
+    await component.refreshFolderCapability();
+    fixture.detectChanges();
+    dbItem = el().querySelector(
+      '[data-testid="menu-open-database-folder"]',
+    ) as HTMLElement;
+    expect(dbItem.classList.contains("disabled")).toBeTrue();
+    expect(dbItem.getAttribute("title")).toBe(
+      "RDS_MENU_OPEN_FOLDER_REMOTE_TOOLTIP",
+    );
+
+    for (const lang of [
+      enJson,
+      deJson,
+      esJson,
+      frJson,
+      itJson,
+      nlJson,
+      ptJson,
+    ]) {
+      expect(lang.RDS_MENU_OPEN_DATABASE_FOLDER).toBeTruthy();
+      expect(lang.RDS_MENU_OPEN_INSTALL_FOLDER).toBeTruthy();
+      expect(lang.RDS_MENU_OPEN_FOLDER_REMOTE_TOOLTIP).toBeTruthy();
+      expect(lang.RDS_MENU_OPEN_FOLDER_HEADLESS_TOOLTIP).toBeTruthy();
+      expect(lang.RDS_MENU_OPEN_FOLDER_UNAVAILABLE_TOOLTIP).toBeTruthy();
+    }
   });
 });

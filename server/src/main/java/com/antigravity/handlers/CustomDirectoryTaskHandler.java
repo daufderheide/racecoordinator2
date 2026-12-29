@@ -1,8 +1,11 @@
 package com.antigravity.handlers;
 
+import com.antigravity.App;
 import com.antigravity.auth.Role;
+import com.antigravity.context.DatabaseContext;
 import com.antigravity.service.ServerConfigService;
 import com.antigravity.util.NativeDirectoryChooser;
+import com.antigravity.util.NativeFolderOpener;
 import com.antigravity.util.NetworkUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.javalin.Javalin;
@@ -20,6 +23,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -44,12 +48,21 @@ public class CustomDirectoryTaskHandler {
           "driver-station.component.html");
 
   private final ServerConfigService configService;
+  private final DatabaseContext databaseContext;
+  private Path installDirectoryOverride;
 
   public CustomDirectoryTaskHandler(Javalin app, ServerConfigService configService) {
+    this(app, configService, null);
+  }
+
+  public CustomDirectoryTaskHandler(
+      Javalin app, ServerConfigService configService, DatabaseContext databaseContext) {
     this.configService = configService;
+    this.databaseContext = databaseContext;
 
     app.get("/api/filesystem/directories", this::getDirectories, Role.VIEWER);
     app.post("/api/filesystem/choose-folder", this::chooseFolder, Role.ADMIN);
+    app.post("/api/filesystem/open-folder", this::openFolder, Role.ADMIN);
     app.post("/api/filesystem/set-directory", this::setDirectory, Role.ADMIN);
     app.post("/api/filesystem/clear-directory", this::clearDirectory, Role.ADMIN);
 
@@ -75,11 +88,121 @@ public class CustomDirectoryTaskHandler {
 
   void getDirectories(Context ctx) {
     boolean isLocalhost = NetworkUtils.isLocalhost(ctx.ip(), null);
+    boolean supported = isFolderOpeningSupported();
+    boolean canOpenFolders = isLocalhost && supported;
+    String unavailableReason = null;
+    if (!isLocalhost) {
+      unavailableReason = "NOT_LOCALHOST";
+    } else if (!supported) {
+      unavailableReason = "HEADLESS";
+    }
+
     Map<String, Object> response = new HashMap<>();
     response.put("customUiDirectory", configService.getCustomUiDirectory());
     response.put("customWidgetDirectory", configService.getCustomWidgetDirectory());
     response.put("isLocalhost", isLocalhost);
+    response.put("canOpenFolders", canOpenFolders);
+    response.put("openFoldersUnavailableReason", unavailableReason);
     ctx.json(response);
+  }
+
+  boolean isFolderOpeningSupported() {
+    return NativeFolderOpener.isSupported();
+  }
+
+  void setInstallDirectoryOverride(Path installDirectoryOverride) {
+    this.installDirectoryOverride = installDirectoryOverride;
+  }
+
+  Path resolveDatabaseRootDirectory() {
+    if (databaseContext != null && databaseContext.getDataRoot() != null) {
+      return Paths.get(databaseContext.getDataRoot()).toAbsolutePath().normalize();
+    }
+    String appDataDir =
+        System.getProperty(
+            "app.data.dir", Paths.get(System.getProperty("user.dir", "."), "app_data").toString());
+    return Paths.get(appDataDir).toAbsolutePath().normalize();
+  }
+
+  Path resolveInstallDirectory() {
+    if (installDirectoryOverride != null) {
+      return installDirectoryOverride.toAbsolutePath().normalize();
+    }
+    try {
+      java.security.CodeSource codeSource = App.class.getProtectionDomain().getCodeSource();
+      if (codeSource != null && codeSource.getLocation() != null) {
+        Path codePath = Paths.get(codeSource.getLocation().toURI()).toAbsolutePath().normalize();
+        if (Files.isRegularFile(codePath)) {
+          Path parent = codePath.getParent();
+          if (parent != null) {
+            return parent;
+          }
+        }
+      }
+    } catch (Exception e) {
+      logger.debug("Could not resolve install directory from code source: {}", e.getMessage());
+    }
+    return Paths.get(System.getProperty("user.dir", ".")).toAbsolutePath().normalize();
+  }
+
+  void openFolder(Context ctx) {
+    boolean isLocalhost = NetworkUtils.isLocalhost(ctx.ip(), null);
+    if (!isLocalhost) {
+      ctx.status(400)
+          .json(
+              mapOf(
+                  "success",
+                  false,
+                  "error",
+                  "Cannot open OS folder on remote host",
+                  "reason",
+                  "NOT_LOCALHOST"));
+      return;
+    }
+
+    if (!isFolderOpeningSupported()) {
+      ctx.status(400)
+          .json(
+              mapOf(
+                  "success",
+                  false,
+                  "error",
+                  "Desktop file manager is not available in headless environment",
+                  "reason",
+                  "HEADLESS"));
+      return;
+    }
+
+    OpenFolderRequest req = ctx.bodyAsClass(OpenFolderRequest.class);
+    String target =
+        req != null && req.target != null ? req.target.trim().toLowerCase(Locale.ROOT) : "";
+    Path targetDir;
+    if ("database".equals(target)) {
+      targetDir = resolveDatabaseRootDirectory();
+    } else if ("install".equals(target)) {
+      targetDir = resolveInstallDirectory();
+    } else {
+      ctx.status(400).json(mapOf("success", false, "error", "Invalid folder target"));
+      return;
+    }
+
+    if (!Files.exists(targetDir) || !Files.isDirectory(targetDir)) {
+      ctx.status(404)
+          .json(mapOf("success", false, "error", "Target directory does not exist: " + targetDir));
+      return;
+    }
+
+    try {
+      NativeFolderOpener.openFolder(targetDir);
+      Map<String, Object> result = new HashMap<>();
+      result.put("success", true);
+      result.put("path", targetDir.toString());
+      ctx.json(result);
+    } catch (Exception e) {
+      logger.error("Failed to open folder {}", targetDir, e);
+      ctx.status(500)
+          .json(mapOf("success", false, "error", "Failed to open folder: " + e.getMessage()));
+    }
   }
 
   void chooseFolder(Context ctx) {
@@ -583,6 +706,11 @@ public class CustomDirectoryTaskHandler {
 
     @JsonProperty("title")
     public String title;
+  }
+
+  public static class OpenFolderRequest {
+    @JsonProperty("target")
+    public String target;
   }
 
   public static class SetDirectoryRequest {

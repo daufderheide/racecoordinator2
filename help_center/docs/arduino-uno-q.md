@@ -243,7 +243,7 @@ If your Arduino Uno Q is connected to your local network with internet access (v
      - **🟢 Official / Production Releases**: Fully validated, stable releases recommended for standard race operations and club events where maximum operational stability is paramount.
      - **🟡 Beta Releases**: Feature-complete preview releases published during active development cycles for community testing and real-world race verification. Recommended to test new capabilities and provide feedback before official release.
      - **🔵 Daily Alpha Builds**: Automated daily builds from the active development branch with the latest cutting-edge features.
-   - For an in-depth explanation of how release channels work and how versions are promoted, see the [Release Channels & Auto-Updates](downloads.md#release-channels) section in the Help Center.
+   - For an in-depth explanation of how release channels work, how versions are promoted, and upgrading/downgrading behavior, see **[Releases, Channels & Upgrades](release-process.md)** in the Help Center.
 
 2. **How Automatic Updates Work on the Arduino Uno Q**:
    When an update is detected for your configured channel:

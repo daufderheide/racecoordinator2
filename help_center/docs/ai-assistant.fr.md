@@ -1,10 +1,10 @@
-# Assistant IA
+# Assistant d'aide
 
-L'**Assistant IA** intégré vous aide à comprendre les fonctionnalités de Race Coordinator 2, à localiser les paramètres et à examiner les configurations proposées avant de les appliquer.
+L'**Assistant d'aide** intégré vous aide à comprendre les fonctionnalités de Race Coordinator 2, à localiser les paramètres et à examiner les configurations proposées avant de les appliquer.
 
 ## Ouvrir l'assistant {: #opening }
 
-Cliquez sur l'icône **Assistant IA** (`smart_toy`) à droite de la barre d'outils sur n'importe quelle page de configuration. L'assistant détecte automatiquement la page active (comme **Éditeur de Course** ou **Éditeur de Piste**), votre langue et votre version installée.
+Cliquez sur l'icône **Assistant d'aide** (`smart_toy`) à droite de la barre d'outils sur n'importe quelle page de configuration. L'assistant détecte automatiquement la page active (comme **Éditeur de Course** ou **Éditeur de Piste**), votre langue et votre version installée.
 
 ## Poser des questions et trouver les réglages {: #asking }
 
@@ -39,7 +39,7 @@ Chaque réponse de l'assistant affiche de discrets boutons **Utile** (`thumb_up`
 
 ### Aide locale & pré-configurations uniquement (Hors ligne) {: #local-only }
 
-- **100 % hors ligne (`LOCAL_ONLY`) :** Utilise uniquement la base locale du Centre d'aide, les pré-configurations et **Montre-moi où**, sans aucune requête réseau.
+- **100 % hors ligne (`LOCAL_ONLY`) :** Cochez **Désactiver le mode IA (aide et préréglages hors ligne uniquement)** dans les **Paramètres de l'assistant** pour utiliser uniquement la base locale du Centre d'aide, les pré-configurations et **Montre-moi où**, sans aucune requête réseau.
 
 ### Google Gemini (Clé API gratuite) {: #gemini-setup }
 
@@ -47,7 +47,7 @@ Utilisez une clé Gemini personnelle sans frais sur le niveau gratuit Google :
 
 1. Ouvrez [Google AI Studio](https://aistudio.google.com) et connectez-vous avec un compte Google standard.
 2. Cliquez sur **Get API key** → **Create API key** dans un projet **sans** carte bancaire ni compte de facturation lié. *(Sans facturation activée, les requêtes s'arrêtent au quota gratuit sans jamais facturer.)*
-3. Dans Race Coordinator 2, ouvrez les **Paramètres de l'assistant** (`tune`), sélectionnez **Google Gemini**, collez la clé et cliquez sur **Enregistrer**.
+3. Dans Race Coordinator 2, ouvrez les **Paramètres de l'assistant** (`tune`), sélectionnez **Google Gemini** et collez la clé (enregistrement automatique).
 4. **Choix du modèle :** Laissez **Modèle** vide pour utiliser `gemini-3.5-flash-lite` par défaut, ou saisissez un autre modèle compatible (ex. `gemini-2.5-flash-lite`).
 
 ### Groq (Clé API gratuite) {: #groq-setup }
@@ -55,7 +55,7 @@ Utilisez une clé Gemini personnelle sans frais sur le niveau gratuit Google :
 Utilisez une clé Groq gratuite pour des modèles Llama rapides :
 
 1. Connectez-vous sur [GroqCloud Console](https://console.groq.com) et ouvrez **API Keys** → **Create API Key** (aucune carte requise pour le niveau gratuit de base).
-2. Dans **Paramètres de l'assistant** (`tune`), choisissez **Groq**, collez la clé et enregistrez.
+2. Dans **Paramètres de l'assistant** (`tune`), choisissez **Groq** et collez la clé (enregistrement automatique).
 3. **Choix du modèle :** Laissez vide pour `llama-3.1-8b-instant`, ou indiquez un autre modèle Groq tel que `llama-3.3-70b-versatile`.
 
 ### Serveur local Ollama {: #ollama-setup }
@@ -64,4 +64,4 @@ Exécutez des modèles localement sur votre ordinateur sans quota cloud ni clé 
 
 1. Installez [Ollama](https://ollama.com) et téléchargez un modèle (ex. `ollama pull llama3.2`).
 2. Vérifiez qu'Ollama est démarré (adresse par défaut : `http://localhost:11434`).
-3. Dans **Paramètres de l'assistant** (`tune`), sélectionnez **Ollama**, vérifiez l'URL (`http://localhost:11434`), laissez **Modèle** vide pour `llama3.2` (ou indiquez votre modèle) et enregistrez.
+3. Dans **Paramètres de l'assistant** (`tune`), sélectionnez **Ollama**, vérifiez l'URL (`http://localhost:11434`) et laissez **Modèle** vide pour `llama3.2` (ou indiquez votre modèle ; enregistrement automatique).

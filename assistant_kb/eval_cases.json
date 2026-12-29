@@ -613,5 +613,32 @@
     "question": "I imported my settings file on a new PC, why didn't my tracks, drivers, or layouts come back?",
     "topKbChunksInclude": ["Settings > Databases", "Export Database"],
     "answerMustContainAny": ["Settings > Databases", "Export Database", "Import Database", ".zip"]
+  },
+  {
+    "id": "release-process-alpha-beta-official",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "What is the difference between an alpha, beta, and official release?",
+    "topKbChunksInclude": ["Beta", "Official"],
+    "answerMustContainAny": ["Alpha", "Beta", "Official", "patch", "bug fixes"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "release-process-downgrade-readonly",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "Can I downgrade from beta or alpha back to an official release? Why is my race read-only?",
+    "topKbChunksInclude": ["Duplicate to Run", "Read-Only"],
+    "answerMustContainAny": ["Duplicate to Run", "Read-Only", "downgrade", "Confirm Downgrade"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "release-process-update-timing-version",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "Should I update right before race night, and how do I check my version?",
+    "topKbChunksInclude": ["Help > About", "Export Database"],
+    "answerMustContainAny": ["Help > About", "test", "Export Database", "Demo Race"],
+    "expectedNavigateTo": null
   }
 ]

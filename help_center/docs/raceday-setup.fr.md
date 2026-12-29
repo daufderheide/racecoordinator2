@@ -63,7 +63,7 @@ Au-dessus du sélecteur, deux cartes **Démarrage Rapide** proposent un accès d
 
 - **Écran d'Accueil & Perte de Connexion** : Affiche les versions client/serveur, l'adresse et le bouton **Serveur** en cas d'attente ou de coupure.
 - **Serveur & Mot de Passe Directeur (`Paramètres → Serveur`)** : Modifiez IP/Port ou saisissez le **Mot de passe Directeur** lorsque l'authentification serveur est activée.
-- **Mises à Jour & Canaux (`Paramètres → Vérifier les mises à jour`)** : Changez de canal (**Alpha**, **Beta**, **Officiel**) ou vérifiez manuellement. La bannière supérieure offre **Installer maintenant**, **Plus tard**, **Ignorer cette version**, suivi d'avancement, **Réessayer/Annuler** et confirmation de rétrogradation.
+- **Mises à Jour & Canaux (`Paramètres → Mises à jour automatiques`)** : Changez de canal (**Versions de production**, **Versions Bêta**, **Builds Alpha quotidiens**, **Désactivé**) ou cliquez sur **Vérifier les mises à jour**. La bannière supérieure offre **Installer maintenant**, **Plus tard**, **Ignorer cette version**, suivi d'avancement, **Réessayer/Annuler** et confirmation de rétrogradation. Voir **[Versions, Canaux et Mises à Jour](release-process.fr.md)** pour le cycle de vie, la rétrogradation et les verrous **Lecture seule** / **Dupliquer pour lancer**.
 
 ## Barre de Menu {: #menu-bar }
 

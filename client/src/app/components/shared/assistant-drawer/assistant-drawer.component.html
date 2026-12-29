@@ -1,7 +1,7 @@
 @if (assistant.isOpen()) {
   <div
     class="assistant-backdrop"
-    (click)="assistant.close()"
+    (click)="closeDrawer()"
     aria-hidden="true"
   ></div>
   <aside
@@ -53,7 +53,7 @@
           class="ghost-icon-btn"
           [title]="'ASSISTANT_CLOSE' | translate"
           [attr.aria-label]="'ASSISTANT_CLOSE' | translate"
-          (click)="assistant.close()"
+          (click)="closeDrawer()"
         >
           <span class="material-icons">close</span>
         </button>
@@ -94,31 +94,40 @@
           }
         </div>
 
-        <label class="setting-field">
-          <span>{{ "ASSISTANT_PROVIDER_LABEL" | translate }}</span>
-          <app-custom-select
-            id="assistant-provider-select"
-            [ngModel]="providerMode"
-            (ngModelChange)="providerMode = $event"
-            name="providerMode"
-          >
-            <app-custom-option value="HYBRID">{{
-              "ASSISTANT_PROVIDER_HYBRID" | translate
-            }}</app-custom-option>
-            <app-custom-option value="LOCAL_ONLY">{{
-              "ASSISTANT_PROVIDER_LOCAL" | translate
-            }}</app-custom-option>
-            <app-custom-option value="GEMINI">{{
-              "ASSISTANT_PROVIDER_GEMINI" | translate
-            }}</app-custom-option>
-            <app-custom-option value="GROQ">{{
-              "ASSISTANT_PROVIDER_GROQ" | translate
-            }}</app-custom-option>
-            <app-custom-option value="OLLAMA">{{
-              "ASSISTANT_PROVIDER_OLLAMA" | translate
-            }}</app-custom-option>
-          </app-custom-select>
+        <label class="setting-checkbox">
+          <input
+            type="checkbox"
+            id="assistant-disable-ai"
+            [checked]="providerMode === 'LOCAL_ONLY'"
+            (change)="onToggleDisableAi($any($event.target).checked)"
+          />
+          <span>{{ "ASSISTANT_DISABLE_AI" | translate }}</span>
         </label>
+
+        @if (providerMode !== "LOCAL_ONLY") {
+          <label class="setting-field">
+            <span>{{ "ASSISTANT_PROVIDER_LABEL" | translate }}</span>
+            <app-custom-select
+              id="assistant-provider-select"
+              [ngModel]="providerMode"
+              (ngModelChange)="onProviderModeChange($event)"
+              name="providerMode"
+            >
+              <app-custom-option value="HYBRID">{{
+                "ASSISTANT_PROVIDER_HYBRID" | translate
+              }}</app-custom-option>
+              <app-custom-option value="GEMINI">{{
+                "ASSISTANT_PROVIDER_GEMINI" | translate
+              }}</app-custom-option>
+              <app-custom-option value="GROQ">{{
+                "ASSISTANT_PROVIDER_GROQ" | translate
+              }}</app-custom-option>
+              <app-custom-option value="OLLAMA">{{
+                "ASSISTANT_PROVIDER_OLLAMA" | translate
+              }}</app-custom-option>
+            </app-custom-select>
+          </label>
+        }
 
         @if (providerMode === "GEMINI" || providerMode === "GROQ") {
           <label class="setting-field">
@@ -128,6 +137,8 @@
                 type="password"
                 id="assistant-api-key-input"
                 [(ngModel)]="apiKeyInput"
+                (blur)="onTextSettingBlur()"
+                (keydown.enter)="onTextSettingBlur()"
                 [placeholder]="
                   assistant.settings()?.hasApiKey && !clearStoredApiKey
                     ? ('ASSISTANT_API_KEY_SAVED_PLACEHOLDER' | translate)
@@ -159,7 +170,10 @@
             <span>{{ "ASSISTANT_OLLAMA_URL_LABEL" | translate }}</span>
             <input
               type="text"
+              id="assistant-ollama-url-input"
               [(ngModel)]="ollamaUrlInput"
+              (blur)="onTextSettingBlur()"
+              (keydown.enter)="onTextSettingBlur()"
               autocomplete="off"
               data-dashlane-ignore="true"
               data-1p-ignore="true"
@@ -175,7 +189,10 @@
             <span>{{ "ASSISTANT_MODEL_LABEL" | translate }}</span>
             <input
               type="text"
+              id="assistant-model-input"
               [(ngModel)]="modelInput"
+              (blur)="onTextSettingBlur()"
+              (keydown.enter)="onTextSettingBlur()"
               [placeholder]="'ASSISTANT_MODEL_PLACEHOLDER' | translate"
               autocomplete="off"
               data-dashlane-ignore="true"
@@ -188,7 +205,12 @@
         }
 
         <label class="setting-checkbox">
-          <input type="checkbox" [(ngModel)]="autoUpdateKb" />
+          <input
+            type="checkbox"
+            id="assistant-auto-update-kb"
+            [checked]="autoUpdateKb"
+            (change)="onAutoUpdateKbChange($any($event.target).checked)"
+          />
           <span>{{ "ASSISTANT_AUTO_UPDATE_KB" | translate }}</span>
         </label>
 
@@ -196,7 +218,8 @@
           <input
             type="checkbox"
             id="assistant-suggest-guided"
-            [(ngModel)]="suggestGuided"
+            [checked]="suggestGuided"
+            (change)="onSuggestGuidedChange($any($event.target).checked)"
           />
           <span>{{ "ASSISTANT_GUIDE_SETTING_SUGGEST" | translate }}</span>
         </label>
@@ -204,16 +227,6 @@
         @if (settingsMessage(); as msgKey) {
           <div class="settings-status-msg">{{ msgKey | translate }}</div>
         }
-
-        <button
-          type="button"
-          id="assistant-save-settings-btn"
-          class="primary-action-btn"
-          [disabled]="isSavingSettings()"
-          (click)="onSaveSettings()"
-        >
-          {{ "ASSISTANT_SAVE_SETTINGS" | translate }}
-        </button>
       </div>
     } @else {
       <div
