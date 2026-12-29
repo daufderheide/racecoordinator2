@@ -194,9 +194,10 @@
 }
 
 .rdl-lane:hover .rdl-edit-p,
-.rdl-lane:focus-within .rdl-edit-p,
+.rdl-lane:focus-visible .rdl-edit-p,
 .rdl-drv:hover .rdl-edit-p,
-.rdl-drv:focus-visible .rdl-edit-p {
+.rdl-drv:focus-visible .rdl-edit-p,
+.rdl-edit-p:focus-visible {
   opacity: 1;
 }
 

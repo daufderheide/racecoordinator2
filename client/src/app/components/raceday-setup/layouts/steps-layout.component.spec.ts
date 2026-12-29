@@ -444,6 +444,43 @@ describe("StepsLayoutComponent", () => {
       expect(host.toggleParticipantSelection).not.toHaveBeenCalled();
     });
 
+    it("shows the lane edit icon only on focus-visible, not on non-keyboard focus within the lane", () => {
+      render({
+        selectedParticipants: [ann, bob],
+        showCarPick: () => true,
+        carSummary: () => "Ferrari",
+      });
+      const lane = all(fixture, ".rdl-lane")[0];
+      const editBtn = lane.querySelector(".rdl-edit-p") as HTMLElement;
+      const carBtn = lane.querySelector(".rdl-car") as HTMLElement;
+      editBtn.style.transition = "none";
+
+      expect(getComputedStyle(editBtn).opacity).toBe("0");
+
+      // Focus inside the lane without :focus-visible on the lane itself must not reveal the edit icon.
+      carBtn.focus();
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(carBtn);
+      expect(lane.matches(":focus-within")).toBeTrue();
+      expect(lane.matches(":focus-visible")).toBeFalse();
+      expect(getComputedStyle(editBtn).opacity).toBe("0");
+
+      // Programmatic focus with focusVisible: false (e.g. pointer click) must not reveal it either.
+      lane.focus({ focusVisible: false } as FocusOptions);
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(lane);
+      expect(lane.matches(":focus")).toBeTrue();
+      expect(lane.matches(":focus-visible")).toBeFalse();
+      expect(getComputedStyle(editBtn).opacity).toBe("0");
+
+      // Keyboard-visible focus on the lane itself still reveals the edit icon.
+      lane.blur();
+      lane.focus({ focusVisible: true } as FocusOptions);
+      fixture.detectChanges();
+      expect(lane.matches(":focus-visible")).toBeTrue();
+      expect(getComputedStyle(editBtn).opacity).toBe("1");
+    });
+
     it("opens the driver to edit from a tile, without adding them", () => {
       const editParticipant = jasmine.createSpy("editParticipant");
       render({ unselectedParticipants: [ann, bob], editParticipant });
