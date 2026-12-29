@@ -5756,5 +5756,6 @@
   "UE_I18N_PER_LANGUAGE": "Vertalingen per taal",
   "UE_I18N_UNLINK": "Ingebouwde tekst ontkoppelen",
   "UE_I18N_BUILTIN_HINT": "Gekoppeld aan een ingebouwde RC2-tekst (vertaald in alle 7 talen). Vul hieronder iets in om een taal aan te passen.",
-  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Ingebouwd: {{value}}"
+  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Ingebouwd: {{value}}",
+  "UE_KIT_TEXT_PREVIEW_TOOLTIP": "Voorbeeld van tekststijl"
 }

@@ -352,7 +352,8 @@ const menuBarSchema: InspectorSchema = {
                 sizeMin: 8,
                 // auto-sized menu bar (54px tall -> 26cqh ≈ 14px) defaults to 14
                 keyDefaults: { font: "", size: 14, color: "" },
-                sample: "Race  Options  Help",
+                sampleFn: (_s, _c, t) =>
+                  `${t.translate("MENU_FILE")}  ${t.translate("MENU_EDIT")}  ${t.translate("MENU_VIEW")}`,
               }),
               on: "widget",
             },

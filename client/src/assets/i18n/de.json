@@ -5756,5 +5756,6 @@
   "UE_I18N_PER_LANGUAGE": "Übersetzungen je Sprache",
   "UE_I18N_UNLINK": "Verknüpfung mit integriertem Text aufheben",
   "UE_I18N_BUILTIN_HINT": "Mit einem integrierten RC2-Begriff verknüpft (in allen 7 Sprachen lokalisiert). Unten eine Übersetzung eingeben, um eine Sprache anzupassen.",
-  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Integriert: {{value}}"
+  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Integriert: {{value}}",
+  "UE_KIT_TEXT_PREVIEW_TOOLTIP": "Vorschau des Textstils"
 }

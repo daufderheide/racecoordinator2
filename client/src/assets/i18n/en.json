@@ -5756,5 +5756,6 @@
   "UE_I18N_PER_LANGUAGE": "Per-Language Overrides",
   "UE_I18N_UNLINK": "Unlink built-in phrase",
   "UE_I18N_BUILTIN_HINT": "Linked to a built-in RC2 phrase (localized across all 7 languages). Enter an override below to customize a specific language.",
-  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Built-in: {{value}}"
+  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Built-in: {{value}}",
+  "UE_KIT_TEXT_PREVIEW_TOOLTIP": "Preview of text style"
 }

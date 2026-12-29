@@ -799,4 +799,44 @@ describe("InspectorFormComponent", () => {
     expect(settings["textColor"]).toBe("#ffffff");
     expect(settings["valueTextColor"]).toBe("#ffffff");
   });
+
+  it("resolves dynamic header, value, and inset samples for lane-column widgets and shows preview tooltip", () => {
+    settings = {
+      columnKey: "driver.nickname",
+      insets: { "top-right": "lapCount" },
+    };
+    fixture.componentRef.setInput("schema", getInspectorSchema("lane-column")!);
+    fixture.componentRef.setInput("settings", settings);
+    render();
+    q("#kit-folder-text")?.click();
+    render();
+
+    const headerSample = q(
+      '[data-field="header"] .kit-part-sample',
+    ) as HTMLElement;
+    const valueSample = q(
+      '[data-field="value"] .kit-part-sample',
+    ) as HTMLElement;
+    const insetSample = q(
+      '[data-field="inset"] .kit-part-sample',
+    ) as HTMLElement;
+
+    expect(headerSample.textContent?.trim()).toBe("RD_COL_NICKNAME");
+    expect(headerSample.getAttribute("title")).toBe(
+      "UE_KIT_TEXT_PREVIEW_TOOLTIP",
+    );
+    expect(valueSample.textContent?.trim()).toBe("Mario");
+    expect(insetSample.textContent?.trim()).toBe("12");
+
+    // Custom header label overrides columnKey lookup, including per-locale translations.
+    fixture.componentRef.setInput("settings", {
+      columnKey: "driver.nickname",
+      customLabel: "Driver Tag",
+      customLabelTranslations: { en: "Callsign" },
+    });
+    render();
+    expect(
+      q('[data-field="header"] .kit-part-sample')?.textContent?.trim(),
+    ).toBe("Callsign");
+  });
 });

@@ -1,6 +1,7 @@
 import { Type } from "@angular/core";
 import { LAYOUT_BACKGROUND_FORM_DEFAULTS } from "@app/components/ui-editor/inspector-schemas/layout-background-mapper";
 import { WIDGET_REGISTRY } from "@app/components/ui-editor/widget-registry";
+import type { TranslationService } from "@app/services/translation.service";
 import {
   countLocalizedTranslations,
   getBuiltInKeyProp,
@@ -199,6 +200,15 @@ export interface TextPartField extends FieldBase {
   sample?: string;
   /** Show the text stored in this setting as the sample (e.g. a Label's own text). */
   sampleSetting?: string;
+  /** Dynamic sample text resolver when a static sample/key isn't enough. */
+  sampleFn?: (
+    settings: Record<string, any>,
+    context: InspectorContext | null | undefined,
+    translation: Pick<
+      TranslationService,
+      "translate" | "getCurrentLanguageValue"
+    >,
+  ) => string;
   keys: {
     font?: string;
     size?: string;

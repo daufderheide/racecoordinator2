@@ -5756,5 +5756,6 @@
   "UE_I18N_PER_LANGUAGE": "Traduzioni per lingua",
   "UE_I18N_UNLINK": "Scollega frase integrata",
   "UE_I18N_BUILTIN_HINT": "Collegato a una frase integrata RC2 (tradotta in tutte e 7 le lingue). Inserisci un valore sotto per personalizzare una lingua.",
-  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Integrato: {{value}}"
+  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Integrato: {{value}}",
+  "UE_KIT_TEXT_PREVIEW_TOOLTIP": "Anteprima dello stile del testo"
 }

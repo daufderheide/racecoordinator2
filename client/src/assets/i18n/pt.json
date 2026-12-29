@@ -5756,5 +5756,6 @@
   "UE_I18N_PER_LANGUAGE": "Traduções por idioma",
   "UE_I18N_UNLINK": "Desvincular frase integrada",
   "UE_I18N_BUILTIN_HINT": "Vinculado a uma frase integrada do RC2 (traduzida nos 7 idiomas). Digite abaixo para personalizar um idioma específico.",
-  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Integrado: {{value}}"
+  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Integrado: {{value}}",
+  "UE_KIT_TEXT_PREVIEW_TOOLTIP": "Pré-visualização do estilo de texto"
 }

@@ -57,6 +57,10 @@ describe("Lane View schema", () => {
   it("exposes unified text colour keys for data and inset text", () => {
     const data = field("data");
     const inset = field("inset");
+    const headers = field("headers");
+    expect(headers.type === "textPart" ? headers.sampleKey : undefined).toBe(
+      "RD_COL_LAP_TIME",
+    );
     expect(data.type === "textPart" ? data.keys.color : undefined).toBe(
       "dataTextColor",
     );

@@ -4,6 +4,7 @@ import { MAX_WIDGET_FONT_SIZE } from "@app/components/ui-editor/ui-editor-consta
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { FontService } from "@app/services/font.service";
 import { TranslationService } from "@app/services/translation.service";
+import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
 import { shadowFor } from "@app/utils/widget-style.utils";
 
 import {
@@ -530,8 +531,25 @@ export class InspectorFormComponent {
   }
 
   partSample(field: TextPartField): string {
-    if (field.sampleSetting && this.settings()?.[field.sampleSetting]) {
-      return String(this.settings()[field.sampleSetting]);
+    const settings = this.settings() || {};
+    if (field.sampleFn) {
+      const resolved = field.sampleFn(
+        settings,
+        this.context(),
+        this.translation,
+      );
+      if (resolved) return resolved;
+    }
+    if (field.sampleSetting) {
+      const localized = resolveLocalizedSettingText(
+        settings,
+        field.sampleSetting,
+        this.translation,
+      );
+      if (localized) return localized;
+      if (settings[field.sampleSetting]) {
+        return String(settings[field.sampleSetting]);
+      }
     }
     if (field.sampleKey) return this.t(field.sampleKey);
     return field.sample ?? this.labelOf(field);
