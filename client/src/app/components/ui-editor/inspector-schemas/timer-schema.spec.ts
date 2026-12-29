@@ -20,6 +20,24 @@ describe("timer schema", () => {
     });
   }
 
+  it("places timerInnerShadow inside Colours & Frame -> Shadow alongside shadow", () => {
+    const frameFolder = WIDGET_SCHEMAS["timer"].folders.find(
+      (f) => f.id === "frame",
+    );
+    const shadowGroup = frameFolder?.groups.find(
+      (g) => g.titleKey === "UE_KIT_GROUP_SHADOW",
+    );
+    expect(shadowGroup).toBeDefined();
+    expect(shadowGroup!.fields.map((f) => f.id)).toContain("shadow");
+    expect(shadowGroup!.fields.map((f) => f.id)).toContain("timerInnerShadow");
+
+    const contentFields =
+      WIDGET_SCHEMAS["timer"].folders
+        .find((f) => f.id === "content")
+        ?.groups.flatMap((g) => g.fields) ?? [];
+    expect(contentFields.map((f) => f.id)).not.toContain("timerInnerShadow");
+  });
+
   for (const [
     prefix,
     showKey,
