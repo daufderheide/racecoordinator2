@@ -247,6 +247,7 @@ export interface InsetConfig {
   lastLapCustomTime?: number;
   lastLapArrowDirection?: LastLapArrowDirection;
   showPartialHeats?: boolean;
+  showMinLapTime?: boolean;
   timeDecimalPlaces?: number;
   lapDecimalPlaces?: number;
   decimalPlaces?: number;
@@ -298,6 +299,7 @@ export interface LaneColumnWidgetSettings {
   lastLapCustomTime?: number;
   lastLapArrowDirection?: LastLapArrowDirection;
   showPartialHeats?: boolean;
+  showMinLapTime?: boolean;
   displayMode?: "text" | "image" | string;
   driftText?: string;
   minLapTimeText?: string;

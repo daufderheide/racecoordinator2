@@ -3222,12 +3222,14 @@ public class HeatExecutionManagerTest {
       assertFalse(((Racing) r.getState()).isRacingYellow());
       DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
       assertTrue(d0.isMinLapTime());
+      assertEquals(1.0, d0.getLastMinLapTime(), 0.001);
       assertEquals(0, d0.getTrackCalls());
       assertEquals(0, r.getStatistics().getYellowFlagCount());
 
-      // Completing a valid lap clears isMinLapTime
+      // Completing a valid lap clears isMinLapTime and lastMinLapTime
       assertTrue(r.getHeatExecutionManager().onLap(0, 2.5, 1, false, true, false));
       assertFalse(d0.isMinLapTime());
+      assertEquals(0.0, d0.getLastMinLapTime(), 0.001);
     } finally {
       r.stop();
     }
@@ -3243,6 +3245,7 @@ public class HeatExecutionManagerTest {
       assertTrue("Expected race to transition to Paused", r.getState() instanceof Paused);
       DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
       assertTrue(d0.isMinLapTime());
+      assertEquals(1.0, d0.getLastMinLapTime(), 0.001);
       assertEquals(1, d0.getTrackCalls());
       assertEquals(1, r.getStatistics().getYellowFlagCount());
     } finally {
@@ -3262,6 +3265,7 @@ public class HeatExecutionManagerTest {
           "Expected Racing state to enter Racing Yellow", ((Racing) r.getState()).isRacingYellow());
       DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
       assertTrue(d0.isMinLapTime());
+      assertEquals(1.0, d0.getLastMinLapTime(), 0.001);
       assertEquals(1, d0.getTrackCalls());
       assertEquals(1, r.getStatistics().getYellowFlagCount());
     } finally {

@@ -141,6 +141,7 @@ public class DriverHeatData extends ServerToClientObject
   private int trackCalls = 0;
   private double points = 0.0;
   private boolean isMinLapTime = false;
+  private double lastMinLapTime = 0.0;
   private boolean isFalseStart = false;
 
   @JsonProperty("points")
@@ -521,6 +522,7 @@ public class DriverHeatData extends ServerToClientObject
     currentLocation = null;
     flag = RaceFlag.UNKNOWN_FLAG;
     isMinLapTime = false;
+    lastMinLapTime = 0.0;
     isFalseStart = false;
   }
 
@@ -885,6 +887,18 @@ public class DriverHeatData extends ServerToClientObject
   @JsonAlias("isMinLapTime")
   public void setMinLapTime(boolean isMinLapTime) {
     this.isMinLapTime = isMinLapTime;
+  }
+
+  @JsonProperty("last_min_lap_time")
+  @JsonAlias("lastMinLapTime")
+  public double getLastMinLapTime() {
+    return lastMinLapTime;
+  }
+
+  @JsonProperty("last_min_lap_time")
+  @JsonAlias("lastMinLapTime")
+  public void setLastMinLapTime(double lastMinLapTime) {
+    this.lastMinLapTime = lastMinLapTime;
   }
 
   @JsonProperty("is_false_start")

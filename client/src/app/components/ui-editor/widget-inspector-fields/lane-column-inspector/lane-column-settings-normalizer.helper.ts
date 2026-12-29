@@ -112,6 +112,11 @@ export function sanitizeLaneColumnSettings(
       currentSettings["showPartialHeats"],
     );
   }
+  if (currentSettings["showMinLapTime"] !== undefined) {
+    currentSettings["showMinLapTime"] = Boolean(
+      currentSettings["showMinLapTime"],
+    );
+  }
   if (currentSettings["decimalPlaces"] !== undefined) {
     currentSettings["decimalPlaces"] = clampDecimal(
       currentSettings["decimalPlaces"],

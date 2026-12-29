@@ -62,6 +62,9 @@ export class HeatConverter {
     hd.isMinLapTime = !!(
       dProto.isMinLapTime ?? (dProto as any).is_min_lap_time
     );
+    hd.lastMinLapTime = Number(
+      dProto.lastMinLapTime ?? (dProto as any).last_min_lap_time ?? 0,
+    );
     hd.isFalseStart = !!(dProto.isFalseStart ?? (dProto as any).is_false_start);
 
     return hd;

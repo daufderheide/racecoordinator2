@@ -214,6 +214,7 @@ describe("WIDGET_REGISTRY", () => {
     const laneColumnSettings =
       WIDGET_REGISTRY["lane-column"].defaultSettings!();
     expect(laneColumnSettings["columnKey"]).toBe("lastLapTime");
+    expect(laneColumnSettings["showMinLapTime"]).toBe(false);
     expect(laneColumnSettings["minFontSize"]).toBe(0);
     expect(laneColumnSettings["maxFontSize"]).toBe(60);
     expect(laneColumnSettings["bindingMode"]).toBe("lane");

@@ -259,6 +259,7 @@ describe("HeatConverter", () => {
           },
           laps: [{ lapTime: 4.5, driverId: "d1" }],
           isMinLapTime: true,
+          lastMinLapTime: 1.751,
         } as any,
       ],
     };
@@ -266,6 +267,7 @@ describe("HeatConverter", () => {
     const heat = HeatConverter.fromProto(proto);
     const driverData = heat.heatDrivers[0]!;
     expect(driverData.isMinLapTime).toBeTrue();
+    expect(driverData.lastMinLapTime).toBe(1.751);
   });
 
   it("should map isFalseStart from proto", () => {

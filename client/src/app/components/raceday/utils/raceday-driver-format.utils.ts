@@ -49,6 +49,42 @@ export class RacedayDriverFormatUtils {
     return undefined;
   }
 
+  /**
+   * Resolves the last lap time value, optionally returning the rejected min lap
+   * time while `isMinLapTime` is active and `showMinLapTime` is enabled.
+   */
+  static resolveLastLapTimeValue(
+    heatDriver: DriverHeatData,
+    propertyPath: string,
+    baseKey: string,
+    effectiveSettings?: any,
+    anchor?: string,
+  ): number {
+    const isInset = Boolean(anchor && anchor !== "center-center");
+    const anchorCfg = isInset
+      ? effectiveSettings?.insetsConfig?.[anchor!]
+      : undefined;
+    const showMinLapTime = isInset
+      ? Boolean(
+          anchorCfg?.showMinLapTime ??
+          effectiveSettings?.columnShowMinLapTime?.[propertyPath] ??
+          effectiveSettings?.columnShowMinLapTime?.[baseKey],
+        )
+      : Boolean(
+          effectiveSettings?.columnShowMinLapTime?.[propertyPath] ??
+          effectiveSettings?.columnShowMinLapTime?.[baseKey] ??
+          effectiveSettings?.showMinLapTime,
+        );
+    if (
+      showMinLapTime &&
+      heatDriver.isMinLapTime &&
+      (heatDriver.lastMinLapTime ?? 0) > 0
+    ) {
+      return heatDriver.lastMinLapTime;
+    }
+    return heatDriver.lastLapTime;
+  }
+
   static formatGhostPacing(hd: DriverHeatData, timeDecimals: number): string {
     if (RacedayFormatUtils.isEmptyDriver(hd)) return "--";
     const ghostLap = (hd as any).ghostLapTime ?? 0;

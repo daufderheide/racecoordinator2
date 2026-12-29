@@ -428,6 +428,32 @@ export class LaneColumnInsetHelper {
     return baseKey === "averageScore";
   }
 
+  public static isInsetLastLapTimeColumn(key: string | undefined): boolean {
+    if (!key) return false;
+    const normalizedKey = key.startsWith("lane-col:")
+      ? key.substring("lane-col:".length)
+      : key;
+    const baseKey = normalizedKey.split("_")[0];
+    return baseKey === "lastLapTime" || baseKey === "lapTime";
+  }
+
+  public static getInsetShowMinLapTime(
+    currentSettings: any,
+    anchor: string,
+  ): boolean {
+    const cfg = this.getOrCreateInsetConfig(currentSettings, anchor);
+    return Boolean(cfg.showMinLapTime);
+  }
+
+  public static setInsetShowMinLapTime(
+    currentSettings: any,
+    anchor: string,
+    val: boolean,
+  ): void {
+    const cfg = this.getOrCreateInsetConfig(currentSettings, anchor);
+    cfg.showMinLapTime = Boolean(val);
+  }
+
   public static getInsetShowPartialHeats(
     currentSettings: any,
     anchor: string,

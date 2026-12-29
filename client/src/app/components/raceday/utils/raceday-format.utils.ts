@@ -236,6 +236,15 @@ export class RacedayFormatUtils {
         parent,
       );
     }
+    if (baseKey === "lastLapTime" || baseKey === "lapTime") {
+      return RacedayDriverFormatUtils.resolveLastLapTimeValue(
+        heatDriver,
+        propertyPath,
+        baseKey,
+        effectiveSettings,
+        anchor,
+      );
+    }
     const badgeSpec = resolveBadgeIndicatorSpec(baseKey);
     if (badgeSpec) {
       return badgeSpec.isDriverActive(heatDriver);

@@ -355,6 +355,28 @@ export abstract class LaneColumnInspectorInsetBase extends LaneColumnInspectorGr
     );
   }
 
+  isInsetLastLapTimeColumn(anchor: string): boolean {
+    return LaneColumnInsetHelper.isInsetLastLapTimeColumn(
+      this.getAnchorValue(anchor),
+    );
+  }
+
+  getInsetShowMinLapTime(anchor: string): boolean {
+    return LaneColumnInsetHelper.getInsetShowMinLapTime(
+      this.currentSettings,
+      anchor,
+    );
+  }
+
+  setInsetShowMinLapTime(anchor: string, val: boolean): void {
+    LaneColumnInsetHelper.setInsetShowMinLapTime(
+      this.currentSettings,
+      anchor,
+      val,
+    );
+    this.onFieldChange();
+  }
+
   getInsetShowPartialHeats(anchor: string): boolean {
     return LaneColumnInsetHelper.getInsetShowPartialHeats(
       this.currentSettings,

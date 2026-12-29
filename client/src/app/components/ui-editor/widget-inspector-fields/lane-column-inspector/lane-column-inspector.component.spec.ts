@@ -3296,4 +3296,35 @@ describe("LaneColumnInspectorComponent", () => {
       ).toBe("down_better");
     });
   });
+
+  describe("Last Lap configuration", () => {
+    it("exposes showMinLapTime defaulting to false for main lastLapTime column and inset", () => {
+      mockSettings["columnKey"] = "lastLapTime";
+      fixture.detectChanges();
+
+      expect(component.isLastLapTimeColumn).toBeTrue();
+      expect(component.showMinLapTime).toBeFalse();
+      const checkbox = fixture.nativeElement.querySelector(
+        "#show-min-lap-time-checkbox",
+      ) as HTMLInputElement;
+      expect(checkbox).toBeTruthy();
+      expect(checkbox.checked).toBeFalse();
+
+      component.showMinLapTime = true;
+      fixture.detectChanges();
+      expect(mockSettings["showMinLapTime"]).toBeTrue();
+
+      mockSettings["columnKey"] = "lapCount";
+      mockSettings["insets"] = { "top-right": "lastLapTime" };
+      fixture.detectChanges();
+      expect(component.isLastLapTimeColumn).toBeFalse();
+      expect(component.isInsetLastLapTimeColumn("top-right")).toBeTrue();
+      expect(component.getInsetShowMinLapTime("top-right")).toBeFalse();
+
+      component.setInsetShowMinLapTime("top-right", true);
+      expect(
+        mockSettings["insetsConfig"]["top-right"].showMinLapTime,
+      ).toBeTrue();
+    });
+  });
 });

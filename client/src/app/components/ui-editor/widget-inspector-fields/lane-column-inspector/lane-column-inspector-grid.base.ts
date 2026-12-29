@@ -800,6 +800,21 @@ export abstract class LaneColumnInspectorGridBase {
     this.onFieldChange();
   }
 
+  get isLastLapTimeColumn(): boolean {
+    const key = this.currentSettings["columnKey"] || "";
+    const baseKey = key.split("_")[0];
+    return baseKey === "lastLapTime" || baseKey === "lapTime";
+  }
+
+  get showMinLapTime(): boolean {
+    return Boolean(this.currentSettings["showMinLapTime"]);
+  }
+
+  set showMinLapTime(value: boolean) {
+    this.currentSettings["showMinLapTime"] = Boolean(value);
+    this.onFieldChange();
+  }
+
   get averageScoreDecimalPlaces(): number {
     if (this.currentSettings["decimalPlaces"] !== undefined) {
       return Number(this.currentSettings["decimalPlaces"]);

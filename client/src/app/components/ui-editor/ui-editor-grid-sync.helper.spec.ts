@@ -386,6 +386,16 @@ describe("ui-editor-grid-sync.helper", () => {
 
       expect(childWidget.customSettings.gapMode).toBeUndefined();
     });
+
+    it("should synchronize showMinLapTime across mirrored column rows", () => {
+      masterWidget.customSettings.showMinLapTime = true;
+      handleColumnGapSettingsSync(mockComp, mockLayout, masterWidget, "grid-1");
+      expect(childWidget.customSettings.showMinLapTime).toBeTrue();
+
+      childWidget.customSettings.showMinLapTime = false;
+      handleColumnGapSettingsSync(mockComp, mockLayout, childWidget, "grid-1");
+      expect(masterWidget.customSettings.showMinLapTime).toBeFalse();
+    });
   });
 
   describe("handleGridBindingModeSync", () => {

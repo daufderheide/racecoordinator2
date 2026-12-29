@@ -62,6 +62,7 @@ export class DriverHeatData {
   public falseStarts: number = 0;
   public isFinished: boolean = false;
   public isMinLapTime: boolean = false;
+  public lastMinLapTime: number = 0;
   public isFalseStart: boolean = false;
   public trackCalls: number = 0;
   public points: number = 0;
@@ -144,6 +145,7 @@ export class DriverHeatData {
     this.falseStarts = 0;
     this.isFinished = false;
     this.isMinLapTime = false;
+    this.lastMinLapTime = 0;
     this.isFalseStart = false;
     this.trackCalls = 0;
     this.points = 0;
@@ -222,6 +224,7 @@ export class DriverHeatData {
     // When a lap is handled, clear current segments, min lap time, and false start indicators for the next lap
     this._currentLapSegments = [];
     this.isMinLapTime = false;
+    this.lastMinLapTime = 0;
     this.isFalseStart = false;
 
     this._bestLapTime = bestLapTime;

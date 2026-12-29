@@ -1174,6 +1174,28 @@
       </div>
     }
 
+    @if (isLastLapTimeColumn) {
+      <hr class="inspector-divider" />
+      <div class="inspector-geometry-title" id="last-lap-inspector-section">
+        <span class="material-icons">schedule</span>
+        {{ "UE_INSPECTOR_LAST_LAP_SECTION" | translate }}
+      </div>
+      <div class="inspector-section">
+        <label class="form-check-label">
+          <input
+            id="show-min-lap-time-checkbox"
+            type="checkbox"
+            class="form-checkbox"
+            [(ngModel)]="showMinLapTime"
+          />
+          <span>{{ "UE_INSPECTOR_SHOW_MIN_LAP_TIME" | translate }}</span>
+        </label>
+        <span class="inspector-hint-text">
+          {{ "UE_INSPECTOR_SHOW_MIN_LAP_TIME_DESC" | translate }}
+        </span>
+      </div>
+    }
+
     @if (isLastLapIndicatorColumn) {
       <hr class="inspector-divider" />
       <div
@@ -3420,6 +3442,26 @@
             <app-custom-option [value]="3">3</app-custom-option>
           </app-custom-select>
         </div>
+      </div>
+    }
+
+    @if (isInsetLastLapTimeColumn(effectiveSelectedAnchor)) {
+      <div class="inspector-section">
+        <label class="form-check-label">
+          <input
+            id="inset-show-min-lap-time-checkbox"
+            type="checkbox"
+            class="form-checkbox"
+            [ngModel]="getInsetShowMinLapTime(effectiveSelectedAnchor)"
+            (ngModelChange)="
+              setInsetShowMinLapTime(effectiveSelectedAnchor, $event)
+            "
+          />
+          <span>{{ "UE_INSPECTOR_SHOW_MIN_LAP_TIME" | translate }}</span>
+        </label>
+        <span class="inspector-hint-text">
+          {{ "UE_INSPECTOR_SHOW_MIN_LAP_TIME_DESC" | translate }}
+        </span>
       </div>
     }
 

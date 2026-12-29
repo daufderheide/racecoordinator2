@@ -189,12 +189,17 @@ public class HeatConverterTest {
     com.antigravity.race.DriverHeatData dhd = new com.antigravity.race.DriverHeatData(participant);
 
     assertFalse(HeatConverter.toProto(dhd, new HashSet<>()).getIsMinLapTime());
+    assertEquals(0.0, HeatConverter.toProto(dhd, new HashSet<>()).getLastMinLapTime(), 0.001);
 
     dhd.setMinLapTime(true);
-    assertTrue(HeatConverter.toProto(dhd, new HashSet<>()).getIsMinLapTime());
+    dhd.setLastMinLapTime(1.751);
+    com.antigravity.proto.DriverHeatData proto = HeatConverter.toProto(dhd, new HashSet<>());
+    assertTrue(proto.getIsMinLapTime());
+    assertEquals(1.751, proto.getLastMinLapTime(), 0.001);
 
     dhd.reset();
     assertFalse(HeatConverter.toProto(dhd, new HashSet<>()).getIsMinLapTime());
+    assertEquals(0.0, HeatConverter.toProto(dhd, new HashSet<>()).getLastMinLapTime(), 0.001);
   }
 
   @Test

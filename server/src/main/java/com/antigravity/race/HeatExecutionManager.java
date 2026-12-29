@@ -339,6 +339,7 @@ public class HeatExecutionManager {
                 .setFuelLevel(driverData.getDriver().getFuelLevel())
                 .build();
         driverData.setMinLapTime(true);
+        driverData.setLastMinLapTime(minCheckTime);
         driverData.setFlag(minLapMsg.getFlag());
         race.broadcast(RaceData.newBuilder().setLap(minLapMsg).build());
         if (this.race.getRaceModel().isAutoYellowOnMinLapTime()
@@ -1206,6 +1207,7 @@ public class HeatExecutionManager {
 
     driverData.addLap(effectiveLapTime, isDrift, countTowardsRecords);
     driverData.setMinLapTime(false);
+    driverData.setLastMinLapTime(0.0);
     if (!isWarmup) {
       driverData.setFalseStart(false);
     }

@@ -73,5 +73,7 @@ message DriverHeatData {
   bool is_false_start = 48;
   // Seconds added to total time when the Allow Finish DNF timer expires before finishing.
   double dnf_time = 49;
+  // Lap time recorded on the most recent min lap time event while is_min_lap_time is true (#1420).
+  double last_min_lap_time = 50;
 }
 
