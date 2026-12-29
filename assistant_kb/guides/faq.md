@@ -457,7 +457,7 @@ Every editor (Races, Tracks, Drivers, Teams, Slotcars, Layouts and more) has the
 - Arrow pointing up: Export (save to a file).
 - Bin: DELETE.
 - Layout Editor only: Reset Layout to Defaults (circular arrow) and Clear All Widgets (bin with lines).
-- Bug: Report a Bug. Light bulb: Help Tutorial. Book: Help Center. The assistant's mascot picture: AI Assistant.
+- Bug: Report a Bug. Light bulb: Help Tutorial. Book: Help Center. The assistant's mascot picture: Help Assistant.
 
 Not every editor shows every button.
 

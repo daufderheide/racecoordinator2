@@ -47,7 +47,7 @@ Wenn ein Beta-Release ausreichend getestet wurde und keine Probleme mehr gemelde
 - **Start- / Verbindungsbildschirm**: Zeigt beide Versionen während des Verbindungsaufbaus an.
 
 > [!IMPORTANT]
-> Geben Sie bei Fragen im Forum, im KI-Assistenten oder bei Fehlermeldungen über **Hilfe → Fehler melden** immer Ihre genaue RC2-Version an (z. B. `v1.1.0` oder `v1.2.0-beta.1`).
+> Geben Sie bei Fragen im Forum, im Hilfe-Assistenten oder bei Fehlermeldungen über **Hilfe → Fehler melden** immer Ihre genaue RC2-Version an (z. B. `v1.1.0` oder `v1.2.0-beta.1`).
 
 ---
 

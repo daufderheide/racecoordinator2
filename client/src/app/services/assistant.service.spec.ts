@@ -812,9 +812,9 @@ describe("AssistantService", () => {
     expect(service.messages()[1].rating).toBe("down");
     expect(bugReportSpy.open).toHaveBeenCalledTimes(1);
     const [pageArg, prefillArg] = bugReportSpy.open.calls.mostRecent().args;
-    expect(pageArg).toBe("AI Assistant (Track Editor)");
+    expect(pageArg).toBe("Help Assistant (Track Editor)");
     expect(prefillArg?.title).toContain(
-      "[AI Assistant (track-editor)] What track interfaces does RC2 support?",
+      "[Help Assistant (track-editor)] What track interfaces does RC2 support?",
     );
     expect(prefillArg?.body).toContain(
       "What track interfaces does RC2 support?",

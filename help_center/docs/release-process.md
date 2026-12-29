@@ -49,7 +49,7 @@ Understanding your exact version string helps you know which release tier you ar
 - **Startup / Connection Screen**: Shows the Client Version and Server Version while connecting.
 
 > [!IMPORTANT]
-> Always include your exact RC2 version (for example, `v1.1.0` or `v1.2.0-beta.1`) whenever you ask questions on the forums, use the AI Assistant, or submit a bug report via **Help → Report a Bug**. Because features and fixes differ across Alpha, Beta, and Official builds, knowing your version is essential for troubleshooting.
+> Always include your exact RC2 version (for example, `v1.1.0` or `v1.2.0-beta.1`) whenever you ask questions on the forums, use the Help Assistant, or submit a bug report via **Help → Report a Bug**. Because features and fixes differ across Alpha, Beta, and Official builds, knowing your version is essential for troubleshooting.
 
 ---
 

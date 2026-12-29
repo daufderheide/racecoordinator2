@@ -1,10 +1,10 @@
-# Assistente IA
+# Assistente guida
 
-L'**Assistente IA** integrato ti aiuta a comprendere le funzionalità di Race Coordinator 2, individuare le impostazioni nell'interfaccia ed esaminare le modifiche proposte prima di applicarle.
+L'**Assistente guida** integrato ti aiuta a comprendere le funzionalità di Race Coordinator 2, individuare le impostazioni nell'interfaccia ed esaminare le modifiche proposte prima di applicarle.
 
 ## Aprire l'assistente {: #opening }
 
-Fai clic sull'icona **Assistente IA** (`smart_toy`) sul lato destro della barra degli strumenti in qualsiasi pagina di configurazione. L'assistente riconosce automaticamente la pagina corrente (come **Editor Gara** o **Editor Pista**), la lingua attiva e la versione installata.
+Fai clic sull'icona **Assistente guida** (`smart_toy`) sul lato destro della barra degli strumenti in qualsiasi pagina di configurazione. L'assistente riconosce automaticamente la pagina corrente (come **Editor Gara** o **Editor Pista**), la lingua attiva e la versione installata.
 
 ## Fare domande e trovare i controlli {: #asking }
 
@@ -39,7 +39,7 @@ Ogni risposta dell'assistente mostra in alto a destra i pulsanti discreti **Util
 
 ### Solo guida locale e preimpostazioni (Offline) {: #local-only }
 
-- **100 % offline (`LOCAL_ONLY`):** Usa solo il Centro Assistenza locale, le preimpostazioni e **Mostrami dove** senza alcuna chiamata IA in rete.
+- **100 % offline (`LOCAL_ONLY`):** Seleziona **Disattiva modalità IA (solo guida e preset offline)** nelle **Impostazioni assistente** per usare solo il Centro Assistenza locale, le preimpostazioni e **Mostrami dove** senza alcuna chiamata IA in rete.
 
 ### Google Gemini (Chiave API gratuita) {: #gemini-setup }
 

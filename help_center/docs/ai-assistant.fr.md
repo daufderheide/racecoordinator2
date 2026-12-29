@@ -1,10 +1,10 @@
-# Assistant IA
+# Assistant d'aide
 
-L'**Assistant IA** intégré vous aide à comprendre les fonctionnalités de Race Coordinator 2, à localiser les paramètres et à examiner les configurations proposées avant de les appliquer.
+L'**Assistant d'aide** intégré vous aide à comprendre les fonctionnalités de Race Coordinator 2, à localiser les paramètres et à examiner les configurations proposées avant de les appliquer.
 
 ## Ouvrir l'assistant {: #opening }
 
-Cliquez sur l'icône **Assistant IA** (`smart_toy`) à droite de la barre d'outils sur n'importe quelle page de configuration. L'assistant détecte automatiquement la page active (comme **Éditeur de Course** ou **Éditeur de Piste**), votre langue et votre version installée.
+Cliquez sur l'icône **Assistant d'aide** (`smart_toy`) à droite de la barre d'outils sur n'importe quelle page de configuration. L'assistant détecte automatiquement la page active (comme **Éditeur de Course** ou **Éditeur de Piste**), votre langue et votre version installée.
 
 ## Poser des questions et trouver les réglages {: #asking }
 
@@ -39,7 +39,7 @@ Chaque réponse de l'assistant affiche de discrets boutons **Utile** (`thumb_up`
 
 ### Aide locale & pré-configurations uniquement (Hors ligne) {: #local-only }
 
-- **100 % hors ligne (`LOCAL_ONLY`) :** Utilise uniquement la base locale du Centre d'aide, les pré-configurations et **Montre-moi où**, sans aucune requête réseau.
+- **100 % hors ligne (`LOCAL_ONLY`) :** Cochez **Désactiver le mode IA (aide et préréglages hors ligne uniquement)** dans les **Paramètres de l'assistant** pour utiliser uniquement la base locale du Centre d'aide, les pré-configurations et **Montre-moi où**, sans aucune requête réseau.
 
 ### Google Gemini (Clé API gratuite) {: #gemini-setup }
 

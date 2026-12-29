@@ -90,6 +90,6 @@ Nachfolgend finden Sie eine vollständige Übersicht aller Aktionen der Symbolle
 - **Beschreibung**: Startet eine interaktive Schritt-für-Schritt-Führung durch die aktuelle Seite.
 
 
-### KI-Assistent {: #assistant }
+### Hilfe-Assistent {: #assistant }
 - **Symbol**: `smart_toy` (Roboter)
-- **Beschreibung**: Öffnet den integrierten KI-Assistenten, um Fragen zu stellen, Einstellungen zu finden oder Konfigurationsvorschläge im Renn- und Bahn-Editor zu prüfen.
+- **Beschreibung**: Öffnet den integrierten Hilfe-Assistenten, um Fragen zu stellen, Einstellungen zu finden oder Konfigurationsvorschläge im Renn- und Bahn-Editor zu prüfen.

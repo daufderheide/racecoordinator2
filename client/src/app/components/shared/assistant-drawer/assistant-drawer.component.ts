@@ -241,6 +241,7 @@ export class AssistantDrawerComponent {
 
   // Editable settings form state
   providerMode = "HYBRID";
+  private lastOnlineProviderMode = "HYBRID";
   apiKeyInput = "";
   clearStoredApiKey = false;
   modelInput = "";
@@ -375,6 +376,9 @@ export class AssistantDrawerComponent {
       const cfg = this.assistant.settings();
       if (cfg) {
         this.providerMode = cfg.providerMode || "HYBRID";
+        if (this.providerMode !== "LOCAL_ONLY") {
+          this.lastOnlineProviderMode = this.providerMode;
+        }
         this.modelInput = cfg.model || "";
         this.ollamaUrlInput = cfg.ollamaUrl || "http://localhost:11434";
         this.communityHubUrlInput = cfg.communityHubUrl || "";
@@ -394,6 +398,28 @@ export class AssistantDrawerComponent {
     this.settingsMessage.set(
       updated ? "ASSISTANT_KB_UPDATED" : "ASSISTANT_KB_UP_TO_DATE",
     );
+  }
+
+  onProviderModeChange(mode: string): void {
+    this.providerMode = mode;
+    if (mode !== "LOCAL_ONLY") {
+      this.lastOnlineProviderMode = mode;
+    }
+  }
+
+  onToggleDisableAi(disabled: boolean): void {
+    if (disabled) {
+      if (this.providerMode !== "LOCAL_ONLY") {
+        this.lastOnlineProviderMode = this.providerMode;
+      }
+      this.providerMode = "LOCAL_ONLY";
+    } else {
+      this.providerMode =
+        this.lastOnlineProviderMode &&
+        this.lastOnlineProviderMode !== "LOCAL_ONLY"
+          ? this.lastOnlineProviderMode
+          : "HYBRID";
+    }
   }
 
   onClearApiKey(): void {

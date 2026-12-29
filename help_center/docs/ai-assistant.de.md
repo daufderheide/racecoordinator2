@@ -1,10 +1,10 @@
-# KI-Assistent
+# Hilfe-Assistent
 
-Der integrierte **KI-Assistent** hilft Ihnen, Funktionen von Race Coordinator 2 zu verstehen, Einstellungen in der Oberfläche zu finden und vorgeschlagene Konfigurationen vor der Übernahme zu prüfen.
+Der integrierte **Hilfe-Assistent** hilft Ihnen, Funktionen von Race Coordinator 2 zu verstehen, Einstellungen in der Oberfläche zu finden und vorgeschlagene Konfigurationen vor der Übernahme zu prüfen.
 
 ## Assistent öffnen {: #opening }
 
-Klicken Sie auf das **KI-Assistent**-Symbol (`smart_toy`) rechts in der Symbolleiste auf einer beliebigen Konfigurationsseite. Der Assistent erkennt automatisch Ihre aktuelle Seite (z. B. **Renn-Editor** oder **Bahn-Editor**), Ihre aktive Sprache und Ihre installierte App-Version.
+Klicken Sie auf das **Hilfe-Assistent**-Symbol (`smart_toy`) rechts in der Symbolleiste auf einer beliebigen Konfigurationsseite. Der Assistent erkennt automatisch Ihre aktuelle Seite (z. B. **Renn-Editor** oder **Bahn-Editor**), Ihre aktive Sprache und Ihre installierte App-Version.
 
 ## Fragen stellen & Steuerelemente finden {: #asking }
 
@@ -39,7 +39,7 @@ Jede Antwort des Assistenten bietet rechts oben dezente Schaltflächen für **Hi
 
 ### Nur lokale Hilfe & Vorlagen (Offline) {: #local-only }
 
-- **100 % offline (`LOCAL_ONLY`):** Verwendet ausschließlich Ihre lokale Wissensdatenbank, Konfigurationsvorlagen und **Zeig mir wo**-Markierungen ohne Netzwerk-KI-Aufrufe.
+- **100 % offline (`LOCAL_ONLY`):** Aktivieren Sie in den **Assistent-Einstellungen** die Option **KI-Modus deaktivieren (nur Offline-Hilfe & Vorlagen verwenden)**, um ausschließlich Ihre lokale Wissensdatenbank, Vorlagen und **Zeig mir wo**-Markierungen ohne Netzwerk-KI-Aufrufe zu nutzen.
 
 ### Google Gemini (kostenloser API-Schlüssel) {: #gemini-setup }
 

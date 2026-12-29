@@ -1,10 +1,10 @@
-# AI Assistant
+# Help Assistant
 
-The built-in **AI Assistant** helps you understand Race Coordinator 2 features, locate settings in the interface, and review proposed configurations before applying them.
+The built-in **Help Assistant** helps you understand Race Coordinator 2 features, locate settings in the interface, and review proposed configurations before applying them.
 
 ## Opening the Assistant {: #opening }
 
-Click the **AI Assistant** (`smart_toy`) icon on the right side of the toolbar on any configuration page. The assistant automatically sees which page you are on (such as **Race Editor** or **Track Editor**), your active language, and your installed app version.
+Click the **Help Assistant** (`smart_toy`) icon on the right side of the toolbar on any configuration page. The assistant automatically sees which page you are on (such as **Race Editor** or **Track Editor**), your active language, and your installed app version.
 
 ## Asking Questions & Finding Controls {: #asking }
 
@@ -39,7 +39,7 @@ Every assistant reply includes subtle **Helpful** (`thumb_up`) and **Not helpful
 
 ### Local Help & Presets Only (Offline) {: #local-only }
 
-- **100% offline (`LOCAL_ONLY`):** Uses only your local Help Center knowledge base, configuration presets, and **Show me where** UI targeting without sending any network AI requests.
+- **100% offline (`LOCAL_ONLY`):** Check **Disable AI mode (use offline help & presets only)** in **Assistant Settings** (or select **Offline Help & Presets Only (AI Disabled)** under **Model**) to use only your local Help Center knowledge base, configuration presets, and **Show me where** UI targeting without sending any network AI requests.
 
 ### Google Gemini (Free-Tier API Key) {: #gemini-setup }
 

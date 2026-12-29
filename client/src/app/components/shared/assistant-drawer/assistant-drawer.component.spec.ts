@@ -670,4 +670,52 @@ describe("AssistantDrawerComponent guided setup", () => {
     );
     expect(prompts).toContain("How do upgrades and downgrades work?");
   });
+
+  it("toggles AI mode off to LOCAL_ONLY and restores previous mode in settings", async () => {
+    spyOn(assistant, "loadSettings").and.resolveTo();
+    spyOn(assistant, "loadStatus").and.resolveTo();
+    const saveSpy = spyOn(assistant, "saveSettings").and.resolveTo(true);
+    assistant.settings.set({
+      providerMode: "GEMINI",
+      hasApiKey: true,
+      model: null,
+      ollamaUrl: "http://localhost:11434",
+      communityHubUrl: null,
+      kbBaseUrl: null,
+      autoUpdateKb: true,
+    });
+
+    await component.toggleSettings();
+    fixture.detectChanges();
+
+    const disableCheckbox = fixture.nativeElement.querySelector(
+      "#assistant-disable-ai",
+    ) as HTMLInputElement;
+    expect(disableCheckbox).not.toBeNull();
+    expect(disableCheckbox.checked).toBeFalse();
+    expect(
+      fixture.nativeElement.querySelector("#assistant-provider-select"),
+    ).not.toBeNull();
+
+    disableCheckbox.click();
+    fixture.detectChanges();
+    expect(component.providerMode).toBe("LOCAL_ONLY");
+    expect(
+      fixture.nativeElement.querySelector("#assistant-provider-select"),
+    ).toBeNull();
+
+    await component.onSaveSettings();
+    fixture.detectChanges();
+    expect(saveSpy).toHaveBeenCalledWith(
+      jasmine.objectContaining({ providerMode: "LOCAL_ONLY" }),
+    );
+    expect(disableCheckbox.checked).toBeTrue();
+
+    disableCheckbox.click();
+    fixture.detectChanges();
+    expect(component.providerMode).toBe("GEMINI");
+    expect(
+      fixture.nativeElement.querySelector("#assistant-provider-select"),
+    ).not.toBeNull();
+  });
 });

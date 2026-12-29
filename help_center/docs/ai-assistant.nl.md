@@ -1,10 +1,10 @@
-# AI-assistent
+# Helpassistent
 
-De ingebouwde **AI-assistent** helpt je Race Coordinator 2 te begrijpen, instellingen terug te vinden en voorgestelde wijzigingen te controleren voordat ze worden toegepast.
+De ingebouwde **Helpassistent** helpt je Race Coordinator 2 te begrijpen, instellingen terug te vinden en voorgestelde wijzigingen te controleren voordat ze worden toegepast.
 
 ## De assistent openen {: #opening }
 
-Klik op het **AI-assistent**-pictogram (`smart_toy`) rechts in de werkbalk op elke configuratiepagina. De assistent ziet automatisch op welke pagina je bent (zoals **Race-editor** of **Baan-editor**), je taal en je geïnstalleerde app-versie.
+Klik op het **Helpassistent**-pictogram (`smart_toy`) rechts in de werkbalk op elke configuratiepagina. De assistent ziet automatisch op welke pagina je bent (zoals **Race-editor** of **Baan-editor**), je taal en je geïnstalleerde app-versie.
 
 ## Vragen stellen & instellingen vinden {: #asking }
 
@@ -39,7 +39,7 @@ Elk antwoord van de assistent heeft rechtsboven subtiele knoppen voor **Nuttig**
 
 ### Alleen lokale help & voorinstellingen (Offline) {: #local-only }
 
-- **100 % offline (`LOCAL_ONLY`):** Gebruikt alleen de lokale kennisbank, voorinstellingen en **Laat zien waar** zonder netwerkverzoeken naar een AI-dienst.
+- **100 % offline (`LOCAL_ONLY`):** Vink **AI-modus uitschakelen (alleen offline help & presets)** aan in de **Assistent-instellingen** om alleen de lokale kennisbank, voorinstellingen en **Laat zien waar** te gebruiken zonder netwerkverzoeken naar een AI-dienst.
 
 ### Google Gemini (Gratis API-sleutel) {: #gemini-setup }
 

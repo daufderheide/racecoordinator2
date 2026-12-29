@@ -174,18 +174,18 @@ describe("BugReportModalComponent", () => {
 
   it("should preserve custom prefill title/body and fill server version placeholder", fakeAsync(() => {
     prefillSignal.set({
-      title: "[AI Assistant (track-editor)] Bad interface answer",
+      title: "[Help Assistant (track-editor)] Bad interface answer",
       body: "### Question\nWhat interfaces?\n- Server Version: pending\n- Client: 1.2.0",
-      pageName: "AI Assistant (Track Editor)",
+      pageName: "Help Assistant (Track Editor)",
       includeLogs: true,
     });
-    activePageSignal.set("AI Assistant (Track Editor)");
+    activePageSignal.set("Help Assistant (Track Editor)");
     isOpenSignal.set(true);
     fixture.detectChanges();
     tick();
 
     expect(component.title).toBe(
-      "[AI Assistant (track-editor)] Bad interface answer",
+      "[Help Assistant (track-editor)] Bad interface answer",
     );
     expect(component.body).toContain("### Question");
     expect(component.body).toContain("- Server Version: 1.2.0");

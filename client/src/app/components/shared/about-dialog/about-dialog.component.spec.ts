@@ -168,7 +168,7 @@ describe("AboutDialogComponent", () => {
     expect(helpLinkServiceSpy.openHelp).toHaveBeenCalledWith("release-process");
   });
 
-  it("should close about dialog and ask AI Assistant about releases", () => {
+  it("should close about dialog and ask Help Assistant about releases", () => {
     spyOn(component.close, "emit");
     fixture.componentRef.setInput("visible", true);
     fixture.detectChanges();

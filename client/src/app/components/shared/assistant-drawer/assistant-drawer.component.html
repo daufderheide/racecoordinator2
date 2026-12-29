@@ -94,31 +94,43 @@
           }
         </div>
 
-        <label class="setting-field">
-          <span>{{ "ASSISTANT_PROVIDER_LABEL" | translate }}</span>
-          <app-custom-select
-            id="assistant-provider-select"
-            [ngModel]="providerMode"
-            (ngModelChange)="providerMode = $event"
-            name="providerMode"
-          >
-            <app-custom-option value="HYBRID">{{
-              "ASSISTANT_PROVIDER_HYBRID" | translate
-            }}</app-custom-option>
-            <app-custom-option value="LOCAL_ONLY">{{
-              "ASSISTANT_PROVIDER_LOCAL" | translate
-            }}</app-custom-option>
-            <app-custom-option value="GEMINI">{{
-              "ASSISTANT_PROVIDER_GEMINI" | translate
-            }}</app-custom-option>
-            <app-custom-option value="GROQ">{{
-              "ASSISTANT_PROVIDER_GROQ" | translate
-            }}</app-custom-option>
-            <app-custom-option value="OLLAMA">{{
-              "ASSISTANT_PROVIDER_OLLAMA" | translate
-            }}</app-custom-option>
-          </app-custom-select>
+        <label class="setting-checkbox">
+          <input
+            type="checkbox"
+            id="assistant-disable-ai"
+            [checked]="providerMode === 'LOCAL_ONLY'"
+            (change)="onToggleDisableAi($any($event.target).checked)"
+          />
+          <span>{{ "ASSISTANT_DISABLE_AI" | translate }}</span>
         </label>
+
+        @if (providerMode !== "LOCAL_ONLY") {
+          <label class="setting-field">
+            <span>{{ "ASSISTANT_PROVIDER_LABEL" | translate }}</span>
+            <app-custom-select
+              id="assistant-provider-select"
+              [ngModel]="providerMode"
+              (ngModelChange)="onProviderModeChange($event)"
+              name="providerMode"
+            >
+              <app-custom-option value="HYBRID">{{
+                "ASSISTANT_PROVIDER_HYBRID" | translate
+              }}</app-custom-option>
+              <app-custom-option value="LOCAL_ONLY">{{
+                "ASSISTANT_PROVIDER_LOCAL" | translate
+              }}</app-custom-option>
+              <app-custom-option value="GEMINI">{{
+                "ASSISTANT_PROVIDER_GEMINI" | translate
+              }}</app-custom-option>
+              <app-custom-option value="GROQ">{{
+                "ASSISTANT_PROVIDER_GROQ" | translate
+              }}</app-custom-option>
+              <app-custom-option value="OLLAMA">{{
+                "ASSISTANT_PROVIDER_OLLAMA" | translate
+              }}</app-custom-option>
+            </app-custom-select>
+          </label>
+        }
 
         @if (providerMode === "GEMINI" || providerMode === "GROQ") {
           <label class="setting-field">
