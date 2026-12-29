@@ -92,6 +92,84 @@ export class RdlKeys {
     }
   }
 
+  /** Keys pressed while focus is on an available driver tile in the pool. */
+  onPoolKey(event: KeyboardEvent, index: number, p: Participant): void {
+    const tile = event.currentTarget as HTMLElement | undefined;
+    const panel = tile?.closest?.(".rdl-panel") ?? document;
+    if (isEditKey(event)) {
+      if (this.host().editParticipant) {
+        event.preventDefault();
+        this.host().editParticipant!(p);
+      }
+      return;
+    }
+    const list = this.pool();
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        this.active = index;
+        this.poolNavigating = true;
+        this.moveVertical(1, tile);
+        focusPoolTileNow(this.clampedActive(), panel, true);
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        this.active = index;
+        this.poolNavigating = true;
+        this.moveVertical(-1, tile);
+        focusPoolTileNow(this.clampedActive(), panel, true);
+        break;
+      case "ArrowRight":
+        event.preventDefault();
+        this.active = index;
+        this.poolNavigating = true;
+        this.moveHorizontal(1, tile);
+        focusPoolTileNow(this.clampedActive(), panel, true);
+        break;
+      case "ArrowLeft":
+        event.preventDefault();
+        this.active = index;
+        this.poolNavigating = true;
+        this.moveHorizontal(-1, tile);
+        focusPoolTileNow(this.clampedActive(), panel, true);
+        break;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        if (
+          event.key === "Enter" &&
+          (event.shiftKey || event.ctrlKey || event.metaKey)
+        ) {
+          [...list].forEach((item) =>
+            this.host().toggleParticipantSelection(item, false),
+          );
+          this.active = 0;
+          this.poolNavigating = false;
+          setTimeout(() => focusSearchNow(panel));
+        } else {
+          this.host().toggleParticipantSelection(p, false);
+          this.active = Math.min(index, Math.max(0, list.length - 2));
+          setTimeout(() => {
+            if (this.pool().length > 0) {
+              focusPoolTileNow(this.clampedActive(), panel, true);
+            } else {
+              focusSearchNow(panel);
+            }
+          });
+        }
+        break;
+      case "Escape":
+        event.preventDefault();
+        this.clearSearch();
+        this.active = 0;
+        this.poolNavigating = false;
+        focusSearchNow(panel);
+        break;
+      default:
+        break;
+    }
+  }
+
   /** The search text changed: start again at the top of the list. */
   onSearchChanged(): void {
     this.active = 0;
@@ -145,16 +223,16 @@ export class RdlKeys {
     return start === 0 && end === 0;
   }
 
-  private moveHorizontal(delta: -1 | 1, input?: HTMLInputElement): void {
+  private moveHorizontal(delta: -1 | 1, scopeEl?: HTMLElement): void {
     const list = this.pool();
     if (list.length === 0) return;
     const cur = this.clampedActive();
-    const cards = this.poolElements(input);
+    const cards = this.poolElements(scopeEl);
     const curEl = cards.get(cur);
     const curRect = curEl?.getBoundingClientRect();
     if (!curRect || curRect.height === 0 || cards.size < 2) {
       this.active = Math.min(Math.max(cur + delta, 0), list.length - 1);
-      this.scrollActive(input);
+      this.scrollActive(scopeEl);
       return;
     }
 
@@ -173,7 +251,7 @@ export class RdlKeys {
       }
     }
     if (candidates.length === 0) {
-      this.scrollActive(input);
+      this.scrollActive(scopeEl);
       return;
     }
 
@@ -181,19 +259,19 @@ export class RdlKeys {
       delta > 0 ? a.rect.left - b.rect.left : b.rect.left - a.rect.left,
     );
     this.active = candidates[0].index;
-    this.scrollActive(input);
+    this.scrollActive(scopeEl);
   }
 
-  private moveVertical(direction: -1 | 1, input?: HTMLInputElement): void {
+  private moveVertical(direction: -1 | 1, scopeEl?: HTMLElement): void {
     const list = this.pool();
     if (list.length === 0) return;
     const cur = this.clampedActive();
-    const cards = this.poolElements(input);
+    const cards = this.poolElements(scopeEl);
     const curEl = cards.get(cur);
     const curRect = curEl?.getBoundingClientRect();
     if (!curRect || curRect.height === 0 || cards.size < 2) {
       this.active = Math.min(Math.max(cur + direction, 0), list.length - 1);
-      this.scrollActive(input);
+      this.scrollActive(scopeEl);
       return;
     }
 
@@ -211,7 +289,7 @@ export class RdlKeys {
       }
     }
     if (candidates.length === 0) {
-      this.scrollActive(input);
+      this.scrollActive(scopeEl);
       return;
     }
 
@@ -232,11 +310,11 @@ export class RdlKeys {
       return aDist - bDist;
     });
     this.active = rowItems[0].index;
-    this.scrollActive(input);
+    this.scrollActive(scopeEl);
   }
 
-  private poolElements(input?: HTMLInputElement): Map<number, Element> {
-    const scope: ParentNode = input?.closest?.(".rdl-panel") ?? document;
+  private poolElements(scopeEl?: HTMLElement): Map<number, Element> {
+    const scope: ParentNode = scopeEl?.closest?.(".rdl-panel") ?? document;
     const map = new Map<number, Element>();
     scope.querySelectorAll("[data-rdl-pool-index]").forEach((el) => {
       const idx = Number(el.getAttribute("data-rdl-pool-index"));
@@ -245,15 +323,15 @@ export class RdlKeys {
     return map;
   }
 
-  private clampedActive(): number {
+  clampedActive(): number {
     const n = this.pool().length;
     return n === 0 ? 0 : Math.min(Math.max(this.active, 0), n - 1);
   }
 
-  private scrollActive(input?: HTMLInputElement): void {
+  private scrollActive(scopeEl?: HTMLElement): void {
     const i = this.clampedActive();
     setTimeout(() => {
-      const scope: ParentNode = input?.closest?.(".rdl-panel") ?? document;
+      const scope: ParentNode = scopeEl?.closest?.(".rdl-panel") ?? document;
       scope
         .querySelector(`[data-rdl-pool-index="${i}"]`)
         ?.scrollIntoView?.({ block: "nearest" });
@@ -277,12 +355,46 @@ function isEditKey(event: KeyboardEvent): boolean {
   );
 }
 
-/** Puts the keyboard on a lane after the page has redrawn. */
-export function focusLane(index: number): void {
+/** Puts focus on an available driver tile inside the pool scope. */
+export function focusPoolTileNow(
+  index: number,
+  scope: ParentNode = document,
+  focusVisible = true,
+): void {
   if (index < 0) return;
-  setTimeout(() =>
-    (
-      document.querySelector(`[data-rdl-lane="${index}"]`) as HTMLElement | null
-    )?.focus(),
-  );
+  const el = scope.querySelector(
+    `[data-rdl-pool-index="${index}"]`,
+  ) as HTMLElement | null;
+  if (!el) return;
+  try {
+    el.focus({ focusVisible } as FocusOptions);
+  } catch {
+    el.focus();
+  }
+}
+
+/** Puts focus on the pool's Find a driver search input. */
+export function focusSearchNow(scope: ParentNode = document): void {
+  const input = scope.querySelector("#rdl-driver-search") as HTMLElement | null;
+  input?.focus();
+}
+
+/** Puts the keyboard on a lane after the page has redrawn. */
+export function focusLane(index: number, options?: FocusOptions): void {
+  if (index < 0) return;
+  setTimeout(() => {
+    const el = document.querySelector(
+      `[data-rdl-lane="${index}"]`,
+    ) as HTMLElement | null;
+    if (!el) return;
+    if (options) {
+      try {
+        el.focus(options);
+      } catch {
+        el.focus();
+      }
+    } else {
+      el.focus();
+    }
+  });
 }

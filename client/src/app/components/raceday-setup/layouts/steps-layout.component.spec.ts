@@ -1,4 +1,9 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import {
+  ComponentFixture,
+  fakeAsync,
+  TestBed,
+  tick,
+} from "@angular/core/testing";
 import { TranslationService } from "@app/services/translation.service";
 
 import { StepsLayoutComponent } from "./steps-layout.component";
@@ -1199,5 +1204,150 @@ describe("StepsLayoutComponent", () => {
       render({ ...over, isRaceRunning: true });
       expect(component.notes()).toEqual([]);
     });
+  });
+
+  describe("pool keyboard and mouse focus retention", () => {
+    it("uses roving tabindex across available pool tiles", () => {
+      render({ unselectedParticipants: [ann, bob, cat] });
+      const tiles = all(fixture, ".rdl-pool .rdl-drv");
+      expect(tiles.map((t) => t.getAttribute("tabindex"))).toEqual([
+        "0",
+        "-1",
+        "-1",
+      ]);
+
+      component.keys.active = 2;
+      fixture.detectChanges();
+      expect(tiles.map((t) => t.getAttribute("tabindex"))).toEqual([
+        "-1",
+        "-1",
+        "0",
+      ]);
+    });
+
+    it("returns focus to search and keeps keyboard navigation working when clicking a tile while filtering", fakeAsync(() => {
+      render({ unselectedParticipants: [ann, bob, cat] });
+      document.body.appendChild(fixture.nativeElement);
+      try {
+        const search = fixture.nativeElement.querySelector(
+          "#rdl-driver-search",
+        ) as HTMLInputElement;
+        search.focus();
+        fixture.detectChanges();
+        expect(component.searchFocused).toBeTrue();
+
+        const tiles = all(fixture, ".rdl-pool .rdl-drv");
+        tiles[1].dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+        search.blur();
+        fixture.detectChanges();
+        tiles[1].click();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+
+        expect(host.toggleParticipantSelection).toHaveBeenCalledWith(
+          bob,
+          false,
+        );
+        expect(document.activeElement).toBe(search);
+        expect(component.searchFocused).toBeTrue();
+        expect(component.keys.active).toBe(1);
+
+        const remaining = all(fixture, ".rdl-pool .rdl-drv");
+        expect(remaining.length).toBe(2);
+        expect(remaining[1].classList).toContain("kb-active");
+
+        // Enter from search immediately adds the next highlighted driver (Cat).
+        search.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", cancelable: true }),
+        );
+        fixture.detectChanges();
+        expect(host.toggleParticipantSelection).toHaveBeenCalledWith(
+          cat,
+          false,
+          search,
+        );
+      } finally {
+        fixture.nativeElement.remove();
+      }
+    }));
+
+    it("moves focus to the next pool tile on mouse click outside search so arrow keys and Enter keep working", fakeAsync(() => {
+      render({ unselectedParticipants: [ann, bob, cat] });
+      const availPanel = fixture.nativeElement.querySelector(
+        "#rdl-step-available",
+      ) as HTMLElement;
+      availPanel.style.width = "240px";
+      document.body.appendChild(fixture.nativeElement);
+      try {
+        component.fitColumns();
+        fixture.detectChanges();
+        const tiles = all(fixture, ".rdl-pool .rdl-drv");
+        tiles[0].dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+        tiles[0].click();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+
+        const remaining = all(fixture, ".rdl-pool .rdl-drv");
+        expect(remaining.length).toBe(2);
+        expect(document.activeElement).toBe(remaining[0]);
+        expect(remaining[0].matches(":focus-visible")).toBeFalse();
+        expect(remaining[0].classList).not.toContain("kb-active");
+
+        // ArrowDown from the focused pool tile moves to Cat and activates keyboard highlight.
+        remaining[0].dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "ArrowDown",
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(remaining[1]);
+        expect(remaining[1].classList).toContain("kb-active");
+
+        // Enter on the newly active pool tile adds Cat and focuses remaining tile.
+        remaining[1].dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Enter",
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        expect(host.toggleParticipantSelection).toHaveBeenCalledWith(
+          cat,
+          false,
+        );
+        expect(all(fixture, ".rdl-pool .rdl-drv").length).toBe(1);
+        expect(document.activeElement).toBe(
+          all(fixture, ".rdl-pool .rdl-drv")[0],
+        );
+      } finally {
+        fixture.nativeElement.remove();
+      }
+    }));
+
+    it("keeps focus on remaining lane without showing edit icon when removing via close button", fakeAsync(() => {
+      render({ selectedParticipants: [ann, bob] });
+      document.body.appendChild(fixture.nativeElement);
+      try {
+        const closeBtn = all(fixture, ".rdl-lane .rdl-x")[0];
+        closeBtn.click();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+
+        const remainingLanes = all(fixture, ".rdl-lane");
+        expect(remainingLanes.length).toBe(1);
+        expect(document.activeElement).toBe(remainingLanes[0]);
+        expect(remainingLanes[0].matches(":focus-visible")).toBeFalse();
+      } finally {
+        fixture.nativeElement.remove();
+      }
+    }));
   });
 });
