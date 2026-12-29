@@ -21,6 +21,9 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
   // so every "digits LF" part is a clock step of its own.
   private static final int MAX_TIME_DIGITS = 4;
   private static final long MAX_TIME_STEP_MS = 5000;
+  // Trackmate repeats a blocked sensor's lane byte every ~256 ms; >550 ms tolerates one
+  // missed repeat (2 * 256 = 512 ms) while still releasing on the ~600 ms clock tick.
+  private static final long SENSOR_RELEASE_TIMEOUT_MS = 550;
   private final List<Long> pendingTimeSteps = new ArrayList<>();
   private long timeDigits = 0;
   private int timeLength = 0;
@@ -153,7 +156,7 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
         // Line feed acts as a heartbeat, use it for debounce/pit checking
         long currentTime = now();
         for (int i = 0; i < 8; i++) {
-          if (isSensorActive[i] && (currentTime - lastHitTimeMs[i] > 500)) {
+          if (isSensorActive[i] && (currentTime - lastHitTimeMs[i] > SENSOR_RELEASE_TIMEOUT_MS)) {
             deactivateSensorPin(i);
           }
         }

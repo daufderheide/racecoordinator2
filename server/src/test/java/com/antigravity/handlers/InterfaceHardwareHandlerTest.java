@@ -387,4 +387,94 @@ public class InterfaceHardwareHandlerTest {
     handler.initializeInterface(mockCtx);
     org.mockito.Mockito.verify(mockCtx).result(org.mockito.ArgumentMatchers.any(byte[].class));
   }
+
+  @Test
+  public void testInitializeInterface_SerializesConcurrentOpenAndClose() throws Exception {
+    java.util.concurrent.atomic.AtomicInteger activeOpens =
+        new java.util.concurrent.atomic.AtomicInteger(0);
+    java.util.concurrent.atomic.AtomicBoolean overlapDetected =
+        new java.util.concurrent.atomic.AtomicBoolean(false);
+    java.util.concurrent.CountDownLatch firstEnteredOpen =
+        new java.util.concurrent.CountDownLatch(1);
+    java.util.concurrent.CountDownLatch allowFirstToFinish =
+        new java.util.concurrent.CountDownLatch(1);
+    java.util.List<String> events =
+        java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+
+    com.antigravity.protocols.IProtocol firstProtocol =
+        org.mockito.Mockito.mock(com.antigravity.protocols.IProtocol.class);
+    when(firstProtocol.open())
+        .thenAnswer(
+            inv -> {
+              if (activeOpens.incrementAndGet() > 1) {
+                overlapDetected.set(true);
+              }
+              events.add("first-open-start");
+              firstEnteredOpen.countDown();
+              allowFirstToFinish.await(5, java.util.concurrent.TimeUnit.SECONDS);
+              events.add("first-open-end");
+              activeOpens.decrementAndGet();
+              return true;
+            });
+    org.mockito.Mockito.doAnswer(
+            inv -> {
+              events.add("first-close");
+              return null;
+            })
+        .when(firstProtocol)
+        .close();
+
+    com.antigravity.protocols.IProtocol secondProtocol =
+        org.mockito.Mockito.mock(com.antigravity.protocols.IProtocol.class);
+    when(secondProtocol.open())
+        .thenAnswer(
+            inv -> {
+              if (activeOpens.incrementAndGet() > 1) {
+                overlapDetected.set(true);
+              }
+              events.add("second-open");
+              activeOpens.decrementAndGet();
+              return true;
+            });
+
+    java.util.concurrent.atomic.AtomicInteger callCount =
+        new java.util.concurrent.atomic.AtomicInteger(0);
+    InterfaceHardwareHandler customHandler =
+        new InterfaceHardwareHandler() {
+          @Override
+          protected java.util.List<com.antigravity.protocols.IProtocol> createProtocolsFromRequest(
+              com.antigravity.proto.InitializeInterfaceRequest request) {
+            return Collections.singletonList(
+                callCount.getAndIncrement() == 0 ? firstProtocol : secondProtocol);
+          }
+        };
+
+    com.antigravity.proto.InitializeInterfaceRequest req =
+        com.antigravity.proto.InitializeInterfaceRequest.newBuilder().setLaneCount(2).build();
+    io.javalin.http.Context ctx1 = org.mockito.Mockito.mock(io.javalin.http.Context.class);
+    when(ctx1.bodyAsBytes()).thenReturn(req.toByteArray());
+    when(ctx1.contentType(org.mockito.ArgumentMatchers.anyString())).thenReturn(ctx1);
+
+    io.javalin.http.Context ctx2 = org.mockito.Mockito.mock(io.javalin.http.Context.class);
+    when(ctx2.bodyAsBytes()).thenReturn(req.toByteArray());
+    when(ctx2.contentType(org.mockito.ArgumentMatchers.anyString())).thenReturn(ctx2);
+
+    Thread t1 = new Thread(() -> customHandler.initializeInterface(ctx1));
+    t1.start();
+    org.junit.Assert.assertTrue(firstEnteredOpen.await(5, java.util.concurrent.TimeUnit.SECONDS));
+
+    Thread t2 = new Thread(() -> customHandler.initializeInterface(ctx2));
+    t2.start();
+    // Wait briefly while t2 blocks on PROTOCOL_LIFECYCLE_LOCK, then release t1
+    Thread.sleep(50);
+    allowFirstToFinish.countDown();
+
+    t1.join(5000);
+    t2.join(5000);
+
+    org.junit.Assert.assertFalse("Concurrent open() calls must not overlap", overlapDetected.get());
+    org.junit.Assert.assertEquals(
+        java.util.Arrays.asList("first-open-start", "first-open-end", "first-close", "second-open"),
+        events);
+  }
 }

@@ -877,6 +877,38 @@ public class TrackmateProtocolTest {
   }
 
   @Test
+  public void testSensorReleaseTimeout_ToleratesSingleMissed256msRepeat() {
+    config.lapPinPitBehavior =
+        com.antigravity.protocols.arduino.ArduinoConfig.LapPinPitBehavior.PIT_IN_OUT;
+    protocol = new TestableTrackmateProtocol(config, 2, scheduler, serialConnection);
+    protocol.setListener(listener);
+    protocol.open();
+
+    // Car enters sensor
+    protocol.currentTime = 1000;
+    serialConnection.injectData(new byte[] {0x41});
+    assertEquals(1, listener.lapCount);
+    assertTrue(listener.laneInPits[0]);
+
+    // Clock LF arrives at 505 ms (simulating one missed 256 ms repeat before 512 ms) -> stays
+    // active
+    protocol.currentTime = 1505;
+    serialConnection.injectData(new byte[] {0x0A});
+    assertTrue("Single missed 256ms repeat must not deactivate sensor", listener.laneInPits[0]);
+
+    // Next repeat arrives at 512 ms -> must NOT trigger a phantom lap
+    protocol.currentTime = 1512;
+    serialConnection.injectData(new byte[] {0x41});
+    assertEquals(1, listener.lapCount);
+    assertTrue(listener.laneInPits[0]);
+
+    // Once >550 ms elapses without repeats, LF deactivates the sensor
+    protocol.currentTime = 2112;
+    serialConnection.injectData(new byte[] {0x0A});
+    assertFalse(listener.laneInPits[0]);
+  }
+
+  @Test
   public void testClose_DeactivatesActivePitSensor() {
     config.lapPinPitBehavior =
         com.antigravity.protocols.arduino.ArduinoConfig.LapPinPitBehavior.PIT_IN_OUT;
