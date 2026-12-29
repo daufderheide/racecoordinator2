@@ -1,5 +1,5 @@
 import { HttpClient } from "@angular/common/http";
-import { Injectable } from "@angular/core";
+import { Injectable, Optional } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 import { DataService } from "@app/data.service";
 import { LoggerService } from "@app/services/logger.service";
@@ -8,7 +8,16 @@ export interface ServerDirectoriesResponse {
   customUiDirectory?: string;
   customWidgetDirectory?: string;
   isLocalhost: boolean;
+  canOpenFolders?: boolean;
+  openFoldersUnavailableReason?: "NOT_LOCALHOST" | "HEADLESS" | null;
   failed?: boolean;
+}
+
+export interface OpenFolderResult {
+  success: boolean;
+  path?: string;
+  error?: string;
+  reason?: string;
 }
 
 export interface ChooseFolderResult {
@@ -36,9 +45,9 @@ export interface HasCustomUiFilesResponse {
 })
 export class ServerFileSystemService {
   constructor(
-    private http: HttpClient,
-    private dataService: DataService,
-    private logger: LoggerService,
+    @Optional() private http: HttpClient,
+    @Optional() private dataService: DataService,
+    @Optional() private logger: LoggerService,
   ) {}
 
   private get baseUrl(): string {
@@ -46,6 +55,9 @@ export class ServerFileSystemService {
   }
 
   async getDirectories(): Promise<ServerDirectoriesResponse> {
+    if (!this.http) {
+      return { isLocalhost: false, canOpenFolders: false, failed: true };
+    }
     try {
       return await firstValueFrom(
         this.http.get<ServerDirectoriesResponse>(
@@ -54,7 +66,28 @@ export class ServerFileSystemService {
       );
     } catch (err) {
       this.logger?.warn?.("Failed to get server directories", err);
-      return { isLocalhost: false, failed: true };
+      return { isLocalhost: false, canOpenFolders: false, failed: true };
+    }
+  }
+
+  async openFolder(target: "database" | "install"): Promise<OpenFolderResult> {
+    if (!this.http) {
+      return { success: false, error: "HTTP client not available" };
+    }
+    try {
+      return await firstValueFrom(
+        this.http.post<OpenFolderResult>(
+          `${this.baseUrl}/api/filesystem/open-folder`,
+          { target },
+        ),
+      );
+    } catch (err: any) {
+      this.logger?.error?.("Error opening folder on server", err);
+      return {
+        success: false,
+        error: err?.error?.error || err?.message || "Failed to open folder",
+        reason: err?.error?.reason,
+      };
     }
   }
 

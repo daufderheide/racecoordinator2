@@ -21,6 +21,8 @@ export type MainMenuAction =
   | "assets"
   | "server"
   | "databases"
+  | "open-database-folder"
+  | "open-install-folder"
   | "export-settings"
   | "import-settings"
   | "check-updates"

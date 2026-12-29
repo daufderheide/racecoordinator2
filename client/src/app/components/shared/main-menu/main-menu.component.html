@@ -335,6 +335,25 @@
             itemClass="setup-menu-dropdown-item"
             (logLevelSelected)="onLogLevelSelected()"
           ></app-log-level-selector>
+          <hr class="setup-menu-dropdown-divider" />
+          <div
+            [class.disabled]="isActionDisabled('open-database-folder')"
+            class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-open-database-folder'"
+            [title]="getActionTooltip('open-database-folder')"
+            (click)="run('open-database-folder')"
+          >
+            {{ "RDS_MENU_OPEN_DATABASE_FOLDER" | translate }}
+          </div>
+          <div
+            [class.disabled]="isActionDisabled('open-install-folder')"
+            class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-open-install-folder'"
+            [title]="getActionTooltip('open-install-folder')"
+            (click)="run('open-install-folder')"
+          >
+            {{ "RDS_MENU_OPEN_INSTALL_FOLDER" | translate }}
+          </div>
         </div>
       }
       <!-- Help -->
