@@ -68,8 +68,8 @@ describe("asset-manager.utils", () => {
 
   describe("calculateListGridDimensions", () => {
     it("should calculate visible rows and single column when itemCount fits in one column", () => {
-      // availableHeight = 600, paddingBottom = 20 -> usableHeight = 580
-      // rows = floor((580 + 6) / (38 + 6)) = 13
+      // availableHeight = 600, paddingTop = 8, paddingBottom = 20 -> usableHeight = 572
+      // rows = floor((572 + 6) / (38 + 6)) = 13
       // cols = ceil(10 / 13) = 1
       const dims = calculateListGridDimensions(1200, 600, 10);
       expect(dims.cols).toBe(1);
@@ -88,12 +88,26 @@ describe("asset-manager.utils", () => {
       const dims = calculateListGridDimensions(1000, 500, 30, {
         rowHeight: 40,
         gap: 10,
+        paddingTop: 0,
         paddingBottom: 0,
       });
       // usableHeight = 500; rows = floor((500 + 10) / 50) = 10
       // cols = ceil(30 / 10) = 3
       expect(dims.cols).toBe(3);
       expect(dims.rows).toBe(10);
+    });
+
+    it("should account for top padding when calculating available rows", () => {
+      const dims = calculateListGridDimensions(1000, 500, 30, {
+        rowHeight: 40,
+        gap: 10,
+        paddingTop: 20,
+        paddingBottom: 0,
+      });
+      // usableHeight = 480; rows = floor((480 + 10) / 50) = 9
+      // cols = ceil(30 / 9) = 4
+      expect(dims.cols).toBe(4);
+      expect(dims.rows).toBe(9);
     });
 
     it("should guarantee minimum of 1 col and 1 row for tiny viewports", () => {

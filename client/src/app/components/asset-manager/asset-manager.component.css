@@ -268,7 +268,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 18px;
+  margin-bottom: 10px;
 }
 
 .filter-input {
@@ -301,8 +301,7 @@
   align-content: start;
   gap: 15px;
   overflow-y: auto;
-  padding-right: 10px;
-  padding-bottom: 20px;
+  padding: 8px 10px 20px 0;
 }
 
 .asset-grid::-webkit-scrollbar {
@@ -670,8 +669,7 @@
   gap: 6px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding-right: 10px;
-  padding-bottom: 20px;
+  padding: 8px 10px 20px 0;
   align-content: start;
 }
 

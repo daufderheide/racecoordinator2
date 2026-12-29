@@ -119,14 +119,19 @@ export function calculateListGridDimensions(
     colMinWidth?: number;
     rowHeight?: number;
     gap?: number;
+    paddingTop?: number;
     paddingBottom?: number;
   } = {},
 ): ListGridDimensions {
   const rowHeight = options.rowHeight ?? 38;
   const gap = options.gap ?? 6;
+  const paddingTop = options.paddingTop ?? 8;
   const paddingBottom = options.paddingBottom ?? 20;
 
-  const usableHeight = Math.max(rowHeight, availableHeight - paddingBottom);
+  const usableHeight = Math.max(
+    rowHeight,
+    availableHeight - paddingTop - paddingBottom,
+  );
   const rows = Math.max(
     1,
     Math.floor((usableHeight + gap) / (rowHeight + gap)),
