@@ -81,7 +81,9 @@
         <div
           id="season-name-section"
           class="editor-section fixed-header"
-          [class.invalid]="isNameDuplicate || (!editingSeason.name && isDirty)"
+          [class.invalid]="
+            isNameDuplicate || (!editingSeason.name?.trim() && isDirty)
+          "
           [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
           <label class="section-label" for="season-name">{{
@@ -94,13 +96,13 @@
             [disabled]="!isEditMode"
             [attr.disabled]="!isEditMode ? '' : null"
             [class.invalid]="
-              isNameDuplicate || (!editingSeason.name && isDirty)
+              isNameDuplicate || (!editingSeason.name?.trim() && isDirty)
             "
             [(ngModel)]="editingSeason.name"
             [appAutoSelectDefault]="defaultSeasonName"
             (ngModelChange)="onInputChange()"
             (focus)="onInputFocus()"
-            (blur)="onInputBlur()"
+            (blur)="onNameBlur()"
             placeholder="e.g. 2026 Winter Championship"
             autocomplete="off"
             data-dashlane-ignore="true"
@@ -109,7 +111,7 @@
             data-bwignore="true"
             data-form-type="other"
           />
-          @if (!editingSeason.name && isDirty) {
+          @if (!editingSeason.name?.trim() && isDirty) {
             <span class="error-text">{{ "SE_NAME_REQUIRED" | translate }}</span>
           }
           @if (isNameDuplicate) {

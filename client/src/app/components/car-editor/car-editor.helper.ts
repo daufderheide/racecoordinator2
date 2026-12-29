@@ -25,7 +25,7 @@ export function cloneCar(car: Car): Car {
 }
 
 export function areCarsEqual(a: Car, b: Car): boolean {
-  if (a.name !== b.name) return false;
+  if ((a.name || "").trim() !== (b.name || "").trim()) return false;
   if ((a.avatarUrl || "") !== (b.avatarUrl || "")) return false;
   if (a.scale !== b.scale) return false;
   if (a.modified !== b.modified) return false;

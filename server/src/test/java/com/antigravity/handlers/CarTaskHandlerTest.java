@@ -343,4 +343,15 @@ public class CarTaskHandlerTest {
 
     verify(ctx).status(500);
   }
+
+  @Test
+  public void testCreateAndUpdateCar_TrimsName() {
+    Car created = handler.createCar(car("  Porsche 911  ", "new"));
+    assertEquals("Porsche 911", created.getName());
+    assertEquals("Porsche 911", carRepository.findByEntityId(created.getEntityId()).getName());
+
+    Car updated = handler.updateCar(created.getEntityId(), car("  Porsche GT3  ", "ignored"));
+    assertEquals("Porsche GT3", updated.getName());
+    assertEquals("Porsche GT3", carRepository.findByEntityId(created.getEntityId()).getName());
+  }
 }

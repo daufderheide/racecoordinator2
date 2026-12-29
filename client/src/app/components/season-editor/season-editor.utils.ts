@@ -478,3 +478,25 @@ export function fillSeasonEloMap(
     }
   }
 }
+
+export function generateUniqueSeasonName(
+  baseName: string,
+  existingSeasons: Season[],
+  forceSuffix: boolean = false,
+): string {
+  const pattern = /(_\d+)$/;
+  const base = (baseName || "").replace(pattern, "").trim();
+
+  let counter = forceSuffix ? 1 : 0;
+  while (true) {
+    const candidate = counter === 0 ? base : `${base}_${counter}`;
+    const exists = (existingSeasons || []).some(
+      (s) =>
+        (s.name || "").trim().toLowerCase() === candidate.trim().toLowerCase(),
+    );
+    if (!exists && candidate.trim() !== "") {
+      return candidate;
+    }
+    counter++;
+  }
+}

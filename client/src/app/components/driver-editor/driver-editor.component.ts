@@ -712,6 +712,30 @@ export class DriverEditorComponent
     }
     this.onInputChange();
   }
+  onNameBlur() {
+    if (this.editingDriver && typeof this.editingDriver.name === "string") {
+      const trimmed = this.editingDriver.name.trim();
+      if (trimmed !== this.editingDriver.name) {
+        this.editingDriver.name = trimmed;
+        if (this.isNameNicknameLinked) {
+          this.editingDriver.nickname = trimmed;
+        }
+      }
+    }
+    this.onInputBlur();
+  }
+  onNicknameBlur() {
+    if (this.editingDriver && typeof this.editingDriver.nickname === "string") {
+      const trimmed = this.editingDriver.nickname.trim();
+      if (trimmed !== this.editingDriver.nickname) {
+        this.editingDriver.nickname = trimmed;
+        if (this.isNameNicknameLinked) {
+          this.editingDriver.name = trimmed;
+        }
+      }
+    }
+    this.onInputBlur();
+  }
   onInputBlur() {
     this.undoManager.onInputBlur();
     this.cdr.detectChanges();
@@ -823,6 +847,12 @@ export class DriverEditorComponent
         alert(this.translationService.translate("DE_ERROR_NAME_EXISTS"));
         return;
       }
+      if (this.editingDriver) {
+        this.editingDriver.name = (this.editingDriver.name || "").trim();
+        this.editingDriver.nickname = (
+          this.editingDriver.nickname || ""
+        ).trim();
+      }
       this.updateDriver(false, false);
     } else {
       this.isEditMode = false;
@@ -895,7 +925,11 @@ export class DriverEditorComponent
   ): Promise<any> {
     if (!this.editingDriver) return Promise.resolve();
 
-    const driverToSend = { ...this.editingDriver };
+    const driverToSend = {
+      ...this.editingDriver,
+      name: (this.editingDriver.name || "").trim(),
+      nickname: (this.editingDriver.nickname || "").trim(),
+    };
     const wasNew = isSaveAsNew || driverToSend.entity_id === "new";
 
     if (wasNew) {

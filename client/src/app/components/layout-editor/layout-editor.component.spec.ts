@@ -3725,5 +3725,20 @@ describe("LayoutEditorComponent", () => {
       expect(component.isEditMode).toBeTrue();
       expect(component.getPreviewCanvasHeight()).toBe(1080);
     });
+
+    it("should trim layout name on blur and save", async () => {
+      component.isEditMode = true;
+      mockDataService.updateCustomUI.calls.reset();
+      component.onInputFocus();
+      component.editingLayout!.name = "  Custom UI  ";
+      component.onNameBlur();
+
+      expect(component.editingLayout!.name).toBe("Custom UI");
+      await component.onToggleEditMode();
+      expect(mockDataService.updateCustomUI).toHaveBeenCalled();
+      expect(
+        mockDataService.updateCustomUI.calls.mostRecent().args[1].name,
+      ).toBe("Custom UI");
+    });
   });
 });

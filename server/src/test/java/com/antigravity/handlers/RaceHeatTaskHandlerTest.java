@@ -1257,6 +1257,17 @@ public class RaceHeatTaskHandlerTest {
       assertEquals(22.0, updatedDnf.getHeatScoring().getAllowFinishDnfTime(), 0.001);
       Race reloadedUpdated = raceRepo.findByEntityId(createdDnf.getEntityId());
       assertEquals(22.0, reloadedUpdated.getHeatScoring().getAllowFinishDnfTime(), 0.001);
+
+      Race createdTrimmed =
+          realHandler.createRace(
+              new Race.Builder().withName("  Trimmed Race  ").withEntityId("new").build());
+      assertEquals("Trimmed Race", createdTrimmed.getName());
+      Race updatedTrimmed =
+          realHandler.updateRace(
+              createdTrimmed.getEntityId(),
+              new Race.Builder().from(createdTrimmed).withName("  Updated Race  ").build());
+      assertEquals("Updated Race", updatedTrimmed.getName());
+      assertEquals("Updated Race", raceRepo.findByEntityId(createdTrimmed.getEntityId()).getName());
     } finally {
       com.antigravity.race.ClientSubscriptionManager.setInstance(originalMgr);
       sleepService.releaseSleepLock();

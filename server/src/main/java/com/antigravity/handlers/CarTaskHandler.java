@@ -60,12 +60,14 @@ public class CarTaskHandler {
 
   /** Inserts a car; assigns the next id when it has none (or "new"). */
   public Car createCar(Car car) {
-    checkName(car, null);
-    if (car.getEntityId() == null
-        || car.getEntityId().isEmpty()
-        || "new".equals(car.getEntityId())) {
-      car = Car.Builder.from(car).withEntityId(GlobalIds.newUid()).withId(null).build();
-    }
+    String name = checkName(car, null);
+    String nextId =
+        (car.getEntityId() == null
+                || car.getEntityId().isEmpty()
+                || "new".equals(car.getEntityId()))
+            ? GlobalIds.newUid()
+            : car.getEntityId();
+    car = Car.Builder.from(car).withName(name).withEntityId(nextId).withId(null).build();
     carRepository.insert(car);
     return car;
   }
@@ -86,8 +88,8 @@ public class CarTaskHandler {
   }
 
   public Car updateCar(String id, Car car) {
-    checkName(car, id);
-    car = Car.Builder.from(car).withEntityId(id).withId(null).build();
+    String name = checkName(car, id);
+    car = Car.Builder.from(car).withName(name).withEntityId(id).withId(null).build();
     carRepository.replace(id, car);
     return car;
   }
@@ -155,7 +157,7 @@ public class CarTaskHandler {
    * @throws IllegalStateException when the name is empty (400)
    * @throws IllegalArgumentException when another car has the name (409)
    */
-  private void checkName(Car car, String ownId) {
+  private String checkName(Car car, String ownId) {
     String name = car.getName() == null ? "" : car.getName().trim();
     if (name.isEmpty()) {
       throw new IllegalStateException(NAME_REQUIRED);
@@ -170,5 +172,6 @@ public class CarTaskHandler {
     if (taken) {
       throw new IllegalArgumentException(NAME_EXISTS);
     }
+    return name;
   }
 }

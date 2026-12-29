@@ -2191,5 +2191,21 @@ describe("SeasonEditorComponent", () => {
         queryParams: { scope: "season", seasonId: "s42" },
       });
     });
+
+    it("should trim season name on blur and save", () => {
+      component.isEditMode = true;
+      const ds = TestBed.inject(DataService);
+      const spy = jasmine.isSpy(ds.updateSeason)
+        ? (ds.updateSeason as jasmine.Spy)
+        : spyOn(ds, "updateSeason").and.callThrough();
+
+      component.onInputFocus();
+      component.editingSeason.name = "  Winter Cup  ";
+      component.onNameBlur();
+
+      expect(component.editingSeason.name).toBe("Winter Cup");
+      expect(spy).toHaveBeenCalled();
+      expect(spy.calls.mostRecent().args[1].name).toBe("Winter Cup");
+    });
   });
 });

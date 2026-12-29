@@ -498,11 +498,11 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   generateUniqueName(baseName: string, forceSuffix: boolean = false): string {
     const pattern = /(_\d+)$/;
-    const base = (baseName || "").replace(pattern, "");
+    const base = (baseName || "").replace(pattern, "").trim();
 
     let counter = forceSuffix ? 1 : 0;
     while (true) {
-      const candidate = counter === 0 ? baseName : `${base}_${counter}`;
+      const candidate = counter === 0 ? base : `${base}_${counter}`;
       const exists = this.existingEvents.some(
         (e) =>
           (e.name || "").trim().toLowerCase() ===
@@ -517,6 +517,13 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   onInputFocus(): void {
     this.undoManager.onInputFocus();
+  }
+
+  onNameBlur(): void {
+    if (this.editingEvent && typeof this.editingEvent.name === "string") {
+      this.editingEvent.name = this.editingEvent.name.trim();
+    }
+    this.onInputBlur();
   }
 
   onInputBlur(): void {
@@ -616,6 +623,9 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
           alert(this.translationService.translate("EE_ERR_RACES_REQUIRED"));
         }
         return;
+      }
+      if (this.editingEvent && typeof this.editingEvent.name === "string") {
+        this.editingEvent.name = this.editingEvent.name.trim();
       }
       this.autoSaveEvent();
       this.isEditMode = false;

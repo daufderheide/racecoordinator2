@@ -207,7 +207,7 @@ export class TrackEditorComponent
   isDirty: boolean = false;
   isAutoSaving: boolean = false;
   public navigateBackOnSave = false;
-  private currentSavePromise: Promise<any> | null = null;
+  currentSavePromise: Promise<any> | null = null;
 
   undoManager!: UndoManager<Track>;
   allTracks: Track[] = [];
@@ -768,6 +768,12 @@ export class TrackEditorComponent
     this.undoManager.onInputChange();
     this.cdr.detectChanges();
   }
+  onNameBlur() {
+    if (typeof this.trackName === "string") {
+      this.trackName = this.trackName.trim();
+    }
+    this.onInputBlur();
+  }
   onInputBlur() {
     this.flushPendingColorChange();
     this.undoManager.onInputBlur();
@@ -853,7 +859,7 @@ export class TrackEditorComponent
     }
   }
 
-  private flushPendingColorChange(): void {
+  flushPendingColorChange(): void {
     if (this.colorDebounceTimer) {
       clearTimeout(this.colorDebounceTimer);
       this.colorDebounceTimer = null;
@@ -1057,48 +1063,18 @@ export class TrackEditorComponent
   }
 
   autoSaveTrack(): Promise<any> {
-    this.logger.debug("autoSaveTrack triggered");
-    if (!this.editingTrack) {
-      this.logger.debug("autoSaveTrack: no editingTrack");
-      return Promise.resolve();
-    }
-    if (!this.trackName?.trim() || !this.isNameUnique(true)) {
-      this.logger.debug("autoSaveTrack: name invalid");
-      return Promise.resolve();
-    }
-    this.logger.debug("autoSaveTrack: triggering updateTrack");
-    return this.lifecycle.scheduleAutoSave(() => this.updateTrack(false, true));
+    return TrackEditorPersistenceHelper.autoSaveTrack(this);
   }
 
   updateTrack(
     isSaveAsNew: boolean = false,
     isAutoSave: boolean = false,
   ): Promise<any> {
-    this.flushPendingColorChange();
-    if (!this.editingTrack || this.isSaving) return Promise.resolve();
-    const wasNew = isSaveAsNew || this.editingTrack.entity_id === "new";
-    if (!wasNew && !this.isDirtyState()) return Promise.resolve();
-
-    if (!this.trackName?.trim()) {
-      if (!isAutoSave) {
-        alert(this.translationService.translate("TE_ERROR_NAME_REQUIRED"));
-      }
-      return Promise.resolve();
-    }
-
-    this.isSaving = true;
-    this.isAutoSaving = isAutoSave;
-    const savePromise = TrackEditorPersistenceHelper.saveTrackData(
+    return TrackEditorPersistenceHelper.updateTrack(
       this,
       isSaveAsNew,
       isAutoSave,
-    ).finally(() => {
-      if (this.currentSavePromise === savePromise) {
-        this.currentSavePromise = null;
-      }
-    });
-    this.currentSavePromise = savePromise;
-    return savePromise;
+    );
   }
 
   get isNameInvalid(): boolean {

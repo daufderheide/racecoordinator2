@@ -38,6 +38,9 @@ public class LogicalSortComparator implements Comparator<String>, Serializable {
       return 1;
     }
 
+    a = a.trim();
+    b = b.trim();
+
     int i = 0;
     int j = 0;
     int lenA = a.length();

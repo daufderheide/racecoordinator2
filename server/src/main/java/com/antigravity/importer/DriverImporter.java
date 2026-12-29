@@ -529,8 +529,10 @@ public class DriverImporter {
       Set<String> seenNames,
       Set<String> seenNicknames) {
 
-    String candName = row.getResolvedName();
-    String candNick = row.getResolvedNickname();
+    String candName = row.getResolvedName() != null ? row.getResolvedName().trim() : "";
+    String candNick = row.getResolvedNickname() != null ? row.getResolvedNickname().trim() : "";
+    row.setResolvedName(candName);
+    row.setResolvedNickname(candNick);
 
     // Check duplicate in file
     if (containsCaseInsensitive(seenNames, candName)) {
@@ -718,8 +720,8 @@ public class DriverImporter {
     Driver driver = buildDriverFromRow(nextId, row, null);
     driverRepository.insert(driver);
 
-    existingNames.add(driver.getName());
-    existingNicknames.add(driver.getNickname());
+    existingNames.add(driver.getName().trim());
+    existingNicknames.add(driver.getNickname().trim());
     result.getCreatedDriverIds().add(nextId);
     result.setImportedCount(result.getImportedCount() + 1);
   }
@@ -751,10 +753,14 @@ public class DriverImporter {
       labelIdsToUse = new ArrayList<>();
     }
 
+    String resolvedName = row.getResolvedName() != null ? row.getResolvedName().trim() : "";
+    String resolvedNickname =
+        row.getResolvedNickname() != null ? row.getResolvedNickname().trim() : "";
+
     return new Driver.Builder()
         .withEntityId(entityId)
-        .withName(row.getResolvedName())
-        .withNickname(row.getResolvedNickname())
+        .withName(resolvedName)
+        .withNickname(resolvedNickname)
         .withAvatarUrl(resolveAvatarUrl(row.getAvatarUrl(), null))
         .withLabelIds(labelIdsToUse)
         .withLapAudio(audio.get("lap"))
@@ -799,7 +805,7 @@ public class DriverImporter {
         for (DriverLabel dbLbl : existingLabels) {
           if (dbLbl != null
               && dbLbl.getName() != null
-              && dbLbl.getName().equalsIgnoreCase(trimmedName)) {
+              && dbLbl.getName().trim().equalsIgnoreCase(trimmedName)) {
             matched = dbLbl;
             break;
           }

@@ -804,5 +804,23 @@ describe("CarEditorComponent", () => {
       );
       expect(legacySingleWord).toEqual([]);
     });
+
+    it("trims leading and trailing whitespace on name blur and save", () => {
+      component.onToggleEditMode();
+      dataService.updateCar.calls.reset();
+      dataService.updateCar.and.callFake((id: string, car: any) =>
+        of({ ...car, entity_id: id }),
+      );
+
+      component.onInputFocus();
+      component.editingCar!.name = "  Ferrari F40  ";
+      component.onNameBlur();
+
+      expect(component.editingCar!.name).toBe("Ferrari F40");
+      expect(dataService.updateCar).toHaveBeenCalled();
+      expect(dataService.updateCar.calls.mostRecent().args[1].name).toBe(
+        "Ferrari F40",
+      );
+    });
   });
 });

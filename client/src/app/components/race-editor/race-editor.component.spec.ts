@@ -5401,6 +5401,23 @@ describe("RaceEditorComponent", () => {
         expect(powerOnInput).toBeTruthy();
         expect(powerOffInput).toBeTruthy();
       });
+
+      it("should trim race name on blur and save payload", () => {
+        component.isEditMode = true;
+        dataService.updateRace.calls.reset();
+        dataService.updateRace.and.returnValue(of({ entity_id: "r1" }));
+
+        component.onInputFocus();
+        component.editingRace.name = "  Endurance GP  ";
+        component.onNameBlur();
+
+        expect(component.editingRace.name).toBe("Endurance GP");
+        const payload = component.buildRacePayload({
+          ...component.editingRace,
+          name: "  Endurance GP  ",
+        });
+        expect(payload.name).toBe("Endurance GP");
+      });
     });
   });
 });

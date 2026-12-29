@@ -495,5 +495,31 @@ describe("AudioSetEditorComponent", () => {
         "AM_AUDIO_SET_EDITOR_RECALC",
       );
     });
+
+    it("should trim audio set name before saving and reject whitespace-only name", () => {
+      spyOn(window, "alert");
+      component.entries = [
+        {
+          name: "a.wav",
+          timeSeconds: 10,
+          url: "/a.wav",
+          type: "preset",
+          data: new Uint8Array(),
+        },
+      ];
+      component.name = "   ";
+      component.onSave();
+      expect(mockDataService.saveAudioSet).not.toHaveBeenCalled();
+
+      component.name = "  Audio Set  ";
+      mockDataService.saveAudioSet.and.returnValue(
+        of({ id: "a1", name: "Audio Set" }),
+      );
+      component.onSave();
+      expect(mockDataService.saveAudioSet.calls.mostRecent().args[0]).toBe(
+        "Audio Set",
+      );
+      expect(component.name).toBe("Audio Set");
+    });
   });
 });

@@ -354,12 +354,14 @@ export class AudioSetEditorComponent implements OnInit, OnDestroy {
   }
 
   onSave() {
-    if (!this.name || this.entries.length === 0) {
+    const trimmedName = (this.name || "").trim();
+    if (!trimmedName || this.entries.length === 0) {
       alert(
         this.translationService.translate("AM_AUDIO_SET_EDITOR_ERR_REQUIRED"),
       );
       return;
     }
+    this.name = trimmedName;
 
     this.isSaving = true;
 
@@ -380,7 +382,7 @@ export class AudioSetEditorComponent implements OnInit, OnDestroy {
     });
 
     this.dataService
-      .saveAudioSet(this.name, sanitizedEntries, this.assetId())
+      .saveAudioSet(trimmedName, sanitizedEntries, this.assetId())
       .subscribe({
         next: (asset) => {
           this.isSaving = false;

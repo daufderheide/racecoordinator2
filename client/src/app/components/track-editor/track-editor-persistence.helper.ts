@@ -78,9 +78,66 @@ export interface TrackPersistenceHost {
   startNewTrack(): void;
   showEmpty(): void;
   updateHelpSteps(): void;
+  isNameUnique(excludeSelf?: boolean): boolean;
 }
 
 export class TrackEditorPersistenceHelper {
+  static autoSaveTrack(
+    host: TrackPersistenceHost & { lifecycle: EditorLifecycleHelper },
+  ): Promise<any> {
+    host.logger.debug("autoSaveTrack triggered");
+    if (!host.editingTrack) {
+      host.logger.debug("autoSaveTrack: no editingTrack");
+      return Promise.resolve();
+    }
+    if (!host.trackName?.trim() || !host.isNameUnique(true)) {
+      host.logger.debug("autoSaveTrack: name invalid");
+      return Promise.resolve();
+    }
+    host.logger.debug("autoSaveTrack: triggering updateTrack");
+    return host.lifecycle.scheduleAutoSave(() =>
+      TrackEditorPersistenceHelper.updateTrack(host as any, false, true),
+    );
+  }
+
+  static updateTrack(
+    host: TrackPersistenceHost & {
+      currentSavePromise: Promise<any> | null;
+      flushPendingColorChange(): void;
+    },
+    isSaveAsNew: boolean = false,
+    isAutoSave: boolean = false,
+  ): Promise<any> {
+    host.flushPendingColorChange();
+    if (!host.editingTrack || host.isSaving) return Promise.resolve();
+    const wasNew = isSaveAsNew || host.editingTrack.entity_id === "new";
+    if (!wasNew && !host.isDirtyState()) return Promise.resolve();
+
+    if (!host.trackName?.trim()) {
+      if (!isAutoSave) {
+        alert(host.translationService.translate("TE_ERROR_NAME_REQUIRED"));
+      }
+      return Promise.resolve();
+    }
+    if (!isAutoSave && typeof host.trackName === "string") {
+      host.trackName = host.trackName.trim();
+    }
+
+    host.isSaving = true;
+    host.isAutoSaving = isAutoSave;
+    const savePromise = TrackEditorPersistenceHelper.saveTrackData(
+      host,
+      isSaveAsNew,
+      isAutoSave,
+    ).finally(() => {
+      if (host.currentSavePromise === savePromise) {
+        host.currentSavePromise = null;
+      }
+    });
+    host.currentSavePromise = savePromise;
+    return savePromise;
+  }
+
   static saveTrackData(
     host: TrackPersistenceHost,
     isSaveAsNew: boolean,

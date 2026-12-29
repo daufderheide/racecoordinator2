@@ -5,6 +5,7 @@ import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.CustomUI;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.util.GlobalIds;
+import com.antigravity.util.NameNormalizer;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.util.HashSet;
@@ -217,57 +218,18 @@ public class CustomUITaskHandler {
   void createCustomUI(Context ctx) {
     try {
       CustomUI ui = getBody(ctx, CustomUI.class);
+      String uiName = NameNormalizer.trim(ui.getName());
       for (CustomUI existing : customUIRepository.findAll()) {
-        if (existing.getName() != null && existing.getName().equalsIgnoreCase(ui.getName())) {
+        if (existing.getName() != null
+            && uiName != null
+            && existing.getName().trim().equalsIgnoreCase(uiName)) {
           setStatus(ctx, 409);
           setResult(ctx, "Custom UI name already exists");
           return;
         }
       }
 
-      if (ui.getEntityId() == null
-          || ui.getEntityId().isEmpty()
-          || "new".equals(ui.getEntityId())) {
-        String nextId = GlobalIds.newUid();
-        CustomUI factoryDefaults = CustomUI.createDefault();
-        String layoutJson =
-            ui.getLayoutJson() != null && !ui.getLayoutJson().trim().isEmpty()
-                ? ui.getLayoutJson()
-                : factoryDefaults.getLayoutJson();
-        String columnsJson =
-            ui.getColumnsJson() != null && !ui.getColumnsJson().trim().isEmpty()
-                ? ui.getColumnsJson()
-                : factoryDefaults.getColumnsJson();
-        String columnLayoutsJson =
-            ui.getColumnLayoutsJson() != null && !ui.getColumnLayoutsJson().trim().isEmpty()
-                ? ui.getColumnLayoutsJson()
-                : factoryDefaults.getColumnLayoutsJson();
-        String columnVisibilityJson =
-            ui.getColumnVisibilityJson() != null && !ui.getColumnVisibilityJson().trim().isEmpty()
-                ? ui.getColumnVisibilityJson()
-                : factoryDefaults.getColumnVisibilityJson();
-        String columnWidthsJson =
-            ui.getColumnWidthsJson() != null && !ui.getColumnWidthsJson().trim().isEmpty()
-                ? ui.getColumnWidthsJson()
-                : factoryDefaults.getColumnWidthsJson();
-        String columnAnchorsJson =
-            ui.getColumnAnchorsJson() != null && !ui.getColumnAnchorsJson().trim().isEmpty()
-                ? ui.getColumnAnchorsJson()
-                : factoryDefaults.getColumnAnchorsJson();
-        ui =
-            new CustomUI(
-                ui.getName(),
-                false,
-                layoutJson,
-                columnsJson,
-                columnLayoutsJson,
-                columnVisibilityJson,
-                columnWidthsJson,
-                columnAnchorsJson,
-                ui.getDriverAudioOverrides(),
-                nextId,
-                null);
-      }
+      ui = buildCustomUIForCreate(ui, uiName);
 
       customUIRepository.save(ui);
       if (CustomUI.DEFAULT_UI_ID.equals(ui.getEntityId())
@@ -302,15 +264,54 @@ public class CustomUITaskHandler {
     }
   }
 
+  private CustomUI buildCustomUIForCreate(CustomUI ui, String uiName) {
+    if (ui.getEntityId() != null
+        && !ui.getEntityId().isEmpty()
+        && !"new".equals(ui.getEntityId())) {
+      return new CustomUI(
+          uiName,
+          ui.isDefault(),
+          ui.getLayoutJson(),
+          ui.getColumnsJson(),
+          ui.getColumnLayoutsJson(),
+          ui.getColumnVisibilityJson(),
+          ui.getColumnWidthsJson(),
+          ui.getColumnAnchorsJson(),
+          ui.getDriverAudioOverrides(),
+          ui.getEntityId(),
+          ui.getId());
+    }
+    String nextId = GlobalIds.newUid();
+    CustomUI factoryDefaults = CustomUI.createDefault();
+    return new CustomUI(
+        uiName,
+        false,
+        nonEmptyOrDefault(ui.getLayoutJson(), factoryDefaults.getLayoutJson()),
+        nonEmptyOrDefault(ui.getColumnsJson(), factoryDefaults.getColumnsJson()),
+        nonEmptyOrDefault(ui.getColumnLayoutsJson(), factoryDefaults.getColumnLayoutsJson()),
+        nonEmptyOrDefault(ui.getColumnVisibilityJson(), factoryDefaults.getColumnVisibilityJson()),
+        nonEmptyOrDefault(ui.getColumnWidthsJson(), factoryDefaults.getColumnWidthsJson()),
+        nonEmptyOrDefault(ui.getColumnAnchorsJson(), factoryDefaults.getColumnAnchorsJson()),
+        ui.getDriverAudioOverrides(),
+        nextId,
+        null);
+  }
+
+  private static String nonEmptyOrDefault(String value, String fallback) {
+    return value != null && !value.trim().isEmpty() ? value : fallback;
+  }
+
   void updateCustomUI(Context ctx) {
     try {
       String id = getPathParam(ctx, "id");
       CustomUI ui = getBody(ctx, CustomUI.class);
+      String uiName = NameNormalizer.trim(ui.getName());
 
       for (CustomUI existing : customUIRepository.findAll()) {
         if (!id.equals(existing.getEntityId())
             && existing.getName() != null
-            && existing.getName().equalsIgnoreCase(ui.getName())) {
+            && uiName != null
+            && existing.getName().trim().equalsIgnoreCase(uiName)) {
           setStatus(ctx, 409);
           setResult(ctx, "Custom UI name already exists");
           return;
@@ -326,9 +327,7 @@ public class CustomUITaskHandler {
 
       ui =
           new CustomUI(
-              ui.getName() != null && !ui.getName().trim().isEmpty()
-                  ? ui.getName()
-                  : current.getName(),
+              uiName != null && !uiName.isEmpty() ? uiName : NameNormalizer.trim(current.getName()),
               current.isDefault(),
               ui.getLayoutJson(),
               ui.getColumnsJson(),
@@ -403,7 +402,8 @@ public class CustomUITaskHandler {
         newName = null;
       }
       if (newName == null || newName.isEmpty()) {
-        newName = source.getName() + " (Copy)";
+        String sourceName = NameNormalizer.trimToEmpty(source.getName());
+        newName = (sourceName.isEmpty() ? "UI Layout" : sourceName) + " (Copy)";
       }
 
       List<CustomUI> allUIs = customUIRepository.findAll();
@@ -413,7 +413,7 @@ public class CustomUITaskHandler {
       while (exists) {
         exists = false;
         for (CustomUI t : allUIs) {
-          if (t.getName() != null && t.getName().equalsIgnoreCase(testName)) {
+          if (t.getName() != null && t.getName().trim().equalsIgnoreCase(testName)) {
             exists = true;
             testName = newName + " " + suffix;
             suffix++;

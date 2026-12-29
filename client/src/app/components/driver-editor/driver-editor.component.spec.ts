@@ -2449,5 +2449,31 @@ describe("DriverEditorComponent", () => {
       expect(lapPlaySpy).toHaveBeenCalledTimes(1);
       expect(driftPlaySpy).toHaveBeenCalledTimes(1);
     });
+
+    it("should trim leading and trailing whitespace on name/nickname blur and save", () => {
+      const initial = new Driver("d1", "Start", "Nick");
+      setupDriver(initial);
+      component.isEditMode = true;
+      component.isNameNicknameLinked = false;
+      dataService.updateDriver.calls.reset();
+      dataService.updateDriver.and.returnValue(
+        of(new Driver("d1", "Alice", "Ali")),
+      );
+
+      component.onInputFocus();
+      component.onNameChange("  Alice  ");
+      component.onNameBlur();
+      expect(component.editingDriver!.name).toBe("Alice");
+
+      component.onInputFocus();
+      component.onNicknameChange("  Ali  ");
+      component.onNicknameBlur();
+      expect(component.editingDriver!.nickname).toBe("Ali");
+
+      expect(dataService.updateDriver).toHaveBeenCalled();
+      const [, sent] = dataService.updateDriver.calls.mostRecent().args;
+      expect(sent.name).toBe("Alice");
+      expect(sent.nickname).toBe("Ali");
+    });
   });
 });

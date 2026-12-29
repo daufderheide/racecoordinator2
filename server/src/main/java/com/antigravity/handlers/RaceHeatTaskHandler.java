@@ -24,6 +24,7 @@ import com.antigravity.service.AssetService;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.service.RaceCompatibilityEvaluator;
 import com.antigravity.util.GlobalIds;
+import com.antigravity.util.NameNormalizer;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.nio.file.Paths;
@@ -93,24 +94,26 @@ public class RaceHeatTaskHandler {
 
   public Race createRace(Race race) {
     validateRace(race);
-    final String raceName = race.getName();
+    final String raceName = NameNormalizer.trim(race.getName());
     boolean existing =
         raceRepository.findAll().stream()
             .anyMatch(
                 r ->
                     r.getName() != null
                         && raceName != null
-                        && r.getName().trim().equalsIgnoreCase(raceName.trim()));
+                        && r.getName().trim().equalsIgnoreCase(raceName));
     if (existing) {
       throw new IllegalArgumentException("Race name already exists");
     }
 
-    if (race.getEntityId() == null
-        || race.getEntityId().isEmpty()
-        || "new".equals(race.getEntityId())) {
-      String nextId = GlobalIds.newUid();
-      race = new Race.Builder().from(race).withEntityId(nextId).withId(null).build();
-    }
+    String nextId =
+        (race.getEntityId() == null
+                || race.getEntityId().isEmpty()
+                || "new".equals(race.getEntityId()))
+            ? GlobalIds.newUid()
+            : race.getEntityId();
+    race =
+        new Race.Builder().from(race).withName(raceName).withEntityId(nextId).withId(null).build();
     raceRepository.insert(race);
     if (race.isPractice() || "Practice".equalsIgnoreCase(race.getName())) {
       databaseContext.clearDefaultArtifactDeleted("race", "Practice");
@@ -195,7 +198,11 @@ public class RaceHeatTaskHandler {
   }
 
   private String generateUniqueCopyName(String baseName) {
-    String candidate = baseName + " (Copy)";
+    String trimmedBase = NameNormalizer.trimToEmpty(baseName);
+    if (trimmedBase.isEmpty()) {
+      trimmedBase = "Race";
+    }
+    String candidate = trimmedBase + " (Copy)";
     List<Race> existing = raceRepository.findAll();
     Set<String> names = new HashSet<>();
     for (Race r : existing) {
@@ -203,19 +210,19 @@ public class RaceHeatTaskHandler {
         names.add(r.getName().trim().toLowerCase());
       }
     }
-    if (!names.contains(candidate.trim().toLowerCase())) {
+    if (!names.contains(candidate.toLowerCase())) {
       return candidate;
     }
     int counter = 2;
-    while (names.contains((baseName + " (Copy " + counter + ")").trim().toLowerCase())) {
+    while (names.contains((trimmedBase + " (Copy " + counter + ")").toLowerCase())) {
       counter++;
     }
-    return baseName + " (Copy " + counter + ")";
+    return trimmedBase + " (Copy " + counter + ")";
   }
 
   public Race updateRace(String id, Race race) {
     validateRace(race);
-    final String updateRaceName = race.getName();
+    final String updateRaceName = NameNormalizer.trim(race.getName());
     boolean existing =
         raceRepository.findAll().stream()
             .anyMatch(
@@ -223,13 +230,19 @@ public class RaceHeatTaskHandler {
                     !id.equals(r.getEntityId())
                         && r.getName() != null
                         && updateRaceName != null
-                        && r.getName().trim().equalsIgnoreCase(updateRaceName.trim()));
+                        && r.getName().trim().equalsIgnoreCase(updateRaceName));
 
     if (existing) {
       throw new IllegalArgumentException("Race name already exists");
     }
 
-    race = new Race.Builder().from(race).withEntityId(id).withId(null).build();
+    race =
+        new Race.Builder()
+            .from(race)
+            .withName(updateRaceName)
+            .withEntityId(id)
+            .withId(null)
+            .build();
     raceRepository.replace(id, race);
     return race;
   }

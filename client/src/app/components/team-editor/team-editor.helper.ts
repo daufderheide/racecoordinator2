@@ -20,7 +20,7 @@ export function cloneTeam(team: Team): Team {
 }
 
 export function areTeamsEqual(a: Team, b: Team): boolean {
-  if (a.name !== b.name) return false;
+  if ((a.name || "").trim() !== (b.name || "").trim()) return false;
   if (a.avatarUrl !== b.avatarUrl) return false;
   if (a.driverIds.length !== b.driverIds.length) return false;
   if (!a.driverIds.every((id, i) => id === b.driverIds[i])) return false;
