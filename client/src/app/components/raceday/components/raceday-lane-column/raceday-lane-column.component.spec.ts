@@ -4656,6 +4656,96 @@ describe("RacedayLaneColumnComponent", () => {
       expect(component.isPracticeLaneResetActive).toBeFalse();
     });
 
+    it("should position reset button on the left and teammate dropdown arrow on the right in practice mode", () => {
+      const arrowUrl = 'url("data:image/svg+xml;utf8,<svg></svg>")';
+      const practiceDriver = {
+        objectId: "hd1",
+        laneIndex: 0,
+        driver: { entity_id: "d1", name: "Alice", nickname: "Ali" },
+      } as any;
+      const practiceParent = {
+        ...mockParent,
+        race: { practice: true },
+        sortedHeatDrivers: [practiceDriver],
+        heatDrivers: [practiceDriver],
+        isTeam: () => true,
+        isDriverSwapDisabled: () => false,
+        getDropdownArrowBg: () => arrowUrl,
+      };
+      fixture.componentRef.setInput("parent", practiceParent);
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({ columnKey: "driver.nickname", targetIndex: 0 }),
+      );
+      fixture.detectChanges();
+
+      const selectOverlay = fixture.nativeElement.querySelector(
+        "app-custom-select.teammate-select",
+      ) as HTMLElement;
+      expect(selectOverlay).toBeTruthy();
+      expect(selectOverlay.style.backgroundPosition).toBe("right center");
+      const resetWrap = fixture.nativeElement.querySelector(
+        ".lane-col-reset-wrap",
+      ) as HTMLElement;
+      expect(resetWrap).toBeTruthy();
+      expect(window.getComputedStyle(resetWrap).left).toBe("4px");
+      expect(
+        fixture.nativeElement.querySelector(".lane-col-reset-btn"),
+      ).toBeTruthy();
+
+      // Left-aligned text clears the left reset button; right-aligned text clears the right dropdown arrow
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          columnKey: "driver.nickname",
+          targetIndex: 0,
+          valueAlignment: "start",
+        }),
+      );
+      fixture.detectChanges();
+      const leftValueEl = fixture.nativeElement.querySelector(
+        ".lane-col-value",
+      ) as HTMLElement;
+      expect(leftValueEl.style.paddingLeft).toBe("44px");
+
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          columnKey: "driver.nickname",
+          targetIndex: 0,
+          valueAlignment: "end",
+        }),
+      );
+      fixture.detectChanges();
+      const rightValueEl = fixture.nativeElement.querySelector(
+        ".lane-col-value",
+      ) as HTMLElement;
+      expect(rightValueEl.style.paddingRight).toBe("28px");
+
+      // Non-practice team mode keeps the arrow centered on the right with default 6px edge padding
+      fixture.componentRef.setInput("parent", {
+        ...practiceParent,
+        race: { practice: false },
+      });
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          columnKey: "driver.nickname",
+          targetIndex: 0,
+          valueAlignment: "start",
+        }),
+      );
+      fixture.detectChanges();
+      const nonPracticeSelect = fixture.nativeElement.querySelector(
+        "app-custom-select.teammate-select",
+      ) as HTMLElement;
+      expect(nonPracticeSelect.style.backgroundPosition).toBe("right center");
+      const nonPracticeLeftValueEl = fixture.nativeElement.querySelector(
+        ".lane-col-value",
+      ) as HTMLElement;
+      expect(nonPracticeLeftValueEl.style.paddingLeft).toBe("6px");
+    });
+
     it("should delegate to parent helper methods when available", () => {
       mockParent.isLapCountColumnClickable = jasmine
         .createSpy("isLapCountColumnClickable")

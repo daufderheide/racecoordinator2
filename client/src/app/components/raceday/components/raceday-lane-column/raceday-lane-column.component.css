@@ -1021,8 +1021,9 @@ svg.lane-col-image {
 
 .lane-col-reset-wrap {
   position: absolute;
-  right: 4px;
-  bottom: 0;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 10;
   display: inline-flex;
   align-items: center;

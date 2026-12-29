@@ -426,10 +426,12 @@
                               ? 'none'
                               : parent().getDropdownArrowBg(hd)
                           "
-                          [style.background-position]="
+                          [style.background-position]="'right 4px center'"
+                          [style.padding-left]="
+                            !parent().isDriverSwapDisabled(hd) &&
                             parent().race?.practice
-                              ? 'right 4px top 4px'
-                              : 'right 4px center'
+                              ? '44px'
+                              : '0px'
                           "
                           [style.padding-right]="
                             parent().isDriverSwapDisabled(hd) ? '0px' : '28px'
@@ -489,8 +491,9 @@
                               title="{{ 'RD_RESET_LANE_TOOLTIP' | translate }}"
                               style="
                                 position: absolute;
-                                right: 4px;
-                                bottom: 0;
+                                left: 4px;
+                                top: 50%;
+                                transform: translateY(-50%);
                                 background: none;
                                 border: none;
                                 color: inherit;
@@ -808,12 +811,13 @@
                             ? 'normal'
                             : 'nowrap'
                         "
-                        [style.padding-right]="
+                        [style.padding-left]="
                           parent().race?.practice &&
                           isNameProperty(entry.property)
                             ? '44px'
                             : '0px'
                         "
+                        [style.padding-right]="'0px'"
                       >
                         {{
                           parent().formatColumnValue(
@@ -846,8 +850,9 @@
                           "
                           style="
                             position: absolute;
-                            right: 4px;
-                            bottom: 0;
+                            left: 4px;
+                            top: 50%;
+                            transform: translateY(-50%);
                             z-index: 10;
                             display: inline-flex;
                           "
