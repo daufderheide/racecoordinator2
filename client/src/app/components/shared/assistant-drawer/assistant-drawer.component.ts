@@ -365,6 +365,9 @@ export class AssistantDrawerComponent {
 
   async toggleSettings(): Promise<void> {
     const next = !this.showSettings();
+    if (!next) {
+      await this.flushPendingTextSettings();
+    }
     this.showSettings.set(next);
     this.settingsMessage.set(null);
     this.suggestGuided = this.guided.suggestionsEnabled();
@@ -390,6 +393,13 @@ export class AssistantDrawerComponent {
     }
   }
 
+  closeDrawer(): void {
+    if (this.showSettings()) {
+      void this.flushPendingTextSettings();
+    }
+    this.assistant.close();
+  }
+
   async onRefreshKb(): Promise<void> {
     this.isRefreshingKb.set(true);
     this.settingsMessage.set(null);
@@ -405,6 +415,7 @@ export class AssistantDrawerComponent {
     if (mode !== "LOCAL_ONLY") {
       this.lastOnlineProviderMode = mode;
     }
+    void this.onSaveSettings();
   }
 
   onToggleDisableAi(disabled: boolean): void {
@@ -420,24 +431,66 @@ export class AssistantDrawerComponent {
           ? this.lastOnlineProviderMode
           : "HYBRID";
     }
+    void this.onSaveSettings();
+  }
+
+  onAutoUpdateKbChange(enabled: boolean): void {
+    this.autoUpdateKb = enabled;
+    void this.onSaveSettings();
+  }
+
+  onSuggestGuidedChange(enabled: boolean): void {
+    this.suggestGuided = enabled;
+    this.guided.setSuggestionsEnabled(enabled);
+    this.settingsMessage.set("ASSISTANT_SETTINGS_SAVED");
+  }
+
+  onTextSettingBlur(): void {
+    void this.flushPendingTextSettings();
+  }
+
+  private hasPendingTextChanges(): boolean {
+    const cfg = this.assistant.settings();
+    if (this.apiKeyInput.trim().length > 0) {
+      return true;
+    }
+    const savedModel = cfg?.model || "";
+    if (this.modelInput.trim() !== savedModel) {
+      return true;
+    }
+    const savedOllamaUrl = cfg?.ollamaUrl || "http://localhost:11434";
+    const currentOllamaUrl =
+      this.ollamaUrlInput.trim() || "http://localhost:11434";
+    return currentOllamaUrl !== savedOllamaUrl;
+  }
+
+  private async flushPendingTextSettings(): Promise<void> {
+    if (this.hasPendingTextChanges()) {
+      await this.onSaveSettings();
+    }
   }
 
   onClearApiKey(): void {
     this.apiKeyInput = "";
     this.clearStoredApiKey = true;
+    void this.onSaveSettings();
   }
 
   async onSaveSettings(): Promise<void> {
+    const apiKey = this.clearStoredApiKey
+      ? ""
+      : this.apiKeyInput.trim()
+        ? this.apiKeyInput.trim()
+        : null;
+    this.apiKeyInput = "";
+    this.clearStoredApiKey = false;
+
     this.isSavingSettings.set(true);
     this.settingsMessage.set(null);
     this.guided.setSuggestionsEnabled(this.suggestGuided);
     const ok = await this.assistant.saveSettings({
       providerMode: this.providerMode,
-      apiKey: this.clearStoredApiKey
-        ? ""
-        : this.apiKeyInput.trim()
-          ? this.apiKeyInput.trim()
-          : null,
+      apiKey,
       model: this.modelInput.trim() || null,
       ollamaUrl: this.ollamaUrlInput.trim() || "http://localhost:11434",
       communityHubUrl: this.communityHubUrlInput.trim() || null,
@@ -445,8 +498,6 @@ export class AssistantDrawerComponent {
       autoUpdateKb: this.autoUpdateKb,
     });
     this.isSavingSettings.set(false);
-    this.apiKeyInput = "";
-    this.clearStoredApiKey = false;
     this.settingsMessage.set(
       ok ? "ASSISTANT_SETTINGS_SAVED" : "ASSISTANT_SETTINGS_ERROR",
     );

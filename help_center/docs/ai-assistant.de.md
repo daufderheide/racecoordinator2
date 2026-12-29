@@ -47,7 +47,7 @@ Mit einem eigenen kostenlosen Gemini-Schlüssel erhalten Sie KI-Antworten unabh�
 
 1. Öffnen Sie [Google AI Studio](https://aistudio.google.com) und melden Sie sich mit einem normalen Google-Konto an.
 2. Klicken Sie auf **Get API key** → **Create API key** in einem Projekt **ohne** verknüpfte Kreditkarte oder Google-Cloud-Abrechnungskonto. *(Ohne hinterlegte Abrechnung stoppen Anfragen am kostenlosen Limit und verursachen niemals Kosten.)*
-3. Öffnen Sie in Race Coordinator 2 die **Assistent-Einstellungen** (`tune`), wählen Sie **Google Gemini**, fügen Sie den API-Schlüssel ein und klicken Sie auf **Einstellungen speichern**.
+3. Öffnen Sie in Race Coordinator 2 die **Assistent-Einstellungen** (`tune`), wählen Sie **Google Gemini** und fügen Sie den API-Schlüssel ein (Änderungen werden automatisch gespeichert).
 4. **Modellauswahl:** Lassen Sie **Modell** leer für den Standard (`gemini-3.5-flash-lite`) oder geben Sie ein anderes kostenlos verfügbares Gemini-Modell an (z. B. `gemini-2.5-flash-lite`).
 
 ### Groq (kostenloser API-Schlüssel) {: #groq-setup }
@@ -55,7 +55,7 @@ Mit einem eigenen kostenlosen Gemini-Schlüssel erhalten Sie KI-Antworten unabh�
 Mit einem eigenen Groq-Schlüssel nutzen Sie schnelle Llama-Modelle im kostenlosen Kontingent:
 
 1. Melden Sie sich in der [GroqCloud Console](https://console.groq.com) an und erstellen Sie unter **API Keys** → **Create API Key** einen Schlüssel (für Standardlimits ist keine Kreditkarte nötig).
-2. Wählen Sie in den **Assistent-Einstellungen** (`tune`) **Groq**, fügen Sie den API-Schlüssel ein und speichern Sie.
+2. Wählen Sie in den **Assistent-Einstellungen** (`tune`) **Groq** und fügen Sie den API-Schlüssel ein (wird automatisch gespeichert).
 3. **Modellauswahl:** Leer lassen für den Standard (`llama-3.1-8b-instant`) oder ein anderes Groq-Chat-Modell angeben (z. B. `llama-3.3-70b-versatile`).
 
 ### Lokaler Ollama-Server {: #ollama-setup }
@@ -64,4 +64,4 @@ Führt KI-Modelle vollständig lokal auf Ihrem eigenen Rechner ohne Cloud-Kontin
 
 1. Installieren Sie [Ollama](https://ollama.com) und laden Sie ein Modell herunter (z. B. `ollama pull llama3.2`).
 2. Stellen Sie sicher, dass Ollama lokal läuft (Standard-Endpunkt: `http://localhost:11434`).
-3. Wählen Sie in den **Assistent-Einstellungen** (`tune`) **Ollama**, prüfen Sie die URL (`http://localhost:11434`), lassen Sie **Modell** für `llama3.2` leer (oder geben Sie Ihr heruntergeladenes Modell an) und speichern Sie.
+3. Wählen Sie in den **Assistent-Einstellungen** (`tune`) **Ollama**, prüfen Sie die URL (`http://localhost:11434`) und lassen Sie **Modell** für `llama3.2` leer (oder geben Sie Ihr heruntergeladenes Modell an; Änderungen werden automatisch gespeichert).

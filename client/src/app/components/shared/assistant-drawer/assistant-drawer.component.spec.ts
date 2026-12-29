@@ -633,19 +633,24 @@ describe("AssistantDrawerComponent guided setup", () => {
     expect(fixture.nativeElement.querySelector(".guided-chip")).not.toBeNull();
   });
 
-  it("shows and saves the suggestions switch in the settings", async () => {
+  it("auto-saves the suggestions switch in the settings without a manual save button", async () => {
     spyOn(assistant, "loadSettings").and.resolveTo();
     spyOn(assistant, "loadStatus").and.resolveTo();
-    spyOn(assistant, "saveSettings").and.resolveTo(true);
+    const saveSpy = spyOn(assistant, "saveSettings").and.resolveTo(true);
     await component.toggleSettings();
     fixture.detectChanges();
     expect(
-      fixture.nativeElement.querySelector("#assistant-suggest-guided"),
-    ).not.toBeNull();
+      fixture.nativeElement.querySelector("#assistant-save-settings-btn"),
+    ).toBeNull();
+    const suggestCheckbox = fixture.nativeElement.querySelector(
+      "#assistant-suggest-guided",
+    ) as HTMLInputElement;
+    expect(suggestCheckbox).not.toBeNull();
     expect(component.suggestGuided).toBeTrue();
-    component.suggestGuided = false;
-    await component.onSaveSettings();
+    suggestCheckbox.click();
+    fixture.detectChanges();
     expect(component.guided.suggestionsEnabled()).toBeFalse();
+    expect(saveSpy).not.toHaveBeenCalled();
   });
 
   it("scrolls to the guided card while it is open", () => {
@@ -671,7 +676,7 @@ describe("AssistantDrawerComponent guided setup", () => {
     expect(prompts).toContain("How do upgrades and downgrades work?");
   });
 
-  it("toggles AI mode off to LOCAL_ONLY and restores previous mode in settings", async () => {
+  it("auto-saves AI mode toggle, text inputs on blur, and clear API key", async () => {
     spyOn(assistant, "loadSettings").and.resolveTo();
     spyOn(assistant, "loadStatus").and.resolveTo();
     const saveSpy = spyOn(assistant, "saveSettings").and.resolveTo(true);
@@ -696,26 +701,50 @@ describe("AssistantDrawerComponent guided setup", () => {
     expect(
       fixture.nativeElement.querySelector("#assistant-provider-select"),
     ).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector(
+        '#assistant-provider-select app-custom-option[value="LOCAL_ONLY"]',
+      ),
+    ).toBeNull();
 
+    // Disabling AI immediately auto-saves LOCAL_ONLY
     disableCheckbox.click();
     fixture.detectChanges();
+    await Promise.resolve();
     expect(component.providerMode).toBe("LOCAL_ONLY");
     expect(
       fixture.nativeElement.querySelector("#assistant-provider-select"),
     ).toBeNull();
-
-    await component.onSaveSettings();
-    fixture.detectChanges();
     expect(saveSpy).toHaveBeenCalledWith(
       jasmine.objectContaining({ providerMode: "LOCAL_ONLY" }),
     );
-    expect(disableCheckbox.checked).toBeTrue();
 
+    // Re-enabling AI immediately auto-saves previous mode (GEMINI)
+    saveSpy.calls.reset();
     disableCheckbox.click();
     fixture.detectChanges();
+    await Promise.resolve();
     expect(component.providerMode).toBe("GEMINI");
-    expect(
-      fixture.nativeElement.querySelector("#assistant-provider-select"),
-    ).not.toBeNull();
+    expect(saveSpy).toHaveBeenCalledWith(
+      jasmine.objectContaining({ providerMode: "GEMINI" }),
+    );
+
+    // Blurring an unchanged model input does not trigger an unnecessary save
+    saveSpy.calls.reset();
+    const modelInput = fixture.nativeElement.querySelector(
+      "#assistant-model-input",
+    ) as HTMLInputElement;
+    modelInput.dispatchEvent(new Event("blur"));
+    await Promise.resolve();
+    expect(saveSpy).not.toHaveBeenCalled();
+
+    // Changing model input and blurring auto-saves the new model
+    modelInput.value = "gemini-2.5-flash-lite";
+    modelInput.dispatchEvent(new Event("input"));
+    modelInput.dispatchEvent(new Event("blur"));
+    await Promise.resolve();
+    expect(saveSpy).toHaveBeenCalledWith(
+      jasmine.objectContaining({ model: "gemini-2.5-flash-lite" }),
+    );
   });
 });

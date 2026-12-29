@@ -47,7 +47,7 @@ Gebruik een persoonlijke gratis Gemini-sleutel zonder kostenrisico:
 
 1. Open [Google AI Studio](https://aistudio.google.com) en log in met een standaard Google-account.
 2. Klik op **Get API key** → **Create API key** in een project **zonder** gekoppelde creditcard of factureringsaccount. *(Zonder facturering stoppen verzoeken bij de gratis limiet zonder ooit kosten te rekenen.)*
-3. Open in Race Coordinator 2 **Assistent-instellingen** (`tune`), kies **Google Gemini**, plak de API-sleutel en klik op **Opslaan**.
+3. Open in Race Coordinator 2 **Assistent-instellingen** (`tune`), kies **Google Gemini** en plak de API-sleutel (wijzigingen worden automatisch opgeslagen).
 4. **Modelkeuze:** Laat **Model** leeg voor de standaard (`gemini-3.5-flash-lite`), of kies een ander ondersteund gratis model zoals `gemini-2.5-flash-lite`.
 
 ### Groq (Gratis API-sleutel) {: #groq-setup }
@@ -55,7 +55,7 @@ Gebruik een persoonlijke gratis Gemini-sleutel zonder kostenrisico:
 Gebruik een gratis Groq-sleutel voor snelle Llama-modellen:
 
 1. Log in bij [GroqCloud Console](https://console.groq.com) en maak een sleutel via **API Keys** → **Create API Key** (geen betaalkaart nodig voor het gratis basisniveau).
-2. Kies in **Assistent-instellingen** (`tune`) voor **Groq**, plak je sleutel en sla op.
+2. Kies in **Assistent-instellingen** (`tune`) voor **Groq** en plak je sleutel (automatisch opgeslagen).
 3. **Modelkeuze:** Laat leeg voor `llama-3.1-8b-instant` of vul een ander Groq-model in zoals `llama-3.3-70b-versatile`.
 
 ### Lokale Ollama-server {: #ollama-setup }
@@ -64,4 +64,4 @@ Draai AI-modellen volledig lokaal op je eigen computer zonder cloudlimieten of A
 
 1. Installeer [Ollama](https://ollama.com) en download een model (bijv. `ollama pull llama3.2`).
 2. Zorg dat Ollama lokaal draait (standaard-URL: `http://localhost:11434`).
-3. Kies in **Assistent-instellingen** (`tune`) voor **Ollama**, controleer `http://localhost:11434`, laat **Model** leeg voor `llama3.2` (of vul je modelnaam in) en sla op.
+3. Kies in **Assistent-instellingen** (`tune`) voor **Ollama**, controleer `http://localhost:11434` en laat **Model** leeg voor `llama3.2` (of vul je modelnaam in; automatisch opgeslagen).

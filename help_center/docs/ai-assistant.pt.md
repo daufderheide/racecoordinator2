@@ -47,7 +47,7 @@ Use uma chave pessoal gratuita do Gemini fora da cota comunitária e sem cobran�
 
 1. Acesse o [Google AI Studio](https://aistudio.google.com) e entre com uma conta Google comum.
 2. Clique em **Get API key** → **Create API key** em um projeto **sem** cartão de crédito nem conta de faturamento vinculada. *(Sem faturamento ativo, as requisições param no limite gratuito e nunca geram cobranças.)*
-3. No Race Coordinator 2, abra **Configurações do assistente** (`tune`), selecione **Google Gemini**, cole a chave e clique em **Salvar configurações**.
+3. No Race Coordinator 2, abra **Configurações do assistente** (`tune`), selecione **Google Gemini** e cole a chave (as alterações são salvas automaticamente).
 4. **Seleção de modelo:** Deixe **Modelo** em branco para usar o padrão (`gemini-3.5-flash-lite`), ou informe outro modelo gratuito compatível (ex.: `gemini-2.5-flash-lite`).
 
 ### Groq (Chave de API gratuita) {: #groq-setup }
@@ -55,7 +55,7 @@ Use uma chave pessoal gratuita do Gemini fora da cota comunitária e sem cobran�
 Use uma chave gratuita da Groq para modelos Llama rápidos:
 
 1. Entre no [GroqCloud Console](https://console.groq.com) e abra **API Keys** → **Create API Key** (o plano gratuito não exige cartão para uso básico).
-2. Em **Configurações do assistente** (`tune`), escolha **Groq**, cole sua chave e salve.
+2. Em **Configurações do assistente** (`tune`), escolha **Groq** e cole sua chave (salvo automaticamente).
 3. **Seleção de modelo:** Deixe em branco para `llama-3.1-8b-instant` ou informe outro modelo da Groq como `llama-3.3-70b-versatile`.
 
 ### Servidor local Ollama {: #ollama-setup }
@@ -64,4 +64,4 @@ Execute modelos localmente no seu próprio computador sem cotas em nuvem nem cha
 
 1. Instale o [Ollama](https://ollama.com) e baixe um modelo (por exemplo `ollama pull llama3.2`).
 2. Certifique-se de que o Ollama esteja em execução (URL padrão: `http://localhost:11434`).
-3. Em **Configurações do assistente** (`tune`), escolha **Ollama**, confirme `http://localhost:11434`, deixe **Modelo** em branco para `llama3.2` (ou informe seu modelo) e salve.
+3. Em **Configurações do assistente** (`tune`), escolha **Ollama**, confirme `http://localhost:11434` e deixe **Modelo** em branco para `llama3.2` (ou informe seu modelo; salvo automaticamente).
