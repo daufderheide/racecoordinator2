@@ -494,6 +494,100 @@ describe("StepsLayoutComponent", () => {
       expect(host.toggleParticipantSelection).not.toHaveBeenCalled();
     });
 
+    it("sizes and aligns the Who's Available edit icon to cover the avatar completely", () => {
+      render({
+        unselectedParticipants: [
+          ann,
+          driver("d2", "Very Long Driver Name That Wraps", "Long Nickname"),
+        ],
+      });
+      const tiles = all(fixture, ".rdl-pool .rdl-drv");
+      for (const tile of tiles) {
+        const avatar = tile.querySelector("img") as HTMLElement;
+        const editBtn = tile.querySelector(".rdl-edit-p") as HTMLElement;
+        const avatarRect = avatar.getBoundingClientRect();
+        const editRect = editBtn.getBoundingClientRect();
+
+        expect(Math.round(editRect.width)).toBe(Math.round(avatarRect.width));
+        expect(Math.round(editRect.height)).toBe(Math.round(avatarRect.height));
+        expect(editRect.left).toBeLessThanOrEqual(avatarRect.left + 0.5);
+        expect(editRect.top).toBeLessThanOrEqual(avatarRect.top + 0.5);
+        expect(editRect.right).toBeGreaterThanOrEqual(avatarRect.right - 0.5);
+        expect(editRect.bottom).toBeGreaterThanOrEqual(avatarRect.bottom - 0.5);
+      }
+    });
+
+    it("greys out the + icon at rest, highlights it blue when hovering the driver item, and keeps the whole tile clickable", () => {
+      render({ selectedParticipants: [ann], unselectedParticipants: [bob] });
+      const tile = all(fixture, ".rdl-pool .rdl-drv")[0];
+      const plus = tile.querySelector(".rdl-plus") as HTMLElement;
+      const closeBtn = all(fixture, ".rdl-lane .rdl-x")[0];
+
+      // Resting color matches the grey of the Who's Racing remove icon.
+      expect(getComputedStyle(plus).color).toBe(
+        getComputedStyle(closeBtn).color,
+      );
+      expect(getComputedStyle(plus).color).toBe("rgb(148, 163, 184)");
+
+      // Stylesheet defines blue hover rule on .rdl-drv:hover .rdl-plus because clicking anywhere on the tile adds the driver.
+      const sheets = [
+        ...Array.from(document.styleSheets),
+        ...(document.adoptedStyleSheets ?? []),
+      ];
+      const rules = sheets.flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules);
+        } catch {
+          return [];
+        }
+      }) as CSSStyleRule[];
+      const plusHoverRule = rules.find((r) =>
+        /\.rdl-drv(?:\[[^\]]+\])?:hover\s+\.rdl-plus/.test(
+          r.selectorText ?? "",
+        ),
+      );
+      expect(plusHoverRule).toBeDefined();
+      expect(plusHoverRule?.style.color).toBe("rgb(56, 189, 248)");
+
+      // Clicking either the + icon or elsewhere on the tile still adds the driver.
+      plus.click();
+      expect(host.toggleParticipantSelection).toHaveBeenCalledWith(bob, false);
+    });
+
+    it("applies blue hover highlight to Who's Racing lanes and keeps keyboard focus highlight inside bounds", () => {
+      render({ selectedParticipants: [ann, bob] });
+      const lane = all(fixture, ".rdl-lane")[0];
+      lane.focus({ focusVisible: true } as FocusOptions);
+      fixture.detectChanges();
+
+      // Keyboard focus uses inset highlight rather than outward outline so it is never clipped.
+      const focusStyle = getComputedStyle(lane);
+      expect(focusStyle.outlineStyle).toBe("none");
+      expect(focusStyle.borderColor).toBe("rgb(56, 189, 248)");
+      expect(focusStyle.boxShadow).toContain("inset");
+
+      // Stylesheet defines blue hover border and background for .rdl-lane.
+      const sheets = [
+        ...Array.from(document.styleSheets),
+        ...(document.adoptedStyleSheets ?? []),
+      ];
+      const rules = sheets.flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules);
+        } catch {
+          return [];
+        }
+      }) as CSSStyleRule[];
+      const laneHoverRule = rules.find(
+        (r) =>
+          /\.rdl-lane(?:\[[^\]]+\])?:hover/.test(r.selectorText ?? "") &&
+          !r.selectorText?.includes(".rdl-edit-p"),
+      );
+      expect(laneHoverRule).toBeDefined();
+      expect(laneHoverRule?.style.borderColor).toBe("rgb(56, 189, 248)");
+      expect(laneHoverRule?.style.backgroundColor).toContain("56, 189, 248");
+    });
+
     it("centers a larger prompt in the available list when everyone is racing", () => {
       render({ selectedParticipants: [ann] });
       const hostEl = fixture.nativeElement as HTMLElement;

@@ -40,4 +40,43 @@ test.describe("Race Day Setup page", () => {
       animations: "disabled",
     });
   });
+
+  test("highlights an available driver tile and covers its avatar with the edit button on hover", async ({
+    page,
+  }) => {
+    await openSteps(page);
+    await page.locator("#rdl-driver-pool .rdl-drv").first().hover();
+    await expect(page.locator("#rdl-driver-pool")).toHaveScreenshot(
+      "available-driver-hover.png",
+      {
+        animations: "disabled",
+      },
+    );
+  });
+
+  test("highlights a racing lane on hover", async ({ page }) => {
+    await openSteps(page);
+    await page.locator("#rdl-racing-list .rdl-lane").first().hover();
+    await expect(page.locator(".rdl-lanes-fit")).toHaveScreenshot(
+      "racing-lane-hover.png",
+      {
+        animations: "disabled",
+      },
+    );
+  });
+
+  test("fits the keyboard focus highlight inside the racing list without clipping", async ({
+    page,
+  }) => {
+    await openSteps(page);
+    await page.locator("#rdl-step-drivers .rdl-tool").last().focus();
+    await page.keyboard.press("Tab");
+    await expect(page.locator('[data-rdl-lane="0"]')).toBeFocused();
+    await expect(page.locator(".rdl-lanes-fit")).toHaveScreenshot(
+      "racing-lane-keyboard-focus.png",
+      {
+        animations: "disabled",
+      },
+    );
+  });
 });
