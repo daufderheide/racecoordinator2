@@ -29,6 +29,10 @@ import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
 import { TranslationService } from "@app/services/translation.service";
 import { isColorLight } from "@app/utils/color.utils";
+import {
+  formatPracticeLanePlaceholder,
+  resolveLocalizedSettingText,
+} from "@app/utils/localized-text.utils";
 import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
 /** Lane badge height in auto scale, in lane font sizes (see the widget CSS). */
@@ -99,8 +103,11 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
   /** Custom title text for next-heat, or "" to use the translated default (#1309). */
   customTitleText = computed(() => {
     if (this.type() !== "next-heat") return "";
-    const custom = this.widget()?.customSettings?.["customTitle"];
-    return typeof custom === "string" ? custom.trim() : "";
+    return resolveLocalizedSettingText(
+      this.widget()?.customSettings,
+      "customTitle",
+      this.translationService,
+    ).trim();
   });
 
   /** Explicit row spacing override when set to compact or custom (#1359). */
@@ -609,6 +616,17 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
 
   get laneVerticalOffset(): number | null {
     return getPartVerticalOffset(this.widget()?.customSettings, "lane");
+  }
+
+  getDriverDisplayName(hd: DriverHeatData): string {
+    const d = hd?.driver as any;
+    const placeholder = formatPracticeLanePlaceholder(
+      d?.entity_id,
+      hd?.laneIndex,
+      (k, p) => this.translationService?.translate?.(k, p) ?? k,
+    );
+    if (placeholder) return placeholder;
+    return d?.nickname || d?.name || "";
   }
 
   trackByDriver(index: number, hd: DriverHeatData): string {

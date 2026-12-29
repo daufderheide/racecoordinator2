@@ -154,6 +154,9 @@ export function handleGridLabelStructureChange(
   const labelConfig = {
     gridLabelPosition: targetWidget.customSettings?.["gridLabelPosition"],
     gridLabelText: targetWidget.customSettings?.["gridLabelText"],
+    gridLabelTextTranslations:
+      targetWidget.customSettings?.["gridLabelTextTranslations"],
+    gridLabelTextKey: targetWidget.customSettings?.["gridLabelTextKey"],
     gridLabelSize: targetWidget.customSettings?.["gridLabelSize"],
     gridLabelFontFamily: targetWidget.customSettings?.["gridLabelFontFamily"],
     gridLabelFontSize: targetWidget.customSettings?.["gridLabelFontSize"],
@@ -741,17 +744,32 @@ export function handleCustomLabelSync(
   targetWidget: any,
   gridId: string,
 ): void {
-  if (targetWidget.customSettings?.["customLabel"] !== undefined) {
-    const masterId =
-      targetWidget.customSettings?.["gridMasterId"] || targetWidget.id;
-    for (const w of layout.widgets) {
-      if (
-        w.customSettings?.["gridId"] === gridId &&
-        (w.id === masterId || w.customSettings?.["gridMasterId"] === masterId)
-      ) {
-        if (!w.customSettings) w.customSettings = {};
-        w.customSettings["customLabel"] =
-          targetWidget.customSettings["customLabel"];
+  const src = targetWidget.customSettings;
+  if (!src) return;
+  const hasLabel = src["customLabel"] !== undefined;
+  const hasTranslations = src["customLabelTranslations"] !== undefined;
+  const hasKey = src["customLabelKey"] !== undefined;
+  if (!hasLabel && !hasTranslations && !hasKey) return;
+
+  const masterId = src["gridMasterId"] || targetWidget.id;
+  for (const w of layout.widgets) {
+    if (
+      w.customSettings?.["gridId"] === gridId &&
+      (w.id === masterId || w.customSettings?.["gridMasterId"] === masterId)
+    ) {
+      if (!w.customSettings) w.customSettings = {};
+      if (hasLabel) {
+        w.customSettings["customLabel"] = src["customLabel"];
+      }
+      if (hasTranslations) {
+        w.customSettings["customLabelTranslations"] = src[
+          "customLabelTranslations"
+        ]
+          ? { ...src["customLabelTranslations"] }
+          : undefined;
+      }
+      if (hasKey) {
+        w.customSettings["customLabelKey"] = src["customLabelKey"];
       }
     }
   }

@@ -116,6 +116,12 @@ function createInitialGridSession(
     layoutOrientation: cs["layoutOrientation"] || "vertical",
     gridLabelPosition: cs["gridLabelPosition"] || "none",
     gridLabelText: cs["gridLabelText"] || "",
+    ...(cs["gridLabelTextTranslations"]
+      ? { gridLabelTextTranslations: { ...cs["gridLabelTextTranslations"] } }
+      : {}),
+    ...(cs["gridLabelTextKey"]
+      ? { gridLabelTextKey: cs["gridLabelTextKey"] }
+      : {}),
     gridLabelSize:
       cs["gridLabelSize"] != null ? Number(cs["gridLabelSize"]) : 40,
     gridLabelFontFamily: cs["gridLabelFontFamily"] || "",
@@ -329,6 +335,16 @@ function extractDefaultGridLabelSettings(first: any) {
   return {
     gridLabelPosition: first.customSettings?.["gridLabelPosition"] || "none",
     gridLabelText: first.customSettings?.["gridLabelText"] || "",
+    ...(first.customSettings?.["gridLabelTextTranslations"]
+      ? {
+          gridLabelTextTranslations: {
+            ...first.customSettings["gridLabelTextTranslations"],
+          },
+        }
+      : {}),
+    ...(first.customSettings?.["gridLabelTextKey"]
+      ? { gridLabelTextKey: first.customSettings["gridLabelTextKey"] }
+      : {}),
     gridLabelSize:
       first.customSettings?.["gridLabelSize"] != null
         ? Number(first.customSettings["gridLabelSize"])
@@ -620,6 +636,18 @@ function extractGridLabelSessionSettings(
     gridLabelPosition:
       cs["gridLabelPosition"] || currentSession.gridLabelPosition || "none",
     gridLabelText: cs["gridLabelText"] ?? currentSession.gridLabelText ?? "",
+    ...(cs["gridLabelTextTranslations"] !== undefined
+      ? { gridLabelTextTranslations: cs["gridLabelTextTranslations"] }
+      : currentSession.gridLabelTextTranslations
+        ? {
+            gridLabelTextTranslations: currentSession.gridLabelTextTranslations,
+          }
+        : {}),
+    ...(cs["gridLabelTextKey"] !== undefined
+      ? { gridLabelTextKey: cs["gridLabelTextKey"] }
+      : currentSession.gridLabelTextKey
+        ? { gridLabelTextKey: currentSession.gridLabelTextKey }
+        : {}),
     gridLabelSize:
       cs["gridLabelSize"] != null
         ? Number(cs["gridLabelSize"])

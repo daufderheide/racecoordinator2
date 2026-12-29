@@ -1,6 +1,11 @@
 import { Type } from "@angular/core";
 import { LAYOUT_BACKGROUND_FORM_DEFAULTS } from "@app/components/ui-editor/inspector-schemas/layout-background-mapper";
 import { WIDGET_REGISTRY } from "@app/components/ui-editor/widget-registry";
+import {
+  countLocalizedTranslations,
+  getBuiltInKeyProp,
+  getTranslationsProp,
+} from "@app/utils/localized-text.utils";
 import { getDefaultBorderConfigForWidget } from "@app/utils/widget-border.utils";
 
 /**
@@ -441,6 +446,13 @@ export function isFieldChanged(
     );
     return stored && !same(field.read(settings), field.read(defaults));
   }
+  if (
+    field.type === "text" &&
+    (countLocalizedTranslations(settings, field.key) > 0 ||
+      !!settings?.[getBuiltInKeyProp(field.key)])
+  ) {
+    return true;
+  }
   return fieldKeys(field).some((key) => {
     const value = settings?.[key];
     if (value === undefined || value === null) return false;
@@ -454,6 +466,10 @@ export function resetField(
   settings: Record<string, any>,
   defaults: Record<string, any>,
 ): void {
+  if (field.type === "text") {
+    delete settings[getTranslationsProp(field.key)];
+    delete settings[getBuiltInKeyProp(field.key)];
+  }
   for (const key of fieldKeys(field)) {
     const value = defaultFor(field, key, defaults);
     if (value === undefined) {

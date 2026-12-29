@@ -426,6 +426,19 @@ describe("ui-editor-grid-sync.helper", () => {
 
       expect(childWidget.customSettings.customLabel).toBe("Lap Time");
     });
+
+    it("should sync customLabelTranslations and customLabelKey to matching widgets", () => {
+      masterWidget.customSettings.customLabel = "";
+      masterWidget.customSettings.customLabelKey = "RD_COL_LANE";
+      masterWidget.customSettings.customLabelTranslations = { fr: "Voie" };
+
+      handleCustomLabelSync(mockLayout, masterWidget, "grid-1");
+
+      expect(childWidget.customSettings.customLabelKey).toBe("RD_COL_LANE");
+      expect(childWidget.customSettings.customLabelTranslations).toEqual({
+        fr: "Voie",
+      });
+    });
   });
 
   describe("handleGridWidgetInspectorSync", () => {

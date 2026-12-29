@@ -1,4 +1,5 @@
 import { CustomUI } from "@app/models/custom-ui";
+import { Settings } from "@app/models/settings";
 import { NavigationService } from "@app/services/navigation.service";
 import { TranslationService } from "@app/services/translation.service";
 
@@ -771,6 +772,38 @@ describe("layout-editor.helper", () => {
 
       expect(layouts[0].layoutJson).toBeUndefined();
       expect(layouts[1].layoutJson).toBeUndefined();
+    });
+
+    it("should not overwrite canonical factory layoutJson with stale local settings", () => {
+      const factoryDefaultJson = JSON.stringify(Settings.DEFAULT_LAYOUT);
+      const factoryPracticeJson = JSON.stringify(
+        Settings.DEFAULT_PRACTICE_LAYOUT,
+      );
+      const layouts: CustomUI[] = [
+        {
+          entity_id: "default_ui_layout_rc2",
+          name: "Race Day (RC2)",
+          is_default: true,
+          layoutJson: factoryDefaultJson,
+        },
+        {
+          entity_id: "practice_ui_layout_rc2",
+          name: "Practice (RC2)",
+          is_default: true,
+          layoutJson: factoryPracticeJson,
+        },
+      ];
+      const staleLocalRaceday = { widgets: [{ id: "stale-1" }] } as any;
+      const staleLocalPractice = { widgets: [{ id: "stale-2" }] } as any;
+
+      syncLayoutSettingsWithDefaults(
+        layouts,
+        staleLocalRaceday,
+        staleLocalPractice,
+      );
+
+      expect(layouts[0].layoutJson).toBe(factoryDefaultJson);
+      expect(layouts[1].layoutJson).toBe(factoryPracticeJson);
     });
   });
 

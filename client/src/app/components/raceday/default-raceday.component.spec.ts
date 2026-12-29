@@ -2613,6 +2613,30 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
+    it("should forward lane params when translating practice lane placeholder drivers", () => {
+      mockTranslationService.translate.and.callFake(
+        (key: string, params?: Record<string, any>) =>
+          key === "RD_PRACTICE_LANE_PLACEHOLDER"
+            ? `Lane ${params?.["lane"]}`
+            : key,
+      );
+      const practiceHd = {
+        laneIndex: 1,
+        actualDriver: {
+          entity_id: "practice_lane_2",
+          name: "Lane 2",
+          nickname: "Lane 2",
+        },
+      } as any;
+      expect(
+        component.formatValue("driver.nickname", "Lane 2", practiceHd),
+      ).toBe("Lane 2");
+      expect(mockTranslationService.translate).toHaveBeenCalledWith(
+        "RD_PRACTICE_LANE_PLACEHOLDER",
+        { lane: 2 },
+      );
+    });
+
     it("should return empty string for driver.name and driver.nickname when driver is empty in overall context", () => {
       const emptyHd = { isEmpty: true } as any;
       const overallSettings = { gridType: "overall" };

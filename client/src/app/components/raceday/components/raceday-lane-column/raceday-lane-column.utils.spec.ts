@@ -457,6 +457,26 @@ describe("raceday-lane-column.utils", () => {
       ).toBe("Pilot");
     });
 
+    it("should prefer customLabelTranslations for the active language over customLabel and customLabelKey", () => {
+      const frTranslationService = {
+        findTranslation: () => undefined,
+        getCurrentLanguageValue: () => "fr",
+      };
+      expect(
+        resolveColumnHeaderLabel(
+          "driver.nickname",
+          {
+            customLabel: "Lane",
+            customLabelKey: "RD_COL_LANE",
+            customLabelTranslations: { fr: "Voie", de: "Spur" },
+          } as any,
+          {},
+          (k) => k,
+          frTranslationService,
+        ),
+      ).toBe("Voie");
+    });
+
     it("should resolve RD_COL_GAP_LEADER and RD_COL_GAP_POSITION for gap/overallGap based on gapTarget", () => {
       expect(
         resolveColumnHeaderLabel(

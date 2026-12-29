@@ -20,6 +20,7 @@ import {
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { KitBackgroundColorComponent } from "@app/components/ui-editor/inspector-kit/kit-background-color.component";
 import { KitFontConfigComponent } from "@app/components/ui-editor/inspector-kit/kit-font-config.component";
+import { KitLocalizedTextComponent } from "@app/components/ui-editor/inspector-kit/kit-localized-text.component";
 import { MAX_WIDGET_FONT_SIZE } from "@app/components/ui-editor/ui-editor-constants";
 import { CustomWidgetInspectorComponent } from "@app/components/ui-editor/widget-inspector-fields/custom-widget-inspector/custom-widget-inspector.component";
 import { WidgetBorderInspectorComponent } from "@app/components/ui-editor/widget-inspector-fields/widget-border-inspector/widget-border-inspector.component";
@@ -35,6 +36,7 @@ import {
   resolveBadgeIndicatorSpec,
 } from "@app/utils/badge-indicator.utils";
 import { resolveCustomWidgetName } from "@app/utils/custom-widget-name.utils";
+import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
 import { formatTimerDisplay } from "@app/utils/timer-format.utils";
 
 import { LaneColumnGridHelper } from "./lane-column-grid.helper";
@@ -58,6 +60,7 @@ import { LaneColumnInspectorInsetBase } from "./lane-column-inspector-inset.base
     TranslatePipe,
     CustomSelectComponent,
     CustomOptionComponent,
+    KitLocalizedTextComponent,
     ImageSelectorComponent,
     CustomWidgetInspectorComponent,
     WidgetBorderInspectorComponent,
@@ -435,8 +438,13 @@ export class LaneColumnInspectorComponent
   }
 
   get columnBreadcrumbLabel(): string {
-    if (this.currentSettings["customLabel"]) {
-      return this.currentSettings["customLabel"];
+    const localizedCustom = resolveLocalizedSettingText(
+      this.currentSettings,
+      "customLabel",
+      this.translationService,
+    );
+    if (localizedCustom) {
+      return localizedCustom;
     }
     const colKey = this.currentSettings["columnKey"];
     const col = this.availableColumns().find((c) => c.key === colKey);
@@ -447,6 +455,24 @@ export class LaneColumnInspectorComponent
       (this.isCustomWidget ? this.customWidgetName : undefined) ||
       "Column";
     return this.translationService.translate(raw);
+  }
+
+  get resolvedGridCardTitle(): string {
+    return resolveLocalizedSettingText(
+      this.currentSettings,
+      "gridLabelText",
+      this.translationService,
+    ).trim();
+  }
+
+  onCustomLabelTextInput(val: string): void {
+    this.currentSettings["customLabel"] = val;
+    this.onFieldChange();
+  }
+
+  onGridLabelLocalizedChange(): void {
+    this.currentSettings["_gridLabelChanged"] = true;
+    this.onFieldChange();
   }
 
   get cellBreadcrumbLabel(): string {

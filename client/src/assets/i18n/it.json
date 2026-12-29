@@ -5741,5 +5741,20 @@
   "RDS_ABOUT_ASK_RELEASES_PROMPT": "Cosa significano i rilasci Alpha, Beta e Ufficiali, e come funzionano aggiornamenti e downgrade?",
   "RDS_UPDATE_DOWNGRADE_LEARN_MORE": "Scopri di più su upgrade e downgrade",
   "RDS_UPDATE_RELEASE_GUIDE": "Guida ai rilasci",
-  "ASSISTANT_DISABLE_AI": "Disattiva modalità IA (solo guida e preset offline)"
+  "ASSISTANT_DISABLE_AI": "Disattiva modalità IA (solo guida e preset offline)",
+  "RD_PRACTICE_LANE_PLACEHOLDER": "Corsia {{lane}}",
+  "UE_I18N_BUILTIN_NONE": "Nessuno (testo personalizzato)",
+  "UE_I18N_BUILTIN_PHRASE": "Frase integrata",
+  "UE_I18N_BUTTON_TOOLTIP": "Localizza il testo nelle lingue",
+  "UE_I18N_CLEAR_ALL": "Cancella traduzioni",
+  "UE_I18N_CLOSE": "Fatto",
+  "UE_I18N_DEFAULT_TEXT": "Testo predefinito",
+  "UE_I18N_DEFAULT_TEXT_HINT": "Usato quando una lingua non ha una traduzione specifica qui sotto.",
+  "UE_I18N_LANGUAGE_PLACEHOLDER": "Usa testo predefinito",
+  "UE_I18N_LINKED_BADGE": "Integrato",
+  "UE_I18N_MODAL_TITLE": "Localizza testo",
+  "UE_I18N_PER_LANGUAGE": "Traduzioni per lingua",
+  "UE_I18N_UNLINK": "Scollega frase integrata",
+  "UE_I18N_BUILTIN_HINT": "Collegato a una frase integrata RC2 (tradotta in tutte e 7 le lingue). Inserisci un valore sotto per personalizzare una lingua.",
+  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Integrato: {{value}}"
 }

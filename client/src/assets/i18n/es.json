@@ -5741,5 +5741,20 @@
   "RDS_ABOUT_ASK_RELEASES_PROMPT": "¿Qué significan las versiones Alpha, Beta y Oficial, y cómo funcionan las actualizaciones y degradaciones?",
   "RDS_UPDATE_DOWNGRADE_LEARN_MORE": "Más sobre actualizar y degradar",
   "RDS_UPDATE_RELEASE_GUIDE": "Guía de versiones",
-  "ASSISTANT_DISABLE_AI": "Desactivar modo IA (usar solo ayuda y preajustes sin conexión)"
+  "ASSISTANT_DISABLE_AI": "Desactivar modo IA (usar solo ayuda y preajustes sin conexión)",
+  "RD_PRACTICE_LANE_PLACEHOLDER": "Carril {{lane}}",
+  "UE_I18N_BUILTIN_NONE": "Ninguno (texto personalizado)",
+  "UE_I18N_BUILTIN_PHRASE": "Frase integrada",
+  "UE_I18N_BUTTON_TOOLTIP": "Localizar texto en varios idiomas",
+  "UE_I18N_CLEAR_ALL": "Borrar traducciones",
+  "UE_I18N_CLOSE": "Listo",
+  "UE_I18N_DEFAULT_TEXT": "Texto predeterminado",
+  "UE_I18N_DEFAULT_TEXT_HINT": "Se usa cuando un idioma no tiene una traducción específica abajo.",
+  "UE_I18N_LANGUAGE_PLACEHOLDER": "Usar texto predeterminado",
+  "UE_I18N_LINKED_BADGE": "Integrado",
+  "UE_I18N_MODAL_TITLE": "Localizar texto",
+  "UE_I18N_PER_LANGUAGE": "Traducciones por idioma",
+  "UE_I18N_UNLINK": "Desvincular frase integrada",
+  "UE_I18N_BUILTIN_HINT": "Vinculado a una frase integrada de RC2 (traducida en los 7 idiomas). Escribe abajo para personalizar un idioma específico.",
+  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Integrado: {{value}}"
 }

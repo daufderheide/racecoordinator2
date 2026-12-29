@@ -3,6 +3,7 @@ import {
   ColumnDefinition,
 } from "@app/components/raceday/column_definition";
 import { DriverHeatData } from "@app/race/driver_heat_data";
+import { formatPracticeLanePlaceholder } from "@app/utils/localized-text.utils";
 
 import { FormatContext, RacedayFormatUtils } from "./raceday-format.utils";
 import { RacedayOverallFormatUtils } from "./raceday-overall-format.utils";
@@ -136,6 +137,12 @@ export class RacedayDriverFormatUtils {
       if (teamName) return teamName;
     }
     const d = hd.actualDriver || (hd.driver as any)?.driver || hd.driver;
+    const practicePlaceholder = formatPracticeLanePlaceholder(
+      d?.entity_id,
+      hd.laneIndex,
+      ctx?.translate,
+    );
+    if (practicePlaceholder) return practicePlaceholder;
     const driverName =
       (baseKey === "driver.nickname" ? d?.nickname : undefined) || d?.name;
     if (driverName) return driverName;

@@ -5741,5 +5741,20 @@
   "RDS_ABOUT_ASK_RELEASES_PROMPT": "What do Alpha, Beta, and Official releases mean, and how do upgrades and downgrades work?",
   "RDS_UPDATE_DOWNGRADE_LEARN_MORE": "Learn about upgrading & downgrading",
   "RDS_UPDATE_RELEASE_GUIDE": "Release Guide",
-  "ASSISTANT_DISABLE_AI": "Disable AI mode (use offline help & presets only)"
+  "ASSISTANT_DISABLE_AI": "Disable AI mode (use offline help & presets only)",
+  "RD_PRACTICE_LANE_PLACEHOLDER": "Lane {{lane}}",
+  "UE_I18N_BUILTIN_NONE": "None (custom text)",
+  "UE_I18N_BUILTIN_PHRASE": "Built-in Phrase",
+  "UE_I18N_BUTTON_TOOLTIP": "Localize text across languages",
+  "UE_I18N_CLEAR_ALL": "Clear Translations",
+  "UE_I18N_CLOSE": "Done",
+  "UE_I18N_DEFAULT_TEXT": "Default Text",
+  "UE_I18N_DEFAULT_TEXT_HINT": "Used when a language does not have a specific override below.",
+  "UE_I18N_LANGUAGE_PLACEHOLDER": "Use default text",
+  "UE_I18N_LINKED_BADGE": "Built-in",
+  "UE_I18N_MODAL_TITLE": "Localize Text",
+  "UE_I18N_PER_LANGUAGE": "Per-Language Overrides",
+  "UE_I18N_UNLINK": "Unlink built-in phrase",
+  "UE_I18N_BUILTIN_HINT": "Linked to a built-in RC2 phrase (localized across all 7 languages). Enter an override below to customize a specific language.",
+  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Built-in: {{value}}"
 }

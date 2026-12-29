@@ -35,6 +35,7 @@ import { KitAlignmentConfigComponent } from "./kit-alignment-config.component";
 import { KitColorComponent } from "./kit-color.component";
 import { KitFontConfigComponent } from "./kit-font-config.component";
 import { KitImageComponent } from "./kit-image.component";
+import { KitLocalizedTextComponent } from "./kit-localized-text.component";
 import { KitStepperComponent } from "./kit-stepper.component";
 
 export interface GeometryChange {
@@ -88,6 +89,7 @@ interface VisibleFolder {
     KitColorComponent,
     KitFontConfigComponent,
     KitImageComponent,
+    KitLocalizedTextComponent,
   ],
 })
 export class InspectorFormComponent {
@@ -367,6 +369,12 @@ export class InspectorFormComponent {
     if ((this.value(field) ?? "") !== (value ?? "")) {
       this.setField(field, value);
     }
+  }
+
+  /** Emits an immediate settings change after localization updates. */
+  onLocalizedTextChange(): void {
+    this.localRevision++;
+    this.settingsChange.emit();
   }
 
   onTextFocus(): void {

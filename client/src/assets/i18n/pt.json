@@ -5741,5 +5741,20 @@
   "RDS_ABOUT_ASK_RELEASES_PROMPT": "O que significam as versões Alpha, Beta e Oficiais, e como funcionam upgrades e downgrades?",
   "RDS_UPDATE_DOWNGRADE_LEARN_MORE": "Saiba mais sobre upgrade e downgrade",
   "RDS_UPDATE_RELEASE_GUIDE": "Guia de versões",
-  "ASSISTANT_DISABLE_AI": "Desativar modo IA (usar apenas ajuda e predefinições offline)"
+  "ASSISTANT_DISABLE_AI": "Desativar modo IA (usar apenas ajuda e predefinições offline)",
+  "RD_PRACTICE_LANE_PLACEHOLDER": "Pista {{lane}}",
+  "UE_I18N_BUILTIN_NONE": "Nenhum (texto personalizado)",
+  "UE_I18N_BUILTIN_PHRASE": "Frase integrada",
+  "UE_I18N_BUTTON_TOOLTIP": "Localizar texto nos idiomas",
+  "UE_I18N_CLEAR_ALL": "Limpar traduções",
+  "UE_I18N_CLOSE": "Concluído",
+  "UE_I18N_DEFAULT_TEXT": "Texto padrão",
+  "UE_I18N_DEFAULT_TEXT_HINT": "Usado quando um idioma não tem uma tradução específica abaixo.",
+  "UE_I18N_LANGUAGE_PLACEHOLDER": "Usar texto padrão",
+  "UE_I18N_LINKED_BADGE": "Integrado",
+  "UE_I18N_MODAL_TITLE": "Localizar texto",
+  "UE_I18N_PER_LANGUAGE": "Traduções por idioma",
+  "UE_I18N_UNLINK": "Desvincular frase integrada",
+  "UE_I18N_BUILTIN_HINT": "Vinculado a uma frase integrada do RC2 (traduzida nos 7 idiomas). Digite abaixo para personalizar um idioma específico.",
+  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Integrado: {{value}}"
 }

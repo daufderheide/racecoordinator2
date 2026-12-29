@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
 } from "@angular/core";
 import {
@@ -11,6 +12,7 @@ import {
 } from "@app/directives/part-text-style.directive";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { TranslationService } from "@app/services/translation.service";
 import { emptyLaneLabel, emptyValue } from "@app/utils/empty-value.utils";
 
 import type { ProcessedHeat } from "./raceday-heat-list.component";
@@ -23,6 +25,9 @@ import type { ProcessedHeat } from "./raceday-heat-list.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RacedayHeatDetailsComponent {
+  private readonly translationService = inject(TranslationService, {
+    optional: true,
+  });
   readonly heat = input.required<ProcessedHeat>();
   readonly laneCount = input.required<number>();
   readonly settings = input<AbsoluteWidgetNode["customSettings"]>();
@@ -40,11 +45,11 @@ export class RacedayHeatDetailsComponent {
     Array.from({ length: this.laneCount() }, (_, index) => index),
   );
   protected readonly emptyMetric = computed(() =>
-    emptyValue(this.settings(), "--"),
+    emptyValue(this.settings(), "--", this.translationService),
   );
 
   protected emptyLane(label: string): string {
-    return emptyLaneLabel(this.settings(), label);
+    return emptyLaneLabel(this.settings(), label, this.translationService);
   }
 
   protected partHorizontalOffset(prefix: string): number | null {

@@ -5741,5 +5741,20 @@
   "RDS_ABOUT_ASK_RELEASES_PROMPT": "Was bedeuten Alpha-, Beta- und offizielle Releases, und wie funktionieren Upgrades und Downgrades?",
   "RDS_UPDATE_DOWNGRADE_LEARN_MORE": "Mehr über Up- & Downgrades",
   "RDS_UPDATE_RELEASE_GUIDE": "Release-Leitfaden",
-  "ASSISTANT_DISABLE_AI": "KI-Modus deaktivieren (nur Offline-Hilfe & Vorlagen verwenden)"
+  "ASSISTANT_DISABLE_AI": "KI-Modus deaktivieren (nur Offline-Hilfe & Vorlagen verwenden)",
+  "RD_PRACTICE_LANE_PLACEHOLDER": "Spur {{lane}}",
+  "UE_I18N_BUILTIN_NONE": "Keine (eigener Text)",
+  "UE_I18N_BUILTIN_PHRASE": "Integrierter Text",
+  "UE_I18N_BUTTON_TOOLTIP": "Text für mehrere Sprachen lokalisieren",
+  "UE_I18N_CLEAR_ALL": "Übersetzungen löschen",
+  "UE_I18N_CLOSE": "Fertig",
+  "UE_I18N_DEFAULT_TEXT": "Standardtext",
+  "UE_I18N_DEFAULT_TEXT_HINT": "Wird verwendet, wenn unten keine Übersetzung für eine Sprache angegeben ist.",
+  "UE_I18N_LANGUAGE_PLACEHOLDER": "Standardtext verwenden",
+  "UE_I18N_LINKED_BADGE": "Integriert",
+  "UE_I18N_MODAL_TITLE": "Text lokalisieren",
+  "UE_I18N_PER_LANGUAGE": "Übersetzungen je Sprache",
+  "UE_I18N_UNLINK": "Verknüpfung mit integriertem Text aufheben",
+  "UE_I18N_BUILTIN_HINT": "Mit einem integrierten RC2-Begriff verknüpft (in allen 7 Sprachen lokalisiert). Unten eine Übersetzung eingeben, um eine Sprache anzupassen.",
+  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Integriert: {{value}}"
 }

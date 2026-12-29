@@ -27,6 +27,7 @@ import { AbsoluteWidgetNode } from "@app/models/settings";
 import { RaceTimeService } from "@app/services/race-time.service";
 import { TranslationService } from "@app/services/translation.service";
 import { emptyValue } from "@app/utils/empty-value.utils";
+import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
 import {
   formatTimerDisplay,
   TIMER_PREVIEW_SECONDS,
@@ -102,23 +103,21 @@ export class RacedayLabelComponent {
         if (ctxVal !== undefined && ctxVal !== null && String(ctxVal).trim()) {
           return String(ctxVal);
         }
-        return emptyValue(settings, "--");
+        return emptyValue(settings, "--", this.translationService);
       }
-      if (settings?.["text"]) {
-        return String(settings["text"]);
-      }
-      if (settings?.["textKey"]) {
-        const key = String(settings["textKey"]);
-        return this.translationService?.translate?.(key) || key;
-      }
-      return "";
+      return resolveLocalizedSettingText(
+        settings,
+        "text",
+        this.translationService,
+        { keyProp: "textKey" },
+      );
     }
 
     const value = this.recordValue();
     if (field.kind === "holder") {
       return typeof value === "string" && value.trim() && value !== "---"
         ? value
-        : emptyValue(settings, "---");
+        : emptyValue(settings, "---", this.translationService);
     }
 
     if (
@@ -127,7 +126,11 @@ export class RacedayLabelComponent {
       value <= 0 ||
       (field.kind === "lap" && value >= 1000000)
     ) {
-      return emptyValue(settings, field.kind === "lap" ? "--.---" : "--");
+      return emptyValue(
+        settings,
+        field.kind === "lap" ? "--.---" : "--",
+        this.translationService,
+      );
     }
 
     const precision = Number(settings?.["recordDecimals"] ?? 3);

@@ -106,6 +106,22 @@ describe("RacedayLabelComponent", () => {
     expect(component.displayText()).toBe("Records");
   });
 
+  it("resolves per-language textTranslations overrides for the active language", () => {
+    mockTranslationService.getCurrentLanguageValue.and.returnValue("fr");
+    setLabelSettings({
+      text: "Lane",
+      textTranslations: { fr: "Voie", de: "Spur" },
+    });
+    expect(component.displayText()).toBe("Voie");
+
+    mockTranslationService.getCurrentLanguageValue.and.returnValue("es");
+    setLabelSettings({
+      text: "Lane",
+      textTranslations: { fr: "Voie", de: "Spur" },
+    });
+    expect(component.displayText()).toBe("Lane");
+  });
+
   it("follows the interpolated clock only while the live timer source is selected", () => {
     setLabelSettings({ text: "Clock" });
     fixture.detectChanges();

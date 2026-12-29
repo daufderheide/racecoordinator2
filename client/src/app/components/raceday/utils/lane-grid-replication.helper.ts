@@ -54,6 +54,8 @@ export interface LaneGridSession {
   textColor?: string;
   gridLabelPosition?: GridLabelPosition;
   gridLabelText?: string;
+  gridLabelTextTranslations?: Record<string, string>;
+  gridLabelTextKey?: string;
   gridLabelSize?: number;
   gridLabelFontFamily?: string;
   gridLabelFontSize?: number;

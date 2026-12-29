@@ -5741,5 +5741,20 @@
   "RDS_ABOUT_ASK_RELEASES_PROMPT": "Que signifient les versions Alpha, Bêta et Officielles, et comment fonctionnent les mises à niveau et rétrogradations ?",
   "RDS_UPDATE_DOWNGRADE_LEARN_MORE": "En savoir plus sur la rétrogradation",
   "RDS_UPDATE_RELEASE_GUIDE": "Guide des versions",
-  "ASSISTANT_DISABLE_AI": "Désactiver le mode IA (aide et préréglages hors ligne uniquement)"
+  "ASSISTANT_DISABLE_AI": "Désactiver le mode IA (aide et préréglages hors ligne uniquement)",
+  "RD_PRACTICE_LANE_PLACEHOLDER": "Voie {{lane}}",
+  "UE_I18N_BUILTIN_NONE": "Aucun (texte personnalisé)",
+  "UE_I18N_BUILTIN_PHRASE": "Texte intégré",
+  "UE_I18N_BUTTON_TOOLTIP": "Traduire le texte selon la langue",
+  "UE_I18N_CLEAR_ALL": "Effacer les traductions",
+  "UE_I18N_CLOSE": "Terminé",
+  "UE_I18N_DEFAULT_TEXT": "Texte par défaut",
+  "UE_I18N_DEFAULT_TEXT_HINT": "Utilisé lorsqu’une langue n’a pas de traduction spécifique ci-dessous.",
+  "UE_I18N_LANGUAGE_PLACEHOLDER": "Utiliser le texte par défaut",
+  "UE_I18N_LINKED_BADGE": "Intégré",
+  "UE_I18N_MODAL_TITLE": "Localiser le texte",
+  "UE_I18N_PER_LANGUAGE": "Traductions par langue",
+  "UE_I18N_UNLINK": "Dissocier le texte intégré",
+  "UE_I18N_BUILTIN_HINT": "Lié à un texte intégré RC2 (traduit dans les 7 langues). Saisissez une valeur ci-dessous pour personnaliser une langue.",
+  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Intégré : {{value}}"
 }

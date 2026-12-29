@@ -19,6 +19,7 @@ import { AbsoluteWidgetNode, HighlightLapStyle } from "@app/models/settings";
 import { RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { RaceTimeService } from "@app/services/race-time.service";
+import { TranslationService } from "@app/services/translation.service";
 import { isColorLight } from "@app/utils/color.utils";
 import { emptyValue } from "@app/utils/empty-value.utils";
 import { subscribeLiveRaceTime } from "@app/utils/race-time-sync.utils";
@@ -37,6 +38,9 @@ import { withOpacity } from "@app/utils/widget-style.utils";
   imports: [CommonModule, PartTextStyleDirective],
 })
 export class RacedayProgressGaugeComponent {
+  private readonly translationService = inject(TranslationService, {
+    optional: true,
+  });
   parent = input<any>(undefined);
   widget = input<AbsoluteWidgetNode | null>(null);
 
@@ -233,12 +237,20 @@ export class RacedayProgressGaugeComponent {
   get labelText(): string {
     if (this.effectiveGaugeType === "fuel") {
       return this.isEmptyDriver
-        ? emptyValue(this.widget()?.customSettings, "--%")
+        ? emptyValue(
+            this.widget()?.customSettings,
+            "--%",
+            this.translationService,
+          )
         : `${Math.round(this.percentage)}%`;
     }
 
     if (this.isEmptyDriver)
-      return emptyValue(this.widget()?.customSettings, "--");
+      return emptyValue(
+        this.widget()?.customSettings,
+        "--",
+        this.translationService,
+      );
 
     const parent = this.parent();
     const finishValue =

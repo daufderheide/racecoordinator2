@@ -152,7 +152,7 @@
           >view_column</span
         >
         {{
-          currentSettings["gridLabelText"]?.trim() ||
+          resolvedGridCardTitle ||
             ((currentSettings["bindingMode"] === "position"
               ? "UE_GRID_POSITION_INSPECTOR_TITLE"
               : currentSettings["bindingMode"] === "overallPosition"
@@ -585,19 +585,16 @@
           <label class="inspector-label">{{
             "UE_GRID_LABEL_TEXT" | translate
           }}</label>
-          <input
-            type="text"
-            class="inspector-input"
-            [ngModel]="gridLabelText"
-            (ngModelChange)="gridLabelText = $event"
+          <app-kit-localized-text
+            [settings]="currentSettings"
+            fieldKey="gridLabelText"
+            [value]="gridLabelText"
             [placeholder]="'UE_GRID_LABEL_PLACEHOLDER' | translate"
-            autocomplete="off"
-            data-dashlane-ignore="true"
-            data-1p-ignore="true"
-            data-lpignore="true"
-            data-bwignore="true"
-            data-form-type="other"
-          />
+            inputClass="inspector-input"
+            (textInput)="gridLabelText = $event"
+            (textChange)="gridLabelText = $event"
+            (localizedChange)="onGridLabelLocalizedChange()"
+          ></app-kit-localized-text>
         </div>
 
         <div class="inspector-section" style="margin-bottom: 8px">
@@ -1079,6 +1076,12 @@
         </app-custom-select>
       </div>
     </div>
+
+    @if (isHeaderWidget) {
+      <ng-container
+        *ngTemplateOutlet="customHeaderLabelTemplate"
+      ></ng-container>
+    }
 
     @if (
       !currentSettings["gridId"] &&
@@ -2195,24 +2198,7 @@
     isHeaderWidget ||
     currentSettings["showHeader"] !== false
   ) {
-    <div class="inspector-section">
-      <label class="inspector-label">{{
-        "UE_INSPECTOR_CUSTOM_LABEL" | translate
-      }}</label>
-      <input
-        type="text"
-        class="inspector-input"
-        [(ngModel)]="currentSettings['customLabel']"
-        (input)="onFieldChange()"
-        [placeholder]="'UE_INSPECTOR_LABEL_PLACEHOLDER' | translate"
-        autocomplete="off"
-        data-dashlane-ignore="true"
-        data-1p-ignore="true"
-        data-lpignore="true"
-        data-bwignore="true"
-        data-form-type="other"
-      />
-    </div>
+    <ng-container *ngTemplateOutlet="customHeaderLabelTemplate"></ng-container>
   }
 
   @if (
@@ -3634,5 +3620,23 @@
       <span class="material-icons">arrow_back</span>
       {{ "UE_BACK_TO_COLUMN" | translate }}
     </button>
+  </div>
+</ng-template>
+
+<ng-template #customHeaderLabelTemplate>
+  <div class="inspector-section">
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_CUSTOM_LABEL" | translate
+    }}</label>
+    <app-kit-localized-text
+      [settings]="currentSettings"
+      fieldKey="customLabel"
+      [value]="currentSettings['customLabel'] || ''"
+      [placeholder]="'UE_INSPECTOR_LABEL_PLACEHOLDER' | translate"
+      inputClass="inspector-input"
+      (textInput)="onCustomLabelTextInput($event)"
+      (textChange)="onCustomLabelTextInput($event)"
+      (localizedChange)="onFieldChange()"
+    ></app-kit-localized-text>
   </div>
 </ng-template>

@@ -82,7 +82,7 @@
           id="season-name-section"
           class="editor-section fixed-header"
           [class.invalid]="
-            isNameDuplicate || (!editingSeason.name?.trim() && isDirty)
+            isNameDuplicate || (!editingSeason.name.trim() && isDirty)
           "
           [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
@@ -96,7 +96,7 @@
             [disabled]="!isEditMode"
             [attr.disabled]="!isEditMode ? '' : null"
             [class.invalid]="
-              isNameDuplicate || (!editingSeason.name?.trim() && isDirty)
+              isNameDuplicate || (!editingSeason.name.trim() && isDirty)
             "
             [(ngModel)]="editingSeason.name"
             [appAutoSelectDefault]="defaultSeasonName"
@@ -111,7 +111,7 @@
             data-bwignore="true"
             data-form-type="other"
           />
-          @if (!editingSeason.name?.trim() && isDirty) {
+          @if (!editingSeason.name.trim() && isDirty) {
             <span class="error-text">{{ "SE_NAME_REQUIRED" | translate }}</span>
           }
           @if (isNameDuplicate) {

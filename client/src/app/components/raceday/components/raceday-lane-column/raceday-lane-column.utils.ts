@@ -10,6 +10,7 @@ import {
   resolveCustomWidgetName,
   WidgetNameTranslations,
 } from "@app/utils/custom-widget-name.utils";
+import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
 
 import { resolveInsetImageAssetUrl } from "./raceday-lane-column-drift.helper";
 import {
@@ -240,14 +241,18 @@ export function resolveColumnHeaderLabel(
   settings: LaneColumnWidgetSettings,
   parent: any,
   translate: (k: string) => string,
-  widgetNameTranslations?: WidgetNameTranslations,
+  widgetNameTranslations?: WidgetNameTranslations & {
+    getCurrentLanguageValue?: () => string;
+  },
 ): string {
-  if (settings.customLabel && settings.customLabel.trim()) {
-    return settings.customLabel;
-  }
-  const customLabelKey = (settings as any).customLabelKey;
-  if (typeof customLabelKey === "string" && customLabelKey.trim()) {
-    return translate(customLabelKey.trim());
+  const resolvedCustomLabel = resolveLocalizedSettingText(
+    settings as any,
+    "customLabel",
+    widgetNameTranslations as any,
+    { translate },
+  );
+  if (resolvedCustomLabel) {
+    return resolvedCustomLabel;
   }
   if (key === "heatsRaced" && settings.heatsDisplayMode === "remaining") {
     return translate("RD_COL_HEATS_REMAINING");

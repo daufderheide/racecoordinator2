@@ -85,6 +85,7 @@ import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { LoggerService } from "@app/services/logger.service";
 import { TranslationService } from "@app/services/translation.service";
 import { resolveCustomWidgetName } from "@app/utils/custom-widget-name.utils";
+import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
 import { resolveWidgetBorderStyles } from "@app/utils/widget-border.utils";
 import {
   resolveWidgetBackgroundColor,
@@ -388,7 +389,12 @@ export class RacedayAbsoluteWidgetComponent
     const w = this.widget();
     if (w.widgetType === "lane-column") {
       const s = w.customSettings || {};
-      const rawText = (s["customLabel"] || s["columnKey"] || "") as string;
+      const resolvedLabel = resolveLocalizedSettingText(
+        s,
+        "customLabel",
+        this.translationService,
+      );
+      const rawText = (resolvedLabel || s["columnKey"] || "") as string;
       const col = rawText
         .replace(/^driver\./, "")
         .replace(/([a-z0-9])([A-Z])/g, "$1 $2")

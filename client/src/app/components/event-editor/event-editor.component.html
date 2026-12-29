@@ -68,7 +68,7 @@
         <div
           id="event-name-section"
           class="editor-section fixed-header"
-          [class.invalid]="!editingEvent.name?.trim() || isDuplicateName()"
+          [class.invalid]="!editingEvent.name.trim() || isDuplicateName()"
           [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
           <label class="section-label" for="event-name">{{

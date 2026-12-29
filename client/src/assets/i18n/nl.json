@@ -5741,5 +5741,20 @@
   "RDS_ABOUT_ASK_RELEASES_PROMPT": "Wat betekenen Alpha-, Beta- en Officiële releases, en hoe werken upgrades en downgrades?",
   "RDS_UPDATE_DOWNGRADE_LEARN_MORE": "Meer over upgraden en downgraden",
   "RDS_UPDATE_RELEASE_GUIDE": "Releasegids",
-  "ASSISTANT_DISABLE_AI": "AI-modus uitschakelen (alleen offline help & presets)"
+  "ASSISTANT_DISABLE_AI": "AI-modus uitschakelen (alleen offline help & presets)",
+  "RD_PRACTICE_LANE_PLACEHOLDER": "Baan {{lane}}",
+  "UE_I18N_BUILTIN_NONE": "Geen (aangepaste tekst)",
+  "UE_I18N_BUILTIN_PHRASE": "Ingebouwde tekst",
+  "UE_I18N_BUTTON_TOOLTIP": "Tekst vertalen per taal",
+  "UE_I18N_CLEAR_ALL": "Vertalingen wissen",
+  "UE_I18N_CLOSE": "Gereed",
+  "UE_I18N_DEFAULT_TEXT": "Standaardtekst",
+  "UE_I18N_DEFAULT_TEXT_HINT": "Wordt gebruikt als een taal hieronder geen eigen vertaling heeft.",
+  "UE_I18N_LANGUAGE_PLACEHOLDER": "Standaardtekst gebruiken",
+  "UE_I18N_LINKED_BADGE": "Ingebouwd",
+  "UE_I18N_MODAL_TITLE": "Tekst lokaliseren",
+  "UE_I18N_PER_LANGUAGE": "Vertalingen per taal",
+  "UE_I18N_UNLINK": "Ingebouwde tekst ontkoppelen",
+  "UE_I18N_BUILTIN_HINT": "Gekoppeld aan een ingebouwde RC2-tekst (vertaald in alle 7 talen). Vul hieronder iets in om een taal aan te passen.",
+  "UE_I18N_BUILTIN_VALUE_PLACEHOLDER": "Ingebouwd: {{value}}"
 }
