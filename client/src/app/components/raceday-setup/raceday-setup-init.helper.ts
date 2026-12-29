@@ -64,6 +64,7 @@ export class RacedaySetupInitHelper {
 
     RacedaySetupInitHelper.initSeasonSelection(host, localSettings);
     RacedaySetupInitHelper.initRaceAndEventSelection(host, localSettings);
+    RacedaySetupInitHelper.initDriverFilterSelection(host, localSettings);
     RacedaySetupInitHelper.initParticipantSelection(
       host,
       drivers,
@@ -197,6 +198,22 @@ export class RacedaySetupInitHelper {
       host.selectedParticipants = loadedParticipants;
     }
     host.updateUnselectedParticipants();
+  }
+
+  static initDriverFilterSelection(host: any, localSettings: any): void {
+    const validLabelIds = new Set(
+      (host.driverLabels || []).map((l: DriverLabel) => l.entity_id),
+    );
+    const rawLabelIds = localSettings?.selectedAvailableLabelIds;
+    host.selectedAvailableLabelIds = Array.isArray(rawLabelIds)
+      ? rawLabelIds.filter((id: string) => !!id && validLabelIds.has(id))
+      : [];
+    host.availableLabelMatchMode =
+      localSettings?.availableLabelMatchMode === "all" ? "all" : "any";
+    host.availableSearchQuery =
+      typeof localSettings?.availableSearchQuery === "string"
+        ? localSettings.availableSearchQuery
+        : "";
   }
 
   static initSystemSubscriptions(host: any): void {

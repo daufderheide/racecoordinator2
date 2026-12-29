@@ -447,6 +447,7 @@ export class RacedaySetupSelectionHelper {
       host.availableActiveIndex = 0;
       host.clickedParticipantItem = null;
       host.selectedParticipantItem = null;
+      RacedaySetupSelectionHelper.saveDriverFilterSettings(host);
     }
   }
 
@@ -717,6 +718,18 @@ export class RacedaySetupSelectionHelper {
     );
   }
 
+  static saveDriverFilterSettings(host: any): void {
+    const settings = host.settingsService?.getSettings?.();
+    if (!settings) return;
+    settings.availableSearchQuery = host.availableSearchQuery || "";
+    settings.selectedAvailableLabelIds = [
+      ...(host.selectedAvailableLabelIds || []),
+    ];
+    settings.availableLabelMatchMode =
+      host.availableLabelMatchMode === "all" ? "all" : "any";
+    host.settingsService.saveSettings(settings);
+  }
+
   static onAvailableLabelFilterChange(
     host: any,
     filter: string | string[] | { value: string | string[] },
@@ -730,6 +743,7 @@ export class RacedaySetupSelectionHelper {
       : val
         ? [val]
         : [];
+    RacedaySetupSelectionHelper.saveDriverFilterSettings(host);
     host.cdr.detectChanges();
   }
 
@@ -752,6 +766,7 @@ export class RacedaySetupSelectionHelper {
   static toggleAvailableLabelMatchMode(host: any): void {
     host.availableLabelMatchMode =
       host.availableLabelMatchMode === "any" ? "all" : "any";
+    RacedaySetupSelectionHelper.saveDriverFilterSettings(host);
     host.cdr.detectChanges();
   }
 
@@ -763,6 +778,7 @@ export class RacedaySetupSelectionHelper {
 
   static clearAvailableLabelFilter(host: any): void {
     host.selectedAvailableLabelIds = [];
+    RacedaySetupSelectionHelper.saveDriverFilterSettings(host);
     host.cdr.detectChanges();
   }
 
@@ -781,6 +797,7 @@ export class RacedaySetupSelectionHelper {
       host.clickedParticipantItem = null;
       host.selectedParticipantItem = null;
     }
+    RacedaySetupSelectionHelper.saveDriverFilterSettings(host);
   }
 
   static onRacingSearchQueryChange(host: any): void {

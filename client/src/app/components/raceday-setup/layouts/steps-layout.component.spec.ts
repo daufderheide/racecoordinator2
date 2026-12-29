@@ -533,6 +533,31 @@ describe("StepsLayoutComponent", () => {
       expect(pool[0].textContent).toContain("Cat");
     });
 
+    it("uses and updates host.availableSearchQuery when provided", () => {
+      const onAvailableSearchQueryChange = jasmine
+        .createSpy("onAvailableSearchQueryChange")
+        .and.callFake((q: string) => {
+          host.availableSearchQuery = q;
+        });
+      render({
+        unselectedParticipants: [ann, bob, cat],
+        availableSearchQuery: "rock",
+        onAvailableSearchQueryChange,
+      });
+
+      expect(component.search).toBe("rock");
+      let pool = all(fixture, ".rdl-pool .rdl-drv");
+      expect(pool.length).toBe(1);
+      expect(pool[0].textContent).toContain("Rocket");
+
+      component.search = "brick";
+      fixture.detectChanges();
+      expect(onAvailableSearchQueryChange).toHaveBeenCalledWith("brick");
+      pool = all(fixture, ".rdl-pool .rdl-drv");
+      expect(pool.length).toBe(1);
+      expect(pool[0].textContent).toContain("Brick");
+    });
+
     it("places find a driver on the left and labels on the right", () => {
       render({
         driverLabels: [{ entity_id: "l1", name: "Pro", color: "#f00" }],

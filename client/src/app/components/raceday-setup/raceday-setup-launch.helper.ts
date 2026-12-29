@@ -52,6 +52,12 @@ export class RacedaySetupLaunchHelper {
     settings.selectedDriverIds = host.selectedParticipants.map((p: any) =>
       host.getParticipantUniqueId(p),
     );
+    settings.availableSearchQuery = host.availableSearchQuery || "";
+    settings.selectedAvailableLabelIds = [
+      ...(host.selectedAvailableLabelIds || []),
+    ];
+    settings.availableLabelMatchMode =
+      host.availableLabelMatchMode === "all" ? "all" : "any";
     settings.demoConfig = host.demoConfig;
     settings.selectedSeasonId = host.selectedSeason?.entity_id || "";
 

@@ -97,7 +97,22 @@ export class StepsLayoutComponent
   private lastPoolWidth = 0;
   private fitCheckScheduled = false;
 
-  search = "";
+  private localSearch = "";
+
+  /** Driver search query, synced with host so it persists across navigation. */
+  get search(): string {
+    return this.host().availableSearchQuery ?? this.localSearch;
+  }
+
+  set search(value: string) {
+    this.localSearch = value;
+    const h = this.host();
+    if (h.onAvailableSearchQueryChange) {
+      h.onAvailableSearchQueryChange(value);
+    } else if ("availableSearchQuery" in h) {
+      h.availableSearchQuery = value;
+    }
+  }
   /** Whether the "Find a driver" box has the keyboard. */
   searchFocused = false;
   readonly idOf = idOf;
