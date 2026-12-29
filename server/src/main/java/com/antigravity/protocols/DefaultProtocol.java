@@ -313,6 +313,10 @@ public abstract class DefaultProtocol implements IProtocol {
     }
   }
 
+  protected boolean deferLapPinPitInOutEntry() {
+    return false;
+  }
+
   protected void handleLapCounter(int laneIndex, int state, int interfaceId) {
     logger.debug("Received Lap Counter - Lane: {}, State: {}", laneIndex, state);
     if (laneIndex < 0 || laneIndex >= hwLapTime.length) {
@@ -339,14 +343,17 @@ public abstract class DefaultProtocol implements IProtocol {
         listener.onLap(laneIndex, time, interfaceId, getInterfaceIndex());
 
         ArduinoConfig.LapPinPitBehavior behavior = getLapPinPitBehavior();
-        if (behavior != null && behavior != ArduinoConfig.LapPinPitBehavior.NONE) {
-          pitManager.handleLapPinPit(laneIndex, behavior, state == wantState);
+        if (behavior != null
+            && behavior != ArduinoConfig.LapPinPitBehavior.NONE
+            && !(behavior == ArduinoConfig.LapPinPitBehavior.PIT_IN_OUT
+                && deferLapPinPitInOutEntry())) {
+          pitManager.handleLapPinPit(laneIndex, behavior, true);
         }
       }
     } else {
       ArduinoConfig.LapPinPitBehavior behavior = getLapPinPitBehavior();
       if (behavior != null && behavior != ArduinoConfig.LapPinPitBehavior.NONE) {
-        pitManager.handleLapPinPit(laneIndex, behavior, state == wantState);
+        pitManager.handleLapPinPit(laneIndex, behavior, false);
       }
     }
   }
