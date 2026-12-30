@@ -656,6 +656,42 @@ describe("RaceConnectionService", () => {
       expect(hd.reactionTime).toBe(-1);
     });
 
+    it("should emit laps$ before calling setCurrentHeat during processLapUpdate (#1457)", () => {
+      const driver = new Driver("d_order", "Order Driver", "OD");
+      const participant = new RaceParticipant("p_order", driver);
+      const hd = new DriverHeatData("dhd_order", participant, 0, driver);
+      const heatObj = {
+        objectId: "heat_order",
+        heatNumber: 1,
+        heatDrivers: [hd],
+      };
+
+      mockRaceService.getCurrentHeat.and.returnValue(heatObj);
+
+      const events: string[] = [];
+      mockRaceService.setCurrentHeat.and.callFake(() => {
+        events.push("setCurrentHeat");
+      });
+
+      service.connect();
+      events.length = 0;
+
+      service.laps$.subscribe(() => {
+        events.push(`laps$:${hd.lapCount}`);
+      });
+
+      lapsSubject.next({
+        objectId: "dhd_order",
+        interfaceId: 0,
+        driverId: "d_order",
+        lapNumber: 1,
+        lapTime: 3.5,
+        adjustedLapCount: 1,
+      });
+
+      expect(events).toEqual(["laps$:1", "setCurrentHeat"]);
+    });
+
     it("should pipe flags to raceFlag$", (done) => {
       const mockFlagSubject = new Subject<RaceFlag>();
       mockDataService.getRaceFlag.and.returnValue(

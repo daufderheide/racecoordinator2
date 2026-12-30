@@ -433,8 +433,10 @@ export class RaceConnectionService implements OnDestroy {
       restartOnFalseStart,
     );
 
-    this.raceService.setCurrentHeat(heat);
+    // Emit the lap before re-emitting currentHeat$ so lap audio handlers compare
+    // against the previous leaderLaps before currentHeat$ subscribers run.
     this.lapSubject.next(lap);
+    this.raceService.setCurrentHeat(heat);
   }
 
   private handleCarDataIncoming(carData: any): void {

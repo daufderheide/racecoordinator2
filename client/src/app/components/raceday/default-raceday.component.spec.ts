@@ -9761,6 +9761,179 @@ describe("DefaultRacedayComponent", () => {
         jasmine.anything(),
       );
     });
+
+    it("should still announce halfway, laps left, last lap, and heat winner when currentHeat$ re-emits the mutated heat on laps (#1457)", () => {
+      const currentHeatSubject = new Subject<any>();
+      mockRaceService.currentHeat$ = currentHeatSubject.asObservable();
+
+      fixture.detectChanges();
+
+      component["assets"] = [
+        {
+          entity_id: "laps-left-set",
+          type: "audio_set",
+          audioEntries: [
+            {
+              timeSeconds: 3,
+              triggerMode: "remaining",
+              text: "3 laps left",
+              type: "tts",
+            },
+            {
+              timeSeconds: 2,
+              triggerMode: "remaining",
+              text: "2 laps left",
+              type: "tts",
+            },
+            {
+              timeSeconds: 1,
+              triggerMode: "remaining",
+              text: "Last lap",
+              type: "tts",
+            },
+            {
+              timeSeconds: 0,
+              triggerMode: "remaining",
+              text: "Heat winner",
+              type: "tts",
+            },
+          ],
+        },
+      ];
+
+      component["race"] = {
+        ...MOCK_RACES[0],
+        heat_scoring: {
+          finishMethod: FinishMethod.Lap,
+          finishValue: 10,
+        },
+        track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_LAPS_LEFT]: {
+            type: "audio_set",
+            url: "laps-left-set",
+          },
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: {
+            type: "tts",
+            text: "Halfway",
+          },
+        },
+      } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
+
+      const heat = component["heat"]!;
+      const leaderHd = heat.heatDrivers[0];
+      const trailerHd = heat.heatDrivers[1];
+      mockRaceService.getCurrentHeat.and.returnValue(heat);
+      currentHeatSubject.next(heat);
+
+      (component as any).handleRaceStateChange(RaceState.STARTING);
+      (component as any).handleRaceStateChange(RaceState.RACING);
+
+      const playCalloutSpy = spyOn(
+        component["audioService"],
+        "playCallout",
+      ).and.callThrough();
+
+      const emitLapWithCurrentHeatReEmit = (
+        hd: any,
+        lapNumber: number,
+        adjustedLapCount: number,
+      ) => {
+        // Simulate DriverHeatData mutation + currentHeat$ re-emission on the same heat reference
+        // followed by (or even preceded by) laps$ emission.
+        hd.adjustedLapCount = adjustedLapCount;
+        (hd as any).lapCount = adjustedLapCount;
+        currentHeatSubject.next(heat);
+        lapsSubject.next({
+          objectId: hd.objectId,
+          lapNumber,
+          adjustedLapCount,
+          lapTime: 4.0,
+        });
+      };
+
+      // Laps 1..4: no progress callouts
+      for (let lap = 1; lap <= 4; lap++) {
+        emitLapWithCurrentHeatReEmit(leaderHd, lap, lap);
+      }
+      expect(playCalloutSpy).not.toHaveBeenCalled();
+
+      // Lap 5 (5/10): Halfway
+      emitLapWithCurrentHeatReEmit(leaderHd, 5, 5);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "Halfway" }),
+        "high",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+
+      playCalloutSpy.calls.reset();
+
+      // Lap 7 (3 left), Lap 8 (2 left), Lap 9 (Last lap), Lap 10 (Heat winner)
+      emitLapWithCurrentHeatReEmit(leaderHd, 7, 7);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "3 laps left" }),
+        "normal",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+
+      playCalloutSpy.calls.reset();
+      emitLapWithCurrentHeatReEmit(leaderHd, 8, 8);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "2 laps left" }),
+        "normal",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+
+      playCalloutSpy.calls.reset();
+      emitLapWithCurrentHeatReEmit(leaderHd, 9, 9);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "Last lap" }),
+        "urgent",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+
+      playCalloutSpy.calls.reset();
+      emitLapWithCurrentHeatReEmit(leaderHd, 10, 10);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "Heat winner" }),
+        "urgent",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+
+      // Trailing driver reaching lap 5..10 must not replay any progress/winner audio
+      playCalloutSpy.calls.reset();
+      for (const lap of [5, 7, 8, 9, 10]) {
+        emitLapWithCurrentHeatReEmit(trailerHd, lap, lap);
+      }
+      expect(playCalloutSpy).not.toHaveBeenCalled();
+
+      // New Heat object reference (e.g. mid-race reconnect snapshot) DOES sync leaderLaps & playedHalfway
+      (component as any).resetRaceAudioTracking();
+      expect(component["leaderLaps"]).toBe(0);
+      expect(component["playedHalfway"]).toBeFalse();
+      const snapshotHeat = {
+        ...heat,
+        heatDrivers: [
+          { ...leaderHd, lapCount: 6, adjustedLapCount: 6 },
+          { ...trailerHd, lapCount: 4, adjustedLapCount: 4 },
+        ],
+      };
+      mockRaceService.getCurrentHeat.and.returnValue(snapshotHeat);
+      currentHeatSubject.next(snapshotHeat);
+      expect(component["leaderLaps"]).toBe(6);
+      expect(component["playedHalfway"]).toBeTrue();
+    });
   });
 
   describe("Fuel Audio (Pit In & Fuel Level Audio Set)", () => {
