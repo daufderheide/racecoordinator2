@@ -33,7 +33,9 @@ public class Paused implements IRaceState {
     race.broadcastTime();
     this.pauseStartTimeMillis = System.currentTimeMillis();
 
-    applyPauseAutoSegments(race);
+    if (!race.isRestoringState()) {
+      applyPauseAutoSegments(race);
+    }
   }
 
   @Override

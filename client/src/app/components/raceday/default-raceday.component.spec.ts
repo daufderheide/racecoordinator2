@@ -3860,6 +3860,58 @@ describe("DefaultRacedayComponent", () => {
         component["getLeaderboardScoreFormat"]({ isTime: true, score: 10 }),
       ).toBe("1.3-3");
     });
+
+    it("should preserve decimals when participants emit before race model loads (resumed saved race)", () => {
+      // Simulate participants$ and groupParticipants$ arriving before host.race is set
+      component["race"] = undefined as any;
+      mockRaceService.getRace.and.returnValue(undefined);
+      participantsSubject.next([
+        { driver: mockDriver1, rank: 1, rankValue: 12.34 } as any,
+      ]);
+      component["groupParticipants"] = [
+        { driver: mockDriver1, rank: 1, rankValue: 12.34 } as any,
+      ];
+      (component as any).updateGroupLeaderboardEntries();
+      fixture.detectChanges();
+
+      expect(component["leaderboardEntries"][0].isTime).toBeUndefined();
+      expect(component["groupLeaderboardEntries"][0].isTime).toBeUndefined();
+
+      // Now race model arrives (e.g. from RaceConnectionService.processRaceUpdate -> selectedRace$ -> loadRaceData)
+      const resumedLapRace = {
+        ...MOCK_RACES[0],
+        track: component["track"],
+        overall_scoring: { rankingMethod: OverallRanking.OR_LAP_COUNT },
+      };
+      mockRaceService.getRace.and.returnValue(resumedLapRace);
+      (component as any).loadRaceData();
+      fixture.detectChanges();
+
+      expect(component["leaderboardEntries"][0].isTime).toBeFalse();
+      expect(component["groupLeaderboardEntries"][0].isTime).toBeFalse();
+      const rows = fixture.nativeElement.querySelectorAll(".leaderboard-item");
+      expect(rows[0].textContent).toContain("12.34");
+
+      // Also verify time-based resumed race (3 decimals)
+      const resumedTimeRace = {
+        ...MOCK_RACES[0],
+        track: component["track"],
+        overall_scoring: { rankingMethod: OverallRanking.OR_TOTAL_TIME },
+      };
+      component["race"] = undefined as any;
+      mockRaceService.getRace.and.returnValue(undefined);
+      participantsSubject.next([
+        { driver: mockDriver1, rank: 1, rankValue: 123.456 } as any,
+      ]);
+      mockRaceService.getRace.and.returnValue(resumedTimeRace);
+      (component as any).loadRaceData();
+      fixture.detectChanges();
+
+      expect(component["leaderboardEntries"][0].isTime).toBeTrue();
+      const updatedRows =
+        fixture.nativeElement.querySelectorAll(".leaderboard-item");
+      expect(updatedRows[0].textContent).toContain("123.456");
+    });
   });
 
   describe("Timer Formatting", () => {

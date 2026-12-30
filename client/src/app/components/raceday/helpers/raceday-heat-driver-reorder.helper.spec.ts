@@ -1,3 +1,4 @@
+import { OverallRanking } from "@app/models/overall_scoring";
 import { RaceState } from "@app/proto/antigravity";
 
 import { RacedayHeatDriverReorderHelper } from "./raceday-heat-driver-reorder.helper";
@@ -17,6 +18,8 @@ describe("RacedayHeatDriverReorderHelper.loadRaceData", () => {
       currentRacedayLayout: layout,
       layout: null as any,
       columns: [] as any[],
+      leaderboardEntries: [] as any[],
+      groupLeaderboardEntries: [] as any[],
       latestPredictionRecord: null as any,
       laneQrCodeCache: new Map<number, string>(),
       generatingLaneQrCodes: new Set<number>(),
@@ -93,5 +96,55 @@ describe("RacedayHeatDriverReorderHelper.loadRaceData", () => {
     expect(host.layout.widgets[0].id).toBe("w2");
     expect(host.updateScale).toHaveBeenCalledTimes(2);
     expect(host.loadColumns).toHaveBeenCalledTimes(2);
+  });
+
+  it("refreshes leaderboard score types after loading race data without clobbering rank or score", () => {
+    const race = {
+      entity_id: "race-1",
+      layout_id: "layout-1",
+      track: { lanes: [] },
+      state: RaceState.PAUSED,
+      overall_scoring: { rankingMethod: OverallRanking.OR_TOTAL_TIME },
+    };
+    const host = createHost(race, { widgets: [] });
+    host.leaderboardEntries = [
+      {
+        entityId: "d1",
+        name: "Alice",
+        rank: 10,
+        score: 12.345,
+        isTime: undefined,
+      },
+    ];
+    host.groupLeaderboardEntries = [
+      {
+        entityId: "d1",
+        name: "Alice",
+        rank: 3,
+        score: 12.345,
+        isTime: undefined,
+      },
+    ];
+    (host as any).participants = [
+      { driver: { entity_id: "d1", name: "Alice" }, rank: 0, rankValue: 0 },
+    ];
+
+    RacedayHeatDriverReorderHelper.loadRaceData(host);
+
+    expect(host.race).toBe(race);
+    expect(host.leaderboardEntries[0]).toEqual({
+      entityId: "d1",
+      name: "Alice",
+      rank: 10,
+      score: 12.345,
+      isTime: true,
+    });
+    expect(host.groupLeaderboardEntries[0]).toEqual({
+      entityId: "d1",
+      name: "Alice",
+      rank: 3,
+      score: 12.345,
+      isTime: true,
+    });
   });
 });

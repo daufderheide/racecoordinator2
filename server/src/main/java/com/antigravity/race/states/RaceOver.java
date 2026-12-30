@@ -85,34 +85,41 @@ public class RaceOver implements IRaceState {
     logger.info("RaceOver state entered.");
     this.race = race;
 
+    boolean isRestoring = race.isRestoringState();
     HeatScoring scoring = race.getRaceModel() != null ? race.getRaceModel().getHeatScoring() : null;
     if (race.getHeatExecutionManager() != null) {
       race.getHeatExecutionManager().clearAllowFinishDnf();
     }
-    if (scoring != null && scoring.getAllowFinish() == AllowFinish.NoneAutoSegments) {
+    if (!isRestoring
+        && scoring != null
+        && scoring.getAllowFinish() == AllowFinish.NoneAutoSegments) {
       if (race.getHeatExecutionManager() != null) {
         race.getHeatExecutionManager().applyEndHeatAutoSegments();
       }
     }
 
-    race.getStatistics().setEndTime(OffsetDateTime.now().toString());
-    long raceStart = race.getStatistics().getStartMillis();
-    if (raceStart > 0) {
-      race.getStatistics().setDurationMillis(System.currentTimeMillis() - raceStart);
+    if (!isRestoring) {
+      race.getStatistics().setEndTime(OffsetDateTime.now().toString());
+      long raceStart = race.getStatistics().getStartMillis();
+      if (raceStart > 0) {
+        race.getStatistics().setDurationMillis(System.currentTimeMillis() - raceStart);
+      }
     }
 
     if (race.getCurrentHeat() != null
         && race.getCurrentHeat().getStatistics().getEndTime() == null) {
-      race.getCurrentHeat().getStatistics().setEndTime(OffsetDateTime.now().toString());
-      long heatStart = race.getCurrentHeat().getStatistics().getStartMillis();
+      if (!isRestoring) {
+        race.getCurrentHeat().getStatistics().setEndTime(OffsetDateTime.now().toString());
+        long heatStart = race.getCurrentHeat().getStatistics().getStartMillis();
+        if (heatStart > 0) {
+          race.getCurrentHeat()
+              .getStatistics()
+              .setDurationMillis(System.currentTimeMillis() - heatStart);
+        }
+      }
       // Broadcast final standings one last time
       race.updateAndBroadcastOverallStandings();
       race.updateScoreRecords();
-      if (heatStart > 0) {
-        race.getCurrentHeat()
-            .getStatistics()
-            .setDurationMillis(System.currentTimeMillis() - heatStart);
-      }
     }
 
     if (race.getHistoryRecordId() != null && !race.getHistoryRecordId().isEmpty()) {

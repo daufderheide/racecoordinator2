@@ -99,6 +99,7 @@ public class Race implements ProtocolListener {
   private volatile double goAtEpochMs = 0;
   private boolean deferHardwarePowerUpdates = false;
   private volatile boolean stateTransitionInProgress = false;
+  private volatile boolean restoringState = false;
   private Boolean mainPower = null;
   private Boolean[] lanePower;
   private volatile boolean stopped = false;
@@ -119,6 +120,10 @@ public class Race implements ProtocolListener {
 
   public boolean isStateTransitionInProgress() {
     return stateTransitionInProgress;
+  }
+
+  public boolean isRestoringState() {
+    return restoringState;
   }
 
   public boolean isSeasonCommitted() {
@@ -228,7 +233,12 @@ public class Race implements ProtocolListener {
     }
 
     if (!builder.ephemeral) {
-      this.state.enter(this);
+      this.restoringState = builder.stateClassName != null;
+      try {
+        this.state.enter(this);
+      } finally {
+        this.restoringState = false;
+      }
 
       if (isTimeBasedRanking()) {
         recordsManager.recalculateScoreRecords();
@@ -609,31 +619,7 @@ public class Race implements ProtocolListener {
   }
 
   public String getStartTime() {
-    if (statistics != null) {
-      if (statistics.getStartTime() != null && !statistics.getStartTime().trim().isEmpty()) {
-        return RaceDateTimeUtils.formatStartTime(statistics.getStartTime());
-      }
-      if (statistics.getStartMillis() > 0) {
-        return RaceDateTimeUtils.formatMillis(statistics.getStartMillis());
-      }
-    }
-    if (heats != null) {
-      for (Heat h : heats) {
-        if (h.getStatistics() != null) {
-          if (h.getStatistics().getStartTime() != null
-              && !h.getStatistics().getStartTime().trim().isEmpty()) {
-            return RaceDateTimeUtils.formatStartTime(h.getStatistics().getStartTime());
-          }
-          if (h.getStatistics().getStartMillis() > 0) {
-            return RaceDateTimeUtils.formatMillis(h.getStatistics().getStartMillis());
-          }
-        }
-      }
-    }
-    if (fallbackStartTime != null && !fallbackStartTime.trim().isEmpty()) {
-      return RaceDateTimeUtils.formatStartTime(fallbackStartTime);
-    }
-    return "";
+    return RaceDateTimeUtils.resolveStartTime(statistics, heats, fallbackStartTime);
   }
 
   public void setFallbackStartTime(String fallbackStartTime) {
