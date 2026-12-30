@@ -914,9 +914,18 @@ export class RacedayTimedAudioHelper {
       return;
     }
 
+    const race = host.race || host.raceService?.getRace?.();
+    const isDemoRace = Boolean(
+      race?.is_demo_mode ||
+      race?.isDemoMode ||
+      host.dataService?.getSystemStateValue?.()?.isDemoMode,
+    );
     const hasLaneView = widgets.some(
       (w: any) =>
-        w.widgetType === "lane-view" || w.widgetType === "lane-column",
+        w.widgetType === "lane-view" ||
+        w.widgetType === "lane-column" ||
+        (w.widgetType === "debug" &&
+          (w.customSettings?.["hideInRealRaces"] !== true || isDemoRace)),
     );
     const hasCountdown = widgets.some((w: any) => w.widgetType === "countdown");
     const hasTimer = widgets.some(

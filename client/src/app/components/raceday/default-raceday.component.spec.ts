@@ -15085,6 +15085,62 @@ describe("DefaultRacedayComponent", () => {
       expect(audioService.getRelevanceFilter()?.driverAudioMode).toBe("all");
     });
 
+    it("should enable driver audio and play driver lap sound when layout has debug widget without lane-view", () => {
+      const audioService = (component as any).audioService as AudioService;
+      const sfxSpy = spyOn(audioService, "playSfx").and.callThrough();
+
+      component.layout = {
+        widgets: [{ widgetType: "debug" }],
+      } as any;
+      (component as any).updateAudioRelevance();
+
+      expect(audioService.getRelevanceFilter()?.driverAudioMode).toBe("all");
+
+      const mockHd: any = {
+        objectId: "hd-debug-1",
+        laneIndex: 0,
+        lapCount: 2,
+        driver: {
+          entity_id: "d-debug-1",
+          name: "Driver 1",
+          lapAudio: { type: "preset", url: "default_beep" },
+          bestLapAudio: { type: "none" },
+        },
+        addLapTime: () => {},
+      };
+      (component as any).heat = { objectId: "heat-1", heatDrivers: [mockHd] };
+      mockRaceService.getCurrentHeat.and.returnValue((component as any).heat);
+
+      (component as any).handleLapEvent(
+        {
+          objectId: "hd-debug-1",
+          lapNumber: 2,
+          lapTime: 3.8,
+          bestLapTime: 3.4,
+          type: LapType.LAP,
+        },
+        mockHd,
+      );
+
+      expect(sfxSpy).toHaveBeenCalledWith(
+        "default_beep",
+        jasmine.objectContaining({
+          widgetType: "lane-view",
+          laneIndex: 0,
+          driverId: "d-debug-1",
+        }),
+      );
+
+      component.layout = {
+        widgets: [
+          { widgetType: "debug", customSettings: { hideInRealRaces: true } },
+        ],
+      } as any;
+      component["race"] = { is_demo_mode: false } as any;
+      (component as any).updateAudioRelevance();
+      expect(audioService.getRelevanceFilter()?.driverAudioMode).toBe("none");
+    });
+
     it("should require timer widget for timer audio and flag widget for race state", () => {
       // menu-bar or heat-list does NOT satisfy timer or flag
       component.layout = {

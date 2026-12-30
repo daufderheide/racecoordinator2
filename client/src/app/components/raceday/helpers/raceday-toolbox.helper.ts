@@ -44,6 +44,7 @@ export class RacedayToolboxHelper {
     const allTypes: WidgetType[] = [
       "menu-bar",
       "role-badge",
+      "debug",
       "race-name",
       "event-name",
       "season-name",

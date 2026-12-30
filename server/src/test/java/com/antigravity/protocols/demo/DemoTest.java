@@ -710,4 +710,80 @@ public class DemoTest {
 
     assertEquals("Should receive 0 updates after close", 0, statusUpdates.get());
   }
+
+  @Test
+  public void testManualModeSuppressesRandomEventsAndResumesWhenDisabled() {
+    demo.setManualMode(true);
+    assertTrue(demo.isManualMode());
+    demo.startTimer();
+
+    demo.advanceTime(20000);
+    scheduler.tick();
+
+    assertEquals("Manual mode must not generate random laps", 0, listener.laps.size());
+    assertEquals("Manual mode must not generate random segments", 0, listener.segments.size());
+    assertEquals("Manual mode must not generate random carData", 0, listener.carData.size());
+
+    // Disabling manual mode while timer is running resumes random generation
+    demo.setManualMode(false);
+    assertFalse(demo.isManualMode());
+    demo.advanceTime(6000);
+    scheduler.tick();
+
+    assertTrue(
+        "Auto lap generation should resume when manual mode is disabled", listener.laps.size() > 0);
+  }
+
+  @Test
+  public void testSimulateLapInManualMode() {
+    demo.setManualMode(true);
+    demo.startTimer();
+
+    demo.advanceTime(3250);
+    demo.simulateLap(0);
+
+    assertEquals(1, listener.laps.size());
+    assertEquals(3.25, listener.laps.get(0), 0.001);
+
+    demo.advanceTime(1750);
+    demo.simulateLap(0);
+    assertEquals(2, listener.laps.size());
+    assertEquals(1.75, listener.laps.get(1), 0.001);
+
+    // Invalid lane indices are safely ignored
+    demo.simulateLap(-1);
+    demo.simulateLap(5);
+    assertEquals(2, listener.laps.size());
+  }
+
+  @Test
+  public void testSimulateLapAfterStopTimerUsesPauseElapsedTime() {
+    demo.setManualMode(true);
+    demo.startTimer();
+    demo.advanceTime(1000);
+    demo.stopTimer();
+
+    demo.advanceTime(500);
+    demo.simulateLap(1);
+    assertEquals(1, listener.laps.size());
+    assertEquals(0.5, listener.laps.get(0), 0.001);
+  }
+
+  @Test
+  public void testSimulateRefuelingBeginAndEnd() {
+    demo.setManualMode(true);
+    demo.simulateRefueling(0, true);
+    demo.simulateRefueling(0, false);
+
+    assertEquals(2, listener.carData.size());
+    assertEquals(CarLocation.PitRow, listener.carData.get(0).getLocation());
+    assertTrue(listener.carData.get(0).getCanRefuel());
+    assertEquals(CarLocation.Main, listener.carData.get(1).getLocation());
+    assertFalse(listener.carData.get(1).getCanRefuel());
+
+    // Invalid lane indices are safely ignored
+    demo.simulateRefueling(-1, true);
+    demo.simulateRefueling(5, false);
+    assertEquals(2, listener.carData.size());
+  }
 }

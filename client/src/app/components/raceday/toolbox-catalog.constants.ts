@@ -243,6 +243,11 @@ export const RC2_TOOLBOX_SUBGROUPS: {
         icon: "admin_panel_settings",
         labelKey: "UE_WIDGET_TYPE_ROLE_BADGE",
       },
+      {
+        type: "debug",
+        icon: "bug_report",
+        labelKey: "UE_WIDGET_TYPE_DEBUG",
+      },
     ],
   },
   {

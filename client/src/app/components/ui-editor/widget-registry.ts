@@ -150,6 +150,21 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       ...getDefaultBorderConfigForWidget("role-badge"),
     }),
   },
+  debug: {
+    defaultSettings: () => ({
+      showDriverNames: true,
+      showDemoControls: true,
+      hideInRealRaces: false,
+      headerFontFamily: "",
+      headerFontSize: 13,
+      headerTextColor: "",
+      fontFamily: "",
+      fontSize: 13,
+      textColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("debug"),
+    }),
+  },
   timer: {
     defaultSettings: () => ({
       timeFontFamily: "",

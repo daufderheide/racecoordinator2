@@ -27,6 +27,8 @@ public class Demo extends DefaultProtocol {
   private ScheduledExecutorService statusScheduler;
   private ScheduledFuture<?> statusFuture;
   private ScheduledFuture<?> timerHandle;
+  private volatile boolean manualMode = false;
+  private volatile boolean timerRunning = false;
   private final Random random;
   private final boolean isFuelRace;
   private final DemoConfig config;
@@ -37,6 +39,8 @@ public class Demo extends DefaultProtocol {
     long currentLapElapsedTime = 0;
     long targetLapDuration;
     long currentLapStartTime = 0;
+    long lastStopTimeMs = 0;
+    boolean manualInPits = false;
     boolean isFirstLap = true;
     int lapsUntilNextPit = 0;
     boolean isPitLap = false;
@@ -141,6 +145,8 @@ public class Demo extends DefaultProtocol {
     void reset() {
       currentLapElapsedTime = 0;
       currentLapStartTime = 0;
+      lastStopTimeMs = 0;
+      manualInPits = false;
       isFirstLap = true;
       isPitLap = false;
       pitEntrySent = false;
@@ -202,11 +208,81 @@ public class Demo extends DefaultProtocol {
         .build();
   }
 
+  public boolean isManualMode() {
+    return manualMode;
+  }
+
+  public synchronized void setManualMode(boolean manualMode) {
+    if (this.manualMode == manualMode) {
+      return;
+    }
+    this.manualMode = manualMode;
+    long nowMs = now();
+    for (LaneState state : laneStates) {
+      state.currentLapStartTime = nowMs;
+      state.currentLapElapsedTime = 0;
+      state.lastStopTimeMs = 0;
+      if (!manualMode) {
+        state.setNextTarget();
+      }
+    }
+    if (manualMode) {
+      stopGeneratorScheduler();
+    } else if (timerRunning) {
+      startGeneratorScheduler();
+    }
+    logger.info("Demo: manualMode set to {}", manualMode);
+  }
+
+  public synchronized void simulateLap(int laneIndex) {
+    if (laneIndex < 0 || laneIndex >= laneStates.length) {
+      return;
+    }
+    long nowMs = now();
+    LaneState state = laneStates[laneIndex];
+    double lapTime;
+    if (timerRunning) {
+      long startMs = state.currentLapStartTime > 0 ? state.currentLapStartTime : nowMs;
+      lapTime = Math.max(0.001, (nowMs - startMs) / 1000.0);
+      state.currentLapStartTime = nowMs;
+      state.currentLapElapsedTime = 0;
+    } else if (state.lastStopTimeMs > 0) {
+      lapTime = Math.max(0.001, (nowMs - state.lastStopTimeMs) / 1000.0);
+      state.lastStopTimeMs = nowMs;
+    } else {
+      long startMs = state.currentLapStartTime > 0 ? state.currentLapStartTime : nowMs;
+      lapTime = Math.max(0.001, (nowMs - startMs) / 1000.0);
+      state.currentLapStartTime = nowMs;
+    }
+    if (listener != null) {
+      int laneInterfaceId = DemoPinId.DEMO_PIN_ID_LANE_BASE_VALUE.getNumber() + laneIndex;
+      listener.onLap(laneIndex, lapTime, laneInterfaceId, getInterfaceIndex());
+    }
+  }
+
+  public synchronized void simulateRefueling(int laneIndex, boolean beginRefuel) {
+    if (laneIndex < 0 || laneIndex >= laneStates.length) {
+      return;
+    }
+    LaneState state = laneStates[laneIndex];
+    state.manualInPits = beginRefuel;
+    if (listener != null) {
+      CarData carData =
+          beginRefuel
+              ? new CarData(laneIndex, 0.0, 0.0, 0.0, true, CarLocation.PitRow, CarLocation.Main, 0)
+              : new CarData(
+                  laneIndex, 0.0, 0.5, 0.5, false, CarLocation.Main, CarLocation.PitRow, 0);
+      listener.onCarData(carData);
+    }
+  }
+
   @Override
-  public void setRaceState(RaceState state, RaceFlag flag, double countdown) {
+  public synchronized void setRaceState(RaceState state, RaceFlag flag, double countdown) {
     if (state == RaceState.NOT_STARTED) {
+      long nowMs = now();
       for (LaneState laneState : laneStates) {
         laneState.reset();
+        laneState.currentLapStartTime = nowMs;
       }
     }
   }
@@ -268,15 +344,15 @@ public class Demo extends DefaultProtocol {
   }
 
   @Override
-  public void startTimer() {
-    if (scheduler != null && !scheduler.isShutdown()) {
+  public synchronized void startTimer() {
+    if (timerRunning) {
       return;
     }
-    scheduler = createScheduler();
+    timerRunning = true;
 
     long nowMs = now();
     for (LaneState state : laneStates) {
-      if (state.currentLapElapsedTime > 0) {
+      if (state.currentLapElapsedTime > 0 && !manualMode) {
         state.targetLapDuration =
             Math.max(1, state.targetLapDuration - state.currentLapElapsedTime);
         if (state.isPitLap) {
@@ -292,9 +368,31 @@ public class Demo extends DefaultProtocol {
       }
       state.currentLapStartTime = nowMs;
       state.currentLapElapsedTime = 0;
+      state.lastStopTimeMs = 0;
     }
 
+    if (!manualMode) {
+      startGeneratorScheduler();
+    }
+  }
+
+  private void startGeneratorScheduler() {
+    if (scheduler != null && !scheduler.isShutdown()) {
+      return;
+    }
+    scheduler = createScheduler();
     timerHandle = scheduler.scheduleAtFixedRate(createLapGenerator(), 0, 50, TimeUnit.MILLISECONDS);
+  }
+
+  private void stopGeneratorScheduler() {
+    if (timerHandle != null) {
+      timerHandle.cancel(false);
+      timerHandle = null;
+    }
+    if (scheduler != null) {
+      scheduler.shutdown();
+      scheduler = null;
+    }
   }
 
   private Runnable createLapGenerator() {
@@ -302,6 +400,9 @@ public class Demo extends DefaultProtocol {
       @Override
       public void run() {
         try {
+          if (manualMode) {
+            return;
+          }
           long nowMs = now();
           for (int i = 0; i < laneStates.length; i++) {
             generateLapsForLane(i, nowMs);
@@ -400,21 +501,18 @@ public class Demo extends DefaultProtocol {
   }
 
   @Override
-  public List<PartialTime> stopTimer() {
-    if (timerHandle != null) {
-      timerHandle.cancel(false);
-    }
-    if (scheduler != null) {
-      scheduler.shutdown();
-    }
-    scheduler = null; // Ensure we can restart it
+  public synchronized List<PartialTime> stopTimer() {
+    timerRunning = false;
+    stopGeneratorScheduler();
 
     // Save state
     long nowMs = now();
     List<PartialTime> partialTimes = new ArrayList<>();
     for (int i = 0; i < laneStates.length; i++) {
       LaneState state = laneStates[i];
-      state.currentLapElapsedTime = nowMs - state.currentLapStartTime;
+      state.currentLapElapsedTime =
+          state.currentLapStartTime > 0 ? Math.max(0, nowMs - state.currentLapStartTime) : 0;
+      state.lastStopTimeMs = nowMs;
       partialTimes.add(new PartialTime(i, state.currentLapElapsedTime / 1000.0, 0.0));
     }
 

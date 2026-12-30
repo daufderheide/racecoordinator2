@@ -15,6 +15,7 @@ import "server/segment.proto";
 import "server/record_data.proto";
 import "server/heat.proto";
 import "server/system_state.proto";
+import "server/power_state.proto";
 
 option java_package = "com.antigravity.proto";
 option java_multiple_files = true;
@@ -34,4 +35,5 @@ message RaceData {
   Heat heat = 12;
   SystemState system_state = 13;
   GroupStandingsUpdate group_standings_update = 14;
+  PowerState power_state = 15;
 }

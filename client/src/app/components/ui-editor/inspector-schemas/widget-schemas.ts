@@ -5,119 +5,23 @@ import { BATCH2_SCHEMAS } from "./batch2-schemas";
 import { BATCH3_SCHEMAS } from "./batch3-schemas";
 import { clockSchema } from "./clock-schema";
 import {
-  emptyStateFolder,
   emptyValueFields,
   frameFolder,
   laneColourField,
   layoutFolder,
   textPart,
 } from "./common";
+import { debugSchema } from "./debug-schema";
 import { LabelSourceComponent } from "./label-source.component";
 import { LANE_COLUMN_SCHEMAS } from "./lane-column-schema";
 import { laneViewSchema } from "./lane-view-schema";
+import { recordsSchema } from "./records-schema";
 import { RESULTS_SCHEMAS } from "./results-schemas";
 
 /**
  * Widgets that use the redesigned panel. Every other widget keeps its
  * existing inspector, shown as one "All settings" folder.
  */
-
-const recordsSchema: InspectorSchema = {
-  widgetType: "records",
-  icon: "emoji_events",
-  folders: [
-    {
-      id: "content",
-      groups: [
-        {
-          titleKey: "UE_INSPECTOR_RECORDS_DATA_POINTS",
-          fields: [
-            {
-              id: "showRaceRecordLap",
-              type: "switch",
-              key: "showRaceRecordLap",
-              labelKey: "RD_RECORD_RACE_LAP",
-              searchTerms: "visible records best lap",
-            },
-            {
-              id: "showRaceRecordScore",
-              type: "switch",
-              key: "showRaceRecordScore",
-              labelKey: "RD_RECORD_RACE_SCORE",
-              searchTerms: "visible records best score",
-            },
-            {
-              id: "showCurrentRaceBest",
-              type: "switch",
-              key: "showCurrentRaceBest",
-              labelKey: "RD_RECORD_CURRENT_RACE_BEST",
-              searchTerms: "visible records race",
-            },
-            {
-              id: "showHeatBest",
-              type: "switch",
-              key: "showHeatBest",
-              labelKey: "RD_RECORD_HEAT_BEST",
-              searchTerms: "visible records heat",
-            },
-          ],
-        },
-        {
-          titleKey: "UE_KIT_NUMBERS",
-          fields: [
-            {
-              id: "lapDecimalPlaces",
-              type: "segment",
-              key: "lapDecimalPlaces",
-              labelKey: "UE_KIT_LAP_DECIMALS",
-              default: 3,
-              options: [0, 1, 2, 3].map((v) => ({
-                value: v,
-                label: String(v),
-              })),
-              searchTerms: "lap time decimals precision number format",
-            },
-            {
-              id: "scoreDecimalPlaces",
-              type: "segment",
-              key: "scoreDecimalPlaces",
-              labelKey: "UE_KIT_SCORE_DECIMALS",
-              default: 3,
-              options: [0, 1, 2, 3].map((v) => ({
-                value: v,
-                label: String(v),
-              })),
-              searchTerms: "score points decimals precision number format",
-            },
-          ],
-        },
-      ],
-    },
-    {
-      id: "text",
-      groups: [
-        {
-          fields: [
-            textPart("header", "UE_KIT_PART_HEADER", "header", {
-              aligned: true,
-              verticalAligned: true,
-              styled: true,
-              sampleKey: "RD_RECORD_RACE_LAP",
-            }),
-            textPart("value", "UE_KIT_PART_VALUE", "value", {
-              verticalAligned: true,
-              styled: true,
-              sample: "1.842",
-            }),
-          ],
-        },
-      ],
-    },
-    frameFolder(),
-    layoutFolder(),
-    emptyStateFolder(),
-  ],
-};
 
 const TIMER_STATUS_ENTRIES = [
   {
@@ -990,6 +894,7 @@ export const WIDGET_SCHEMAS: Record<string, InspectorSchema> = {
       layoutFolder(),
     ],
   },
+  debug: debugSchema,
   flag: withLaneColour(frameOnlySchema("flag", "flag")),
   image: imageSchema,
   label: labelSchema,

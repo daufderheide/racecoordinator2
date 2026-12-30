@@ -455,6 +455,7 @@ public class RaceConverter {
     }
 
     builder.setTotalTrackCalls(race.getTotalTrackCalls());
+    builder.setIsDemoMode(race.isDemoMode());
 
     return builder.build();
   }

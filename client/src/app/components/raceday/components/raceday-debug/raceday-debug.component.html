@@ -1,0 +1,184 @@
+<div
+  class="debug-widget-panel"
+  [style.background-color]="effectiveBackgroundColor()"
+  [style.font-family]="widget()?.fontFamily || null"
+  [style.font-size.px]="widget()?.fontSize || null"
+  [style.color]="widget()?.textColor || null"
+  [appPartTextStyle]="widget()"
+  [partOffset]="false"
+>
+  <div class="debug-widget-header">
+    <div
+      class="debug-title-group"
+      [appPartTextStyle]="widget()"
+      partPrefix="header"
+    >
+      <span class="material-icons debug-header-icon" aria-hidden="true"
+        >bug_report</span
+      >
+      <span class="debug-header-title">{{ "RD_DEBUG_TITLE" | translate }}</span>
+    </div>
+
+    <div class="debug-header-status">
+      <div
+        class="debug-master-power"
+        [class.power-on]="mainPowerOn()"
+        [class.power-off]="!mainPowerOn()"
+        [attr.aria-label]="
+          ('RD_DEBUG_MASTER_POWER' | translate) +
+          ': ' +
+          ((mainPowerOn() ? 'RD_DEBUG_POWER_ON' : 'RD_DEBUG_POWER_OFF')
+            | translate)
+        "
+        data-testid="debug-master-power"
+      >
+        <span
+          class="power-led"
+          [class.led-on]="mainPowerOn()"
+          [class.led-off]="!mainPowerOn()"
+          aria-hidden="true"
+        ></span>
+        <span class="master-power-label">{{
+          "RD_DEBUG_MASTER_POWER" | translate
+        }}</span>
+        <span class="master-power-state">{{
+          (mainPowerOn() ? "RD_DEBUG_POWER_ON" : "RD_DEBUG_POWER_OFF")
+            | translate
+        }}</span>
+      </div>
+
+      @if (showDemoControls()) {
+        <button
+          type="button"
+          role="switch"
+          class="debug-auto-demo-toggle"
+          [class.is-active]="autoDemoEnabled()"
+          [disabled]="!canToggleAutoDemo()"
+          [attr.aria-checked]="autoDemoEnabled()"
+          [title]="autoDemoTooltipKey() | translate"
+          [attr.aria-label]="'RD_DEBUG_BTN_AUTO_DEMO' | translate"
+          data-testid="debug-auto-demo-toggle"
+          (click)="onToggleAutoDemo($event)"
+        >
+          <span class="material-icons" aria-hidden="true">{{
+            autoDemoEnabled() ? "smart_toy" : "touch_app"
+          }}</span>
+          <span>{{ "RD_DEBUG_BTN_AUTO_DEMO" | translate }}</span>
+        </button>
+      }
+
+      <span
+        class="debug-mode-badge"
+        [class.is-demo]="isDemoMode()"
+        [class.is-live]="!isDemoMode()"
+        data-testid="debug-mode-badge"
+      >
+        {{
+          (isDemoMode() ? "RD_DEBUG_MODE_DEMO" : "RD_DEBUG_MODE_LIVE")
+            | translate
+        }}
+      </span>
+    </div>
+  </div>
+
+  <div class="debug-lane-list" role="list">
+    @for (lane of lanes; track lane.laneIndex) {
+      <div
+        class="debug-lane-row"
+        role="listitem"
+        [attr.data-testid]="'debug-lane-row-' + lane.laneIndex"
+      >
+        <div class="debug-lane-info">
+          <span
+            class="power-led"
+            [class.led-on]="lane.powerOn"
+            [class.led-off]="!lane.powerOn"
+            role="img"
+            [attr.aria-label]="
+              ('RD_DEBUG_LANE_POWER_ARIA'
+                | translate: { lane: lane.laneNumber }) +
+              ': ' +
+              ((lane.powerOn ? 'RD_DEBUG_POWER_ON' : 'RD_DEBUG_POWER_OFF')
+                | translate)
+            "
+            [attr.data-testid]="'debug-lane-power-' + lane.laneIndex"
+          ></span>
+
+          <span
+            class="debug-lane-chip"
+            [style.background-color]="lane.backgroundColor"
+            [style.color]="lane.foregroundColor"
+          >
+            {{ "HL_LANE_TAG" | translate: { lane: lane.laneNumber } }}
+          </span>
+
+          @if (showDriverNames() && lane.driverName) {
+            <span class="debug-driver-name" [title]="lane.driverName">{{
+              lane.driverName
+            }}</span>
+          }
+        </div>
+
+        @if (showDemoControls()) {
+          <div class="debug-lane-actions">
+            <button
+              type="button"
+              class="debug-action-btn lap-btn"
+              [disabled]="!canTriggerLaps()"
+              [title]="lapTooltipKey() | translate"
+              [attr.aria-label]="
+                'RD_DEBUG_BTN_LAP_ARIA' | translate: { lane: lane.laneNumber }
+              "
+              [attr.data-testid]="'debug-lap-btn-' + lane.laneIndex"
+              (click)="onTriggerLap(lane.laneIndex, $event)"
+            >
+              <span class="material-icons" aria-hidden="true">flag</span>
+              <span>{{ "RD_DEBUG_BTN_LAP" | translate }}</span>
+            </button>
+
+            <div class="debug-refuel-group">
+              <button
+                type="button"
+                class="debug-action-btn refuel-begin-btn"
+                [class.is-active]="lane.isInPits"
+                [class.is-refueling]="lane.isRefueling"
+                [disabled]="!canSimulateRefuel()"
+                [attr.aria-pressed]="lane.isInPits"
+                [title]="refuelTooltipKey() | translate"
+                [attr.aria-label]="
+                  'RD_DEBUG_BTN_REFUEL_BEGIN_ARIA'
+                    | translate: { lane: lane.laneNumber }
+                "
+                [attr.data-testid]="'debug-refuel-begin-btn-' + lane.laneIndex"
+                (click)="onSimulateRefueling(lane.laneIndex, true, $event)"
+              >
+                <span class="material-icons" aria-hidden="true"
+                  >local_gas_station</span
+                >
+                <span>{{ "RD_DEBUG_BTN_REFUEL_BEGIN" | translate }}</span>
+              </button>
+
+              <button
+                type="button"
+                class="debug-action-btn refuel-end-btn"
+                [class.is-active]="!lane.isInPits && isFuelRace()"
+                [disabled]="!canSimulateRefuel()"
+                [attr.aria-pressed]="!lane.isInPits"
+                [title]="refuelTooltipKey() | translate"
+                [attr.aria-label]="
+                  'RD_DEBUG_BTN_REFUEL_END_ARIA'
+                    | translate: { lane: lane.laneNumber }
+                "
+                [attr.data-testid]="'debug-refuel-end-btn-' + lane.laneIndex"
+                (click)="onSimulateRefueling(lane.laneIndex, false, $event)"
+              >
+                <span class="material-icons" aria-hidden="true">logout</span>
+                <span>{{ "RD_DEBUG_BTN_REFUEL_END" | translate }}</span>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

@@ -37,6 +37,8 @@ message InitializeRaceRequest {
   repeated ParticipantCarChoice car_choices = 9;
   // Cars stay in their lanes (#1210): the car id per lane, by lane index; "" = no car.
   repeated string lane_car_ids = 10;
+  // When true in demo mode, Demo protocol disables random event generation and waits for widget controls.
+  bool manual_demo_mode = 11;
 }
 
 message InitializeRaceResponse {

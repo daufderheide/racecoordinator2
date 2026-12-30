@@ -45,6 +45,13 @@ public class ClientCommandTaskHandler implements AnalyticsHelper {
     app.post("/api/regenerate-heats", raceControlHandler::regenerateHeats, Role.DIRECTOR);
     app.post("/api/open-modify-heats", raceControlHandler::openModifyHeats, Role.DIRECTOR);
     app.post("/api/finalize-modify-heats", raceControlHandler::finalizeModifyHeats, Role.DIRECTOR);
+    app.post("/api/races/demo/manual-mode", raceControlHandler::setDemoManualMode, Role.DIRECTOR);
+    app.post(
+        "/api/races/demo/lanes/{lane}/lap", raceControlHandler::simulateDemoLap, Role.DIRECTOR);
+    app.post(
+        "/api/races/demo/lanes/{lane}/refueling",
+        raceControlHandler::simulateDemoRefueling,
+        Role.DIRECTOR);
     app.get("/api/races/current/graph-data", raceControlHandler::getRaceGraphData, Role.VIEWER);
   }
 

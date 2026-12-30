@@ -19,6 +19,25 @@ export class RacedayWidgetVisibilityHelper {
     return role === Role.ADMIN;
   }
 
+  static isDebugWidgetHidden(
+    isEditorMode: boolean,
+    widget: AbsoluteWidgetNode | undefined,
+    isDemoMode: boolean,
+    parent?: any,
+  ): boolean {
+    if (isEditorMode) return false;
+    if (widget?.widgetType !== "debug") return false;
+    if (widget?.customSettings?.["hideInRealRaces"] !== true) return false;
+    const race = parent?.race || parent?.raceService?.getRace?.();
+    const resolvedDemo = Boolean(
+      isDemoMode ||
+      race?.is_demo_mode ||
+      race?.isDemoMode ||
+      parent?.dataService?.getSystemStateValue?.()?.isDemoMode,
+    );
+    return !resolvedDemo;
+  }
+
   static isFuelWidgetHidden(
     isEditorMode: boolean,
     widget: AbsoluteWidgetNode | undefined,

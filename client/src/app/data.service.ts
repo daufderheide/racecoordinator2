@@ -36,6 +36,7 @@ import {
   InitializeRaceResponse,
   IOverallStandingsUpdate,
   IPhidgetDeviceInfo,
+  IPowerState,
   IRace,
   IRaceParticipant,
   IRaceTime,
@@ -759,6 +760,9 @@ export class DataService {
   public get systemStateSubject() {
     return this.socketHelper.systemStateSubject;
   }
+  public get powerStateSubject() {
+    return this.socketHelper.powerStateSubject;
+  }
   public get socketConnectedSubject() {
     return this.socketHelper.socketConnectedSubject;
   }
@@ -817,6 +821,9 @@ export class DataService {
   }
   public getRaceState(): Observable<RaceState> {
     return this.socketHelper.getRaceState();
+  }
+  public getPowerState(): Observable<IPowerState | null> {
+    return this.socketHelper.getPowerState();
   }
   public getRaceFlag(): Observable<RaceFlag> {
     return this.socketHelper.getRaceFlag();
@@ -1004,6 +1011,18 @@ export class DataService {
   }
   getCarStatistics = (query: CarStatsQuery) =>
     this.historyStatsHelper.getCarStatistics(query);
+  setDemoManualMode(enabled: boolean): Observable<string> {
+    return this.raceControlHelper.setDemoManualMode(enabled);
+  }
+  simulateDemoLap(laneIndex: number): Observable<string> {
+    return this.raceControlHelper.simulateDemoLap(laneIndex);
+  }
+  simulateDemoRefueling(
+    laneIndex: number,
+    active: boolean,
+  ): Observable<string> {
+    return this.raceControlHelper.simulateDemoRefueling(laneIndex, active);
+  }
   resetRaceRecords(raceId: string): Observable<void> {
     return this.historyStatsHelper.resetRaceRecords(raceId);
   }

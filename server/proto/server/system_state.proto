@@ -17,6 +17,7 @@ message SystemState {
   bool can_manual_restart = 9;
   string active_race_id = 10;
   string active_event_id = 11;
+  bool is_demo_mode = 12;
 }
 
 message LogReplayStatus {

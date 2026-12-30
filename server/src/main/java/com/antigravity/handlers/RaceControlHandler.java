@@ -416,6 +416,7 @@ public class RaceControlHandler {
       InitializeRaceRequest request) {
     com.antigravity.race.Race runtimeRace = null; // fqn-collision
     try {
+      boolean manualDemoMode = request.getIsDemoMode() && request.getManualDemoMode();
       runtimeRace =
           new com.antigravity.race.Race.Builder() // fqn-collision
               .model(raceModel)
@@ -423,6 +424,7 @@ public class RaceControlHandler {
               .track(raceTrack)
               .databaseContext(databaseContext)
               .isDemoMode(request.getIsDemoMode())
+              .manualDemoMode(manualDemoMode)
               .demoConfig(request.getDemoConfig())
               .seasonEntityId(request.getSeasonId())
               .build();
@@ -967,6 +969,90 @@ public class RaceControlHandler {
       ctx.status(400).result("Invalid heatIndex parameter");
     } catch (Exception e) {
       logger.error("Error computing race graph data", e);
+      ctx.status(500).result("Internal Server Error: " + e.getMessage());
+    }
+  }
+
+  public void setDemoManualMode(Context ctx) {
+    try {
+      com.antigravity.race.Race race = // fqn-collision
+          ClientSubscriptionManager.getInstance().getRace();
+      if (race == null) {
+        ctx.status(404).result("No active race found");
+        return;
+      }
+      if (!race.isDemoMode()) {
+        ctx.status(400).result("Demo controls are only available in demo mode");
+        return;
+      }
+      boolean enabled = Boolean.parseBoolean(ctx.queryParam("enabled"));
+      race.setDemoManualMode(enabled);
+      ctx.status(200).result("Demo manual mode set to " + enabled);
+    } catch (Exception e) {
+      logger.error("Error setting demo manual mode", e);
+      ctx.status(500).result("Internal Server Error: " + e.getMessage());
+    }
+  }
+
+  public void simulateDemoLap(Context ctx) {
+    try {
+      com.antigravity.race.Race race = // fqn-collision
+          ClientSubscriptionManager.getInstance().getRace();
+      if (race == null) {
+        ctx.status(404).result("No active race found");
+        return;
+      }
+      if (!race.isDemoMode()) {
+        ctx.status(400).result("Demo lap simulation is only available in demo mode");
+        return;
+      }
+      int lane = Integer.parseInt(ctx.pathParam("lane"));
+      int laneCount =
+          (race.getTrack() != null && race.getTrack().getLanes() != null)
+              ? race.getTrack().getLanes().size()
+              : 0;
+      if (lane < 0 || lane >= laneCount) {
+        ctx.status(400).result("Invalid lane index: " + lane);
+        return;
+      }
+      race.simulateDemoLap(lane);
+      ctx.status(200).result("Simulated lap on lane " + lane);
+    } catch (NumberFormatException e) {
+      ctx.status(400).result("Invalid lane index");
+    } catch (Exception e) {
+      logger.error("Error simulating demo lap", e);
+      ctx.status(500).result("Internal Server Error: " + e.getMessage());
+    }
+  }
+
+  public void simulateDemoRefueling(Context ctx) {
+    try {
+      com.antigravity.race.Race race = // fqn-collision
+          ClientSubscriptionManager.getInstance().getRace();
+      if (race == null) {
+        ctx.status(404).result("No active race found");
+        return;
+      }
+      if (!race.isDemoMode()) {
+        ctx.status(400).result("Demo refueling simulation is only available in demo mode");
+        return;
+      }
+      int lane = Integer.parseInt(ctx.pathParam("lane"));
+      int laneCount =
+          (race.getTrack() != null && race.getTrack().getLanes() != null)
+              ? race.getTrack().getLanes().size()
+              : 0;
+      if (lane < 0 || lane >= laneCount) {
+        ctx.status(400).result("Invalid lane index: " + lane);
+        return;
+      }
+      boolean active = Boolean.parseBoolean(ctx.queryParam("active"));
+      race.simulateDemoRefueling(lane, active);
+      ctx.status(200).result("Simulated refueling=" + active + " on lane " + lane);
+    } catch (NumberFormatException e) {
+      ctx.status(400).result("Invalid lane index");
+    } catch (Exception e) {
+      logger.error("Error simulating demo refueling", e);
       ctx.status(500).result("Internal Server Error: " + e.getMessage());
     }
   }

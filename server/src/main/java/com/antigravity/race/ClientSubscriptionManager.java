@@ -918,7 +918,8 @@ public class ClientSubscriptionManager {
         && !rd.hasHeat()
         && !rd.hasSystemState()
         && !rd.hasGroupStandingsUpdate()
-        && !rd.hasRaceState();
+        && !rd.hasRaceState()
+        && !rd.hasPowerState();
   }
 
   public void broadcastSystemState() {
@@ -967,6 +968,9 @@ public class ClientSubscriptionManager {
         && this.currentRace.getRaceModel() != null
         && this.currentRace.getRaceModel().getEntityId() != null) {
       stateBuilder.setActiveRaceId(this.currentRace.getRaceModel().getEntityId());
+    }
+    if (this.currentRace != null) {
+      stateBuilder.setIsDemoMode(this.currentRace.isDemoMode());
     }
     if (this.currentRace != null && EventExecutionManager.getInstance().isEventActive()) {
       Event activeEvent = EventExecutionManager.getInstance().getActiveEvent();

@@ -1787,7 +1787,82 @@ describe("DataService", () => {
       );
       const body = new Uint8Array(await req.request.body.arrayBuffer());
       expect(InitializeRaceRequest.decode(body).laneCarIds).toEqual([]);
+      expect(InitializeRaceRequest.decode(body).manualDemoMode).toBeFalse();
       req.flush(new ArrayBuffer(0));
+    });
+
+    it("sends manualDemoMode when explicitly enabled (#1492)", async () => {
+      const respBuffer = InitializeRaceResponse.encode(
+        InitializeRaceResponse.create({ success: true }),
+      ).finish();
+      service
+        .initializeRace(
+          "race-1",
+          ["d1"],
+          true,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          true,
+        )
+        .subscribe();
+      const req = httpMock.expectOne((r) =>
+        r.url.endsWith("/api/initialize-race"),
+      );
+      const body = new Uint8Array(await req.request.body.arrayBuffer());
+      const sent = InitializeRaceRequest.decode(body);
+      expect(sent.isDemoMode).toBeTrue();
+      expect(sent.manualDemoMode).toBeTrue();
+      req.flush(respBuffer.slice().buffer);
+    });
+
+    it("should toggle demo manual mode via POST", (done) => {
+      service.setDemoManualMode(true).subscribe((res) => {
+        expect(res).toBe("OK");
+        done();
+      });
+
+      const req = httpMock.expectOne(
+        (r) =>
+          r.urlWithParams.endsWith(
+            "/api/races/demo/manual-mode?enabled=true",
+          ) && r.method === "POST",
+      );
+      expect(req.request.body).toEqual({});
+      req.flush("OK");
+    });
+
+    it("should trigger simulated demo lap via POST", (done) => {
+      service.simulateDemoLap(1).subscribe((res) => {
+        expect(res).toBe("OK");
+        done();
+      });
+
+      const req = httpMock.expectOne(
+        (r) =>
+          r.url.endsWith("/api/races/demo/lanes/1/lap") && r.method === "POST",
+      );
+      expect(req.request.body).toEqual({});
+      req.flush("OK");
+    });
+
+    it("should trigger simulated demo refueling via POST", (done) => {
+      service.simulateDemoRefueling(2, true).subscribe((res) => {
+        expect(res).toBe("OK");
+        done();
+      });
+
+      const req = httpMock.expectOne(
+        (r) =>
+          r.urlWithParams.endsWith(
+            "/api/races/demo/lanes/2/refueling?active=true",
+          ) && r.method === "POST",
+      );
+      expect(req.request.body).toEqual({});
+      req.flush("OK");
     });
 
     it("should update live lap record status", (done) => {

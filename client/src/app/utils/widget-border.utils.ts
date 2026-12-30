@@ -147,6 +147,13 @@ const WIDGET_BORDER_DEFAULTS_MAP: Record<string, WidgetBorderConfig> = {
     borderWidth: 1,
     borderRadius: 999,
   },
+  debug: {
+    showBorder: true,
+    borderStyle: "solid",
+    borderColor: "rgba(56, 189, 248, 0.35)",
+    borderWidth: 1,
+    borderRadius: 8,
+  },
   "progress-gauge": {
     showBorder: false,
     borderStyle: "solid",

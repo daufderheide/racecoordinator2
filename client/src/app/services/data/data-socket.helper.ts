@@ -9,6 +9,7 @@ import {
   ILap,
   InterfaceEvent,
   IOverallStandingsUpdate,
+  IPowerState,
   IRace,
   IRaceTime,
   IRecordData,
@@ -47,6 +48,7 @@ export class DataSocketHelper {
   public recordDataSubject = new ReplaySubject<IRecordData>(1);
   public heatSubject = new Subject<IHeat>();
   public systemStateSubject = new BehaviorSubject<SystemState | null>(null);
+  public powerStateSubject = new BehaviorSubject<IPowerState | null>(null);
   public socketConnectedSubject = new BehaviorSubject<boolean>(false);
   public socketConnected$ = this.socketConnectedSubject.asObservable();
 
@@ -71,6 +73,7 @@ export class DataSocketHelper {
     this.raceStateSubject.next(RaceState.UNKNOWN_STATE);
     this.flagSubject.next(RaceFlag.UNKNOWN_FLAG);
     this.raceTimeSubject.next({ time: 0 });
+    this.powerStateSubject.next(null);
     this.lastRaceTimeReceivedAt = 0;
     this.raceSubscriptionStartedAt = 0;
 
@@ -143,7 +146,8 @@ export class DataSocketHelper {
       !raceData.flag &&
       !raceData.recordData &&
       !raceData.heat &&
-      !raceData.systemState,
+      !raceData.systemState &&
+      !raceData.powerState,
     );
   }
 
@@ -161,7 +165,8 @@ export class DataSocketHelper {
       !raceData.flag &&
       !raceData.recordData &&
       !raceData.heat &&
-      !raceData.systemState,
+      !raceData.systemState &&
+      !raceData.powerState,
     );
   }
 
@@ -324,6 +329,9 @@ export class DataSocketHelper {
     }
     if (raceData.systemState) {
       this.systemStateSubject.next(raceData.systemState as SystemState);
+    }
+    if (raceData.powerState) {
+      this.powerStateSubject.next(raceData.powerState);
     }
   }
 
@@ -545,5 +553,8 @@ export class DataSocketHelper {
   }
   public getSystemStateValue(): SystemState | null {
     return this.systemStateSubject.value;
+  }
+  public getPowerState(): Observable<IPowerState | null> {
+    return this.powerStateSubject.asObservable();
   }
 }

@@ -238,6 +238,9 @@ export class RacedayLayoutEditorHelper {
     } else if (draggedType === "role-badge") {
       width = 240;
       height = 44;
+    } else if (draggedType === "debug") {
+      width = 430;
+      height = 240;
     } else if (isHeaderWidget) {
       width = 200;
       height = 18;

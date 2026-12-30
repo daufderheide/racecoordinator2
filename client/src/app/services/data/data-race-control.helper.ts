@@ -109,6 +109,7 @@ export class DataRaceControlHelper {
     raceAgain?: boolean,
     carChoices?: IParticipantCarChoice[],
     laneCarIds?: string[],
+    manualDemoMode?: boolean,
   ): Observable<InitializeRaceResponse> {
     const request = InitializeRaceRequest.create({
       raceId,
@@ -120,6 +121,7 @@ export class DataRaceControlHelper {
       raceAgain: raceAgain || undefined,
       carChoices: carChoices && carChoices.length ? carChoices : undefined,
       laneCarIds: laneCarIds && laneCarIds.length ? laneCarIds : undefined,
+      manualDemoMode: manualDemoMode ? true : undefined,
     });
     const buffer = InitializeRaceRequest.encode(request).finish();
 
@@ -282,6 +284,33 @@ export class DataRaceControlHelper {
   setLanePower(lane: number, on: boolean): Observable<any> {
     return this.http.post(
       `${this.getBaseUrl()}/api/track/power/lane/${lane}?on=${on}`,
+      {},
+      { responseType: "text" },
+    );
+  }
+
+  setDemoManualMode(enabled: boolean): Observable<string> {
+    return this.http.post(
+      `${this.getBaseUrl()}/api/races/demo/manual-mode?enabled=${enabled}`,
+      {},
+      { responseType: "text" },
+    );
+  }
+
+  simulateDemoLap(laneIndex: number): Observable<string> {
+    return this.http.post(
+      `${this.getBaseUrl()}/api/races/demo/lanes/${laneIndex}/lap`,
+      {},
+      { responseType: "text" },
+    );
+  }
+
+  simulateDemoRefueling(
+    laneIndex: number,
+    active: boolean,
+  ): Observable<string> {
+    return this.http.post(
+      `${this.getBaseUrl()}/api/races/demo/lanes/${laneIndex}/refueling?active=${active}`,
       {},
       { responseType: "text" },
     );

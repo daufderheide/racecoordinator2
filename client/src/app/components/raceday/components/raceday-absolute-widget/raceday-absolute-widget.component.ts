@@ -20,6 +20,7 @@ import { RacedayActionButtonComponent } from "@app/components/raceday/components
 import { RacedayBrandingComponent } from "@app/components/raceday/components/raceday-branding/raceday-branding.component";
 import { RacedayClockComponent } from "@app/components/raceday/components/raceday-clock/raceday-clock.component";
 import { RacedayCountdownComponent } from "@app/components/raceday/components/raceday-countdown/raceday-countdown.component";
+import { RacedayDebugComponent } from "@app/components/raceday/components/raceday-debug/raceday-debug.component";
 import { RacedayDriverHeatParticipationsComponent } from "@app/components/raceday/components/raceday-driver-heat-participations/raceday-driver-heat-participations.component";
 import { RacedayDriverOverallStandingComponent } from "@app/components/raceday/components/raceday-driver-overall-standing/raceday-driver-overall-standing.component";
 import { RacedayDriverProfileComponent } from "@app/components/raceday/components/raceday-driver-profile/raceday-driver-profile.component";
@@ -83,6 +84,7 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AuthService } from "@app/services/auth.service";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { LoggerService } from "@app/services/logger.service";
+import { RaceConnectionService } from "@app/services/race-connection.service";
 import { TranslationService } from "@app/services/translation.service";
 import { resolveCustomWidgetName } from "@app/utils/custom-widget-name.utils";
 import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
@@ -152,6 +154,7 @@ import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helpe
     RacedayDriverOverallStandingComponent,
     RacedayDriverHeatParticipationsComponent,
     RacedayRoleBadgeComponent,
+    RacedayDebugComponent,
   ],
 })
 export class RacedayAbsoluteWidgetComponent
@@ -180,6 +183,13 @@ export class RacedayAbsoluteWidgetComponent
   private readonly currentRoleSignal = toSignal(
     this.authService?.currentRole$ || of(Role.ADMIN),
     { initialValue: this.authService?.currentRole ?? Role.ADMIN },
+  );
+  private raceConnectionService = inject(RaceConnectionService, {
+    optional: true,
+  });
+  private readonly isDemoModeSignal = toSignal(
+    this.raceConnectionService?.isDemoMode$ || of(false),
+    { initialValue: false },
   );
   private logger = inject(LoggerService, { optional: true });
   private ngZone = inject(NgZone);
@@ -279,6 +289,15 @@ export class RacedayAbsoluteWidgetComponent
       this.isEditorMode,
       this.widget(),
       role,
+    );
+  }
+
+  get isDebugWidgetHidden(): boolean {
+    return RacedayWidgetVisibilityHelper.isDebugWidgetHidden(
+      this.isEditorMode,
+      this.widget(),
+      this.isDemoModeSignal(),
+      this.parentComponent(),
     );
   }
 
