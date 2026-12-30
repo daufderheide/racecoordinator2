@@ -973,12 +973,16 @@ export class AssetManagerComponent
   }
 
   saveName(id: string, newName: string) {
+    const trimmedName = (newName || "").trim();
+    if (!trimmedName) {
+      return;
+    }
     const asset = this.assets.find((a) => a.id === id);
     if (asset) {
-      this.dataService.renameAsset(id, newName).subscribe({
+      this.dataService.renameAsset(id, trimmedName).subscribe({
         next: () => {
           asset.editMode = false;
-          asset.name = newName; // Optimistic update or reload
+          asset.name = trimmedName; // Optimistic update or reload
           this.loadAssets();
         },
         error: (err) => this.logger.error("Rename failed", err),

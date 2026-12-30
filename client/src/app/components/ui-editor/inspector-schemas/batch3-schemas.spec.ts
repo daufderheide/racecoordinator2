@@ -182,6 +182,22 @@ describe("batch 3 schemas", () => {
       expect(isFieldChanged(glow, { borderGlow: true }, defaults)).toBeFalse();
       expect(isFieldChanged(glow, { borderGlow: false }, defaults)).toBeTrue();
     });
+
+    it("resolves the menu text sample dynamically from localized menu labels", () => {
+      const textFolder = BATCH3_SCHEMAS["menu-bar"].folders.find(
+        (f) => f.id === "text",
+      );
+      const menuField = textFolder!.groups
+        .flatMap((g) => g.fields)
+        .find((f) => f.id === "menu") as any;
+      expect(menuField?.sampleFn).toBeDefined();
+      const sample = menuField.sampleFn({}, null, {
+        translate: (k: string) =>
+          ({ MENU_FILE: "File", MENU_EDIT: "Edit", MENU_VIEW: "View" })[k] || k,
+        getCurrentLanguageValue: () => "en",
+      });
+      expect(sample).toBe("File  Edit  View");
+    });
   });
 
   describe("lock (phase 4b)", () => {

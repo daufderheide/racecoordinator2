@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   ElementRef,
+  inject,
   input,
   OnDestroy,
   viewChild,
@@ -16,6 +17,8 @@ import { Race } from "@app/models/race";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { Heat } from "@app/race/heat";
+import { TranslationService } from "@app/services/translation.service";
+import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
 import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
 @Component({
@@ -31,6 +34,9 @@ export class RacedayHeatInfoComponent implements AfterViewInit, OnDestroy {
   race = input<Race | undefined>(undefined);
   totalHeats = input<number>(0);
   widget = input<AbsoluteWidgetNode | null>(null);
+  private readonly translationService = inject(TranslationService, {
+    optional: true,
+  });
 
   effectiveBackgroundColor = computed(() =>
     resolveWidgetBackgroundColor(this.widget()),
@@ -42,10 +48,13 @@ export class RacedayHeatInfoComponent implements AfterViewInit, OnDestroy {
   );
 
   /** Custom label text, or "" to use the translated default (#1311). */
-  customLabelText = computed(() => {
-    const custom = this.widget()?.customSettings?.["customLabel"];
-    return typeof custom === "string" ? custom.trim() : "";
-  });
+  customLabelText = computed(() =>
+    resolveLocalizedSettingText(
+      this.widget()?.customSettings,
+      "customLabel",
+      this.translationService,
+    ).trim(),
+  );
 
   /**
    * An unlimited race (infinite times through) keeps adding heats, so show

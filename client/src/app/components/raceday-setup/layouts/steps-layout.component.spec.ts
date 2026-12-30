@@ -1,4 +1,9 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import {
+  ComponentFixture,
+  fakeAsync,
+  TestBed,
+  tick,
+} from "@angular/core/testing";
 import { TranslationService } from "@app/services/translation.service";
 
 import { StepsLayoutComponent } from "./steps-layout.component";
@@ -301,6 +306,62 @@ describe("StepsLayoutComponent", () => {
       }
     });
 
+    it("updates the first driver heat text after width measurement when firstHeats changes", async () => {
+      const origTranslate = translations.translate;
+      translations.translate = (
+        key: string,
+        params?: Record<string, unknown>,
+      ) => {
+        if (key === "RDL_FIRST_HEAT") return `Heat ${params?.["heat"]}`;
+        return origTranslate(key, params);
+      };
+      try {
+        render({
+          selectedParticipants: [
+            driver("d1", "Driver 1"),
+            driver("d2", "Driver 2"),
+            driver("d3", "Driver 3"),
+            driver("d4", "Driver 4"),
+          ],
+          firstHeats: {
+            1: { heat: 1, lane: 1 },
+            2: { heat: 1, lane: 4 },
+            3: { heat: 1, lane: 2 },
+            4: { heat: 1, lane: 3 },
+          },
+        });
+        await sizeRacing(640, 240);
+
+        host.selectedParticipants = [
+          ...host.selectedParticipants,
+          driver("d5", "Driver 5"),
+        ];
+        host.firstHeats = {
+          1: { heat: 5, lane: 1 },
+          2: { heat: 5, lane: 4 },
+          3: { heat: 5, lane: 2 },
+          4: { heat: 5, lane: 3 },
+          5: { heat: 1, lane: 1 },
+        };
+        fixture.detectChanges();
+        await Promise.resolve();
+        fixture.detectChanges();
+
+        const heatTexts = all(fixture, ".rdl-lane .rdl-first-heat").map((el) =>
+          el.textContent?.trim(),
+        );
+        expect(heatTexts).toEqual([
+          "Heat 5",
+          "Heat 5",
+          "Heat 5",
+          "Heat 5",
+          "Heat 1",
+        ]);
+      } finally {
+        translations.translate = origTranslate;
+      }
+    });
+
     it("shows each seed's real first heat and lane, in the lane's colour", () => {
       render({
         selectedRace: { entity_id: "r", name: "R", track_entity_id: "t" },
@@ -444,12 +505,143 @@ describe("StepsLayoutComponent", () => {
       expect(host.toggleParticipantSelection).not.toHaveBeenCalled();
     });
 
+    it("shows the lane edit icon only on focus-visible, not on non-keyboard focus within the lane", () => {
+      render({
+        selectedParticipants: [ann, bob],
+        showCarPick: () => true,
+        carSummary: () => "Ferrari",
+      });
+      const lane = all(fixture, ".rdl-lane")[0];
+      const editBtn = lane.querySelector(".rdl-edit-p") as HTMLElement;
+      const carBtn = lane.querySelector(".rdl-car") as HTMLElement;
+      editBtn.style.transition = "none";
+
+      expect(getComputedStyle(editBtn).opacity).toBe("0");
+
+      // Focus inside the lane without :focus-visible on the lane itself must not reveal the edit icon.
+      carBtn.focus();
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(carBtn);
+      expect(lane.matches(":focus-within")).toBeTrue();
+      expect(lane.matches(":focus-visible")).toBeFalse();
+      expect(getComputedStyle(editBtn).opacity).toBe("0");
+
+      // Programmatic focus with focusVisible: false (e.g. pointer click) must not reveal it either.
+      lane.focus({ focusVisible: false } as FocusOptions);
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(lane);
+      expect(lane.matches(":focus")).toBeTrue();
+      expect(lane.matches(":focus-visible")).toBeFalse();
+      expect(getComputedStyle(editBtn).opacity).toBe("0");
+
+      // Keyboard-visible focus on the lane itself still reveals the edit icon.
+      lane.blur();
+      lane.focus({ focusVisible: true } as FocusOptions);
+      fixture.detectChanges();
+      expect(lane.matches(":focus-visible")).toBeTrue();
+      expect(getComputedStyle(editBtn).opacity).toBe("1");
+    });
+
     it("opens the driver to edit from a tile, without adding them", () => {
       const editParticipant = jasmine.createSpy("editParticipant");
       render({ unselectedParticipants: [ann, bob], editParticipant });
       all(fixture, ".rdl-pool .rdl-drv .rdl-edit-p")[0].click();
       expect(editParticipant).toHaveBeenCalledWith(ann);
       expect(host.toggleParticipantSelection).not.toHaveBeenCalled();
+    });
+
+    it("sizes and aligns the Who's Available edit icon to cover the avatar completely", () => {
+      render({
+        unselectedParticipants: [
+          ann,
+          driver("d2", "Very Long Driver Name That Wraps", "Long Nickname"),
+        ],
+      });
+      const tiles = all(fixture, ".rdl-pool .rdl-drv");
+      for (const tile of tiles) {
+        const avatar = tile.querySelector("img") as HTMLElement;
+        const editBtn = tile.querySelector(".rdl-edit-p") as HTMLElement;
+        const avatarRect = avatar.getBoundingClientRect();
+        const editRect = editBtn.getBoundingClientRect();
+
+        expect(Math.round(editRect.width)).toBe(Math.round(avatarRect.width));
+        expect(Math.round(editRect.height)).toBe(Math.round(avatarRect.height));
+        expect(editRect.left).toBeLessThanOrEqual(avatarRect.left + 0.5);
+        expect(editRect.top).toBeLessThanOrEqual(avatarRect.top + 0.5);
+        expect(editRect.right).toBeGreaterThanOrEqual(avatarRect.right - 0.5);
+        expect(editRect.bottom).toBeGreaterThanOrEqual(avatarRect.bottom - 0.5);
+      }
+    });
+
+    it("greys out the + icon at rest, highlights it blue when hovering the driver item, and keeps the whole tile clickable", () => {
+      render({ selectedParticipants: [ann], unselectedParticipants: [bob] });
+      const tile = all(fixture, ".rdl-pool .rdl-drv")[0];
+      const plus = tile.querySelector(".rdl-plus") as HTMLElement;
+      const closeBtn = all(fixture, ".rdl-lane .rdl-x")[0];
+
+      // Resting color matches the grey of the Who's Racing remove icon.
+      expect(getComputedStyle(plus).color).toBe(
+        getComputedStyle(closeBtn).color,
+      );
+      expect(getComputedStyle(plus).color).toBe("rgb(148, 163, 184)");
+
+      // Stylesheet defines blue hover rule on .rdl-drv:hover .rdl-plus because clicking anywhere on the tile adds the driver.
+      const sheets = [
+        ...Array.from(document.styleSheets),
+        ...(document.adoptedStyleSheets ?? []),
+      ];
+      const rules = sheets.flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules);
+        } catch {
+          return [];
+        }
+      }) as CSSStyleRule[];
+      const plusHoverRule = rules.find((r) =>
+        /\.rdl-drv(?:\[[^\]]+\])?:hover\s+\.rdl-plus/.test(
+          r.selectorText ?? "",
+        ),
+      );
+      expect(plusHoverRule).toBeDefined();
+      expect(plusHoverRule?.style.color).toBe("rgb(56, 189, 248)");
+
+      // Clicking either the + icon or elsewhere on the tile still adds the driver.
+      plus.click();
+      expect(host.toggleParticipantSelection).toHaveBeenCalledWith(bob, false);
+    });
+
+    it("applies blue hover highlight to Who's Racing lanes and keeps keyboard focus highlight inside bounds", () => {
+      render({ selectedParticipants: [ann, bob] });
+      const lane = all(fixture, ".rdl-lane")[0];
+      lane.focus({ focusVisible: true } as FocusOptions);
+      fixture.detectChanges();
+
+      // Keyboard focus uses inset highlight rather than outward outline so it is never clipped.
+      const focusStyle = getComputedStyle(lane);
+      expect(focusStyle.outlineStyle).toBe("none");
+      expect(focusStyle.borderColor).toBe("rgb(56, 189, 248)");
+      expect(focusStyle.boxShadow).toContain("inset");
+
+      // Stylesheet defines blue hover border and background for .rdl-lane.
+      const sheets = [
+        ...Array.from(document.styleSheets),
+        ...(document.adoptedStyleSheets ?? []),
+      ];
+      const rules = sheets.flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules);
+        } catch {
+          return [];
+        }
+      }) as CSSStyleRule[];
+      const laneHoverRule = rules.find(
+        (r) =>
+          /\.rdl-lane(?:\[[^\]]+\])?:hover/.test(r.selectorText ?? "") &&
+          !r.selectorText?.includes(".rdl-edit-p"),
+      );
+      expect(laneHoverRule).toBeDefined();
+      expect(laneHoverRule?.style.borderColor).toBe("rgb(56, 189, 248)");
+      expect(laneHoverRule?.style.backgroundColor).toContain("56, 189, 248");
     });
 
     it("centers a larger prompt in the available list when everyone is racing", () => {
@@ -494,6 +686,31 @@ describe("StepsLayoutComponent", () => {
       const pool = all(fixture, ".rdl-pool .rdl-drv");
       expect(pool.length).toBe(1);
       expect(pool[0].textContent).toContain("Cat");
+    });
+
+    it("uses and updates host.availableSearchQuery when provided", () => {
+      const onAvailableSearchQueryChange = jasmine
+        .createSpy("onAvailableSearchQueryChange")
+        .and.callFake((q: string) => {
+          host.availableSearchQuery = q;
+        });
+      render({
+        unselectedParticipants: [ann, bob, cat],
+        availableSearchQuery: "rock",
+        onAvailableSearchQueryChange,
+      });
+
+      expect(component.search).toBe("rock");
+      let pool = all(fixture, ".rdl-pool .rdl-drv");
+      expect(pool.length).toBe(1);
+      expect(pool[0].textContent).toContain("Rocket");
+
+      component.search = "brick";
+      fixture.detectChanges();
+      expect(onAvailableSearchQueryChange).toHaveBeenCalledWith("brick");
+      pool = all(fixture, ".rdl-pool .rdl-drv");
+      expect(pool.length).toBe(1);
+      expect(pool[0].textContent).toContain("Brick");
     });
 
     it("places find a driver on the left and labels on the right", () => {
@@ -1137,5 +1354,150 @@ describe("StepsLayoutComponent", () => {
       render({ ...over, isRaceRunning: true });
       expect(component.notes()).toEqual([]);
     });
+  });
+
+  describe("pool keyboard and mouse focus retention", () => {
+    it("uses roving tabindex across available pool tiles", () => {
+      render({ unselectedParticipants: [ann, bob, cat] });
+      const tiles = all(fixture, ".rdl-pool .rdl-drv");
+      expect(tiles.map((t) => t.getAttribute("tabindex"))).toEqual([
+        "0",
+        "-1",
+        "-1",
+      ]);
+
+      component.keys.active = 2;
+      fixture.detectChanges();
+      expect(tiles.map((t) => t.getAttribute("tabindex"))).toEqual([
+        "-1",
+        "-1",
+        "0",
+      ]);
+    });
+
+    it("returns focus to search and keeps keyboard navigation working when clicking a tile while filtering", fakeAsync(() => {
+      render({ unselectedParticipants: [ann, bob, cat] });
+      document.body.appendChild(fixture.nativeElement);
+      try {
+        const search = fixture.nativeElement.querySelector(
+          "#rdl-driver-search",
+        ) as HTMLInputElement;
+        search.focus();
+        fixture.detectChanges();
+        expect(component.searchFocused).toBeTrue();
+
+        const tiles = all(fixture, ".rdl-pool .rdl-drv");
+        tiles[1].dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+        search.blur();
+        fixture.detectChanges();
+        tiles[1].click();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+
+        expect(host.toggleParticipantSelection).toHaveBeenCalledWith(
+          bob,
+          false,
+        );
+        expect(document.activeElement).toBe(search);
+        expect(component.searchFocused).toBeTrue();
+        expect(component.keys.active).toBe(1);
+
+        const remaining = all(fixture, ".rdl-pool .rdl-drv");
+        expect(remaining.length).toBe(2);
+        expect(remaining[1].classList).toContain("kb-active");
+
+        // Enter from search immediately adds the next highlighted driver (Cat).
+        search.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", cancelable: true }),
+        );
+        fixture.detectChanges();
+        expect(host.toggleParticipantSelection).toHaveBeenCalledWith(
+          cat,
+          false,
+          search,
+        );
+      } finally {
+        fixture.nativeElement.remove();
+      }
+    }));
+
+    it("moves focus to the next pool tile on mouse click outside search so arrow keys and Enter keep working", fakeAsync(() => {
+      render({ unselectedParticipants: [ann, bob, cat] });
+      const availPanel = fixture.nativeElement.querySelector(
+        "#rdl-step-available",
+      ) as HTMLElement;
+      availPanel.style.width = "240px";
+      document.body.appendChild(fixture.nativeElement);
+      try {
+        component.fitColumns();
+        fixture.detectChanges();
+        const tiles = all(fixture, ".rdl-pool .rdl-drv");
+        tiles[0].dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+        tiles[0].click();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+
+        const remaining = all(fixture, ".rdl-pool .rdl-drv");
+        expect(remaining.length).toBe(2);
+        expect(document.activeElement).toBe(remaining[0]);
+        expect(remaining[0].matches(":focus-visible")).toBeFalse();
+        expect(remaining[0].classList).not.toContain("kb-active");
+
+        // ArrowDown from the focused pool tile moves to Cat and activates keyboard highlight.
+        remaining[0].dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "ArrowDown",
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(remaining[1]);
+        expect(remaining[1].classList).toContain("kb-active");
+
+        // Enter on the newly active pool tile adds Cat and focuses remaining tile.
+        remaining[1].dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Enter",
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        expect(host.toggleParticipantSelection).toHaveBeenCalledWith(
+          cat,
+          false,
+        );
+        expect(all(fixture, ".rdl-pool .rdl-drv").length).toBe(1);
+        expect(document.activeElement).toBe(
+          all(fixture, ".rdl-pool .rdl-drv")[0],
+        );
+      } finally {
+        fixture.nativeElement.remove();
+      }
+    }));
+
+    it("keeps focus on remaining lane without showing edit icon when removing via close button", fakeAsync(() => {
+      render({ selectedParticipants: [ann, bob] });
+      document.body.appendChild(fixture.nativeElement);
+      try {
+        const closeBtn = all(fixture, ".rdl-lane .rdl-x")[0];
+        closeBtn.click();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+
+        const remainingLanes = all(fixture, ".rdl-lane");
+        expect(remainingLanes.length).toBe(1);
+        expect(document.activeElement).toBe(remainingLanes[0]);
+        expect(remainingLanes[0].matches(":focus-visible")).toBeFalse();
+      } finally {
+        fixture.nativeElement.remove();
+      }
+    }));
   });
 });

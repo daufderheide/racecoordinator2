@@ -13,6 +13,8 @@ export type GridLabelPosition = "none" | "top" | "bottom" | "left" | "right";
 export interface GridLabelConfig {
   gridLabelPosition?: GridLabelPosition;
   gridLabelText?: string;
+  gridLabelTextTranslations?: Record<string, string>;
+  gridLabelTextKey?: string;
   gridLabelSize?: number;
   gridLabelFontFamily?: string;
   gridLabelFontSize?: number;
@@ -179,6 +181,18 @@ export class LaneGridLabelHelper {
       gridLabelPosition:
         config.gridLabelPosition ?? (s["gridLabelPosition"] as any) ?? "none",
       gridLabelText: config.gridLabelText ?? s["gridLabelText"] ?? "",
+      ...((config.gridLabelTextTranslations ?? s["gridLabelTextTranslations"])
+        ? {
+            gridLabelTextTranslations:
+              config.gridLabelTextTranslations ??
+              s["gridLabelTextTranslations"],
+          }
+        : {}),
+      ...((config.gridLabelTextKey ?? s["gridLabelTextKey"])
+        ? {
+            gridLabelTextKey: config.gridLabelTextKey ?? s["gridLabelTextKey"],
+          }
+        : {}),
       gridLabelSize: config.gridLabelSize ?? (Number(s["gridLabelSize"]) || 40),
       gridLabelFontFamily:
         config.gridLabelFontFamily ?? s["gridLabelFontFamily"] ?? "",
@@ -295,6 +309,12 @@ export class LaneGridLabelHelper {
           ...(w.customSettings || {}),
           gridLabelPosition: config.gridLabelPosition ?? "none",
           gridLabelText: config.gridLabelText ?? "",
+          ...(config.gridLabelTextTranslations !== undefined
+            ? { gridLabelTextTranslations: config.gridLabelTextTranslations }
+            : {}),
+          ...(config.gridLabelTextKey !== undefined
+            ? { gridLabelTextKey: config.gridLabelTextKey }
+            : {}),
           gridLabelSize: config.gridLabelSize ?? 40,
           gridLabelFontFamily: config.gridLabelFontFamily ?? "",
           gridLabelFontSize: config.gridLabelFontSize ?? 18,
@@ -542,6 +562,16 @@ export class LaneGridLabelHelper {
     return {
       gridLabelPosition: session.gridLabelPosition || "none",
       gridLabelText: session.gridLabelText || "",
+      ...(session.gridLabelTextTranslations
+        ? {
+            gridLabelTextTranslations: {
+              ...session.gridLabelTextTranslations,
+            },
+          }
+        : {}),
+      ...(session.gridLabelTextKey
+        ? { gridLabelTextKey: session.gridLabelTextKey }
+        : {}),
       gridLabelSize: session.gridLabelSize || 40,
       gridLabelFontFamily: session.gridLabelFontFamily || "",
       gridLabelFontSize: session.gridLabelFontSize || 18,

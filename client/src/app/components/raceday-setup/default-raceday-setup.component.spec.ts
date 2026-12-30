@@ -4527,4 +4527,133 @@ describe("DefaultRacedaySetupComponent", () => {
       }
     });
   });
+
+  describe("Driver filter and label selection persistence (issue 1477)", () => {
+    it("should persist driver search query, selected labels, and match mode to settings when changed", fakeAsync(() => {
+      fixture.detectChanges();
+      flush();
+
+      mockSettingsService.saveSettings.calls.reset();
+
+      component.onAvailableSearchQueryChange("Alice");
+      let saved = mockSettingsService.saveSettings.calls.mostRecent().args[0];
+      expect(saved.availableSearchQuery).toBe("Alice");
+
+      component.onAvailableLabelFilterChange(["lbl-pro", "lbl-rookie"]);
+      saved = mockSettingsService.saveSettings.calls.mostRecent().args[0];
+      expect(saved.selectedAvailableLabelIds).toEqual([
+        "lbl-pro",
+        "lbl-rookie",
+      ]);
+
+      component.toggleAvailableLabelMatchMode();
+      saved = mockSettingsService.saveSettings.calls.mostRecent().args[0];
+      expect(saved.availableLabelMatchMode).toBe("all");
+
+      component.clearAvailableLabelFilter();
+      saved = mockSettingsService.saveSettings.calls.mostRecent().args[0];
+      expect(saved.selectedAvailableLabelIds).toEqual([]);
+
+      component.onAvailableSearchKeydown(
+        new KeyboardEvent("keydown", { key: "Escape" }),
+      );
+      saved = mockSettingsService.saveSettings.calls.mostRecent().args[0];
+      expect(saved.availableSearchQuery).toBe("");
+    }));
+
+    it("should restore driver filter and driver label selections on init and apply them to available drivers", fakeAsync(() => {
+      const d1 = Driver.createDefault("d1", "Alice", "A", undefined, [
+        "lbl-pro",
+        "lbl-club",
+      ]);
+      const d2 = Driver.createDefault("d2", "Alicia", "B", undefined, [
+        "lbl-pro",
+      ]);
+      const d3 = Driver.createDefault("d3", "Bob", "C", undefined, [
+        "lbl-pro",
+        "lbl-club",
+      ]);
+
+      mockDataService.getDrivers.and.returnValue(of([d1, d2, d3]));
+      mockDataService.getTeams.and.returnValue(of([]));
+      mockDataService.getDriverLabels.and.returnValue(
+        of([
+          { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
+          { entity_id: "lbl-club", name: "Club", color: "#22c55e" },
+        ]),
+      );
+
+      const savedSettings = createDefaultSettings({
+        recentRaceIds: ["r1"],
+        selectedDriverIds: [],
+        availableSearchQuery: "Ali",
+        selectedAvailableLabelIds: ["lbl-pro", "lbl-club"],
+        availableLabelMatchMode: "all",
+      });
+      mockSettingsService.getSettings.and.returnValue(savedSettings);
+
+      component.ngOnInit();
+      flush();
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      expect(component.availableSearchQuery).toBe("Ali");
+      expect(component.selectedAvailableLabelIds).toEqual([
+        "lbl-pro",
+        "lbl-club",
+      ]);
+      expect(component.availableLabelMatchMode).toBe("all");
+      expect(
+        component.filteredAvailableParticipants.map((p) => p.entity_id),
+      ).toEqual(["d1"]);
+
+      const searchInput = fixture.nativeElement.querySelector(
+        "#rdl-driver-search",
+      ) as HTMLInputElement;
+      expect(searchInput.value).toBe("Ali");
+
+      const matchModeBtn = fixture.nativeElement.querySelector(
+        "#rdl-label-match-mode",
+      ) as HTMLButtonElement;
+      expect(matchModeBtn).not.toBeNull();
+      expect(matchModeBtn.textContent).toContain("RDS_MATCH_ALL");
+    }));
+
+    it("should ignore deleted label IDs when restoring driver label selections on init", fakeAsync(() => {
+      mockDataService.getDriverLabels.and.returnValue(
+        of([{ entity_id: "lbl-pro", name: "Pro", color: "#ef4444" }]),
+      );
+
+      const savedSettings = createDefaultSettings({
+        recentRaceIds: ["r1"],
+        selectedAvailableLabelIds: ["lbl-pro", "lbl-deleted"],
+        availableLabelMatchMode: "any",
+      });
+      mockSettingsService.getSettings.and.returnValue(savedSettings);
+
+      component.ngOnInit();
+      flush();
+      fixture.detectChanges();
+
+      expect(component.selectedAvailableLabelIds).toEqual(["lbl-pro"]);
+    }));
+
+    it("should preserve filter and label selections when saveSettings is called", fakeAsync(() => {
+      fixture.detectChanges();
+      flush();
+
+      component.availableSearchQuery = "Ace";
+      component.selectedAvailableLabelIds = ["lbl-pro"];
+      component.availableLabelMatchMode = "all";
+
+      mockSettingsService.saveSettings.calls.reset();
+      component.saveSettings();
+
+      const saved = mockSettingsService.saveSettings.calls.mostRecent().args[0];
+      expect(saved.availableSearchQuery).toBe("Ace");
+      expect(saved.selectedAvailableLabelIds).toEqual(["lbl-pro"]);
+      expect(saved.availableLabelMatchMode).toBe("all");
+    }));
+  });
 });

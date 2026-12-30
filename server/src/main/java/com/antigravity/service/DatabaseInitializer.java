@@ -44,7 +44,7 @@ import org.slf4j.LoggerFactory;
 
 public class DatabaseInitializer {
   private static final Logger logger = LoggerFactory.getLogger(DatabaseInitializer.class);
-  public static final String CURRENT_BACKFILL_VERSION = "1.2.5";
+  public static final String CURRENT_BACKFILL_VERSION = "1.2.6";
   private static final String LEGACY_PRACTICE_ROTATION_ASSET_ID =
       "b2daf3bf-0cbe-430f-9abc-8ba2abdf885b";
   private static final String LEGACY_PRACTICE_FALLBACK_ASSET_ID = "default_practice_single_heat";
@@ -73,6 +73,7 @@ public class DatabaseInitializer {
     lastMigratedDriftAudio = LegacyThemeMigrator.migrate(context);
     backfillRaces(context);
     backfillDrivers(context);
+    EntityNameNormalizerMigrator.migrate(context);
     context.setSystemInfo("backfill_version", CURRENT_BACKFILL_VERSION);
   }
 
@@ -92,6 +93,7 @@ public class DatabaseInitializer {
         lastMigratedDriftAudio = LegacyThemeMigrator.migrate(context);
         backfillRaces(context);
         backfillDrivers(context);
+        EntityNameNormalizerMigrator.migrate(context);
         logger.info("Database reset to factory complete.");
         return;
       }

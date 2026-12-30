@@ -686,6 +686,13 @@ export class RaceEditorComponent
     this.undoManager.onInputChange();
   }
 
+  onNameBlur() {
+    if (this.editingRace && typeof this.editingRace.name === "string") {
+      this.editingRace.name = this.editingRace.name.trim();
+    }
+    this.onInputBlur();
+  }
+
   onInputBlur() {
     this.undoManager.onInputBlur();
   }

@@ -1,4 +1,5 @@
 import { CdkDragDrop } from "@angular/cdk/drag-drop";
+import { RacedayDriverStandingsHelper } from "@app/components/raceday/helpers/raceday-driver-standings.helper";
 import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { Driver } from "@app/models/driver";
 import { RaceParticipant } from "@app/models/race_participant";
@@ -156,6 +157,7 @@ export class RacedayHeatDriverReorderHelper {
 
       RacedayHeatDriverReorderHelper.syncRaceLayout(host, isNewRace);
       host.initializeHeat();
+      RacedayDriverStandingsHelper.refreshLeaderboardScoreTypes(host);
 
       host.syncStartingCountdownLamps(race);
       if (typeof host.checkDriverLaneSelection === "function") {

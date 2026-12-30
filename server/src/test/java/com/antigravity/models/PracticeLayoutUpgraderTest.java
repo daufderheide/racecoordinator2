@@ -150,4 +150,47 @@ public class PracticeLayoutUpgraderTest {
     String dupIdStr = MAPPER.writeValueAsString(dupIdRoot);
     assertFalse(PracticeLayoutUpgrader.isUncustomizedFactoryPracticeLayout(dupIdStr, null));
   }
+
+  @Test
+  public void testUpgradesHardcodedLaneHeaderToCustomLabelKeyWhilePreservingUserText()
+      throws Exception {
+    String currentFactory = CustomUI.createPractice().getLayoutJson();
+    ObjectNode root = (ObjectNode) MAPPER.readTree(currentFactory);
+    for (JsonNode wNode : root.get("widgets")) {
+      String id = wNode.path("id").asText("");
+      if ("widget-1797998954683".equals(id) || id.startsWith("widget-1797998954683_grid_")) {
+        ObjectNode cs = (ObjectNode) wNode.get("customSettings");
+        cs.put("customLabel", "Lane");
+        cs.remove("customLabelKey");
+      }
+    }
+    String withHardcodedLane = MAPPER.writeValueAsString(root);
+    String upgraded = PracticeLayoutUpgrader.ensurePracticeLayoutUpdated(withHardcodedLane, null);
+    JsonNode upgradedRoot = MAPPER.readTree(upgraded);
+    for (JsonNode wNode : upgradedRoot.get("widgets")) {
+      String id = wNode.path("id").asText("");
+      if ("widget-1797998954683".equals(id) || id.startsWith("widget-1797998954683_grid_")) {
+        JsonNode cs = wNode.get("customSettings");
+        assertEquals("", cs.path("customLabel").asText());
+        assertEquals("RD_COL_LANE", cs.path("customLabelKey").asText());
+      }
+    }
+
+    // If the user explicitly renamed "Lane" to "Pilot", keep their text untouched
+    ObjectNode customRenamed = (ObjectNode) MAPPER.readTree(withHardcodedLane);
+    for (JsonNode wNode : customRenamed.get("widgets")) {
+      if ("widget-1797998954683_grid_header".equals(wNode.path("id").asText(""))) {
+        ((ObjectNode) wNode.get("customSettings")).put("customLabel", "Pilot");
+      }
+    }
+    String upgradedCustom =
+        PracticeLayoutUpgrader.ensurePracticeLayoutUpdated(
+            MAPPER.writeValueAsString(customRenamed), null);
+    JsonNode customRoot = MAPPER.readTree(upgradedCustom);
+    for (JsonNode wNode : customRoot.get("widgets")) {
+      if ("widget-1797998954683_grid_header".equals(wNode.path("id").asText(""))) {
+        assertEquals("Pilot", wNode.get("customSettings").path("customLabel").asText());
+      }
+    }
+  }
 }

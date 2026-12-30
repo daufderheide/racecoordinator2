@@ -854,9 +854,15 @@ public class RacePackageImporter {
                     && resolution.getNewDriverName() != null
                     && !resolution.getNewDriverName().trim().isEmpty())
                 ? resolution.getNewDriverName().trim()
-                : pd.getName();
+                : (pd.getName() != null ? pd.getName().trim() : "");
+        String newNickname = pd.getNickname() != null ? pd.getNickname().trim() : "";
 
-        Driver newDriver = Driver.Builder.from(pd).withEntityId(newId).withName(newName).build();
+        Driver newDriver =
+            Driver.Builder.from(pd)
+                .withEntityId(newId)
+                .withName(newName)
+                .withNickname(newNickname)
+                .build();
 
         newDriver = updateDriverAssetUrls(newDriver, uploadedAssetLookup);
         driverRepository.save(newDriver);

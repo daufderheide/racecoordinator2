@@ -47,11 +47,14 @@ public class HeatOver implements IRaceState {
     this.race = race;
     this.heatOverStartTimeMillis = System.currentTimeMillis();
 
+    boolean isRestoring = race.isRestoringState();
     HeatScoring scoring = race.getRaceModel() != null ? race.getRaceModel().getHeatScoring() : null;
     if (race.getHeatExecutionManager() != null) {
       race.getHeatExecutionManager().clearAllowFinishDnf();
     }
-    if (scoring != null && scoring.getAllowFinish() == AllowFinish.NoneAutoSegments) {
+    if (!isRestoring
+        && scoring != null
+        && scoring.getAllowFinish() == AllowFinish.NoneAutoSegments) {
       if (race.getHeatExecutionManager() != null) {
         race.getHeatExecutionManager().applyEndHeatAutoSegments();
       }
@@ -67,10 +70,14 @@ public class HeatOver implements IRaceState {
     }
 
     if (race.getCurrentHeat() != null) {
-      race.getCurrentHeat().getStatistics().setEndTime(OffsetDateTime.now().toString());
-      long start = race.getCurrentHeat().getStatistics().getStartMillis();
-      if (start > 0) {
-        race.getCurrentHeat().getStatistics().setDurationMillis(System.currentTimeMillis() - start);
+      if (!isRestoring) {
+        race.getCurrentHeat().getStatistics().setEndTime(OffsetDateTime.now().toString());
+        long start = race.getCurrentHeat().getStatistics().getStartMillis();
+        if (start > 0) {
+          race.getCurrentHeat()
+              .getStatistics()
+              .setDurationMillis(System.currentTimeMillis() - start);
+        }
       }
       race.updateAndBroadcastOverallStandings();
       race.broadcast(race.createSnapshot());

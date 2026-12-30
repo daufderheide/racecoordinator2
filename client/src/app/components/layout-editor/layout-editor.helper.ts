@@ -163,8 +163,7 @@ export function syncLayoutSettingsWithDefaults(
       defaultUi &&
       (!defaultUi.layoutJson ||
         defaultUi.layoutJson === "{}" ||
-        defaultUi.layoutJson === "[]" ||
-        defaultUi.layoutJson === JSON.stringify(Settings.DEFAULT_LAYOUT))
+        defaultUi.layoutJson === "[]")
     ) {
       defaultUi.layoutJson = JSON.stringify(racedayLayout);
     }
@@ -177,9 +176,7 @@ export function syncLayoutSettingsWithDefaults(
       practiceUi &&
       (!practiceUi.layoutJson ||
         practiceUi.layoutJson === "{}" ||
-        practiceUi.layoutJson === "[]" ||
-        practiceUi.layoutJson ===
-          JSON.stringify(Settings.DEFAULT_PRACTICE_LAYOUT))
+        practiceUi.layoutJson === "[]")
     ) {
       practiceUi.layoutJson = JSON.stringify(practiceRacedayLayout);
     }

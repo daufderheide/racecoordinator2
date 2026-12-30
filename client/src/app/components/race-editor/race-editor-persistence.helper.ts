@@ -308,6 +308,9 @@ export class RaceEditorPersistenceHelper {
       }
       return Promise.resolve();
     }
+    if (!isAutoSave && typeof host.editingRace.name === "string") {
+      host.editingRace.name = host.editingRace.name.trim();
+    }
 
     host.isSaving = true;
     host.isAutoSaving = isAutoSave;

@@ -442,5 +442,27 @@ describe("ImageSetEditorComponent", () => {
       expect(component.saved.emit).toHaveBeenCalled();
       expect(component.close.emit).toHaveBeenCalled();
     });
+
+    it("should trim image set name before saving and reject whitespace-only name", () => {
+      spyOn(window, "alert");
+      component.entries = [
+        { name: "0.png", percentage: 0, url: "/a.png", data: new Uint8Array() },
+      ];
+      component.name = "   ";
+      component.onSave();
+      expect(mockDataService.saveImageSet).not.toHaveBeenCalled();
+
+      component.name = "  Fuel Set  ";
+      mockDataService.saveImageSet.and.returnValue(
+        of({ id: "s1", name: "Fuel Set" }),
+      );
+      component.onSave();
+      expect(mockDataService.saveImageSet).toHaveBeenCalledWith(
+        "Fuel Set",
+        component.entries,
+        undefined,
+      );
+      expect(component.name).toBe("Fuel Set");
+    });
   });
 });

@@ -18,6 +18,7 @@ import com.antigravity.race.SeasonStandingsCalculator;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.util.GlobalIds;
+import com.antigravity.util.NameNormalizer;
 import com.antigravity.util.SeasonPointsCalculator;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
@@ -149,12 +150,19 @@ public class DatabaseTaskHandler {
         return;
       }
 
-      if (driver.getEntityId() == null
-          || driver.getEntityId().isEmpty()
-          || "new".equals(driver.getEntityId())) {
-        String nextId = GlobalIds.newUid();
-        driver = Driver.Builder.from(driver).withEntityId(nextId).withId(null).build();
-      }
+      String nextId =
+          (driver.getEntityId() == null
+                  || driver.getEntityId().isEmpty()
+                  || "new".equals(driver.getEntityId()))
+              ? GlobalIds.newUid()
+              : driver.getEntityId();
+      driver =
+          Driver.Builder.from(driver)
+              .withName(driverName)
+              .withNickname(driverNick)
+              .withEntityId(nextId)
+              .withId(null)
+              .build();
       driverRepository.insert(driver);
       ctx.status(201).json(driver);
     } catch (Exception e) {
@@ -196,7 +204,13 @@ public class DatabaseTaskHandler {
         return;
       }
 
-      driver = Driver.Builder.from(driver).withEntityId(id).withId(null).build();
+      driver =
+          Driver.Builder.from(driver)
+              .withName(updateDriverName)
+              .withNickname(updateDriverNick)
+              .withEntityId(id)
+              .withId(null)
+              .build();
       driverRepository.replace(id, driver);
       com.antigravity.race.Race activeRace = // fqn-collision
           ClientSubscriptionManager.getInstance().getRace();
@@ -261,25 +275,26 @@ public class DatabaseTaskHandler {
   }
 
   public Team createTeam(Team team) {
-    final String teamName = team.getName();
+    final String teamName = NameNormalizer.trim(team.getName());
     boolean existing =
         teamRepository.findAll().stream()
             .anyMatch(
                 t ->
                     t.getName() != null
                         && teamName != null
-                        && t.getName().trim().equalsIgnoreCase(teamName.trim()));
+                        && t.getName().trim().equalsIgnoreCase(teamName));
 
     if (existing) {
       throw new IllegalArgumentException("Team name already exists");
     }
 
-    if (team.getEntityId() == null
-        || team.getEntityId().isEmpty()
-        || "new".equals(team.getEntityId())) {
-      String nextId = GlobalIds.newUid();
-      team = Team.Builder.from(team).withEntityId(nextId).withId(null).build();
-    }
+    String nextId =
+        (team.getEntityId() == null
+                || team.getEntityId().isEmpty()
+                || "new".equals(team.getEntityId()))
+            ? GlobalIds.newUid()
+            : team.getEntityId();
+    team = Team.Builder.from(team).withName(teamName).withEntityId(nextId).withId(null).build();
     teamRepository.insert(team);
     return team;
   }
@@ -288,7 +303,7 @@ public class DatabaseTaskHandler {
     try {
       String id = ctx.pathParam("id");
       Team team = DatabaseHandlerUtils.bodyAsClassWithId(ctx.body(), Team.class);
-      updateTeam(id, team);
+      team = updateTeam(id, team);
       ctx.json(team);
     } catch (IllegalArgumentException e) {
       ctx.status(409).result(e.getMessage());
@@ -299,7 +314,7 @@ public class DatabaseTaskHandler {
   }
 
   public Team updateTeam(String id, Team team) {
-    final String updateTeamName = team.getName();
+    final String updateTeamName = NameNormalizer.trim(team.getName());
     boolean existing =
         teamRepository.findAll().stream()
             .anyMatch(
@@ -307,13 +322,13 @@ public class DatabaseTaskHandler {
                     !id.equals(t.getEntityId())
                         && t.getName() != null
                         && updateTeamName != null
-                        && t.getName().trim().equalsIgnoreCase(updateTeamName.trim()));
+                        && t.getName().trim().equalsIgnoreCase(updateTeamName));
 
     if (existing) {
       throw new IllegalArgumentException("Team name or nickname already exists");
     }
 
-    team = Team.Builder.from(team).withEntityId(id).withId(null).build();
+    team = Team.Builder.from(team).withName(updateTeamName).withEntityId(id).withId(null).build();
     teamRepository.replace(id, team);
     return team;
   }
@@ -347,14 +362,14 @@ public class DatabaseTaskHandler {
     try {
       Track track = DatabaseHandlerUtils.bodyAsClassWithId(ctx.body(), Track.class);
 
-      final String trackName = track.getName();
+      final String trackName = NameNormalizer.trim(track.getName());
       boolean existing =
           trackRepository.findAll().stream()
               .anyMatch(
                   t ->
                       t.getName() != null
                           && trackName != null
-                          && t.getName().trim().equalsIgnoreCase(trackName.trim()));
+                          && t.getName().trim().equalsIgnoreCase(trackName));
 
       if (existing) {
         ctx.status(409).result("Track name already exists");
@@ -367,7 +382,7 @@ public class DatabaseTaskHandler {
       }
       track =
           new Track.Builder()
-              .name(track.getName())
+              .name(trackName)
               .numTrackSections(track.getNumTrackSections())
               .trackScale(track.getTrackScale())
               .lanes(normalizeLaneIds(track.getLanes()))
@@ -392,7 +407,7 @@ public class DatabaseTaskHandler {
       String id = ctx.pathParam("id");
       Track track = DatabaseHandlerUtils.bodyAsClassWithId(ctx.body(), Track.class);
 
-      final String updateTrackName = track.getName();
+      final String updateTrackName = NameNormalizer.trim(track.getName());
       boolean existing =
           trackRepository.findAll().stream()
               .anyMatch(
@@ -400,7 +415,7 @@ public class DatabaseTaskHandler {
                       !id.equals(t.getEntityId())
                           && t.getName() != null
                           && updateTrackName != null
-                          && t.getName().trim().equalsIgnoreCase(updateTrackName.trim()));
+                          && t.getName().trim().equalsIgnoreCase(updateTrackName));
 
       if (existing) {
         ctx.status(409).result("Track name already exists");
@@ -409,7 +424,7 @@ public class DatabaseTaskHandler {
 
       track =
           new Track.Builder()
-              .name(track.getName())
+              .name(updateTrackName)
               .numTrackSections(track.getNumTrackSections())
               .trackScale(track.getTrackScale())
               .lanes(normalizeLaneIds(track.getLanes()))
@@ -501,12 +516,10 @@ public class DatabaseTaskHandler {
         ctx.status(400).result("Event name cannot be empty");
         return;
       }
+      String eventName = event.getName().trim();
       boolean existing =
           eventRepository.findAll().stream()
-              .anyMatch(
-                  e ->
-                      e.getName() != null
-                          && e.getName().trim().equalsIgnoreCase(event.getName().trim()));
+              .anyMatch(e -> e.getName() != null && e.getName().trim().equalsIgnoreCase(eventName));
       if (existing) {
         ctx.status(400).result("Event name already exists");
         return;
@@ -514,7 +527,7 @@ public class DatabaseTaskHandler {
       String nextId = GlobalIds.newUid();
       Event created =
           new Event(
-              event.getName(),
+              eventName,
               event.getDescription(),
               event.getAutoAdvanceTime(),
               event.getRaces(),
@@ -536,13 +549,14 @@ public class DatabaseTaskHandler {
         ctx.status(400).result("Event name cannot be empty");
         return;
       }
+      String eventName = event.getName().trim();
       List<Event> allEvents = eventRepository.findAll();
       boolean nameExists =
           allEvents.stream()
               .anyMatch(
                   e ->
                       e.getName() != null
-                          && e.getName().trim().equalsIgnoreCase(event.getName().trim())
+                          && e.getName().trim().equalsIgnoreCase(eventName)
                           && !id.equals(e.getEntityId()));
       if (nameExists) {
         ctx.status(400).result("Event name already exists");
@@ -550,7 +564,7 @@ public class DatabaseTaskHandler {
       }
       Event updated =
           new Event(
-              event.getName(),
+              eventName,
               event.getDescription(),
               event.getAutoAdvanceTime(),
               event.getRaces(),
@@ -654,20 +668,18 @@ public class DatabaseTaskHandler {
         ctx.status(400).result("Season name cannot be empty");
         return;
       }
+      String seasonName = season.getName().trim();
       List<Season> allSeasons = seasonRepository.findAll();
       boolean nameExists =
           allSeasons.stream()
               .anyMatch(
-                  s ->
-                      s.getName() != null
-                          && s.getName().trim().equalsIgnoreCase(season.getName().trim()));
+                  s -> s.getName() != null && s.getName().trim().equalsIgnoreCase(seasonName));
       if (nameExists) {
         ctx.status(400).result("Season name already exists");
         return;
       }
       String nextId = GlobalIds.newUid();
-      Season created =
-          new Season(season.getName(), season.getDrops(), season.getRaces(), nextId, null);
+      Season created = new Season(seasonName, season.getDrops(), season.getRaces(), nextId, null);
       seasonRepository.insert(created);
       ctx.status(201).json(created);
     } catch (Exception e) {
@@ -684,20 +696,21 @@ public class DatabaseTaskHandler {
         ctx.status(400).result("Season name cannot be empty");
         return;
       }
+      String seasonName = season.getName().trim();
       List<Season> allSeasons = seasonRepository.findAll();
       boolean nameExists =
           allSeasons.stream()
               .anyMatch(
                   s ->
                       s.getName() != null
-                          && s.getName().trim().equalsIgnoreCase(season.getName().trim())
+                          && s.getName().trim().equalsIgnoreCase(seasonName)
                           && !id.equals(s.getEntityId()));
       if (nameExists) {
         ctx.status(400).result("Season name already exists");
         return;
       }
       Season updated =
-          new Season(season.getName(), season.getDrops(), season.getRaces(), id, season.getId());
+          new Season(seasonName, season.getDrops(), season.getRaces(), id, season.getId());
       seasonRepository.replace(id, updated);
       ctx.json(updated);
     } catch (Exception e) {

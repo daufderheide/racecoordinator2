@@ -424,6 +424,23 @@ const LEGACY_TIMER_STATUS_STYLE_SUFFIXES = [
   "VerticalOffset",
 ] as const;
 
+const timerFrame = frameFolder();
+const timerShadowGroup = timerFrame.groups.find(
+  (g) => g.titleKey === "UE_KIT_GROUP_SHADOW",
+);
+if (timerShadowGroup) {
+  // Keep inner shadow alongside the outer shadow control in Colours & Frame (#1489).
+  timerShadowGroup.fields.push({
+    id: "timerInnerShadow",
+    type: "switch",
+    key: "timerInnerShadow",
+    labelKey: "UE_INSPECTOR_TIMER_INNER_SHADOW",
+    helpKey: "UE_INSPECTOR_TIMER_INNER_SHADOW_HINT",
+    default: true,
+    searchTerms: "inner shadow edge flat emboss border",
+  });
+}
+
 const timerSchema: InspectorSchema = {
   widgetType: "timer",
   icon: "timer",
@@ -510,7 +527,7 @@ const timerSchema: InspectorSchema = {
                 { value: 3, label: "3" },
               ],
             },
-            // digit glow and inner shadow (#1212, restored for #1277)
+            // digit glow (#1212, restored for #1277)
             {
               id: "timerGlow",
               type: "switch",
@@ -518,15 +535,6 @@ const timerSchema: InspectorSchema = {
               labelKey: "UE_INSPECTOR_TIMER_GLOW",
               default: true,
               searchTerms: "glow digits shine neon",
-            },
-            {
-              id: "timerInnerShadow",
-              type: "switch",
-              key: "timerInnerShadow",
-              labelKey: "UE_INSPECTOR_TIMER_INNER_SHADOW",
-              helpKey: "UE_INSPECTOR_TIMER_INNER_SHADOW_HINT",
-              default: true,
-              searchTerms: "inner shadow edge flat emboss",
             },
           ],
         },
@@ -587,7 +595,7 @@ const timerSchema: InspectorSchema = {
         },
       ],
     },
-    frameFolder(),
+    timerFrame,
     layoutFolder(),
   ],
   onOpen: (settings) => {

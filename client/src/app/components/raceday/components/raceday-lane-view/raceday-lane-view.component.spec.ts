@@ -315,11 +315,31 @@ describe("RacedayLaneViewComponent", () => {
     const nameEl = rowEl.querySelector(".teammate-display-name") as HTMLElement;
     expect(nameEl).toBeTruthy();
     expect(nameEl.style.backgroundImage).toContain("url(");
+    expect(nameEl.style.backgroundPosition).toBe("right 4px center");
+    expect(nameEl.style.paddingLeft).toBe("0px");
+    expect(nameEl.style.paddingRight).toBe("28px");
 
     const selectEl = rowEl.querySelector(
       "app-custom-select.teammate-select",
     ) as HTMLElement;
     expect(selectEl.style.backgroundImage).toBeFalsy();
+  });
+
+  it("should move reset button to the left and keep pulldown arrow on the right in practice mode", () => {
+    mockParent.race = { practice: true };
+    fixture.detectChanges();
+
+    const rowEl = fixture.nativeElement.querySelector(".table-row");
+    const nameEl = rowEl.querySelector(".teammate-display-name") as HTMLElement;
+    expect(nameEl).toBeTruthy();
+    expect(nameEl.style.backgroundImage).toContain("url(");
+    expect(nameEl.style.backgroundPosition).toBe("right 4px center");
+    expect(nameEl.style.paddingLeft).toBe("44px");
+    expect(nameEl.style.paddingRight).toBe("28px");
+
+    const resetBtn = rowEl.querySelector(".reset-lane-btn") as HTMLElement;
+    expect(resetBtn).toBeTruthy();
+    expect(resetBtn.style.left).toBe("4px");
   });
 
   it("should trigger parent onCellClick on cell click", async () => {

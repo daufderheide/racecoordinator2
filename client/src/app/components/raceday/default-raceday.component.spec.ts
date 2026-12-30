@@ -2613,6 +2613,30 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
+    it("should forward lane params when translating practice lane placeholder drivers", () => {
+      mockTranslationService.translate.and.callFake(
+        (key: string, params?: Record<string, any>) =>
+          key === "RD_PRACTICE_LANE_PLACEHOLDER"
+            ? `Lane ${params?.["lane"]}`
+            : key,
+      );
+      const practiceHd = {
+        laneIndex: 1,
+        actualDriver: {
+          entity_id: "practice_lane_2",
+          name: "Lane 2",
+          nickname: "Lane 2",
+        },
+      } as any;
+      expect(
+        component.formatValue("driver.nickname", "Lane 2", practiceHd),
+      ).toBe("Lane 2");
+      expect(mockTranslationService.translate).toHaveBeenCalledWith(
+        "RD_PRACTICE_LANE_PLACEHOLDER",
+        { lane: 2 },
+      );
+    });
+
     it("should return empty string for driver.name and driver.nickname when driver is empty in overall context", () => {
       const emptyHd = { isEmpty: true } as any;
       const overallSettings = { gridType: "overall" };
@@ -3835,6 +3859,58 @@ describe("DefaultRacedayComponent", () => {
       expect(
         component["getLeaderboardScoreFormat"]({ isTime: true, score: 10 }),
       ).toBe("1.3-3");
+    });
+
+    it("should preserve decimals when participants emit before race model loads (resumed saved race)", () => {
+      // Simulate participants$ and groupParticipants$ arriving before host.race is set
+      component["race"] = undefined as any;
+      mockRaceService.getRace.and.returnValue(undefined);
+      participantsSubject.next([
+        { driver: mockDriver1, rank: 1, rankValue: 12.34 } as any,
+      ]);
+      component["groupParticipants"] = [
+        { driver: mockDriver1, rank: 1, rankValue: 12.34 } as any,
+      ];
+      (component as any).updateGroupLeaderboardEntries();
+      fixture.detectChanges();
+
+      expect(component["leaderboardEntries"][0].isTime).toBeUndefined();
+      expect(component["groupLeaderboardEntries"][0].isTime).toBeUndefined();
+
+      // Now race model arrives (e.g. from RaceConnectionService.processRaceUpdate -> selectedRace$ -> loadRaceData)
+      const resumedLapRace = {
+        ...MOCK_RACES[0],
+        track: component["track"],
+        overall_scoring: { rankingMethod: OverallRanking.OR_LAP_COUNT },
+      };
+      mockRaceService.getRace.and.returnValue(resumedLapRace);
+      (component as any).loadRaceData();
+      fixture.detectChanges();
+
+      expect(component["leaderboardEntries"][0].isTime).toBeFalse();
+      expect(component["groupLeaderboardEntries"][0].isTime).toBeFalse();
+      const rows = fixture.nativeElement.querySelectorAll(".leaderboard-item");
+      expect(rows[0].textContent).toContain("12.34");
+
+      // Also verify time-based resumed race (3 decimals)
+      const resumedTimeRace = {
+        ...MOCK_RACES[0],
+        track: component["track"],
+        overall_scoring: { rankingMethod: OverallRanking.OR_TOTAL_TIME },
+      };
+      component["race"] = undefined as any;
+      mockRaceService.getRace.and.returnValue(undefined);
+      participantsSubject.next([
+        { driver: mockDriver1, rank: 1, rankValue: 123.456 } as any,
+      ]);
+      mockRaceService.getRace.and.returnValue(resumedTimeRace);
+      (component as any).loadRaceData();
+      fixture.detectChanges();
+
+      expect(component["leaderboardEntries"][0].isTime).toBeTrue();
+      const updatedRows =
+        fixture.nativeElement.querySelectorAll(".leaderboard-item");
+      expect(updatedRows[0].textContent).toContain("123.456");
     });
   });
 
@@ -6051,6 +6127,64 @@ describe("DefaultRacedayComponent", () => {
       expect(component["goRevealAt"]).toBe(0);
     }));
 
+    it("should schedule 3, 2, 1 and Go when auto-start expires from NOT_STARTED (#1487)", fakeAsync(() => {
+      const audioService = (component as any).audioService as AudioService;
+      const scheduleSfxSpy = spyOn(audioService, "scheduleSfx").and.returnValue(
+        { cancel: jasmine.createSpy("cancel") },
+      );
+      spyOn<any>(component, "getAudioFromSetEntry").and.callFake(
+        (_slot: string, index: number) => ({
+          config: { type: "preset", url: `assets/audio/${index}.wav` },
+          playableUrl: `http://localhost:7070/assets/audio/${index}.wav`,
+        }),
+      );
+
+      const race = {
+        ...MOCK_RACES[0],
+        auto_start_time: 2.0,
+        start_time: 3.0,
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
+
+      const now = Date.now();
+      raceStateSubject.next(RaceState.NOT_STARTED);
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 0.1,
+        serverNowMs: now - 100,
+      });
+      tick();
+
+      // DataSocketHelper emits raceState before raceTime on state transition.
+      raceStateSubject.next(RaceState.STARTING);
+      expect(component["lastPlayedCountdownSecond"]).toBe(-1);
+      expect(component["autoStartRemaining"]).toBe(0);
+
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 3.0,
+        countdownEndEpochMs: now + 3000,
+        goAtEpochMs: now + 3000,
+        serverNowMs: now,
+      });
+      tick();
+
+      expect(
+        scheduleSfxSpy.calls.allArgs().map((args) => [args[0], args[1]]),
+      ).toEqual([
+        ["http://localhost:7070/assets/audio/3.wav", 0],
+        ["http://localhost:7070/assets/audio/2.wav", 1000],
+        ["http://localhost:7070/assets/audio/1.wav", 2000],
+        ["http://localhost:7070/assets/audio/0.wav", 3000],
+      ]);
+
+      tick(3000);
+      raceStateSubject.next(RaceState.RACING);
+      tick(1000);
+      expect(component["showCountdownOverlay"]).toBeFalse();
+    }));
+
     it("should cancel the scheduled countdown when it is paused (#1367)", fakeAsync(() => {
       const audioService = (component as any).audioService as AudioService;
       const cancelSpy = jasmine.createSpy("cancel");
@@ -6691,6 +6825,26 @@ describe("DefaultRacedayComponent", () => {
       tick();
 
       expect(component["lastPlayedCountdownSecond"]).toBe(3);
+    }));
+
+    it("should not latch lastPlayedCountdownSecond from stale NOT_STARTED autoStartRemaining when starting (#1487)", fakeAsync(() => {
+      const race = {
+        ...MOCK_RACES[0],
+        auto_start_time: 2.0,
+        start_time: 3.0,
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
+
+      raceStateSubject.next(RaceState.NOT_STARTED);
+      raceTimeSubject.next({ time: 0, autoStartRemaining: 0.1 });
+      tick();
+
+      raceStateSubject.next(RaceState.STARTING);
+      tick();
+
+      expect(component["lastPlayedCountdownSecond"]).toBe(-1);
+      expect(component["autoStartRemaining"]).toBe(0);
     }));
 
     it("should not play audio for seconds higher than countdownTotalLamps", fakeAsync(() => {
@@ -9606,6 +9760,179 @@ describe("DefaultRacedayComponent", () => {
         jasmine.anything(),
         jasmine.anything(),
       );
+    });
+
+    it("should still announce halfway, laps left, last lap, and heat winner when currentHeat$ re-emits the mutated heat on laps (#1457)", () => {
+      const currentHeatSubject = new Subject<any>();
+      mockRaceService.currentHeat$ = currentHeatSubject.asObservable();
+
+      fixture.detectChanges();
+
+      component["assets"] = [
+        {
+          entity_id: "laps-left-set",
+          type: "audio_set",
+          audioEntries: [
+            {
+              timeSeconds: 3,
+              triggerMode: "remaining",
+              text: "3 laps left",
+              type: "tts",
+            },
+            {
+              timeSeconds: 2,
+              triggerMode: "remaining",
+              text: "2 laps left",
+              type: "tts",
+            },
+            {
+              timeSeconds: 1,
+              triggerMode: "remaining",
+              text: "Last lap",
+              type: "tts",
+            },
+            {
+              timeSeconds: 0,
+              triggerMode: "remaining",
+              text: "Heat winner",
+              type: "tts",
+            },
+          ],
+        },
+      ];
+
+      component["race"] = {
+        ...MOCK_RACES[0],
+        heat_scoring: {
+          finishMethod: FinishMethod.Lap,
+          finishValue: 10,
+        },
+        track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_LAPS_LEFT]: {
+            type: "audio_set",
+            url: "laps-left-set",
+          },
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: {
+            type: "tts",
+            text: "Halfway",
+          },
+        },
+      } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
+
+      const heat = component["heat"]!;
+      const leaderHd = heat.heatDrivers[0];
+      const trailerHd = heat.heatDrivers[1];
+      mockRaceService.getCurrentHeat.and.returnValue(heat);
+      currentHeatSubject.next(heat);
+
+      (component as any).handleRaceStateChange(RaceState.STARTING);
+      (component as any).handleRaceStateChange(RaceState.RACING);
+
+      const playCalloutSpy = spyOn(
+        component["audioService"],
+        "playCallout",
+      ).and.callThrough();
+
+      const emitLapWithCurrentHeatReEmit = (
+        hd: any,
+        lapNumber: number,
+        adjustedLapCount: number,
+      ) => {
+        // Simulate DriverHeatData mutation + currentHeat$ re-emission on the same heat reference
+        // followed by (or even preceded by) laps$ emission.
+        hd.adjustedLapCount = adjustedLapCount;
+        (hd as any).lapCount = adjustedLapCount;
+        currentHeatSubject.next(heat);
+        lapsSubject.next({
+          objectId: hd.objectId,
+          lapNumber,
+          adjustedLapCount,
+          lapTime: 4.0,
+        });
+      };
+
+      // Laps 1..4: no progress callouts
+      for (let lap = 1; lap <= 4; lap++) {
+        emitLapWithCurrentHeatReEmit(leaderHd, lap, lap);
+      }
+      expect(playCalloutSpy).not.toHaveBeenCalled();
+
+      // Lap 5 (5/10): Halfway
+      emitLapWithCurrentHeatReEmit(leaderHd, 5, 5);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "Halfway" }),
+        "high",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+
+      playCalloutSpy.calls.reset();
+
+      // Lap 7 (3 left), Lap 8 (2 left), Lap 9 (Last lap), Lap 10 (Heat winner)
+      emitLapWithCurrentHeatReEmit(leaderHd, 7, 7);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "3 laps left" }),
+        "normal",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+
+      playCalloutSpy.calls.reset();
+      emitLapWithCurrentHeatReEmit(leaderHd, 8, 8);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "2 laps left" }),
+        "normal",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+
+      playCalloutSpy.calls.reset();
+      emitLapWithCurrentHeatReEmit(leaderHd, 9, 9);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "Last lap" }),
+        "urgent",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+
+      playCalloutSpy.calls.reset();
+      emitLapWithCurrentHeatReEmit(leaderHd, 10, 10);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ text: "Heat winner" }),
+        "urgent",
+        undefined,
+        undefined,
+        { widgetType: "timer" },
+      );
+
+      // Trailing driver reaching lap 5..10 must not replay any progress/winner audio
+      playCalloutSpy.calls.reset();
+      for (const lap of [5, 7, 8, 9, 10]) {
+        emitLapWithCurrentHeatReEmit(trailerHd, lap, lap);
+      }
+      expect(playCalloutSpy).not.toHaveBeenCalled();
+
+      // New Heat object reference (e.g. mid-race reconnect snapshot) DOES sync leaderLaps & playedHalfway
+      (component as any).resetRaceAudioTracking();
+      expect(component["leaderLaps"]).toBe(0);
+      expect(component["playedHalfway"]).toBeFalse();
+      const snapshotHeat = {
+        ...heat,
+        heatDrivers: [
+          { ...leaderHd, lapCount: 6, adjustedLapCount: 6 },
+          { ...trailerHd, lapCount: 4, adjustedLapCount: 4 },
+        ],
+      };
+      mockRaceService.getCurrentHeat.and.returnValue(snapshotHeat);
+      currentHeatSubject.next(snapshotHeat);
+      expect(component["leaderLaps"]).toBe(6);
+      expect(component["playedHalfway"]).toBeTrue();
     });
   });
 
@@ -14949,6 +15276,88 @@ describe("DefaultRacedayComponent", () => {
           driverId: "driver-123",
         },
       );
+    });
+
+    it("should ignore record and leader callouts in practice mode while honoring race overrides for bestLapAudio and lapAudio", () => {
+      const audioService = (component as any).audioService as AudioService;
+      const playCalloutSpy = spyOn(audioService, "playCallout").and.returnValue(
+        true,
+      );
+      const playSfxSpy = spyOn(audioService, "playSfx");
+
+      const practiceRace = {
+        ...MOCK_RACES[0],
+        practice: true,
+        driver_audio_overrides: {
+          lapAudio: { type: "preset" as const, url: "custom_lap_uuid" },
+          bestLapAudio: { type: "preset" as const, url: "custom_best_uuid" },
+        },
+      } as any;
+      component["race"] = practiceRace;
+      mockRaceService.getRace.and.returnValue(practiceRace);
+
+      const placeholderDriver = {
+        entity_id: "practice_lane_1",
+        name: "Lane 1",
+        lapAudio: { type: "preset" as const, url: "default_beep" },
+        bestLapAudio: { type: "preset" as const, url: "default_driveby" },
+        overallBestLapAudio: {
+          type: "preset" as const,
+          url: "default_record_lap",
+        },
+        overallLaneBestLapAudio: {
+          type: "preset" as const,
+          url: "default_record_lane_lap",
+        },
+        raceBestLapAudio: {
+          type: "preset" as const,
+          url: "default_best_race_lap",
+        },
+        raceLaneBestLapAudio: {
+          type: "preset" as const,
+          url: "default_best_race_lane_lap",
+        },
+        heatBestLapAudio: {
+          type: "preset" as const,
+          url: "default_best_heat_lap",
+        },
+        newRaceLeaderAudio: {
+          type: "preset" as const,
+          url: "default_new_race_leader",
+        },
+        newHeatLeaderAudio: {
+          type: "preset" as const,
+          url: "default_new_heat_leader",
+        },
+      };
+      const driverData = {
+        objectId: "hd-practice-1",
+        laneIndex: 0,
+        driver: placeholderDriver,
+      } as any;
+      (component as any).heat = {
+        heatDrivers: [driverData],
+      } as any;
+
+      const lap = {
+        objectId: "hd-practice-1",
+        lapNumber: 1,
+        lapTime: 7.5,
+        bestLapTime: 7.5,
+        recordTier: 6,
+        isNewRaceLeader: true,
+        isNewHeatLeader: true,
+      };
+
+      (component as any).handleLapEvent(lap, driverData);
+
+      expect(playCalloutSpy).not.toHaveBeenCalled();
+      expect(playSfxSpy).toHaveBeenCalledTimes(1);
+      expect(playSfxSpy).toHaveBeenCalledWith("custom_best_uuid", {
+        widgetType: "lane-view",
+        laneIndex: 0,
+        driverId: "practice_lane_1",
+      });
     });
 
     it("should suppress yellow flag audio when min lap time audio plays and auto_yellow_on_min_lap_time is enabled", () => {

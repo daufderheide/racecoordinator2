@@ -73,7 +73,8 @@ public class DatabaseStatisticsService {
       Track track) {
     if (overall.hasFastestLap()) {
       com.antigravity.proto.RecordEntry fl = overall.getFastestLap(); // fqn-collision
-      if (stats.getFastestLapTime() == 0.0 || fl.getValue() < stats.getFastestLapTime()) {
+      if (fl.getValue() > 0.0
+          && (stats.getFastestLapTime() == 0.0 || fl.getValue() < stats.getFastestLapTime())) {
         stats.setFastestLapTime(fl.getValue());
         stats.setFastestLapDriverName(fl.getHolderName());
         stats.setFastestLapDriverNickname(fl.getHolderNickname());

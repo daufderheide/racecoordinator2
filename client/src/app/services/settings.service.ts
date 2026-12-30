@@ -149,6 +149,12 @@ export class SettingsService {
       isEventMode: Boolean(settings.isEventMode),
       selectedSeasonId: settings.selectedSeasonId || "",
       selectedDriverIds: [...(settings.selectedDriverIds || [])],
+      availableSearchQuery: settings.availableSearchQuery || "",
+      selectedAvailableLabelIds: [
+        ...(settings.selectedAvailableLabelIds || []),
+      ],
+      availableLabelMatchMode:
+        settings.availableLabelMatchMode === "all" ? "all" : "any",
       selectedCarChoices: { ...(settings.selectedCarChoices || {}) },
       selectedLaneCars: { ...(settings.selectedLaneCars || {}) },
       lastStartIsDemo: Boolean(settings.lastStartIsDemo),
@@ -173,6 +179,12 @@ export class SettingsService {
     target.isEventMode = Boolean(source.isEventMode);
     target.selectedSeasonId = source.selectedSeasonId || "";
     target.selectedDriverIds = [...(source.selectedDriverIds || [])];
+    target.availableSearchQuery = source.availableSearchQuery || "";
+    target.selectedAvailableLabelIds = [
+      ...(source.selectedAvailableLabelIds || []),
+    ];
+    target.availableLabelMatchMode =
+      source.availableLabelMatchMode === "all" ? "all" : "any";
     target.selectedCarChoices = { ...(source.selectedCarChoices || {}) };
     target.selectedLaneCars = { ...(source.selectedLaneCars || {}) };
     target.lastStartIsDemo = Boolean(source.lastStartIsDemo);

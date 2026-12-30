@@ -608,7 +608,10 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     this.removeAllParticipants(inputElem);
   }
 
-  onAvailableSearchQueryChange() {
+  onAvailableSearchQueryChange(query?: string) {
+    if (query !== undefined) {
+      this.availableSearchQuery = query;
+    }
     RacedaySetupSelectionHelper.onAvailableSearchQueryChange(this);
   }
 

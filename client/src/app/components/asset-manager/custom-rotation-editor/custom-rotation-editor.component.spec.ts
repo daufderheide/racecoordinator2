@@ -3316,5 +3316,12 @@ describe("CustomRotationEditorComponent", () => {
       expect(steps[1].selector).toBe("#driver-pool");
       expect(steps[2].selector).toBe("#step-up-pool");
     });
+
+    it("trims rotation asset name on blur", () => {
+      component.onInputFocus();
+      component.internalAssetName = "  Club Rotation  ";
+      component.onNameBlur();
+      expect(component.internalAssetName).toBe("Club Rotation");
+    });
   });
 });

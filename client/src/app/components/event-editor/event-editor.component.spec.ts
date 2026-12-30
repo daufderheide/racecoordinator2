@@ -811,5 +811,21 @@ describe("EventEditorComponent", () => {
         "btn-add-race",
       ]);
     });
+
+    it("should trim event name on blur and save", () => {
+      fixture.detectChanges();
+      component.isEditMode = true;
+      mockDataService.updateEvent.calls.reset();
+
+      component.onInputFocus();
+      component.editingEvent.name = "  Summer Event  ";
+      component.onNameBlur();
+
+      expect(component.editingEvent.name).toBe("Summer Event");
+      expect(mockDataService.updateEvent).toHaveBeenCalled();
+      expect(mockDataService.updateEvent.calls.mostRecent().args[1].name).toBe(
+        "Summer Event",
+      );
+    });
   });
 });

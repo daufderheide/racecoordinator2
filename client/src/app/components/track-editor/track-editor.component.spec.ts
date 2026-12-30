@@ -2054,5 +2054,23 @@ describe("TrackEditorComponent", () => {
       _activatedRoute.setQueryParams({ id: "t2" });
       expect(component.loadData).not.toHaveBeenCalled();
     });
+
+    it("should trim trackName on blur and save", () => {
+      component.isEditMode = true;
+      dataService.updateTrack.calls.reset();
+      dataService.updateTrack.and.callFake((id: string, payload: any) =>
+        of({ ...payload, entity_id: id }),
+      );
+
+      component.onInputFocus();
+      component.trackName = "  Spa Francorchamps  ";
+      component.onNameBlur();
+
+      expect(component.trackName).toBe("Spa Francorchamps");
+      expect(dataService.updateTrack).toHaveBeenCalled();
+      expect(dataService.updateTrack.calls.mostRecent().args[1].name).toBe(
+        "Spa Francorchamps",
+      );
+    });
   });
 });

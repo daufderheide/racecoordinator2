@@ -11,6 +11,7 @@ import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
 import { AnalyticsService } from "@app/analytics.service";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
+import { AssistantIconComponent } from "@app/components/shared/assistant-icon/assistant-icon.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { Role } from "@app/models/role";
 import { Settings } from "@app/models/settings";
@@ -27,7 +28,12 @@ import { TranslationService } from "@app/services/translation.service";
   selector: "app-toolbar",
   templateUrl: "./toolbar.component.html",
   styleUrls: ["./toolbar.component.css"],
-  imports: [AcknowledgementModalComponent, TranslatePipe, FormsModule],
+  imports: [
+    AcknowledgementModalComponent,
+    AssistantIconComponent,
+    TranslatePipe,
+    FormsModule,
+  ],
 })
 export class ToolbarComponent implements OnInit, OnDestroy {
   /**

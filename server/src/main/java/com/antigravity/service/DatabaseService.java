@@ -535,7 +535,12 @@ public class DatabaseService {
 
   public void saveRaceRecords(
       DatabaseContext context, com.antigravity.race.Race runtimeRace) { // fqn-collision
-    if (runtimeRace == null || runtimeRace.getRaceModel() == null || replayMode) return;
+    if (runtimeRace == null
+        || runtimeRace.getRaceModel() == null
+        || runtimeRace.getRaceModel().isPractice()
+        || replayMode) {
+      return;
+    }
     boolean isDemo = runtimeRace.isDemoMode();
     String raceId = runtimeRace.getRaceModel().getEntityId();
     String tableName = getCollectionName("race_records", isDemo);

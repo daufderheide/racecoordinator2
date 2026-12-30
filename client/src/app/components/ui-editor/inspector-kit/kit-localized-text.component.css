@@ -1,0 +1,334 @@
+.kit-localized-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.kit-localized-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.inspector-input {
+  color-scheme: light !important;
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(15, 23, 42, 0.35);
+  border-radius: 4px;
+  color: #0f172a;
+  box-sizing: border-box;
+  font-family: inherit;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+}
+
+.inspector-input:hover:not(:disabled) {
+  border-color: var(--k-focus, #1e40af);
+  background: var(--k-input, #ffffff);
+}
+
+.inspector-input:focus {
+  outline: none;
+  border-color: var(--k-focus, #2563eb);
+  background: var(--k-input, #ffffff);
+  box-shadow: 0 0 0 2px var(--k-focus-ring, rgba(37, 99, 235, 0.25));
+}
+
+.inspector-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(15, 23, 42, 0.15);
+}
+
+.kit-localized-input-wrap input {
+  width: 100%;
+  min-width: 0;
+}
+
+.kit-localized-input-wrap input.is-linked {
+  padding-right: 76px;
+  color: var(--k-input-text, #0f172a);
+}
+
+.kit-linked-pill {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 4px 1px 6px;
+  border-radius: 10px;
+  background: var(--k-on-bg, rgba(56, 189, 248, 0.16));
+  border: 1px solid var(--k-on-line, rgba(56, 189, 248, 0.35));
+  color: var(--k-on-text, #38bdf8);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.kit-linked-unlink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 16px;
+  height: 16px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--k-on-text, #38bdf8);
+  cursor: pointer;
+}
+
+.kit-linked-unlink:hover {
+  background: rgba(56, 189, 248, 0.2);
+}
+
+.kit-linked-unlink .material-icons {
+  font-size: 12px;
+}
+
+.kit-i18n-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--k-muted, #94a3b8);
+  cursor: pointer;
+  padding: 0;
+}
+
+.kit-i18n-btn:hover,
+.kit-i18n-btn.is-active {
+  background: var(--k-on-bg, rgba(56, 189, 248, 0.15));
+  color: var(--k-on-text, #38bdf8);
+}
+
+.kit-i18n-btn .material-icons {
+  font-size: 18px;
+}
+
+.kit-i18n-count {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--k-badge-bg, #38bdf8);
+  color: var(--k-badge-text, #0f172a);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 14px;
+  text-align: center;
+}
+
+.kit-i18n-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(4px);
+  padding: 16px;
+}
+
+.kit-i18n-dialog {
+  width: min(460px, 100%);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.kit-i18n-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(30, 41, 59, 0.7);
+}
+
+.kit-i18n-dialog-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #f8fafc;
+}
+
+.kit-i18n-dialog-title .material-icons {
+  font-size: 18px;
+  color: #38bdf8;
+}
+
+.kit-i18n-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.kit-i18n-close:hover {
+  background: rgba(56, 189, 248, 0.15);
+  color: #f8fafc;
+}
+
+.kit-i18n-close .material-icons {
+  font-size: 18px;
+}
+
+.kit-i18n-dialog-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.kit-i18n-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kit-i18n-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.kit-i18n-hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.kit-i18n-builtin-hint {
+  color: #7dd3fc;
+}
+
+.kit-i18n-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kit-i18n-locale-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.kit-i18n-locale-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  min-width: 0;
+}
+
+.kit-i18n-locale-code {
+  display: inline-block;
+  min-width: 24px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.16);
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.kit-i18n-dialog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.kit-i18n-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #ef4444;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kit-i18n-clear-btn:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.kit-i18n-clear-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.kit-i18n-clear-btn .material-icons {
+  font-size: 16px;
+}
+
+.kit-i18n-done-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 16px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kit-i18n-done-btn:hover {
+  background: rgba(56, 189, 248, 0.25);
+}

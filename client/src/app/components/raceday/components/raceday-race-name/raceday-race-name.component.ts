@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   ElementRef,
+  inject,
   input,
   OnDestroy,
   viewChild,
@@ -15,6 +16,8 @@ import { PartTextStyleDirective } from "@app/directives/part-text-style.directiv
 import { Race } from "@app/models/race";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { TranslationService } from "@app/services/translation.service";
+import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
 import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
 @Component({
@@ -28,6 +31,9 @@ import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 export class RacedayRaceNameComponent implements AfterViewInit, OnDestroy {
   race = input<Race | undefined>(undefined);
   widget = input<AbsoluteWidgetNode | null>(null);
+  private readonly translationService = inject(TranslationService, {
+    optional: true,
+  });
 
   effectiveBackgroundColor = computed(() =>
     resolveWidgetBackgroundColor(this.widget()),
@@ -39,10 +45,13 @@ export class RacedayRaceNameComponent implements AfterViewInit, OnDestroy {
   );
 
   /** Custom label text, or "" to use the translated default (#1310). */
-  customLabelText = computed(() => {
-    const custom = this.widget()?.customSettings?.["customLabel"];
-    return typeof custom === "string" ? custom.trim() : "";
-  });
+  customLabelText = computed(() =>
+    resolveLocalizedSettingText(
+      this.widget()?.customSettings,
+      "customLabel",
+      this.translationService,
+    ).trim(),
+  );
 
   private infoPanel = viewChild<ElementRef<HTMLElement>>("infoPanel");
   private labelText = viewChild<ElementRef<HTMLElement>>("labelText");

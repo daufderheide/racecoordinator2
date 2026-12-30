@@ -26,6 +26,10 @@ export async function handleSaveCurrentLayout(
 ): Promise<any> {
   if (!comp.editingLayout || comp.isSaving || comp.isAutoSaving) return;
   const sentLayout = cloneLayout(comp.editingLayout);
+  const payload = cloneLayout(sentLayout);
+  if (typeof payload.name === "string") {
+    payload.name = payload.name.trim();
+  }
   if (isAutoSave) {
     comp.isAutoSaving = true;
   } else {
@@ -42,31 +46,34 @@ export async function handleSaveCurrentLayout(
     }
     syncPanelVisibilityToSettings(comp, comp.editingSettings);
     const saved = await firstValueFrom(
-      comp.dataService.updateCustomUI(sentLayout.entity_id, sentLayout),
+      comp.dataService.updateCustomUI(payload.entity_id, payload),
     );
     if (saved) {
-      if (sentLayout.entity_id === "default_ui_layout_rc2") {
-        comp.editingSettings.racedayLayout = parseLayoutConfig(sentLayout);
-      } else if (sentLayout.entity_id === "practice_ui_layout_rc2") {
-        comp.editingSettings.practiceRacedayLayout =
-          parseLayoutConfig(sentLayout);
+      if (payload.entity_id === "default_ui_layout_rc2") {
+        comp.editingSettings.racedayLayout = parseLayoutConfig(payload);
+      } else if (payload.entity_id === "practice_ui_layout_rc2") {
+        comp.editingSettings.practiceRacedayLayout = parseLayoutConfig(payload);
       }
       comp.settingsService.saveSettings(comp.editingSettings);
       comp.customUiService?.initialize();
       const index = comp.allLayouts.findIndex(
-        (u: any) => u.entity_id === sentLayout.entity_id,
+        (u: any) => u.entity_id === payload.entity_id,
       );
       if (index >= 0) {
-        comp.allLayouts[index] = cloneLayout(sentLayout);
+        comp.allLayouts[index] = cloneLayout(payload);
       }
-      if (comp.editingLayout?.entity_id === sentLayout.entity_id) {
-        setLastEditedLayoutId(sentLayout.entity_id, comp.navigationService);
-        comp.originalLayout = cloneLayout(sentLayout);
+      if (comp.editingLayout?.entity_id === payload.entity_id) {
+        setLastEditedLayoutId(payload.entity_id, comp.navigationService);
+        comp.originalLayout = cloneLayout(payload);
         if (areLayoutsEqual(comp.editingLayout, sentLayout)) {
+          if (!isAutoSave && typeof comp.editingLayout.name === "string") {
+            comp.editingLayout.name = payload.name;
+          }
+          const trackingState = isAutoSave ? sentLayout : payload;
           if (isAutoSave) {
-            comp.undoManager.resetTracking(sentLayout);
+            comp.undoManager.resetTracking(trackingState);
           } else {
-            comp.undoManager.initialize(sentLayout);
+            comp.undoManager.initialize(trackingState);
             comp.isEditMode = false;
           }
         }

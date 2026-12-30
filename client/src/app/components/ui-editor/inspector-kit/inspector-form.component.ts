@@ -4,6 +4,7 @@ import { MAX_WIDGET_FONT_SIZE } from "@app/components/ui-editor/ui-editor-consta
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { FontService } from "@app/services/font.service";
 import { TranslationService } from "@app/services/translation.service";
+import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
 import { shadowFor } from "@app/utils/widget-style.utils";
 
 import {
@@ -35,6 +36,7 @@ import { KitAlignmentConfigComponent } from "./kit-alignment-config.component";
 import { KitColorComponent } from "./kit-color.component";
 import { KitFontConfigComponent } from "./kit-font-config.component";
 import { KitImageComponent } from "./kit-image.component";
+import { KitLocalizedTextComponent } from "./kit-localized-text.component";
 import { KitStepperComponent } from "./kit-stepper.component";
 
 export interface GeometryChange {
@@ -88,6 +90,7 @@ interface VisibleFolder {
     KitColorComponent,
     KitFontConfigComponent,
     KitImageComponent,
+    KitLocalizedTextComponent,
   ],
 })
 export class InspectorFormComponent {
@@ -369,6 +372,12 @@ export class InspectorFormComponent {
     }
   }
 
+  /** Emits an immediate settings change after localization updates. */
+  onLocalizedTextChange(): void {
+    this.localRevision++;
+    this.settingsChange.emit();
+  }
+
   onTextFocus(): void {
     this.inputFocus.emit();
   }
@@ -522,8 +531,25 @@ export class InspectorFormComponent {
   }
 
   partSample(field: TextPartField): string {
-    if (field.sampleSetting && this.settings()?.[field.sampleSetting]) {
-      return String(this.settings()[field.sampleSetting]);
+    const settings = this.settings() || {};
+    if (field.sampleFn) {
+      const resolved = field.sampleFn(
+        settings,
+        this.context(),
+        this.translation,
+      );
+      if (resolved) return resolved;
+    }
+    if (field.sampleSetting) {
+      const localized = resolveLocalizedSettingText(
+        settings,
+        field.sampleSetting,
+        this.translation,
+      );
+      if (localized) return localized;
+      if (settings[field.sampleSetting]) {
+        return String(settings[field.sampleSetting]);
+      }
     }
     if (field.sampleKey) return this.t(field.sampleKey);
     return field.sample ?? this.labelOf(field);

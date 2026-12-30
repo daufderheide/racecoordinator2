@@ -1738,5 +1738,19 @@ describe("AssetManagerComponent", () => {
         "remaining",
       );
     });
+
+    it("should trim asset name in saveName and ignore whitespace-only names", () => {
+      component.assets = [{ id: "a1", name: "Old", editMode: true }] as any;
+      mockDataService.renameAsset.calls.reset();
+
+      component.saveName("a1", "   ");
+      expect(mockDataService.renameAsset).not.toHaveBeenCalled();
+
+      component.saveName("a1", "  Trimmed Asset  ");
+      expect(mockDataService.renameAsset).toHaveBeenCalledWith(
+        "a1",
+        "Trimmed Asset",
+      );
+    });
   });
 });

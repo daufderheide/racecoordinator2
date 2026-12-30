@@ -8,6 +8,9 @@
  *
  * Blank is a no-break space, so rows keep their height.
  */
+import { TranslationService } from "@app/services/translation.service";
+import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
+
 export const BLANK = "\u00a0";
 
 function pick(
@@ -15,11 +18,19 @@ function pick(
   modeKey: string,
   textKey: string,
   fallback: string,
+  translationService?: Pick<
+    TranslationService,
+    "translate" | "getCurrentLanguageValue"
+  > | null,
 ): string {
   const mode = settings?.[modeKey];
   if (mode === "blank") return BLANK;
   if (mode === "text") {
-    const text = String(settings?.[textKey] ?? "");
+    const text = resolveLocalizedSettingText(
+      settings,
+      textKey,
+      translationService,
+    );
     return text.trim() ? text : BLANK;
   }
   return fallback;
@@ -28,13 +39,33 @@ function pick(
 export function emptyValue(
   settings: Record<string, any> | null | undefined,
   fallback: string,
+  translationService?: Pick<
+    TranslationService,
+    "translate" | "getCurrentLanguageValue"
+  > | null,
 ): string {
-  return pick(settings, "emptyValueMode", "emptyValueText", fallback);
+  return pick(
+    settings,
+    "emptyValueMode",
+    "emptyValueText",
+    fallback,
+    translationService,
+  );
 }
 
 export function emptyLaneLabel(
   settings: Record<string, any> | null | undefined,
   fallback: string,
+  translationService?: Pick<
+    TranslationService,
+    "translate" | "getCurrentLanguageValue"
+  > | null,
 ): string {
-  return pick(settings, "emptyLaneMode", "emptyLaneText", fallback);
+  return pick(
+    settings,
+    "emptyLaneMode",
+    "emptyLaneText",
+    fallback,
+    translationService,
+  );
 }

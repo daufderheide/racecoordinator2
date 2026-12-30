@@ -502,6 +502,9 @@ export class RaceEditorNormalizationHelper {
 
   static buildRacePayload(race: any): any {
     const payload = deepCopy(race);
+    if (typeof payload.name === "string") {
+      payload.name = payload.name.trim();
+    }
     payload["@id"] = 1;
     delete payload.track;
     delete payload.theme_id;

@@ -103,7 +103,7 @@
                   max-width: 100%;
                 "
               >
-                {{ hd.driver.nickname || hd.driver.name }}
+                {{ getDriverDisplayName(hd) }}
               </span>
               @if (
                 isTeam(hd) &&
@@ -177,7 +177,7 @@
                 max-width: 100%;
               "
             >
-              {{ hd.driver.nickname || hd.driver.name }}
+              {{ getDriverDisplayName(hd) }}
             </span>
             @if (
               isTeam(hd) &&

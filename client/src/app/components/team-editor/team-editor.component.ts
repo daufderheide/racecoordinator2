@@ -693,6 +693,12 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     this.undoManager.onInputChange();
     this.cdr.detectChanges();
   }
+  onNameBlur() {
+    if (this.editingTeam && typeof this.editingTeam.name === "string") {
+      this.editingTeam.name = this.editingTeam.name.trim();
+    }
+    this.onInputBlur();
+  }
   onInputBlur() {
     this.undoManager.onInputBlur();
     this.cdr.detectChanges();
@@ -816,6 +822,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     if (!this.editingTeam) return Promise.resolve();
 
     const teamToSend = this.cloneTeam(this.editingTeam);
+    teamToSend.name = (teamToSend.name || "").trim();
     const wasNew = isSaveAsNew || teamToSend.entity_id === "new";
 
     if (wasNew) {
@@ -870,6 +877,9 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
     if (this.editingTeam) {
       this.editingTeam.entity_id = savedTeam.entity_id;
+      if (!isAutoSave) {
+        this.editingTeam.name = savedTeam.name;
+      }
       this.isDirty = false;
       this.selectedTeam = this.cloneTeam(savedTeam);
       this.originalTeam = this.cloneTeam(savedTeam);

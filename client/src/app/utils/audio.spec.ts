@@ -961,6 +961,54 @@ describe("playSound Utility", () => {
       expect(result!.config.url).toBe("drift.wav");
       expect(result!.priority).toBe("urgent");
     });
+
+    it("should ignore record tiers above personal best and leader flags in practice mode", () => {
+      // Tier 6 (Overall Best) with new race & heat leader flags, plus personal best
+      const bestLapInPractice = resolveLapAudio(
+        driver,
+        6,
+        true,
+        true,
+        true,
+        false,
+        undefined,
+        true,
+      );
+      expect(bestLapInPractice).toBeDefined();
+      expect(bestLapInPractice!.config.url).toBe("personal_best.wav");
+      expect(bestLapInPractice!.priority).toBe("normal");
+
+      // Tier 6 / leader flags when NOT a personal best must not trigger record/leader callouts
+      const nonBestInPractice = resolveLapAudio(
+        driver,
+        6,
+        false,
+        true,
+        true,
+        false,
+        undefined,
+        true,
+      );
+      expect(nonBestInPractice).toBeUndefined();
+
+      // When bestLapAudio is none in practice, tier 6 and leader flags still yield undefined
+      const practiceDriverNoBest = {
+        ...driver,
+        bestLapAudio: { type: "none" },
+      };
+      expect(
+        resolveLapAudio(
+          practiceDriverNoBest,
+          6,
+          true,
+          true,
+          true,
+          false,
+          undefined,
+          true,
+        ),
+      ).toBeUndefined();
+    });
   });
 
   describe("dispatchLapAudio Utility", () => {
@@ -1441,6 +1489,70 @@ describe("playSound Utility", () => {
         themeWithBest as any,
       );
       expect(mockPlayer.playSfx).toHaveBeenCalledWith("theme_best.wav");
+    });
+
+    it("should suppress record and leader callouts in practice while keeping optional bestLapAudio and lapAudio", () => {
+      const driver = {
+        lapAudio: { type: "preset", url: "default_beep" },
+        bestLapAudio: { type: "preset", url: "default_driveby" },
+        overallBestLapAudio: { type: "preset", url: "default_record_lap" },
+        overallLaneBestLapAudio: {
+          type: "preset",
+          url: "default_record_lane_lap",
+        },
+        raceBestLapAudio: { type: "preset", url: "default_best_race_lap" },
+        raceLaneBestLapAudio: {
+          type: "preset",
+          url: "default_best_race_lane_lap",
+        },
+        heatBestLapAudio: { type: "preset", url: "default_best_heat_lap" },
+        newRaceLeaderAudio: {
+          type: "preset",
+          url: "default_new_race_leader",
+        },
+        newHeatLeaderAudio: {
+          type: "preset",
+          url: "default_new_heat_leader",
+        },
+      };
+
+      // Personal best in practice plays bestLapAudio, not overall record or leader audio
+      dispatchLapAudio(
+        mockPlayer,
+        driver,
+        6,
+        true,
+        true,
+        true,
+        undefined,
+        undefined,
+        false,
+        undefined,
+        true,
+      );
+      expect(mockPlayer.playSfx).toHaveBeenCalledTimes(1);
+      expect(mockPlayer.playSfx).toHaveBeenCalledWith("default_driveby");
+      expect(mockPlayer.playCallout).not.toHaveBeenCalled();
+
+      // When bestLapAudio is overridden to none in practice, falls back to lapAudio
+      mockPlayer.playSfx.calls.reset();
+      mockPlayer.playCallout.calls.reset();
+      dispatchLapAudio(
+        mockPlayer,
+        driver,
+        6,
+        true,
+        true,
+        true,
+        undefined,
+        undefined,
+        false,
+        { bestLapAudio: { type: "none" } },
+        true,
+      );
+      expect(mockPlayer.playSfx).toHaveBeenCalledTimes(1);
+      expect(mockPlayer.playSfx).toHaveBeenCalledWith("default_beep");
+      expect(mockPlayer.playCallout).not.toHaveBeenCalled();
     });
   });
 

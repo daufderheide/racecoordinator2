@@ -196,6 +196,9 @@ export const mockTranslationService = {
   getCurrentLanguage: jasmine
     .createSpy("getCurrentLanguage")
     .and.returnValue(of("en")),
+  getCurrentLanguageValue: jasmine
+    .createSpy("getCurrentLanguageValue")
+    .and.returnValue("en"),
 };
 
 export const mockRouter = {
@@ -340,6 +343,7 @@ export function resetMocks() {
   mockTranslationService.getBrowserLanguage.and.returnValue("en");
   mockTranslationService.getSupportedLanguages.and.returnValue([]);
   mockTranslationService.getCurrentLanguage.and.returnValue(of("en"));
+  mockTranslationService.getCurrentLanguageValue.and.returnValue("en");
   mockTranslationService.selectLanguage.and.stub();
   mockTranslationService.getLanguageDisplayName.and.callFake(
     (code: string) => code,

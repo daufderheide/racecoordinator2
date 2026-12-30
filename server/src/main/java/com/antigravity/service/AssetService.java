@@ -231,6 +231,7 @@ public class AssetService {
 
   public AssetMessage saveAsset(String id, String name, String type, byte[] data)
       throws IOException {
+    String trimmedName = name == null ? "" : name.trim();
     String normalizedType = AssetType.normalize(type);
     String hash = calculateSha256(data);
 
@@ -246,7 +247,7 @@ public class AssetService {
       }
       id = UUID.randomUUID().toString();
     }
-    String safeName = name.replaceAll("[^a-zA-Z0-9.-]", "_");
+    String safeName = trimmedName.replaceAll("[^a-zA-Z0-9.-]", "_");
     String filename = id + "_" + safeName;
     Path path = Paths.get(assetDir, filename);
 
@@ -261,7 +262,7 @@ public class AssetService {
     ObjectNode node = objectMapper.createObjectNode();
     node.put("_id", id);
     node.put("entity_id", id);
-    node.put("name", name);
+    node.put("name", trimmedName);
     node.put("type", normalizedType);
     node.put("size", sizeStr);
     node.put("filename", filename);
@@ -363,7 +364,8 @@ public class AssetService {
   }
 
   public boolean renameAsset(String id, String newName) {
-    if (id == null) return false;
+    if (id == null || newName == null || newName.trim().isEmpty()) return false;
+    String trimmedName = newName.trim();
     databaseContext.ensureTable("assets");
     JsonNode node = null;
     String sqlSelect = "SELECT json_data FROM assets WHERE entity_id = ?";
@@ -378,7 +380,7 @@ public class AssetService {
       logger.error("Error fetching asset for rename {}", id, e);
     }
     if (node != null) {
-      ((ObjectNode) node).put("name", newName);
+      ((ObjectNode) node).put("name", trimmedName);
       saveAssetNode(id, node);
       return true;
     }
@@ -387,6 +389,7 @@ public class AssetService {
 
   public AssetMessage saveImageSet(String id, String name, List<SaveImageSetEntry> entries)
       throws IOException {
+    String trimmedName = name == null ? "" : name.trim();
     boolean isNew = (id == null || id.isEmpty());
     if (isNew) {
       id = UUID.randomUUID().toString();
@@ -436,7 +439,7 @@ public class AssetService {
     ObjectNode doc = objectMapper.createObjectNode();
     doc.put("_id", id);
     doc.put("entity_id", id);
-    doc.put("name", name);
+    doc.put("name", trimmedName);
     doc.put("type", "image_set");
     doc.put("is_default", id.startsWith("default_"));
     doc.put("size", humanReadableByteCountBin(totalSize));
@@ -449,6 +452,7 @@ public class AssetService {
 
   public AssetMessage saveAudioSet(String id, String name, List<SaveAudioSetEntry> entries)
       throws IOException {
+    String trimmedName = name == null ? "" : name.trim();
     boolean isNew = (id == null || id.isEmpty());
     if (isNew) {
       id = UUID.randomUUID().toString();
@@ -508,7 +512,7 @@ public class AssetService {
     ObjectNode doc = objectMapper.createObjectNode();
     doc.put("_id", id);
     doc.put("entity_id", id);
-    doc.put("name", name);
+    doc.put("name", trimmedName);
     doc.put("type", "audio_set");
     doc.put("is_default", id.startsWith("default_"));
     doc.put("size", humanReadableByteCountBin(totalSize));

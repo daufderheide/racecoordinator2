@@ -912,4 +912,44 @@ public class CustomUITaskHandlerTest {
     assertTrue(preserved.getLayoutJson().contains("\"timeFontSize\":72"));
     assertFalse(preserved.getLayoutJson().contains("\"widgetType\":\"clock\""));
   }
+
+  @Test
+  public void testCreateAndUpdateCustomUI_TrimsNameAndRejectsWhitespaceDuplicate() {
+    CustomUI createdPayload =
+        new CustomUI("  Custom Layout  ", false, "{}", "[]", "{}", "{}", "{}", "{}", "new", null);
+    org.mockito.Mockito.doReturn(createdPayload).when(handler).getBody(ctx, CustomUI.class);
+    handler.createCustomUI(ctx);
+
+    ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+    verify(handler).setJson(eq(ctx), captor.capture());
+    CustomUI created = (CustomUI) captor.getValue();
+    assertEquals("Custom Layout", created.getName());
+
+    Context dupCtx = mock(Context.class);
+    CustomUI dupPayload =
+        new CustomUI("  custom layout ", false, "{}", "[]", "{}", "{}", "{}", "{}", "new", null);
+    org.mockito.Mockito.doReturn(dupPayload).when(handler).getBody(dupCtx, CustomUI.class);
+    handler.createCustomUI(dupCtx);
+    verify(handler).setStatus(dupCtx, 409);
+
+    Context updateCtx = mock(Context.class);
+    when(handler.getPathParam(updateCtx, "id")).thenReturn(created.getEntityId());
+    CustomUI updatePayload =
+        new CustomUI(
+            "  Renamed Layout  ",
+            false,
+            "{}",
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            created.getEntityId(),
+            null);
+    org.mockito.Mockito.doReturn(updatePayload).when(handler).getBody(updateCtx, CustomUI.class);
+    handler.updateCustomUI(updateCtx);
+    ArgumentCaptor<Object> updateCaptor = ArgumentCaptor.forClass(Object.class);
+    verify(handler).setJson(eq(updateCtx), updateCaptor.capture());
+    assertEquals("Renamed Layout", ((CustomUI) updateCaptor.getValue()).getName());
+  }
 }

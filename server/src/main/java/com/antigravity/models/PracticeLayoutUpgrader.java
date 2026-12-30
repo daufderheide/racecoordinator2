@@ -2,6 +2,7 @@ package com.antigravity.models;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -25,11 +26,58 @@ final class PracticeLayoutUpgrader {
 
   private PracticeLayoutUpgrader() {}
 
+  private static final String PRACTICE_LANE_HEADER_WIDGET_PREFIX = "widget-1797998954683";
+
   static String ensurePracticeLayoutUpdated(String layoutJson, String columnsJson) {
-    if (!isUncustomizedFactoryPracticeLayout(layoutJson, columnsJson)) {
+    if (isUncustomizedFactoryPracticeLayout(layoutJson, columnsJson)) {
+      return CustomUI.createPractice().getLayoutJson();
+    }
+    return ensurePracticeLaneHeaderKey(layoutJson);
+  }
+
+  /**
+   * Upgrades the built-in Practice layout's hardcoded {@code "customLabel": "Lane"} header on the
+   * {@code driver.nickname} column to {@code "customLabelKey": "RD_COL_LANE"} so existing databases
+   * pick up header localization without discarding user layout customizations.
+   */
+  static String ensurePracticeLaneHeaderKey(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
       return layoutJson;
     }
-    return CustomUI.createPractice().getLayoutJson();
+    try {
+      JsonNode root = MAPPER.readTree(layoutJson);
+      JsonNode widgets = root.get("widgets");
+      if (widgets == null || !widgets.isArray()) {
+        return layoutJson;
+      }
+      boolean modified = false;
+      for (JsonNode wNode : widgets) {
+        if (!wNode.isObject()) {
+          continue;
+        }
+        String id = wNode.path("id").asText("");
+        if (!PRACTICE_LANE_HEADER_WIDGET_PREFIX.equals(id)
+            && !id.startsWith(PRACTICE_LANE_HEADER_WIDGET_PREFIX + "_grid_")) {
+          continue;
+        }
+        JsonNode csNode = wNode.get("customSettings");
+        if (!(csNode instanceof ObjectNode)) {
+          continue;
+        }
+        ObjectNode cs = (ObjectNode) csNode;
+        if ("driver.nickname".equals(cs.path("columnKey").asText(""))
+            && "Lane".equals(cs.path("customLabel").asText(""))
+            && cs.path("customLabelKey").asText("").isEmpty()
+            && !cs.has("customLabelTranslations")) {
+          cs.put("customLabel", "");
+          cs.put("customLabelKey", "RD_COL_LANE");
+          modified = true;
+        }
+      }
+      return modified ? MAPPER.writeValueAsString(root) : layoutJson;
+    } catch (Exception e) {
+      return layoutJson;
+    }
   }
 
   static boolean isUncustomizedFactoryPracticeLayout(String layoutJson, String columnsJson) {

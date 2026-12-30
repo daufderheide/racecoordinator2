@@ -69,6 +69,8 @@ export interface RacedayLayoutHost {
   openRacingRosterDialog?(): void;
   allDrivers?: Driver[];
   driverLabels?: DriverLabel[];
+  availableSearchQuery?: string;
+  onAvailableSearchQueryChange?(query: string): void;
   selectedAvailableLabelIds?: string[];
   availableLabelMatchMode?: "any" | "all";
   onAvailableLabelFilterChange?(ids: string[] | string): void;

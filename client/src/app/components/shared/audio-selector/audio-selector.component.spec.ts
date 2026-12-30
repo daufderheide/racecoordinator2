@@ -9,10 +9,16 @@ import {
 import { FormsModule } from "@angular/forms";
 import { of } from "rxjs";
 import { DataService } from "@app/data.service";
+import { AssistantService } from "@app/services/assistant.service";
+import { HelpLinkService } from "@app/services/help-link.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { AudioSelectorComponent } from "./audio-selector.component";
 import { AudioSelectorHarness } from "./testing/audio-selector.harness";
+import {
+  computeTtsPopoverPosition,
+  insertVariableAtCursor,
+} from "./tts-variables.data";
 
 @Component({
   selector: "app-item-selector",
@@ -46,6 +52,8 @@ describe("AudioSelectorComponent", () => {
   let harness: AudioSelectorHarness;
   let mockDataService: any;
   let mockTranslationService: any;
+  let mockHelpLinkService: jasmine.SpyObj<HelpLinkService>;
+  let mockAssistantService: jasmine.SpyObj<AssistantService>;
   let mockAudioInstance: any;
   beforeEach(async () => {
     mockAudioInstance = jasmine.createSpyObj("Audio", ["play", "pause"]);
@@ -83,6 +91,12 @@ describe("AudioSelectorComponent", () => {
       return k;
     });
     mockDataService.serverUrl = "http://localhost:8080";
+    mockHelpLinkService = jasmine.createSpyObj("HelpLinkService", ["openHelp"]);
+    mockAssistantService = jasmine.createSpyObj("AssistantService", [
+      "open",
+      "ask",
+    ]);
+    mockAssistantService.ask.and.resolveTo();
 
     await TestBed.configureTestingModule({
       imports: [
@@ -94,6 +108,8 @@ describe("AudioSelectorComponent", () => {
       providers: [
         { provide: DataService, useValue: mockDataService },
         { provide: TranslationService, useValue: mockTranslationService },
+        { provide: HelpLinkService, useValue: mockHelpLinkService },
+        { provide: AssistantService, useValue: mockAssistantService },
       ],
     }).compileComponents();
 
@@ -1574,5 +1590,215 @@ describe("AudioSelectorComponent", () => {
       secondUtterance.onend();
       expect(component.isPlaying).toBeFalse();
     }));
+  });
+
+  describe("TTS Help & Variables Popover", () => {
+    it("should hide TTS trigger and popover when type is not tts or readonly", () => {
+      fixture.componentRef.setInput("type", "preset");
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector(".tts-vars-trigger-btn"),
+      ).toBeNull();
+
+      fixture.componentRef.setInput("type", "tts");
+      fixture.componentRef.setInput("readonly", true);
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector(".tts-vars-trigger-btn"),
+      ).toBeNull();
+    });
+
+    it("should use help_outline trigger icon, shared app-assistant-icon in dialog, and not render a bar under the selector", () => {
+      fixture.componentRef.setInput("type", "tts");
+      fixture.detectChanges();
+
+      const input = fixture.nativeElement.querySelector(
+        "input.dm-input",
+      ) as HTMLInputElement;
+      input.dispatchEvent(new Event("focus"));
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector(".tts-focus-bar")).toBeNull();
+
+      const triggerIcon = fixture.nativeElement.querySelector(
+        ".tts-vars-trigger-btn .material-icons",
+      ) as HTMLElement;
+      expect(triggerIcon?.textContent?.trim()).toBe("help_outline");
+
+      (
+        fixture.nativeElement.querySelector(
+          ".tts-vars-trigger-btn",
+        ) as HTMLButtonElement
+      ).click();
+      fixture.detectChanges();
+
+      const headerIcon = fixture.nativeElement.querySelector(
+        ".tts-popover-title .material-icons",
+      ) as HTMLElement;
+      expect(headerIcon?.textContent?.trim()).toBe("help_outline");
+
+      const assistantImg = fixture.nativeElement.querySelector(
+        ".tts-popover-footer app-assistant-icon img",
+      ) as HTMLImageElement;
+      expect(assistantImg).not.toBeNull();
+      expect(assistantImg.getAttribute("src")).toContain(
+        "assets/assistant_mascot.png",
+      );
+    });
+
+    it("should open variables popover, insert variable into TTS text, and close on escape or outside click", fakeAsync(() => {
+      const textSpy = spyOn(component.textChange, "emit");
+      fixture.componentRef.setInput("type", "tts");
+      fixture.componentRef.setInput("text", "Lap");
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      const trigger = fixture.nativeElement.querySelector(
+        ".tts-vars-trigger-btn",
+      ) as HTMLButtonElement;
+      trigger.click();
+      fixture.detectChanges();
+
+      const popover = fixture.nativeElement.querySelector(
+        ".tts-variables-popover",
+      );
+      expect(popover).not.toBeNull();
+      const chips = fixture.nativeElement.querySelectorAll(
+        ".tts-var-chip",
+      ) as NodeListOf<HTMLButtonElement>;
+      expect(chips.length).toBe(13);
+
+      const input = fixture.nativeElement.querySelector(
+        "input.dm-input",
+      ) as HTMLInputElement;
+      input.setSelectionRange(3, 3);
+      chips[0].click();
+      fixture.detectChanges();
+
+      expect(textSpy).toHaveBeenCalledWith("Lap{driver.nickname}");
+
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector(".tts-variables-popover"),
+      ).toBeNull();
+
+      trigger.click();
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector(".tts-variables-popover"),
+      ).not.toBeNull();
+
+      document.body.click();
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector(".tts-variables-popover"),
+      ).toBeNull();
+    }));
+
+    it("should close popover when switching type away from tts", () => {
+      fixture.componentRef.setInput("type", "tts");
+      fixture.detectChanges();
+      (
+        fixture.nativeElement.querySelector(
+          ".tts-vars-trigger-btn",
+        ) as HTMLButtonElement
+      ).click();
+      fixture.detectChanges();
+      expect(component.showTtsVariables()).toBeTrue();
+
+      component.onTypeChange("none");
+      fixture.detectChanges();
+      expect(component.showTtsVariables()).toBeFalse();
+    });
+
+    it("should open Help Center TTS article and close popover when clicking TTS Guide", () => {
+      fixture.componentRef.setInput("type", "tts");
+      fixture.detectChanges();
+      (
+        fixture.nativeElement.querySelector(
+          ".tts-vars-trigger-btn",
+        ) as HTMLButtonElement
+      ).click();
+      fixture.detectChanges();
+
+      const guideBtn = fixture.nativeElement.querySelector(
+        ".tts-popover-footer .tts-footer-link-btn",
+      ) as HTMLButtonElement;
+      guideBtn.click();
+      fixture.detectChanges();
+
+      expect(mockHelpLinkService.openHelp).toHaveBeenCalledWith("tts");
+      expect(component.showTtsVariables()).toBeFalse();
+    });
+
+    it("should open Assistant drawer and ask TTS prompt when clicking Ask Assistant", () => {
+      fixture.componentRef.setInput("type", "tts");
+      fixture.detectChanges();
+      (
+        fixture.nativeElement.querySelector(
+          ".tts-vars-trigger-btn",
+        ) as HTMLButtonElement
+      ).click();
+      fixture.detectChanges();
+
+      const footerBtns = fixture.nativeElement.querySelectorAll(
+        ".tts-popover-footer .tts-footer-link-btn",
+      ) as NodeListOf<HTMLButtonElement>;
+      footerBtns[1].click();
+      fixture.detectChanges();
+
+      expect(mockAssistantService.open).toHaveBeenCalledWith("menu");
+      expect(mockAssistantService.ask).toHaveBeenCalledWith(
+        "AS_TTS_ASK_ASSISTANT_PROMPT",
+        true,
+      );
+      expect(component.showTtsVariables()).toBeFalse();
+    });
+
+    it("computeTtsPopoverPosition should clamp horizontally and flip upward near viewport bottom", () => {
+      const below = computeTtsPopoverPosition(
+        { top: 100, bottom: 140, left: 950 },
+        1024,
+        768,
+      );
+      expect(below.top).toBe("146px");
+      expect(below.bottom).toBeUndefined();
+      expect(below.left).toBe("652px");
+
+      const above = computeTtsPopoverPosition(
+        { top: 680, bottom: 720, left: 4 },
+        1024,
+        768,
+      );
+      expect(above.bottom).toBe("94px");
+      expect(above.top).toBeUndefined();
+      expect(above.left).toBe("12px");
+    });
+
+    it("insertVariableAtCursor should insert at selection or append with spacing", () => {
+      expect(
+        insertVariableAtCursor("Hello world", "{driver.name}", 6, 11),
+      ).toEqual({
+        text: "Hello {driver.name}",
+        cursorPos: 19,
+      });
+      expect(
+        insertVariableAtCursor("Lap", "{driver.lastLapTime}", null, null),
+      ).toEqual({
+        text: "Lap {driver.lastLapTime}",
+        cursorPos: 24,
+      });
+      expect(
+        insertVariableAtCursor("Lap ", "{driver.lastLapTime}", null, null),
+      ).toEqual({
+        text: "Lap {driver.lastLapTime}",
+        cursorPos: 24,
+      });
+      expect(insertVariableAtCursor("", "{race.name}", null, null)).toEqual({
+        text: "{race.name}",
+        cursorPos: 11,
+      });
+    });
   });
 });

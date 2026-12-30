@@ -101,4 +101,12 @@ public class LogicalSortComparatorTest {
     assertTrue(comp.compare("B", "A") > 0);
     assertEquals(0, comp.compare("A", "A"));
   }
+
+  @Test
+  public void testIgnoresLeadingAndTrailingWhitespace() {
+    List<String> list = new ArrayList<>(Arrays.asList("Dave", "  Abby", "Bob  "));
+    list.sort(LogicalSortComparator.INSTANCE);
+    assertEquals(Arrays.asList("  Abby", "Bob  ", "Dave"), list);
+    assertEquals(0, LogicalSortComparator.compareLogical("  Driver 1  ", "Driver 1"));
+  }
 }

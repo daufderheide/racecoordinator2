@@ -1,5 +1,5 @@
 import { HttpClient } from "@angular/common/http";
-import { Injectable, OnDestroy } from "@angular/core";
+import { Injectable, OnDestroy, signal } from "@angular/core";
 import { BehaviorSubject, Observable, Subscription } from "rxjs";
 import { CLIENT_VERSION_BUILD } from "@app/version";
 
@@ -20,6 +20,8 @@ const TRANSLATION_SESSION_KEY = "rc_translations_snapshot";
 })
 export class TranslationService implements OnDestroy {
   private currentLanguage = new BehaviorSubject<string>("en");
+  private languageSignal = signal<string>("en");
+  private translationRevision = signal<number>(0);
   private translationsLoaded = new BehaviorSubject<boolean>(false);
   private translations: { [key: string]: any } = {};
   private supportedLanguages = ["en", "es", "fr", "de", "nl", "pt", "it"];
@@ -116,6 +118,8 @@ export class TranslationService implements OnDestroy {
     }
 
     this.translations = { ...seeded };
+    this.languageSignal.set(language);
+    this.translationRevision.update((n) => n + 1);
     this.currentLanguage.next(language);
     this.translationsLoaded.next(true);
     this.publishSnapshot(language, this.translations);
@@ -193,6 +197,8 @@ export class TranslationService implements OnDestroy {
           );
           this.translations = data as { [key: string]: any };
           this.publishSnapshot(language, this.translations);
+          this.languageSignal.set(language);
+          this.translationRevision.update((n) => n + 1);
           this.currentLanguage.next(language);
           this.translationsLoaded.next(true);
           // Ensure Angular has finished change detection and the DOM has settled
@@ -222,6 +228,7 @@ export class TranslationService implements OnDestroy {
    * Look up optional text without reporting a missing translation.
    */
   findTranslation(key: string): string | undefined {
+    this.translationRevision();
     if (!Object.prototype.hasOwnProperty.call(this.translations, key)) {
       return undefined;
     }
@@ -233,6 +240,7 @@ export class TranslationService implements OnDestroy {
    * Get translated text by key
    */
   translate(key: string, params?: { [key: string]: any }): string {
+    this.translationRevision();
     // TODO(aufderheide): Preload the en translation and use it
     // as a fallback if the selected translation does have
     // the requested key.  If even that doesn't have the key,
@@ -309,7 +317,7 @@ export class TranslationService implements OnDestroy {
    * Get the current language value
    */
   getCurrentLanguageValue(): string {
-    return this.currentLanguage.value;
+    return this.languageSignal();
   }
 
   /**

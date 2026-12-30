@@ -66,6 +66,7 @@ import {
   collectAvailableFinishedRaces,
   extractDemoHistorySet,
   fillSeasonEloMap,
+  generateUniqueSeasonName,
   getDroppedPoints,
   tagSeasonRaces,
 } from "./season-editor.utils";
@@ -668,22 +669,11 @@ export class SeasonEditorComponent
   }
 
   generateUniqueName(baseName: string, forceSuffix: boolean = false): string {
-    const pattern = /(_\d+)$/;
-    const base = (baseName || "").replace(pattern, "").trim();
-
-    let counter = forceSuffix ? 1 : 0;
-    while (true) {
-      const candidate = counter === 0 ? base : `${base}_${counter}`;
-      const exists = this.existingSeasons.some(
-        (s) =>
-          (s.name || "").trim().toLowerCase() ===
-          candidate.trim().toLowerCase(),
-      );
-      if (!exists && candidate.trim() !== "") {
-        return candidate;
-      }
-      counter++;
-    }
+    return generateUniqueSeasonName(
+      baseName,
+      this.existingSeasons,
+      forceSuffix,
+    );
   }
 
   ngOnDestroy(): void {
@@ -723,6 +713,13 @@ export class SeasonEditorComponent
 
   onInputFocus(): void {
     this.undoManager.onInputFocus();
+  }
+
+  onNameBlur(): void {
+    if (this.editingSeason && typeof this.editingSeason.name === "string") {
+      this.editingSeason.name = this.editingSeason.name.trim();
+    }
+    this.onInputBlur();
   }
 
   onInputBlur(): void {
@@ -791,6 +788,9 @@ export class SeasonEditorComponent
           alert(this.translationService.translate("SE_DROPS_INVALID"));
         }
         return;
+      }
+      if (this.editingSeason && typeof this.editingSeason.name === "string") {
+        this.editingSeason.name = this.editingSeason.name.trim();
       }
       this.autoSaveSeason();
       this.isEditMode = false;
@@ -1025,6 +1025,9 @@ export class SeasonEditorComponent
 
   onSave(): void {
     if (!this.isFormValid || this.isSaving) return;
+    if (this.editingSeason && typeof this.editingSeason.name === "string") {
+      this.editingSeason.name = this.editingSeason.name.trim();
+    }
     this.autoSaveSeason();
     if (this.editingSeason?.entity_id) {
       this.navigationService.setLastEditedId(

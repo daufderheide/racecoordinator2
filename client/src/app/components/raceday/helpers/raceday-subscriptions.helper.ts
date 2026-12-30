@@ -143,6 +143,7 @@ export class RacedaySubscriptionsHelper {
     host.subscriptions.push(
       host.raceService.currentHeat$.subscribe((heat: any) => {
         if (heat) {
+          const isNewHeatReference = host.heat !== heat;
           if (host.heat?.objectId !== heat.objectId) {
             LaneGridAnimationHelper.reset();
           }
@@ -164,8 +165,9 @@ export class RacedaySubscriptionsHelper {
           host.sortHeatDrivers();
           host.syncHeatDriversWithParticipants();
           if (
-            isRacingState(host.raceState) ||
-            host.raceState === RaceState.PAUSED
+            isNewHeatReference &&
+            (isRacingState(host.raceState) ||
+              host.raceState === RaceState.PAUSED)
           ) {
             RacedayLapAudioHelper.syncLeaderLapsFromHeat(host);
           }

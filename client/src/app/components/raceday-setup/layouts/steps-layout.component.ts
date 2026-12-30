@@ -29,7 +29,12 @@ import {
   RacedayLayoutHost,
 } from "./raceday-layout";
 import { RdlDrag } from "./rdl-drag";
-import { RdlKeys } from "./rdl-keys";
+import {
+  focusLane,
+  focusPoolTileNow,
+  focusSearchNow,
+  RdlKeys,
+} from "./rdl-keys";
 import {
   RdlLabelFilterComponent,
   RdlLineupToolsComponent,
@@ -86,6 +91,10 @@ export class StepsLayoutComponent
   /** The available drivers grid container. */
   private readonly driverPool =
     viewChild<ElementRef<HTMLElement>>("driverPool");
+  private readonly searchInput =
+    viewChild<ElementRef<HTMLInputElement>>("searchInput");
+  private readonly availablePanel =
+    viewChild<ElementRef<HTMLElement>>("availablePanel");
   /** Number of equal columns that fit across the available drivers pool. */
   private readonly poolColumnCount = signal(1);
   /** Max rendered width across `.rdl-first` badges so car icons align across rows. */
@@ -97,9 +106,28 @@ export class StepsLayoutComponent
   private lastPoolWidth = 0;
   private fitCheckScheduled = false;
 
-  search = "";
+  private localSearch = "";
+
+  /** Driver search query, synced with host so it persists across navigation. */
+  get search(): string {
+    return this.host().availableSearchQuery ?? this.localSearch;
+  }
+
+  set search(value: string) {
+    this.localSearch = value;
+    const h = this.host();
+    if (h.onAvailableSearchQueryChange) {
+      h.onAvailableSearchQueryChange(value);
+    } else if ("availableSearchQuery" in h) {
+      h.availableSearchQuery = value;
+    }
+  }
   /** Whether the "Find a driver" box has the keyboard. */
   searchFocused = false;
+  /** Whether keyboard navigation is active directly inside the available pool. */
+  poolKeyboardActive = false;
+  private restoreSearchOnPoolClick = false;
+  private destroyed = false;
   readonly idOf = idOf;
   /** Up/Down/Enter in the search box, Delete on a lane: like Classic. */
   readonly keys = new RdlKeys(
@@ -133,6 +161,7 @@ export class StepsLayoutComponent
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.drag.end();
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
@@ -200,7 +229,10 @@ export class StepsLayoutComponent
       const w = Math.ceil(badge.getBoundingClientRect().width);
       if (w > maxFirst) maxFirst = w;
     }
-    maxFirst = Math.max(maxFirst, this.measureTwoDigitHeatWidth(badges[0]));
+    maxFirst = Math.max(
+      maxFirst,
+      this.measureTwoDigitHeatWidth(listEl, badges[0]),
+    );
 
     if (maxFirst > 0) {
       listEl.style.setProperty("--rdl-first-width", `${maxFirst}px`);
@@ -218,15 +250,30 @@ export class StepsLayoutComponent
     }
   }
 
-  /** Reserves at least two-digit heat width so crossing from 9 to 10+ heats never shifts rows. */
-  private measureTwoDigitHeatWidth(sampleBadge: HTMLElement): number {
-    const heatEl = sampleBadge.querySelector<HTMLElement>(".rdl-first-heat");
+  /**
+   * Reserves at least two-digit heat width so crossing from 9 to 10+ heats never shifts rows.
+   * Clones the badge into an offscreen node rather than mutating Angular's live text node.
+   */
+  private measureTwoDigitHeatWidth(
+    listEl: HTMLElement,
+    sampleBadge: HTMLElement,
+  ): number {
+    const clone = sampleBadge.cloneNode(true) as HTMLElement;
+    const heatEl = clone.querySelector<HTMLElement>(".rdl-first-heat");
     if (!heatEl) return 0;
-    const origText = heatEl.textContent;
     heatEl.textContent = this.t.translate("RDL_FIRST_HEAT", { heat: 88 });
-    const w = Math.ceil(sampleBadge.getBoundingClientRect().width);
-    heatEl.textContent = origText;
-    return w;
+    clone.style.position = "absolute";
+    clone.style.left = "0";
+    clone.style.top = "0";
+    clone.style.visibility = "hidden";
+    clone.style.pointerEvents = "none";
+    clone.style.minWidth = "auto";
+    listEl.appendChild(clone);
+    try {
+      return Math.ceil(clone.getBoundingClientRect().width);
+    } finally {
+      clone.remove();
+    }
   }
 
   /** Computes how many 190px-min columns fit across the available drivers pool. */
@@ -307,17 +354,96 @@ export class StepsLayoutComponent
     return poolOf(this.host(), this.search, this.t);
   }
 
-  add(p: Participant): void {
-    this.host().toggleParticipantSelection(p, false);
+  onPoolTileMouseDown(event: MouseEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest?.(".rdl-edit-p")) {
+      this.restoreSearchOnPoolClick = false;
+      return;
+    }
+    this.restoreSearchOnPoolClick = this.searchFocused;
+    this.poolKeyboardActive = false;
   }
 
-  remove(p: Participant): void {
+  onPoolTileFocus(event: FocusEvent): void {
+    const el = event.currentTarget as HTMLElement | null;
+    if (el?.matches?.(":focus-visible")) {
+      this.poolKeyboardActive = true;
+    }
+  }
+
+  onPoolFocusOut(event: FocusEvent): void {
+    const pool = this.driverPool()?.nativeElement;
+    const related = event.relatedTarget as Node | null;
+    if (!pool || !related || !pool.contains(related)) {
+      this.poolKeyboardActive = false;
+    }
+  }
+
+  onPoolTileKeyDown(event: KeyboardEvent, index: number, p: Participant): void {
+    if (
+      event.key === "ArrowDown" ||
+      event.key === "ArrowUp" ||
+      event.key === "ArrowLeft" ||
+      event.key === "ArrowRight"
+    ) {
+      this.poolKeyboardActive = true;
+    }
+    this.keys.onPoolKey(event, index, p);
+  }
+
+  onPoolDragEnd(): void {
+    this.drag.end();
+    this.restoreSearchOnPoolClick = false;
+  }
+
+  add(p: Participant, index?: number): void {
+    const restoreSearch = this.restoreSearchOnPoolClick || this.searchFocused;
+    this.restoreSearchOnPoolClick = false;
+    const beforeCount = this.available().length;
+    const idx = index ?? this.available().indexOf(p);
+    this.host().toggleParticipantSelection(p, false);
+    const remaining = this.available().length;
+    if (idx >= 0 && remaining < beforeCount) {
+      this.keys.active = Math.min(idx, Math.max(0, remaining - 1));
+    }
+    const panel: ParentNode = this.availablePanel()?.nativeElement ?? document;
+    if (restoreSearch) {
+      setTimeout(() => {
+        if (this.destroyed) return;
+        const input = this.searchInput()?.nativeElement;
+        if (input) {
+          input.focus();
+        } else {
+          focusSearchNow(panel);
+        }
+        this.cdr.markForCheck();
+      });
+    } else if (remaining > 0) {
+      const nextIdx = this.keys.clampedActive();
+      setTimeout(() => {
+        if (this.destroyed) return;
+        focusPoolTileNow(nextIdx, panel, false);
+        this.cdr.markForCheck();
+      });
+    }
+  }
+
+  remove(p: Participant, index?: number): void {
+    const beforeCount = this.host().selectedParticipants.length;
+    const idx = index ?? this.host().selectedParticipants.indexOf(p);
     this.host().toggleParticipantSelection(p, true);
+    const remaining = this.host().selectedParticipants.length;
+    if (idx >= 0 && remaining < beforeCount && remaining > 0) {
+      focusLane(Math.min(idx, remaining - 1), {
+        focusVisible: false,
+      } as FocusOptions);
+    }
   }
 
   /** Opens the Driver (or Team) Editor on this one; it comes back here. */
   edit(p: Participant, event?: Event): void {
     event?.stopPropagation();
+    this.restoreSearchOnPoolClick = false;
     this.host().editParticipant?.(p);
   }
 

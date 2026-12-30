@@ -10,6 +10,7 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { AssistantGuidedSetupComponent } from "@app/components/shared/assistant-guided-setup/assistant-guided-setup.component";
+import { AssistantIconComponent } from "@app/components/shared/assistant-icon/assistant-icon.component";
 import {
   CustomOptionComponent,
   CustomSelectComponent,
@@ -44,6 +45,7 @@ import {
     CustomSelectComponent,
     CustomOptionComponent,
     AssistantGuidedSetupComponent,
+    AssistantIconComponent,
   ],
 })
 export class AssistantDrawerComponent {

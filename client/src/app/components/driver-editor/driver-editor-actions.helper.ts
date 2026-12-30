@@ -209,6 +209,10 @@ export function applySavedDriver(
   } else {
     updatedEditing = cloneDriver(editingDriver);
     updatedEditing.entity_id = savedDriver.entity_id;
+    if (!isAutoSave) {
+      updatedEditing.name = savedDriver.name;
+      updatedEditing.nickname = savedDriver.nickname;
+    }
   }
 
   const nextDrivers = [...(allDrivers || [])];

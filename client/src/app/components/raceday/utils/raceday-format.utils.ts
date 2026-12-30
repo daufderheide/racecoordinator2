@@ -26,7 +26,7 @@ import { RacedayTelemetryFormatUtils } from "./raceday-telemetry-format.utils";
 import { resolveRacedayTimerFormatOptions } from "./raceday-timer-format.utils";
 
 export interface FormatContext {
-  translate: (key: string) => string;
+  translate: (key: string, params?: { [key: string]: any }) => string;
   getRace: () => Race | undefined;
   getTrack: () => Track | undefined;
   getDriverRanking: (objectId: string) => number | undefined;

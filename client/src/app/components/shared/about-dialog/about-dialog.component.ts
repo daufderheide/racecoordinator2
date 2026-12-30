@@ -12,6 +12,7 @@ import {
   signal,
 } from "@angular/core";
 import * as QRCode from "qrcode";
+import { AssistantIconComponent } from "@app/components/shared/assistant-icon/assistant-icon.component";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AssistantService } from "@app/services/assistant.service";
 import { HelpLinkService } from "@app/services/help-link.service";
@@ -197,9 +198,7 @@ export class CreditsScrollDirective implements AfterViewInit, OnDestroy {
                   data-testid="about-ask-assistant-btn"
                   (click)="askAssistantAboutReleases()"
                 >
-                  <span class="material-icons" aria-hidden="true"
-                    >smart_toy</span
-                  >
+                  <app-assistant-icon [size]="16"></app-assistant-icon>
                   <span>{{ "RDS_ABOUT_ASK_ASSISTANT_BTN" | translate }}</span>
                 </button>
               </div>
@@ -857,7 +856,7 @@ export class CreditsScrollDirective implements AfterViewInit, OnDestroy {
       }
     `,
   ],
-  imports: [TranslatePipe, CreditsScrollDirective],
+  imports: [TranslatePipe, CreditsScrollDirective, AssistantIconComponent],
 })
 export class AboutDialogComponent {
   visible = input(false);

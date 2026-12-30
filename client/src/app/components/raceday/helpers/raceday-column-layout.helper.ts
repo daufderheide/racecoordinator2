@@ -67,7 +67,7 @@ function buildFormatContext(
   widgetSettings?: any,
 ): FormatContext {
   return {
-    translate: (key) => host.translationService.translate(key),
+    translate: (key, params) => host.translationService.translate(key, params),
     getRace: () => host.raceService.getRace(),
     getTrack: () => host.track,
     getDriverRanking: (objectId) =>

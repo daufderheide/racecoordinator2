@@ -20,14 +20,27 @@ import { TeammateUtils } from "@app/utils/teammate.utils";
 import { RacedayLapAudioHelper } from "./raceday-lap-audio.helper";
 
 export class RacedayDriverStandingsHelper {
-  static updateLeaderboardEntries(host: any): void {
-    const rankingMethod = host.race?.overall_scoring?.rankingMethod;
-    const isTime =
-      rankingMethod &&
+  private static resolveIsTime(host: any): boolean | undefined {
+    const race = host.race ?? host.raceService?.getRace?.();
+    if (!race) {
+      return undefined;
+    }
+    const rankingMethod = race.overall_scoring?.rankingMethod;
+    return (
+      rankingMethod !== undefined &&
       rankingMethod !== OverallRanking.OR_LAP_COUNT &&
-      rankingMethod !== OverallRanking.OR_POINTS;
+      rankingMethod !== OverallRanking.OR_POINTS
+    );
+  }
 
-    const incoming = (host.participants || [])
+  private static buildLeaderboardEntries(
+    host: any,
+    participants: any[] | undefined,
+    currentList: any[] | undefined,
+  ): any[] {
+    const isTime = RacedayDriverStandingsHelper.resolveIsTime(host);
+
+    const incoming = (participants || [])
       .filter((p: any) => p && p.driver && !Driver.isEmpty(p.driver))
       .map((p: any) => ({
         name: p.team?.name || p.driver?.nickname || p.driver?.name || "Unknown",
@@ -45,11 +58,11 @@ export class RacedayDriverStandingsHelper {
     }
 
     const existingIds = new Set<string>();
-    const currentList = host.leaderboardEntries || [];
+    const existingList = currentList || [];
     const updatedList: any[] = [];
 
-    for (let i = 0; i < currentList.length; i++) {
-      const id = currentList[i].entityId;
+    for (let i = 0; i < existingList.length; i++) {
+      const id = existingList[i].entityId;
       const updated = incomingMap.get(id);
       if (updated) {
         updatedList.push(updated);
@@ -64,54 +77,48 @@ export class RacedayDriverStandingsHelper {
       }
     }
 
-    host.leaderboardEntries = updatedList;
+    return updatedList;
+  }
+
+  static updateLeaderboardEntries(host: any): void {
+    host.leaderboardEntries =
+      RacedayDriverStandingsHelper.buildLeaderboardEntries(
+        host,
+        host.participants,
+        host.leaderboardEntries,
+      );
   }
 
   static updateGroupLeaderboardEntries(host: any): void {
-    const rankingMethod = host.race?.overall_scoring?.rankingMethod;
-    const isTime =
-      rankingMethod &&
-      rankingMethod !== OverallRanking.OR_LAP_COUNT &&
-      rankingMethod !== OverallRanking.OR_POINTS;
+    host.groupLeaderboardEntries =
+      RacedayDriverStandingsHelper.buildLeaderboardEntries(
+        host,
+        host.groupParticipants,
+        host.groupLeaderboardEntries,
+      );
+  }
 
-    const incoming = (host.groupParticipants || [])
-      .filter((p: any) => p && p.driver && !Driver.isEmpty(p.driver))
-      .map((p: any) => ({
-        name: p.team?.name || p.driver?.nickname || p.driver?.name || "Unknown",
-        score: p.rankValue || 0,
-        rank: p.rank || 0,
-        entityId: p.driver?.entity_id || p.driver?.name || "",
-        isTime: isTime,
-      }));
-
-    const incomingMap = new Map<string, any>();
-    for (const item of incoming) {
-      if (item.entityId) {
-        incomingMap.set(item.entityId, item);
-      }
+  /**
+   * Updates `isTime` on already-built leaderboard entries once `race` loads,
+   * without re-reading `rank`/`score` from `participants` (which a subsequent
+   * Heat update carrying proto3 default zeros may have overwritten).
+   */
+  static refreshLeaderboardScoreTypes(host: any): void {
+    const isTime = RacedayDriverStandingsHelper.resolveIsTime(host);
+    if (isTime === undefined) {
+      return;
     }
-
-    const existingIds = new Set<string>();
-    const currentList = host.groupLeaderboardEntries || [];
-    const updatedList: any[] = [];
-
-    for (let i = 0; i < currentList.length; i++) {
-      const id = currentList[i].entityId;
-      const updated = incomingMap.get(id);
-      if (updated) {
-        updatedList.push(updated);
-        existingIds.add(id);
-      }
+    if (host.leaderboardEntries?.length) {
+      host.leaderboardEntries = host.leaderboardEntries.map((entry: any) =>
+        entry.isTime === isTime ? entry : { ...entry, isTime },
+      );
     }
-
-    for (const entry of incoming) {
-      if (entry.entityId && !existingIds.has(entry.entityId)) {
-        updatedList.push(entry);
-        existingIds.add(entry.entityId);
-      }
+    if (host.groupLeaderboardEntries?.length) {
+      host.groupLeaderboardEntries = host.groupLeaderboardEntries.map(
+        (entry: any) =>
+          entry.isTime === isTime ? entry : { ...entry, isTime },
+      );
     }
-
-    host.groupLeaderboardEntries = updatedList;
   }
 
   static syncHeatDriversWithParticipants(host: any): void {

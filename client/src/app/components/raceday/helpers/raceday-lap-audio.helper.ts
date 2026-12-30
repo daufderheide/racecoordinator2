@@ -285,6 +285,7 @@ export class RacedayLapAudioHelper {
     if (!driver) return null;
     const activeOverrides =
       RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host);
+    const isPractice = Boolean(host.race?.practice);
     const specialAudio = resolveLapAudio(
       driver,
       lap.recordTier,
@@ -293,6 +294,7 @@ export class RacedayLapAudioHelper {
       lap.isNewHeatLeader,
       lap.isDrift,
       activeOverrides,
+      isPractice,
     );
 
     if (specialAudio && isAudioConfigured(specialAudio.config)) {
@@ -530,6 +532,7 @@ export class RacedayLapAudioHelper {
     }
 
     if (effectiveDriver) {
+      const isPractice = Boolean(host.race?.practice);
       dispatchLapAudio(
         host.audioService,
         effectiveDriver,
@@ -541,6 +544,7 @@ export class RacedayLapAudioHelper {
         association,
         lap.isDrift,
         activeOverrides,
+        isPractice,
       );
     }
   }

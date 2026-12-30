@@ -146,7 +146,7 @@ export const laneViewSchema: InspectorSchema = {
               verticalAligned: true,
               styled: true,
               sizeMin: 10,
-              sample: "LAP TIME",
+              sampleKey: "RD_COL_LAP_TIME",
             }),
             textPart("data", "UE_KIT_PART_DATA", "data", {
               aligned: true,

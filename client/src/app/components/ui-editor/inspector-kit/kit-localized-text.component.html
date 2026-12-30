@@ -1,0 +1,183 @@
+<div class="kit-localized-row">
+  <div class="kit-localized-input-wrap">
+    <input
+      type="text"
+      [class]="inputClass()"
+      [class.is-linked]="isShowingLinkedPreview()"
+      [attr.id]="inputId() || null"
+      [attr.maxlength]="maxLength()"
+      [value]="effectiveInputValue()"
+      [placeholder]="placeholder()"
+      [attr.aria-label]="ariaLabel() || null"
+      (focus)="inputFocus.emit()"
+      (input)="onMainInput($any($event.target).value)"
+      (blur)="inputBlur.emit()"
+      (change)="onMainChange($any($event.target).value)"
+      autocomplete="off"
+      data-dashlane-ignore="true"
+      data-1p-ignore="true"
+      data-lpignore="true"
+      data-bwignore="true"
+      data-form-type="other"
+    />
+    @if (isShowingLinkedPreview()) {
+      <span class="kit-linked-pill">
+        <span>{{ "UE_I18N_LINKED_BADGE" | translate }}</span>
+        <button
+          type="button"
+          class="kit-linked-unlink"
+          [title]="'UE_I18N_UNLINK' | translate"
+          [attr.aria-label]="'UE_I18N_UNLINK' | translate"
+          (click)="unlinkBuiltInKey()"
+        >
+          <span class="material-icons">close</span>
+        </button>
+      </span>
+    }
+  </div>
+
+  @if (localizable()) {
+    <button
+      type="button"
+      class="kit-i18n-btn"
+      [class.is-active]="isLocalized()"
+      [title]="'UE_I18N_BUTTON_TOOLTIP' | translate"
+      [attr.aria-label]="'UE_I18N_BUTTON_TOOLTIP' | translate"
+      (click)="openModal()"
+    >
+      <span class="material-icons">translate</span>
+      @if (badgeLabel()) {
+        <span class="kit-i18n-count">{{ badgeLabel() }}</span>
+      }
+    </button>
+  }
+</div>
+
+@if (modalOpen()) {
+  <div
+    class="modal-backdrop kit-i18n-backdrop"
+    (click)="onBackdropClick($event)"
+  >
+    <div
+      class="kit-i18n-dialog"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'UE_I18N_MODAL_TITLE' | translate"
+    >
+      <div class="kit-i18n-dialog-head">
+        <span class="kit-i18n-dialog-title">
+          <span class="material-icons">translate</span>
+          <span>{{ "UE_I18N_MODAL_TITLE" | translate }}</span>
+        </span>
+        <button
+          type="button"
+          class="kit-i18n-close"
+          [title]="'UE_I18N_CLOSE' | translate"
+          [attr.aria-label]="'UE_I18N_CLOSE' | translate"
+          (click)="closeModal()"
+        >
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+
+      <div class="kit-i18n-dialog-body">
+        @if (allowBuiltInPhrase()) {
+          <div class="kit-i18n-section">
+            <label class="kit-i18n-label">
+              {{ "UE_I18N_BUILTIN_PHRASE" | translate }}
+            </label>
+            <app-custom-select
+              [value]="linkedKey()"
+              (change)="onBuiltInKeySelected($event)"
+            >
+              <app-custom-option value="">
+                {{ "UE_I18N_BUILTIN_NONE" | translate }}
+              </app-custom-option>
+              @for (phraseKey of builtInPhraseKeys; track phraseKey) {
+                <app-custom-option [value]="phraseKey">
+                  {{ getPhraseLabel(phraseKey) }}
+                </app-custom-option>
+              }
+            </app-custom-select>
+            @if (linkedKey()) {
+              <p class="kit-i18n-hint kit-i18n-builtin-hint">
+                {{ "UE_I18N_BUILTIN_HINT" | translate }}
+              </p>
+            }
+          </div>
+        }
+
+        <div class="kit-i18n-section">
+          <label class="kit-i18n-label">
+            {{ "UE_I18N_DEFAULT_TEXT" | translate }}
+          </label>
+          <input
+            type="text"
+            class="kit-input"
+            [attr.maxlength]="maxLength()"
+            [value]="value()"
+            [placeholder]="placeholder()"
+            (input)="onDefaultTextModalInput($any($event.target).value)"
+            autocomplete="off"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+          />
+          <p class="kit-i18n-hint">
+            {{ "UE_I18N_DEFAULT_TEXT_HINT" | translate }}
+          </p>
+        </div>
+
+        <div class="kit-i18n-section">
+          <div class="kit-i18n-label">
+            {{ "UE_I18N_PER_LANGUAGE" | translate }}
+          </div>
+          <div class="kit-i18n-grid">
+            @for (code of locales; track code) {
+              <label class="kit-i18n-locale-row">
+                <span class="kit-i18n-locale-name">
+                  <span class="kit-i18n-locale-code">{{
+                    code.toUpperCase()
+                  }}</span>
+                  <span>{{ getLocaleLabel(code) }}</span>
+                </span>
+                <input
+                  type="text"
+                  class="kit-input"
+                  [attr.maxlength]="maxLength()"
+                  [attr.data-locale]="code"
+                  [value]="getLocaleValue(code)"
+                  [placeholder]="getLocalePlaceholder(code)"
+                  (input)="onLocaleValueInput(code, $any($event.target).value)"
+                  autocomplete="off"
+                  data-dashlane-ignore="true"
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  data-bwignore="true"
+                  data-form-type="other"
+                />
+              </label>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="kit-i18n-dialog-foot">
+        <button
+          type="button"
+          class="kit-i18n-clear-btn"
+          [disabled]="!isLocalized()"
+          (click)="clearAllLocalization()"
+        >
+          <span class="material-icons">delete_sweep</span>
+          <span>{{ "UE_I18N_CLEAR_ALL" | translate }}</span>
+        </button>
+        <button type="button" class="kit-i18n-done-btn" (click)="closeModal()">
+          {{ "UE_I18N_CLOSE" | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

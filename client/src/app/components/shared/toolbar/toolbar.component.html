@@ -388,12 +388,10 @@
           [title]="'ASSISTANT_BTN_TOOLTIP' | translate"
           [attr.aria-label]="'ASSISTANT_BTN_TOOLTIP' | translate"
         >
-          <img
-            src="assets/assistant_mascot.png"
-            alt=""
-            class="assistant-mascot-icon"
-            aria-hidden="true"
-          />
+          <app-assistant-icon
+            [size]="24"
+            imgClass="assistant-mascot-icon"
+          ></app-assistant-icon>
         </button>
       }
     </div>

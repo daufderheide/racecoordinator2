@@ -718,4 +718,80 @@ public class DatabaseTaskHandlerTest {
       }
     }
   }
+
+  @Test
+  public void testCreateAndUpdateEntities_TrimsNamesAndNicknames() throws Exception {
+    java.io.File tempDir = java.nio.file.Files.createTempDirectory("db_trim_test").toFile();
+    tempDir.deleteOnExit();
+    DatabaseContext dbCtx = new DatabaseContext("test_trim", null, tempDir.getAbsolutePath());
+    try {
+      Javalin mockJavalin = mock(Javalin.class);
+      DatabaseTaskHandler handler = new DatabaseTaskHandler(dbCtx, mockJavalin);
+
+      // Driver create & update trim name and nickname
+      io.javalin.http.Context ctxDrv = mock(io.javalin.http.Context.class);
+      when(ctxDrv.body())
+          .thenReturn("{\"name\":\"  Alice  \",\"nickname\":\"  Al  \",\"entity_id\":\"new\"}");
+      when(ctxDrv.status(anyInt())).thenReturn(ctxDrv);
+      Method createDrvMethod =
+          DatabaseTaskHandler.class.getDeclaredMethod(
+              "createDriver", io.javalin.http.Context.class);
+      createDrvMethod.setAccessible(true);
+      createDrvMethod.invoke(handler, ctxDrv);
+      org.mockito.ArgumentCaptor<Driver> drvCaptor =
+          org.mockito.ArgumentCaptor.forClass(Driver.class);
+      org.mockito.Mockito.verify(ctxDrv).json(drvCaptor.capture());
+      assertEquals("Alice", drvCaptor.getValue().getName());
+      assertEquals("Al", drvCaptor.getValue().getNickname());
+
+      String driverId = drvCaptor.getValue().getEntityId();
+      io.javalin.http.Context ctxDrvUpdate = mock(io.javalin.http.Context.class);
+      when(ctxDrvUpdate.pathParam("id")).thenReturn(driverId);
+      when(ctxDrvUpdate.body())
+          .thenReturn(
+              "{\"name\":\"  Alice B  \",\"nickname\":\"  Ali  \",\"entity_id\":\""
+                  + driverId
+                  + "\"}");
+      Method updateDrvMethod =
+          DatabaseTaskHandler.class.getDeclaredMethod(
+              "updateDriver", io.javalin.http.Context.class);
+      updateDrvMethod.setAccessible(true);
+      updateDrvMethod.invoke(handler, ctxDrvUpdate);
+      org.mockito.ArgumentCaptor<Driver> drvUpdateCaptor =
+          org.mockito.ArgumentCaptor.forClass(Driver.class);
+      org.mockito.Mockito.verify(ctxDrvUpdate).json(drvUpdateCaptor.capture());
+      assertEquals("Alice B", drvUpdateCaptor.getValue().getName());
+      assertEquals("Ali", drvUpdateCaptor.getValue().getNickname());
+
+      // Team create & update trim name
+      Team createdTeam = handler.createTeam(new Team("  Team One  ", null, new ArrayList<>()));
+      assertEquals("Team One", createdTeam.getName());
+      Team updatedTeam =
+          handler.updateTeam(
+              createdTeam.getEntityId(), new Team("  Team Two  ", null, new ArrayList<>()));
+      assertEquals("Team Two", updatedTeam.getName());
+
+      // Event & Season trim name
+      io.javalin.http.Context ctxEv = mock(io.javalin.http.Context.class);
+      when(ctxEv.body()).thenReturn("{\"name\":\"  Winter GP  \",\"races\":[]}");
+      when(ctxEv.status(anyInt())).thenReturn(ctxEv);
+      handler.handleCreateEvent(ctxEv);
+      org.mockito.ArgumentCaptor<Event> evCaptor = org.mockito.ArgumentCaptor.forClass(Event.class);
+      org.mockito.Mockito.verify(ctxEv).json(evCaptor.capture());
+      assertEquals("Winter GP", evCaptor.getValue().getName());
+
+      io.javalin.http.Context ctxSe = mock(io.javalin.http.Context.class);
+      when(ctxSe.body()).thenReturn("{\"name\":\"  2026 Season  \",\"races\":[]}");
+      when(ctxSe.status(anyInt())).thenReturn(ctxSe);
+      handler.handleCreateSeason(ctxSe);
+      org.mockito.ArgumentCaptor<Season> seCaptor =
+          org.mockito.ArgumentCaptor.forClass(Season.class);
+      org.mockito.Mockito.verify(ctxSe).json(seCaptor.capture());
+      assertEquals("2026 Season", seCaptor.getValue().getName());
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
 }

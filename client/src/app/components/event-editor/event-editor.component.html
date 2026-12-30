@@ -68,7 +68,7 @@
         <div
           id="event-name-section"
           class="editor-section fixed-header"
-          [class.invalid]="!editingEvent.name || isDuplicateName()"
+          [class.invalid]="!editingEvent.name.trim() || isDuplicateName()"
           [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
           <label class="section-label" for="event-name">{{
@@ -83,7 +83,7 @@
             [appAutoSelectDefault]="defaultEventName"
             (ngModelChange)="onInputChange()"
             (focus)="onInputFocus()"
-            (blur)="onInputBlur()"
+            (blur)="onNameBlur()"
             autocomplete="off"
             data-dashlane-ignore="true"
             data-1p-ignore="true"

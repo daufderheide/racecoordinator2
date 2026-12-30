@@ -11,6 +11,7 @@ import {
   SnapResult,
 } from "@app/components/raceday/utils/snap-guides.utils";
 import { AbsoluteWidgetNode } from "@app/models/settings";
+import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
 
 export class RacedayGridLayoutHelper {
   public static getGridDividers(host: any): number[] {
@@ -137,7 +138,11 @@ export class RacedayGridLayoutHelper {
   public static getSelectedGridLabel(host: any): string {
     const sel = host.selectedWidget;
     const customTitle =
-      sel?.customSettings?.["gridLabelText"]?.trim() ||
+      resolveLocalizedSettingText(
+        sel?.customSettings,
+        "gridLabelText",
+        host.translationService,
+      ).trim() ||
       (host.getGridCustomTitle
         ? host.getGridCustomTitle(sel?.customSettings?.["gridId"])
         : RacedayGridLayoutHelper.getGridCustomTitle(
@@ -181,12 +186,16 @@ export class RacedayGridLayoutHelper {
 
   public static getGridCustomTitle(host: any, gridId?: string): string | null {
     if (!gridId || !host.layout?.widgets) return null;
-    const match = host.layout.widgets.find(
-      (w: any) =>
-        w.customSettings?.["gridId"] === gridId &&
-        w.customSettings?.["gridLabelText"]?.trim(),
-    );
-    return match?.customSettings?.["gridLabelText"]?.trim() || null;
+    for (const w of host.layout.widgets) {
+      if (w.customSettings?.["gridId"] !== gridId) continue;
+      const resolved = resolveLocalizedSettingText(
+        w.customSettings,
+        "gridLabelText",
+        host.translationService,
+      ).trim();
+      if (resolved) return resolved;
+    }
+    return null;
   }
 
   public static getGridLabelPosition(

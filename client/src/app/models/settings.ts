@@ -557,6 +557,12 @@ export class Settings {
   isEventMode: boolean = false;
   selectedSeasonId: string = "";
   selectedDriverIds: string[] = [];
+  /** Driver text filter on Race Day Setup (#1477). */
+  availableSearchQuery: string = "";
+  /** Selected driver label IDs on Race Day Setup (#1477). */
+  selectedAvailableLabelIds: string[] = [];
+  /** Driver label filter match mode on Race Day Setup (#1477). */
+  availableLabelMatchMode: "any" | "all" = "any";
   /** Slotcars picked per roster entry (#1210), keyed by the d_/t_ id. */
   selectedCarChoices: Record<string, CarChoice> = {};
   /** Cars stay in their lanes (#1210): the car id per lane, keyed by track id. */

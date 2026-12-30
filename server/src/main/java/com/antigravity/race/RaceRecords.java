@@ -120,6 +120,10 @@ public class RaceRecords {
     initializeLaneRecords();
   }
 
+  private boolean isPractice() {
+    return race != null && race.isPractice();
+  }
+
   public void resetHeatRecords() {
     this.heatFastestLap = Double.MAX_VALUE;
     this.heatFastestLapHolder = "";
@@ -254,7 +258,7 @@ public class RaceRecords {
 
   public void loadOverallRaceRecords(
       com.antigravity.proto.OverallRecords overall) { // fqn-collision
-    if (overall == null) {
+    if (overall == null || isPractice()) {
       initializeLaneRecords();
       return;
     }
@@ -344,7 +348,7 @@ public class RaceRecords {
 
   public void loadCurrentRaceRecords(
       com.antigravity.proto.CurrentRecords current) { // fqn-collision
-    if (current == null) return;
+    if (current == null || isPractice()) return;
 
     if (current.hasFastestLap()) {
       this.raceFastestLap = current.getFastestLap().getValue();
@@ -392,6 +396,9 @@ public class RaceRecords {
   }
 
   public void recalculateScoreRecords() {
+    if (isPractice()) {
+      return;
+    }
     long timestamp = System.currentTimeMillis();
     boolean isTimeBased = race.isTimeBasedRanking();
     resetRaceSessionRecords(isTimeBased);
@@ -510,7 +517,7 @@ public class RaceRecords {
 
   public void recalculateHeatBestLap() {
     resetHeatRecords();
-    if (race.isWarmupActive()) {
+    if (isPractice() || race.isWarmupActive()) {
       return;
     }
     if (race.getCurrentHeat() != null && race.getCurrentHeat().getDrivers() != null) {
@@ -850,11 +857,17 @@ public class RaceRecords {
   }
 
   public void updateScoreRecords() {
+    if (isPractice()) {
+      return;
+    }
     recalculateScoreRecords();
     broadcastRecords();
   }
 
   public void onLap(DriverHeatData driverData, double lapTime, int lane) {
+    if (isPractice()) {
+      return;
+    }
     int currentHeatNumber =
         race.getCurrentHeat() != null ? race.getCurrentHeat().getHeatNumber() : 0;
     boolean changed = updateHeatFastestLap(driverData, lapTime, currentHeatNumber);
@@ -933,7 +946,7 @@ public class RaceRecords {
   }
 
   public void saveGlobalRecords() {
-    if (race.getDatabaseContext() == null) return;
+    if (isPractice() || race.getDatabaseContext() == null) return;
     try {
       DatabaseService dbService = DatabaseService.getInstance();
       if (dbService == null) return;
@@ -1003,6 +1016,11 @@ public class RaceRecords {
       double previousDriverBestLap) {
     if (!countTowardsRecords || lapTime <= 0) {
       return RecordTier.RECORD_TIER_NONE;
+    }
+
+    if (isPractice()) {
+      boolean isPersonalBest = previousDriverBestLap <= 0.0 || lapTime < previousDriverBestLap;
+      return isPersonalBest ? RecordTier.RECORD_TIER_PERSONAL_BEST : RecordTier.RECORD_TIER_NONE;
     }
 
     // 1. Overall / Track Best (fastest lap for all races run)

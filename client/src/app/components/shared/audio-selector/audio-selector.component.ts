@@ -2,6 +2,8 @@ import {
   ChangeDetectorRef,
   Component,
   computed,
+  ElementRef,
+  HostListener,
   inject,
   input,
   OnChanges,
@@ -9,15 +11,19 @@ import {
   output,
   signal,
   SimpleChanges,
+  viewChild,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
+import { AssistantIconComponent } from "@app/components/shared/assistant-icon/assistant-icon.component";
 import { ItemSelectorComponent } from "@app/components/shared/item-selector/item-selector.component";
 import { DataService } from "@app/data.service";
 import { AssetType, normalizeAssetType } from "@app/models/asset";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
 import { AudioService } from "@app/services/audio.service";
+import { HelpLinkService } from "@app/services/help-link.service";
 import { LoggerService } from "@app/services/logger.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
@@ -33,13 +39,24 @@ import {
 } from "@app/utils/audio";
 
 import { AudioSelectorFileHelper } from "./audio-selector-file.helper";
+import {
+  computeTtsPopoverPosition,
+  insertVariableAtCursor,
+  TTS_VARIABLE_GROUPS,
+  TtsPopoverPosition,
+} from "./tts-variables.data";
 
 @Component({
   standalone: true,
   selector: "app-audio-selector",
   templateUrl: "./audio-selector.component.html",
   styleUrls: ["./audio-selector.component.css"],
-  imports: [FormsModule, ItemSelectorComponent, TranslatePipe],
+  imports: [
+    FormsModule,
+    ItemSelectorComponent,
+    AssistantIconComponent,
+    TranslatePipe,
+  ],
 })
 export class AudioSelectorComponent implements OnChanges, OnDestroy {
   label = input<string>("");
@@ -287,7 +304,16 @@ export class AudioSelectorComponent implements OnChanges, OnDestroy {
   });
 
   private audioService = inject(AudioService, { optional: true });
+  private helpLinkService = inject(HelpLinkService, { optional: true });
+  private assistantService = inject(AssistantService, { optional: true });
+  private hostEl = inject(ElementRef<HTMLElement>);
   public settingsService = inject(SettingsService, { optional: true });
+
+  readonly ttsVariableGroups = TTS_VARIABLE_GROUPS;
+  showTtsVariables = signal(false);
+  ttsPopoverPos = signal<TtsPopoverPosition | null>(null);
+  ttsInputEl = viewChild<ElementRef<HTMLInputElement>>("ttsInput");
+  ttsWrapperEl = viewChild<ElementRef<HTMLDivElement>>("ttsWrapper");
 
   constructor(
     public dataService: DataService,
@@ -336,7 +362,90 @@ export class AudioSelectorComponent implements OnChanges, OnDestroy {
       clearTimeout(this.errorTimeout);
       this.errorTimeout = null;
     }
+    this.showTtsVariables.set(false);
     this.stop();
+  }
+
+  @HostListener("document:keydown.escape")
+  onEscapeKey(): void {
+    if (this.showTtsVariables()) {
+      this.closeTtsVariablesPopover();
+    }
+  }
+
+  @HostListener("document:click", ["$event"])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.showTtsVariables()) return;
+    const target = event.target as Node | null;
+    if (target && !this.hostEl.nativeElement.contains(target)) {
+      this.closeTtsVariablesPopover();
+    }
+  }
+
+  toggleTtsVariablesPopover(event?: Event): void {
+    event?.stopPropagation();
+    if (this.showTtsVariables()) {
+      this.closeTtsVariablesPopover();
+      return;
+    }
+    this.updateTtsPopoverPosition();
+    this.showTtsVariables.set(true);
+    this.ttsInputEl()?.nativeElement.focus();
+  }
+
+  closeTtsVariablesPopover(): void {
+    this.showTtsVariables.set(false);
+  }
+
+  insertTtsVariable(token: string): void {
+    const inputEl = this.ttsInputEl()?.nativeElement;
+    const selectionStart = inputEl?.selectionStart ?? null;
+    const selectionEnd = inputEl?.selectionEnd ?? null;
+    const { text, cursorPos } = insertVariableAtCursor(
+      this.effectiveText(),
+      token,
+      selectionStart,
+      selectionEnd,
+    );
+    this.onTextChange(text);
+    if (inputEl) {
+      inputEl.value = text;
+      inputEl.focus();
+      inputEl.setSelectionRange(cursorPos, cursorPos);
+    }
+  }
+
+  openTtsHelpCenter(event?: Event): void {
+    event?.preventDefault();
+    event?.stopPropagation();
+    this.closeTtsVariablesPopover();
+    this.helpLinkService?.openHelp("tts");
+  }
+
+  askAssistantAboutTts(event?: Event): void {
+    event?.preventDefault();
+    event?.stopPropagation();
+    const prompt =
+      this.translationService?.translate("AS_TTS_ASK_ASSISTANT_PROMPT") ||
+      "How do Text-to-Speech (TTS) variables work, and what variables and examples can I use?";
+    this.closeTtsVariablesPopover();
+    this.assistantService?.open("menu");
+    void this.assistantService?.ask(prompt, true);
+  }
+
+  private updateTtsPopoverPosition(): void {
+    const anchor = this.ttsWrapperEl()?.nativeElement;
+    if (!anchor || typeof window === "undefined") {
+      this.ttsPopoverPos.set(null);
+      return;
+    }
+    this.ttsPopoverPos.set(
+      computeTtsPopoverPosition(
+        anchor.getBoundingClientRect(),
+        window.innerWidth,
+        window.innerHeight,
+      ),
+    );
   }
 
   toggleOverride(): void {
@@ -380,6 +489,10 @@ export class AudioSelectorComponent implements OnChanges, OnDestroy {
         this.localText.set(restoreText);
         this.textChange.emit(restoreText);
       }
+    }
+
+    if (newType !== "tts") {
+      this.closeTtsVariablesPopover();
     }
 
     if (newType) {

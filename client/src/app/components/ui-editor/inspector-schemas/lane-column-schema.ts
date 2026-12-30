@@ -8,10 +8,12 @@ import {
 } from "@app/components/ui-editor/inspector-kit/inspector-schema";
 import { LaneColumnInspectorComponent } from "@app/components/ui-editor/widget-inspector-fields/lane-column-inspector/lane-column-inspector.component";
 import { LaneViewColumnGroupHelper } from "@app/components/ui-editor/widget-inspector-fields/lane-view-inspector/lane-view-column-group.helper";
+import type { TranslationService } from "@app/services/translation.service";
 import {
   BADGE_INDICATOR_SPECS,
   resolveBadgeIndicatorSpec,
 } from "@app/utils/badge-indicator.utils";
+import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
 
 import { frameFolder, HIGHLIGHT_LAP_STYLES, layoutFolder } from "./common";
 
@@ -166,13 +168,102 @@ function gridApplyButton(
   };
 }
 
+const COLUMN_VALUE_SAMPLES: Record<string, string> = {
+  "driver.name": "Mario",
+  name: "Mario",
+  column_name: "Mario",
+  "driver.nickname": "Mario",
+  "participant.team.name": "Team A",
+  "car.name": "GT3",
+  lapCount: "12",
+  physicalLapCount: "12",
+  overallLapCount: "12",
+  lapsLed: "12",
+  overallLapsLed: "12",
+  heatsRaced: "3",
+  heatsRemaining: "2",
+  trackCalls: "2",
+  overallTrackCalls: "2",
+  crashes: "2",
+  crashPenalty: "2",
+  laneNumber: "1",
+  rankHeat: "1",
+  rankOverall: "1",
+  rankGroup: "1",
+  seed: "1",
+  projectedRank: "1",
+  points: "25",
+  overallPoints: "25",
+  overallScore: "25",
+  averageScore: "12.5",
+  winProbability: "42%",
+  fuelPercentage: "75%",
+  "participant.fuelLevel": "64.0",
+  fuelCapacity: "64.0",
+  projectedLaps: "18.4",
+  mph: "18.4",
+  kph: "18.4",
+  fph: "18.4",
+  gap: "+0.245",
+  gapLeader: "+0.245",
+  gapPosition: "+0.245",
+  gapLeaderF1: "+0.245",
+  gapPositionF1: "+0.245",
+  overallGap: "+0.245",
+  overallGapLeader: "+0.245",
+  overallGapPosition: "+0.245",
+  overallGapLeaderF1: "+0.245",
+  overallGapPositionF1: "+0.245",
+  lastLaps: "2.14  2.18",
+  overallLaneScores: "1: 12  2: 11",
+  stepUpStatus: "ADV",
+  "step-up-status": "ADV",
+  driftIndicator: "!",
+  minLapTimeIndicator: "!",
+  falseStartIndicator: "!",
+  lastLapTimeIndicator: "!",
+  "last-lap-time-indicator": "!",
+  overallLastLapTimeIndicator: "!",
+  "overall-last-lap-time-indicator": "!",
+};
+
+function resolveColumnHeaderSample(
+  s: Record<string, any>,
+  context: InspectorContext | null | undefined,
+  translation: Pick<
+    TranslationService,
+    "translate" | "getCurrentLanguageValue"
+  >,
+): string {
+  const custom = resolveLocalizedSettingText(
+    s,
+    "customLabel",
+    translation,
+  ).trim();
+  if (custom) return custom;
+
+  const colKey = s["columnKey"];
+  const col = context?.availableColumns?.find((c) => c.key === colKey);
+  const raw =
+    col?.label ||
+    (colKey ? RacedayLayoutUtils.COLUMN_LABELS[colKey] : undefined) ||
+    colKey ||
+    "RD_COL_LAP_TIME";
+  return translation.translate(raw);
+}
+
+function resolveColumnValueSample(columnKey?: string): string {
+  if (!columnKey) return "2.145";
+  return COLUMN_VALUE_SAMPLES[columnKey] ?? "2.145";
+}
+
 function headerTextPart(): InspectorField {
   return {
     id: "header",
     type: "textPart",
     labelKey: "UE_KIT_PART_HEADER",
     crossTypeMap: false,
-    sample: "LAP TIME",
+    sampleFn: resolveColumnHeaderSample,
     sizeMin: 8,
     alignValues: ALIGN_START_END,
     visibleWhen: (s) => hasHeaderControls(s),
@@ -219,7 +310,7 @@ function valueTextPart(widgetType: string): InspectorField {
     type: "textPart",
     labelKey: "UE_KIT_PART_VALUE",
     primary: true,
-    sample: "2.145",
+    sampleFn: (s) => resolveColumnValueSample(s["columnKey"]),
     minSizeMin: 0,
     maxSizeMin: 0,
     alignValues: ALIGN_START_END,
@@ -270,7 +361,12 @@ function insetTextPart(): InspectorField {
     type: "textPart",
     labelKey: "UE_KIT_PART_INSET",
     crossTypeMap: false,
-    sample: "2.300",
+    sampleFn: (s) => {
+      const first = Object.values(s["insets"] || {}).find(
+        (v): v is string => typeof v === "string" && v.length > 0,
+      );
+      return first ? resolveColumnValueSample(first) : "2.300";
+    },
     sizeMin: 8,
     visibleWhen: (s) => !s["isHeaderWidget"] && hasAnyInsets(s),
     searchTerms:

@@ -1142,14 +1142,15 @@ app-inspector-multi:has(.modal-backdrop),
   max-width: 130px;
   padding: 3px 8px;
   border-radius: 4px;
-  background: #0a1020;
-  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px dashed rgba(148, 163, 184, 0.4);
   color: #f1f5f9;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 13px;
   flex-shrink: 1;
+  user-select: none;
 }
 
 .kit-part-body {

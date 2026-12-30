@@ -164,7 +164,11 @@ export class RacedayRaceLifecycleHelper {
       : r?.start_time;
     host.countdownDurationSeconds = duration;
 
+    // Only treat autoStartRemaining as mid-countdown progress when subscribing
+    // fresh (UNKNOWN_STATE); transitions from NOT_STARTED still carry the old
+    // auto-start timer until the STARTING RaceTime update arrives.
     if (
+      previousState === RaceState.UNKNOWN_STATE &&
       host.autoStartRemaining != null &&
       host.autoStartRemaining > 0 &&
       duration != null &&
@@ -285,20 +289,11 @@ export class RacedayRaceLifecycleHelper {
     }
   }
 
-  public static handleRaceStateChange(host: any, state: RaceState): void {
-    if (state === host.raceState) {
-      return;
-    }
-
-    const previousState = host.raceState;
-    host.logger.debug(
-      "RacedayComponent: State changed from",
-      previousState,
-      "to:",
-      state,
-    );
-    host.raceState = state;
-
+  private static syncTimersForStateChange(
+    host: any,
+    state: RaceState,
+    previousState: RaceState,
+  ): void {
     if (state === RaceState.RACE_OVER) {
       host.raceHasEnded = true;
       host.autoStartRemaining = 0;
@@ -330,9 +325,11 @@ export class RacedayRaceLifecycleHelper {
     }
 
     if (
-      state !== RaceState.NOT_STARTED &&
-      state !== RaceState.UNKNOWN_STATE &&
-      state !== RaceState.STARTING
+      (state !== RaceState.NOT_STARTED &&
+        state !== RaceState.UNKNOWN_STATE &&
+        state !== RaceState.STARTING) ||
+      (state === RaceState.STARTING &&
+        previousState !== RaceState.UNKNOWN_STATE)
     ) {
       host.autoStartRemaining = 0;
     }
@@ -342,6 +339,27 @@ export class RacedayRaceLifecycleHelper {
     if (!isRacingState(state) && state !== RaceState.PAUSED) {
       host.allowFinishDnfRemaining = 0;
     }
+  }
+
+  public static handleRaceStateChange(host: any, state: RaceState): void {
+    if (state === host.raceState) {
+      return;
+    }
+
+    const previousState = host.raceState;
+    host.logger.debug(
+      "RacedayComponent: State changed from",
+      previousState,
+      "to:",
+      state,
+    );
+    host.raceState = state;
+
+    RacedayRaceLifecycleHelper.syncTimersForStateChange(
+      host,
+      state,
+      previousState,
+    );
 
     // Reset overlay if we enter a state that shouldn't show it
     if (

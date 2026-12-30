@@ -6,6 +6,7 @@ import {
   LaneGridBounds,
   LaneGridSession,
 } from "@app/components/raceday/utils/lane-grid-replication.helper";
+import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
 import { withOpacity } from "@app/utils/widget-style.utils";
 
 export class RacedayGridLabelDescriptorHelper {
@@ -32,21 +33,30 @@ export class RacedayGridLabelDescriptorHelper {
       ) ||
       gridWidgets.find(
         (w: any) =>
-          w.customSettings?.["gridLabelText"] &&
-          String(w.customSettings["gridLabelText"]).trim() !== "",
+          (w.customSettings?.["gridLabelText"] &&
+            String(w.customSettings["gridLabelText"]).trim() !== "") ||
+          resolveLocalizedSettingText(
+            w.customSettings,
+            "gridLabelText",
+            host?.translationService,
+          ).trim() !== "",
       ) ||
       gridWidgets.find((w: any) => !w.customSettings?.["isHeaderWidget"]) ||
       first;
 
     const cs = labelWidget?.customSettings;
+    const resolvedTitle = resolveLocalizedSettingText(
+      cs,
+      "gridLabelText",
+      host?.translationService,
+    ).trim();
     return {
       labelWidget,
       gridLabelPosition:
         (cs?.["gridLabelPosition"] as any) ||
         (host.getGridLabelPosition(gridId) as any) ||
         "none",
-      gridLabelText:
-        cs?.["gridLabelText"] ?? host.getGridCustomTitle(gridId) ?? "",
+      gridLabelText: resolvedTitle || host.getGridCustomTitle(gridId) || "",
       gridLabelSize: Number(cs?.["gridLabelSize"]) || 40,
       gridLabelShowBorder: cs?.["gridLabelShowBorder"] !== false,
       gridLabelBorderColor: cs?.["gridLabelBorderColor"] || "",

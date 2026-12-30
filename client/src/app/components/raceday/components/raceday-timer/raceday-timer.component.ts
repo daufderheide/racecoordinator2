@@ -23,6 +23,8 @@ import {
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { RaceTimeService } from "@app/services/race-time.service";
+import { TranslationService } from "@app/services/translation.service";
+import { resolveLocalizedSettingText } from "@app/utils/localized-text.utils";
 import {
   formatTimerDisplay,
   TIMER_PREVIEW_SECONDS,
@@ -239,6 +241,7 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
   isEditor = input<boolean>(false);
 
   private raceTimeService = inject(RaceTimeService, { optional: true });
+  private translationService = inject(TranslationService, { optional: true });
   private ngZone = inject(NgZone);
   private timeSub?: Subscription;
   private latestInterpolatedTime = "";
@@ -621,27 +624,31 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
   /** The user's own text for a status key, or "" to use the translated default. */
   protected customStatusText(key: string): string {
     const settings = this.widget()?.customSettings;
-    let custom: unknown;
+    let fieldKey = "";
     switch (key) {
       case "RD_AUTO_STARTING":
-        custom = settings?.["autoStartingText"];
+        fieldKey = "autoStartingText";
         break;
       case "RD_AUTO_ADVANCING":
-        custom = settings?.["autoAdvancingText"];
+        fieldKey = "autoAdvancingText";
         break;
       case "RD_WARMUP":
-        custom = settings?.["warmupText"];
+        fieldKey = "warmupText";
         break;
       case "RD_COOLDOWN":
-        custom = settings?.["cooldownText"];
+        fieldKey = "cooldownText";
         break;
       case "RD_ALLOW_FINISH":
-        custom = settings?.["allowFinishText"];
+        fieldKey = "allowFinishText";
         break;
       default:
-        custom = "";
+        return "";
     }
-    return typeof custom === "string" ? custom.trim() : "";
+    return resolveLocalizedSettingText(
+      settings,
+      fieldKey,
+      this.translationService,
+    ).trim();
   }
 
   protected displayIsWarmup = computed(() => {

@@ -689,6 +689,12 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     this.undoManager.onInputChange();
     this.cdr.detectChanges();
   }
+  onNameBlur() {
+    if (this.editingCar && typeof this.editingCar.name === "string") {
+      this.editingCar.name = this.editingCar.name.trim();
+    }
+    this.onInputBlur();
+  }
   onInputBlur() {
     this.undoManager.onInputBlur();
     this.cdr.detectChanges();
@@ -878,6 +884,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   private saveCarData(isSaveAsNew: boolean, isAutoSave: boolean): Promise<any> {
     if (!this.editingCar) return Promise.resolve();
     const carToSend = cloneCar(this.editingCar);
+    carToSend.name = (carToSend.name || "").trim();
     const wasNew = isSaveAsNew || carToSend.entity_id === "new";
     if (wasNew) {
       carToSend.entity_id = "new";
@@ -926,6 +933,9 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
     if (this.editingCar) {
       this.editingCar.entity_id = savedId;
+      if (!isAutoSave) {
+        this.editingCar.name = savedCar.name;
+      }
       this.isDirty = false;
       this.selectedCar = cloneCar(savedCar);
       this.originalCar = cloneCar(savedCar);

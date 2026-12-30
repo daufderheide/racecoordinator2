@@ -31,7 +31,9 @@ import { RaceState } from "@app/proto/antigravity";
 import { Heat } from "@app/race/heat";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { RaceTimeService } from "@app/services/race-time.service";
+import { TranslationService } from "@app/services/translation.service";
 import { emptyLaneLabel, emptyValue } from "@app/utils/empty-value.utils";
+import { formatPracticeLanePlaceholder } from "@app/utils/localized-text.utils";
 import { subscribeLiveRaceTime } from "@app/utils/race-time-sync.utils";
 
 import {
@@ -106,6 +108,7 @@ export class RacedayHeatListComponent implements AfterViewInit, OnDestroy {
 
   private raceFlagService = inject(RaceFlagService, { optional: true });
   private raceTimeService = inject(RaceTimeService, { optional: true });
+  private translationService = inject(TranslationService, { optional: true });
   private cdr = inject(ChangeDetectorRef);
   private ngZone = inject(NgZone, { optional: true });
   private timeSub?: Subscription;
@@ -530,12 +533,20 @@ export class RacedayHeatListComponent implements AfterViewInit, OnDestroy {
 
   /** Placeholder where a value is missing: own, blank or own text (phase 3c). */
   empty(fallback: string): string {
-    return emptyValue(this.widget()?.customSettings, fallback);
+    return emptyValue(
+      this.widget()?.customSettings,
+      fallback,
+      this.translationService,
+    );
   }
 
   /** The "Empty Lane" label: own, blank or own text (phase 3c). */
   emptyLane(fallback: string): string {
-    return emptyLaneLabel(this.widget()?.customSettings, fallback);
+    return emptyLaneLabel(
+      this.widget()?.customSettings,
+      fallback,
+      this.translationService,
+    );
   }
 
   private formatLaneGap(
@@ -935,6 +946,12 @@ export class RacedayHeatListComponent implements AfterViewInit, OnDestroy {
     if (hd.isEmpty === true || hd.isEmptyLane === true) return "";
     const d = hd.actualDriver || (hd.driver as any)?.driver || hd.driver;
     if (d?.isEmpty === true) return "";
+    const placeholder = formatPracticeLanePlaceholder(
+      d?.entity_id,
+      hd.laneIndex,
+      (k, p) => this.translationService?.translate?.(k, p) ?? k,
+    );
+    if (placeholder) return placeholder;
     return d?.nickname || d?.name || "";
   }
 

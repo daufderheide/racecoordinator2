@@ -220,31 +220,25 @@
                   >
                     <ng-container *ngTemplateOutlet="label"></ng-container>
                     <div class="kit-ctrl">
-                      <input
-                        type="text"
-                        class="kit-input"
-                        [attr.id]="'kit-' + field.id"
-                        [attr.maxlength]="$any(field).maxLength || 60"
+                      <app-kit-localized-text
+                        [settings]="source(field)"
+                        [fieldKey]="$any(field).key"
                         [value]="value(field) || ''"
                         [placeholder]="
                           $any(field).placeholderKey
                             ? ($any(field).placeholderKey | translate)
                             : $any(field).placeholder || ''
                         "
-                        [attr.aria-label]="labelOf(field)"
-                        (focus)="onTextFocus()"
-                        (input)="onTextInput(field, $any($event.target).value)"
-                        (blur)="onTextBlur()"
-                        (change)="
-                          onTextChange(field, $any($event.target).value)
-                        "
-                        autocomplete="off"
-                        data-dashlane-ignore="true"
-                        data-1p-ignore="true"
-                        data-lpignore="true"
-                        data-bwignore="true"
-                        data-form-type="other"
-                      />
+                        [maxLength]="$any(field).maxLength || 60"
+                        [inputId]="'kit-' + field.id"
+                        [ariaLabel]="labelOf(field)"
+                        [localizable]="field.id !== 'customTimezone'"
+                        (inputFocus)="onTextFocus()"
+                        (textInput)="onTextInput(field, $event)"
+                        (inputBlur)="onTextBlur()"
+                        (textChange)="onTextChange(field, $event)"
+                        (localizedChange)="onLocalizedTextChange()"
+                      ></app-kit-localized-text>
                     </div>
                   </div>
                 }
@@ -469,6 +463,7 @@
                       </span>
                       <span
                         class="kit-part-sample"
+                        [title]="'UE_KIT_TEXT_PREVIEW_TOOLTIP' | translate"
                         [style.font-family]="
                           partValue($any(field), 'font') || null
                         "

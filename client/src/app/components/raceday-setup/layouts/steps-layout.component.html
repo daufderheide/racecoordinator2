@@ -1,11 +1,12 @@
 <div class="rdl-steps rdl-fill" id="raceday-steps-layout">
   <!-- 1: who's available -->
-  <section class="rdl-panel" id="rdl-step-available">
+  <section #availablePanel class="rdl-panel" id="rdl-step-available">
     <h2 class="rdl-h">
       <span class="rdl-step">1</span>{{ "RDL_STEP_AVAILABLE" | translate }}
     </h2>
     <div class="rdl-filter-row">
       <input
+        #searchInput
         class="rdl-search"
         type="search"
         id="rdl-driver-search"
@@ -32,18 +33,25 @@
       (dragover)="drag.overList($event)"
       (dragleave)="drag.leaveList()"
       (drop)="drag.dropOnList($event)"
+      (focusout)="onPoolFocusOut($event)"
     >
       @for (p of available(); track idOf(p); let i = $index) {
         <button
           type="button"
           class="rdl-drv rdl-draggable"
-          [class.kb-active]="searchFocused && keys.isActive(i)"
+          [class.kb-active]="
+            (searchFocused || poolKeyboardActive) && keys.isActive(i)
+          "
+          [attr.tabindex]="keys.isActive(i) ? 0 : -1"
           [attr.data-rdl-pool-index]="i"
           [title]="participantTitle(p)"
           draggable="true"
           (dragstart)="drag.pool($event, p)"
-          (dragend)="drag.end()"
-          (click)="add(p)"
+          (dragend)="onPoolDragEnd()"
+          (mousedown)="onPoolTileMouseDown($event)"
+          (focus)="onPoolTileFocus($event)"
+          (keydown)="onPoolTileKeyDown($event, i, p)"
+          (click)="add(p, i)"
         >
           <img
             [src]="avatarOf(host(), p)"
@@ -210,7 +218,7 @@
               [title]="'RDL_REMOVE_DRIVER' | translate"
               [attr.aria-label]="'RDL_REMOVE_DRIVER' | translate"
               tabindex="-1"
-              (click)="remove(p)"
+              (click)="remove(p, i)"
             >
               <span class="material-icons">close</span>
             </button>

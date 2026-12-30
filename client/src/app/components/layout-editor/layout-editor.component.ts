@@ -114,9 +114,11 @@ import {
 } from "./layout-editor.helper";
 import {
   getWidgetTypeLabelKey,
+  handleCopyLayout,
   handleDeleteCurrentLayout,
   handleDuplicateCurrentLayout,
   handleStartNewLayout,
+  handleToggleEditMode,
   loadLayoutZoomFromStorage,
   parseLayoutConfig,
   restoreLastOrDefaultWidgetSelection,
@@ -958,42 +960,29 @@ export class LayoutEditorComponent
     }
   }
 
+  onNameBlur(): void {
+    if (
+      this.isEditMode &&
+      this.editingLayout &&
+      typeof this.editingLayout.name === "string"
+    ) {
+      const trimmed = this.editingLayout.name.trim();
+      if (trimmed !== this.editingLayout.name) {
+        this.editingLayout.name = trimmed;
+        this.captureState();
+      }
+    }
+    this.onInputBlur();
+  }
+
   onInputBlur(): void {
     if (this.isEditMode) {
       this.undoManager?.onInputBlur();
     }
   }
 
-  async onToggleEditMode(): Promise<void> {
-    if (!this.isEditMode) {
-      this.isEditMode = true;
-      restoreLastOrDefaultWidgetSelection(this);
-      if (this.isWidgetLibraryVisible) {
-        this.racedayComp?.ensureToolboxVisible?.();
-      }
-      this.cdr.markForCheck();
-      return;
-    }
-
-    if (this.isSaving) return;
-    this.undoManager?.commitState();
-    if (this.isAutoSaving) {
-      const layoutId = this.editingLayout?.entity_id;
-      await this.lifecycle.activeSavePromise?.catch(() => undefined);
-      if (!this.isEditMode || this.editingLayout?.entity_id !== layoutId)
-        return;
-      if (this.isSaving || this.isAutoSaving) return this.onToggleEditMode();
-    }
-    if (this.isDirtyState()) {
-      if (!this.isConfigValid()) {
-        alert(this.translationService.translate("LE_ERROR_NAME_INVALID"));
-        return;
-      }
-      this.saveCurrentLayout();
-    } else {
-      this.isEditMode = false;
-      this.cdr.markForCheck();
-    }
+  onToggleEditMode(): Promise<void> {
+    return handleToggleEditMode(this);
   }
 
   toggleWidgetLibrary(): void {
@@ -1069,16 +1058,7 @@ export class LayoutEditorComponent
   }
 
   onCopyLayout(): void {
-    if (!this.editingLayout || this.isSaving) return;
-    if (this.isEditMode && this.isDirtyState()) {
-      this.lifecycle.confirmDiscard().then((confirmed) => {
-        if (confirmed) {
-          this.duplicateCurrentLayout();
-        }
-      });
-    } else {
-      this.duplicateCurrentLayout();
-    }
+    handleCopyLayout(this);
   }
 
   duplicateCurrentLayout(): Promise<void> {

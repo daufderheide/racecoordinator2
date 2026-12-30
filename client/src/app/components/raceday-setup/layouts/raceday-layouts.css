@@ -194,9 +194,10 @@
 }
 
 .rdl-lane:hover .rdl-edit-p,
-.rdl-lane:focus-within .rdl-edit-p,
+.rdl-lane:focus-visible .rdl-edit-p,
 .rdl-drv:hover .rdl-edit-p,
-.rdl-drv:focus-visible .rdl-edit-p {
+.rdl-drv:focus-visible .rdl-edit-p,
+.rdl-edit-p:focus-visible {
   opacity: 1;
 }
 
@@ -212,11 +213,12 @@
 
 .rdl-drv .rdl-edit-p {
   position: absolute;
-  left: 6px;
+  left: 10px;
   top: 50%;
-  width: 30px;
-  height: 30px;
-  margin-top: -15px;
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  box-sizing: border-box;
   color: #e2e8f0;
   background: rgba(15, 23, 42, 0.92);
   border: 1px solid rgba(56, 189, 248, 0.5);
@@ -269,6 +271,10 @@
 .rdl-drv .rdl-plus {
   flex: none;
   margin-left: auto;
+  color: #94a3b8;
+}
+
+.rdl-drv:hover .rdl-plus {
   color: #38bdf8;
 }
 
@@ -351,16 +357,24 @@
 
 .rdl-edit-link {
   margin-left: auto;
-  background: none;
-  border: 0;
-  color: #38bdf8;
-  cursor: pointer;
-  font: 600 12px var(--app-font-family);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  text-transform: none;
-  letter-spacing: 0;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #38bdf8;
+  cursor: pointer;
+}
+
+.rdl-edit-link:hover,
+.rdl-edit-link:focus-visible {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.3);
+  outline: none;
 }
 
 /* Start / demo: one row, Start takes all the room Demo leaves */
@@ -707,12 +721,15 @@
   border-color: #38bdf8;
   background: rgba(56, 189, 248, 0.14);
   box-shadow: inset 0 0 0 1px #38bdf8;
+  outline: none;
 }
 
 /* A lane picked with the keyboard (Tab). */
 [data-rdl-lane]:focus-visible {
-  outline: 2px solid #38bdf8;
-  outline-offset: 1px;
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  box-shadow: inset 0 0 0 1px #38bdf8;
+  outline: none;
 }
 
 /* Small icon buttons in a heading (shuffle, remove all). */

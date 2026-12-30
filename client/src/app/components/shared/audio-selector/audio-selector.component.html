@@ -137,19 +137,34 @@
       !readonly() && effectiveType() === "tts" && !isDragging && !isUploading
     ) {
       <div class="audio-controls">
-        <input
-          type="text"
-          [ngModel]="effectiveText()"
-          (ngModelChange)="onTextChange($event)"
-          class="dm-input"
-          [placeholder]="'AS_PLACEHOLDER_TEXT' | translate"
-          autocomplete="off"
-          data-dashlane-ignore="true"
-          data-1p-ignore="true"
-          data-lpignore="true"
-          data-bwignore="true"
-          data-form-type="other"
-        />
+        <div class="tts-input-wrapper" #ttsWrapper>
+          <input
+            #ttsInput
+            type="text"
+            [ngModel]="effectiveText()"
+            (ngModelChange)="onTextChange($event)"
+            class="dm-input dm-input--with-action"
+            [placeholder]="'AS_PLACEHOLDER_TEXT' | translate"
+            autocomplete="off"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+          />
+          <button
+            type="button"
+            class="tts-vars-trigger-btn"
+            [class.active]="showTtsVariables()"
+            [title]="'AS_TTS_VARS_BTN_TOOLTIP' | translate"
+            [attr.aria-label]="'AS_TTS_VARS_BTN_TOOLTIP' | translate"
+            [attr.aria-expanded]="showTtsVariables()"
+            (mousedown)="$event.preventDefault()"
+            (click)="toggleTtsVariablesPopover($event)"
+          >
+            <span class="material-icons" aria-hidden="true">help_outline</span>
+          </button>
+        </div>
         <button class="btn-play" (click)="play()">
           @if (!isPlaying) {
             <span>▶ {{ "AS_BTN_PLAY" | translate }}</span>
@@ -159,6 +174,79 @@
           }
         </button>
       </div>
+
+      @if (showTtsVariables()) {
+        <div
+          class="tts-variables-popover"
+          role="dialog"
+          [attr.aria-label]="'AS_TTS_VARS_TITLE' | translate"
+          [style.top]="ttsPopoverPos()?.top || null"
+          [style.bottom]="ttsPopoverPos()?.bottom || null"
+          [style.left]="ttsPopoverPos()?.left || null"
+          (mousedown)="$event.preventDefault()"
+          (click)="$event.stopPropagation()"
+        >
+          <div class="tts-popover-header">
+            <div class="tts-popover-title">
+              <span class="material-icons" aria-hidden="true"
+                >help_outline</span
+              >
+              <span>{{ "AS_TTS_VARS_TITLE" | translate }}</span>
+            </div>
+            <button
+              type="button"
+              class="tts-popover-close"
+              [title]="'COMMON_CLOSE' | translate"
+              [attr.aria-label]="'COMMON_CLOSE' | translate"
+              (click)="closeTtsVariablesPopover()"
+            >
+              <span class="material-icons" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <p class="tts-popover-subtitle">
+            {{ "AS_TTS_VARS_SUBTITLE" | translate }}
+          </p>
+          <div class="tts-popover-groups">
+            @for (group of ttsVariableGroups; track group.groupKey) {
+              <div class="tts-var-group">
+                <div class="tts-var-group-title">
+                  {{ group.groupKey | translate }}
+                </div>
+                <div class="tts-var-chips">
+                  @for (item of group.variables; track item.token) {
+                    <button
+                      type="button"
+                      class="tts-var-chip"
+                      [title]="item.descriptionKey | translate"
+                      (click)="insertTtsVariable(item.token)"
+                    >
+                      <code>{{ item.token }}</code>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+          <div class="tts-popover-footer">
+            <button
+              type="button"
+              class="tts-footer-link-btn"
+              (click)="openTtsHelpCenter($event)"
+            >
+              <span class="material-icons" aria-hidden="true">menu_book</span>
+              <span>{{ "AS_TTS_BTN_GUIDE" | translate }}</span>
+            </button>
+            <button
+              type="button"
+              class="tts-footer-link-btn"
+              (click)="askAssistantAboutTts($event)"
+            >
+              <app-assistant-icon [size]="15"></app-assistant-icon>
+              <span>{{ "AS_TTS_BTN_ASSISTANT" | translate }}</span>
+            </button>
+          </div>
+        </div>
+      }
     }
 
     <!-- Readonly Mode -->

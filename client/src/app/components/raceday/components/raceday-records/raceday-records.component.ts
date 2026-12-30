@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   ElementRef,
+  inject,
   input,
   OnDestroy,
   viewChild,
@@ -17,6 +18,7 @@ import {
 } from "@app/directives/part-text-style.directive";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { TranslationService } from "@app/services/translation.service";
 import { emptyValue } from "@app/utils/empty-value.utils";
 import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
@@ -29,6 +31,9 @@ import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
   imports: [PartTextStyleDirective, CommonModule, TranslatePipe],
 })
 export class RacedayRecordsComponent implements AfterViewInit, OnDestroy {
+  private readonly translationService = inject(TranslationService, {
+    optional: true,
+  });
   widget = input<AbsoluteWidgetNode | null>(null);
   raceRecordLapNickname = input<string>("");
   raceRecordLapTime = input<number>(0);
@@ -50,7 +55,11 @@ export class RacedayRecordsComponent implements AfterViewInit, OnDestroy {
 
   /** Placeholder where a value is missing: own, blank or own text (phase 3c). */
   empty(fallback: string): string {
-    return emptyValue(this.widget()?.customSettings, fallback);
+    return emptyValue(
+      this.widget()?.customSettings,
+      fallback,
+      this.translationService,
+    );
   }
 
   /** A record holder's name; the race day page sends "---" when there is none. */

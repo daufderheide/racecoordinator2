@@ -610,6 +610,13 @@ export class CustomRotationEditorComponent
     this.undoManager.onInputFocus();
   }
 
+  onNameBlur() {
+    if (typeof this.internalAssetName === "string") {
+      this.internalAssetName = this.internalAssetName.trim();
+    }
+    this.onInputBlur();
+  }
+
   onInputBlur() {
     this.undoManager.onInputBlur();
     this.cdr.detectChanges();

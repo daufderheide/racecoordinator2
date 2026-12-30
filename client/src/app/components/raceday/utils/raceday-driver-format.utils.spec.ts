@@ -124,6 +124,32 @@ describe("RacedayDriverFormatUtils", () => {
       ).toBe("Johnny");
     });
 
+    it("translates practice lane placeholder drivers via RD_PRACTICE_LANE_PLACEHOLDER", () => {
+      const hd = {
+        laneIndex: 1,
+        actualDriver: {
+          entity_id: "practice_lane_2",
+          name: "Lane 2",
+          nickname: "Lane 2",
+        },
+      } as any;
+      const frContext = {
+        ...mockContext,
+        translate: (key: string, params?: Record<string, any>) =>
+          key === "RD_PRACTICE_LANE_PLACEHOLDER"
+            ? `Voie ${params?.["lane"]}`
+            : key,
+      };
+      expect(
+        RacedayDriverFormatUtils.formatDriverNameOrNickname(
+          "driver.nickname",
+          "driver.nickname",
+          hd,
+          frContext,
+        ),
+      ).toBe("Voie 2");
+    });
+
     it("falls back to driver name if nickname is missing", () => {
       const hd = {
         actualDriver: { name: "John Doe" },

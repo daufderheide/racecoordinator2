@@ -120,6 +120,8 @@
               [class.invalid]="!isConfigValid()"
               [(ngModel)]="editingLayout.name"
               (ngModelChange)="captureState()"
+              (focus)="onInputFocus()"
+              (blur)="onNameBlur()"
               [disabled]="!isEditMode"
               [appAutoSelectDefault]="defaultUiNames[editingLayout.entity_id]"
               autocomplete="off"

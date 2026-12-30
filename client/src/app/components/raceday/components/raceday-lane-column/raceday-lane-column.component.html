@@ -1128,10 +1128,20 @@
               class="lane-col-value"
               [class.allow-wrap]="shouldAllowValueWrap()"
               [style.padding-left]="
-                valueHorizontalAlignNormalized === 'left' ? '6px' : null
+                valueHorizontalAlignNormalized === 'left'
+                  ? isPracticeLaneResetActive || isPracticeLaneResetVisible
+                    ? '44px'
+                    : '6px'
+                  : null
               "
               [style.padding-right]="
-                valueHorizontalAlignNormalized === 'right' ? '6px' : null
+                valueHorizontalAlignNormalized === 'right'
+                  ? parent()?.race?.practice &&
+                    (isTeamDriverSwapActive || isTeamDriverSwapVisible) &&
+                    !hasTeamPulldownIndicator
+                    ? '28px'
+                    : '6px'
+                  : null
               "
               [style.font-family]="settings.valueFontFamily || null"
               [style.color]="effectiveValueTextColor"
@@ -1209,9 +1219,7 @@
                     ? 'none'
                     : parent()?.getDropdownArrowBg?.(targetDriver)
                 "
-                [style.background-position]="
-                  parent()?.race?.practice ? 'right top' : 'right center'
-                "
+                [style.background-position]="'right center'"
                 [disabled]="
                   isViewer || parent()?.isDriverSwapDisabled?.(targetDriver)
                 "

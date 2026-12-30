@@ -323,6 +323,9 @@ describe("SettingsService", () => {
       dbASettings.masterVolume = 75;
       dbASettings.selectedRaceId = "race-1";
       dbASettings.selectedDriverIds = ["d_1", "d_2"];
+      dbASettings.availableSearchQuery = "alice";
+      dbASettings.selectedAvailableLabelIds = ["lbl-pro", "lbl-club"];
+      dbASettings.availableLabelMatchMode = "all";
       dbASettings.raceWindowStates = {
         "race:race-1": {
           mainRoute: "/raceday",
@@ -356,6 +359,9 @@ describe("SettingsService", () => {
       expect(afterSwitchToB.layoutEditorCountdownPreview).toEqual({});
       expect(afterSwitchToB.selectedRaceId).toBe("");
       expect(afterSwitchToB.selectedDriverIds).toEqual([]);
+      expect(afterSwitchToB.availableSearchQuery).toBe("");
+      expect(afterSwitchToB.selectedAvailableLabelIds).toEqual([]);
+      expect(afterSwitchToB.availableLabelMatchMode).toBe("any");
       expect(afterSwitchToB.raceWindowStates).toEqual({});
       expect(afterSwitchToB.viewerPreferredRoute).toBe("/driver-station/2");
       expect(afterSwitchToB.heatResultsLayoutId).toBeUndefined();
@@ -371,6 +377,12 @@ describe("SettingsService", () => {
       const backToA = service.getSettings();
       expect(backToA.selectedRaceId).toBe("race-1");
       expect(backToA.selectedDriverIds).toEqual(["d_1", "d_2"]);
+      expect(backToA.availableSearchQuery).toBe("alice");
+      expect(backToA.selectedAvailableLabelIds).toEqual([
+        "lbl-pro",
+        "lbl-club",
+      ]);
+      expect(backToA.availableLabelMatchMode).toBe("all");
       expect(backToA.raceWindowStates["race:race-1"]?.childWindows.length).toBe(
         1,
       );
@@ -384,6 +396,9 @@ describe("SettingsService", () => {
       settings.language = "fr";
       settings.selectedRaceId = "race-9";
       settings.selectedDriverIds = ["d_9"];
+      settings.availableSearchQuery = "bob";
+      settings.selectedAvailableLabelIds = ["lbl-rookie"];
+      settings.availableLabelMatchMode = "all";
       settings.heatResultsLayoutId = "ui-heat-9";
       service.saveSettings(settings);
 
@@ -393,6 +408,9 @@ describe("SettingsService", () => {
       expect(afterReset.language).toBe("fr");
       expect(afterReset.selectedRaceId).toBe("");
       expect(afterReset.selectedDriverIds).toEqual([]);
+      expect(afterReset.availableSearchQuery).toBe("");
+      expect(afterReset.selectedAvailableLabelIds).toEqual([]);
+      expect(afterReset.availableLabelMatchMode).toBe("any");
       expect(afterReset.heatResultsLayoutId).toBeUndefined();
     });
   });

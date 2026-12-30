@@ -14,6 +14,9 @@ import com.antigravity.models.OverallScoring;
 import com.antigravity.models.Race;
 import com.antigravity.models.Team;
 import com.antigravity.models.Track;
+import com.antigravity.race.states.HeatOver;
+import com.antigravity.race.states.Paused;
+import com.antigravity.race.states.RaceOver;
 import com.antigravity.util.CsvExporter;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -212,5 +215,172 @@ public class RaceSaveDataTest {
 
     String csv = CsvExporter.export(loadedRace);
     assertTrue("CSV export should contain non-zero best lap time 5.432", csv.contains("5.432"));
+  }
+
+  @Test
+  public void testRaceSaveLoadPreservesAutoCalculatedLapsInHeatOverAndRaceOver() throws Exception {
+    for (String stateClass : new String[] {HeatOver.class.getName(), RaceOver.class.getName()}) {
+      Driver d1 = new Driver("Driver 1", "d1");
+      RaceParticipant rp1 = new RaceParticipant(d1);
+      List<RaceParticipant> masterDrivers = new ArrayList<>();
+      masterDrivers.add(rp1);
+
+      DriverHeatData dhd1 = new DriverHeatData(rp1, d1);
+      dhd1.addLap(4.0, false, true);
+      dhd1.addLap(4.2, false, true);
+      dhd1.setAutoCalculatedLaps(0.631);
+      dhd1.setFinished(true);
+
+      HeatScoring heatScoring =
+          new HeatScoring(
+              HeatScoring.FinishMethod.Timed,
+              20,
+              HeatScoring.HeatRanking.LAP_COUNT,
+              HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+              HeatScoring.AllowFinish.NoneAutoSegments);
+      OverallScoring overallScoring =
+          new OverallScoring(
+              0,
+              OverallScoring.OverallRanking.LAP_COUNT,
+              OverallScoring.OverallRankingTiebreaker.AVERAGE_LAP_TIME);
+
+      List<Heat> heats = new ArrayList<>();
+      heats.add(
+          new Heat(
+              1, java.util.Collections.singletonList(dhd1), heatScoring, overallScoring, false));
+
+      List<Lane> lanes = new ArrayList<>();
+      lanes.add(new Lane("red", "black", 100, "l1", null));
+      Track track =
+          new Track.Builder().name("Track").lanes(lanes).entityId("track1").id(null).build();
+
+      Race raceModel =
+          new Race.Builder()
+              .withName("AutoSegments Save Test")
+              .withTrackEntityId("track1")
+              .withHeatRotationType(HeatRotationType.RoundRobin)
+              .withHeatScoring(heatScoring)
+              .withOverallScoring(overallScoring)
+              .withEntityId("race1")
+              .build();
+
+      RaceSaveData saveData = new RaceSaveData();
+      saveData.setModel(raceModel);
+      saveData.setTrack(track);
+      saveData.setDrivers(masterDrivers);
+      saveData.setHeats(heats);
+      saveData.setCurrentHeatIndex(0);
+      saveData.setStateClassName(stateClass);
+
+      ObjectMapper mapper = new ObjectMapper();
+      mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+      String json = mapper.writeValueAsString(saveData);
+      RaceSaveData decoded = mapper.readValue(json, RaceSaveData.class);
+
+      com.antigravity.race.Race loadedRace =
+          new com.antigravity.race.Race.Builder()
+              .model(decoded.getModel())
+              .drivers(decoded.getDrivers())
+              .track(decoded.getTrack())
+              .heats(decoded.getHeats())
+              .currentHeatIndex(decoded.getCurrentHeatIndex())
+              .stateClassName(decoded.getStateClassName())
+              .skipHardwareInterface(true)
+              .isDemoMode(true)
+              .build();
+
+      DriverHeatData loadedDhd = loadedRace.getCurrentHeat().getDrivers().get(0);
+      assertEquals(
+          "autoCalculatedLaps should be preserved in " + stateClass,
+          0.631,
+          loadedDhd.getAutoCalculatedLaps(),
+          0.0001);
+      assertEquals(
+          "adjustedLapCount should preserve decimals in " + stateClass,
+          2.631,
+          loadedDhd.getAdjustedLapCount(),
+          0.0001);
+
+      RaceParticipant loadedParticipant = loadedRace.getDrivers().get(0);
+      assertEquals(
+          "overall totalLaps should preserve decimals in " + stateClass,
+          2.631,
+          loadedParticipant.getTotalLaps(),
+          0.0001);
+      assertEquals(
+          "overall rankValue should preserve decimals in " + stateClass,
+          2.631,
+          loadedParticipant.getRankValue(),
+          0.0001);
+    }
+  }
+
+  @Test
+  public void testRaceSaveLoadPreservesAutoCalculatedLapsInPaused() throws Exception {
+    Driver d1 = new Driver("Driver 1", "d1");
+    RaceParticipant rp1 = new RaceParticipant(d1);
+    List<RaceParticipant> masterDrivers = new ArrayList<>();
+    masterDrivers.add(rp1);
+
+    DriverHeatData dhd1 = new DriverHeatData(rp1, d1);
+    dhd1.addLap(4.0, false, true);
+    dhd1.setAutoCalculatedLaps(0.45);
+
+    HeatScoring heatScoring =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Timed,
+            20,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+            HeatScoring.AllowFinish.NoneAutoSegments);
+
+    List<Heat> heats = new ArrayList<>();
+    heats.add(new Heat(1, java.util.Collections.singletonList(dhd1), heatScoring, false));
+
+    Track track =
+        new Track.Builder()
+            .name("Track")
+            .lanes(java.util.Collections.singletonList(new Lane("red", "black", 100, "l1", null)))
+            .entityId("track1")
+            .id(null)
+            .build();
+
+    Race raceModel =
+        new Race.Builder()
+            .withName("Paused AutoSegments Save Test")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(heatScoring)
+            .withOverallScoring(new OverallScoring())
+            .withEntityId("race1")
+            .build();
+
+    RaceSaveData saveData = new RaceSaveData();
+    saveData.setModel(raceModel);
+    saveData.setTrack(track);
+    saveData.setDrivers(masterDrivers);
+    saveData.setHeats(heats);
+    saveData.setCurrentHeatIndex(0);
+    saveData.setStateClassName(Paused.class.getName());
+
+    ObjectMapper mapper = new ObjectMapper();
+    mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    String json = mapper.writeValueAsString(saveData);
+    RaceSaveData decoded = mapper.readValue(json, RaceSaveData.class);
+
+    com.antigravity.race.Race loadedRace =
+        new com.antigravity.race.Race.Builder()
+            .model(decoded.getModel())
+            .drivers(decoded.getDrivers())
+            .track(decoded.getTrack())
+            .heats(decoded.getHeats())
+            .currentHeatIndex(decoded.getCurrentHeatIndex())
+            .stateClassName(decoded.getStateClassName())
+            .skipHardwareInterface(true)
+            .isDemoMode(true)
+            .build();
+
+    DriverHeatData loadedDhd = loadedRace.getCurrentHeat().getDrivers().get(0);
+    assertEquals(0.45, loadedDhd.getAutoCalculatedLaps(), 0.0001);
   }
 }

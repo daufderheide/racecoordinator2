@@ -46,10 +46,10 @@ import {
           class="rdl-edit-link"
           id="rdl-edit-season"
           [title]="'RDS_BTN_EDIT_SEASON' | translate"
+          [attr.aria-label]="'RDS_BTN_EDIT_SEASON' | translate"
           (click)="host().editSelectedSeason()"
         >
-          <span class="material-icons" aria-hidden="true">edit</span
-          >{{ "RDL_EDIT" | translate }}
+          <span class="material-icons" aria-hidden="true">edit</span>
         </button>
       }
     </div>
@@ -137,10 +137,15 @@ export class RdlSeasonSelectComponent {
                   : 'RDS_TOOLTIP_EDIT_RACE'
                 ) | translate
               "
+              [attr.aria-label]="
+                (isEventSelected()
+                  ? 'RDS_TOOLTIP_EDIT_EVENT'
+                  : 'RDS_TOOLTIP_EDIT_RACE'
+                ) | translate
+              "
               (click)="editSelection()"
             >
-              <span class="material-icons" aria-hidden="true">edit</span
-              >{{ "RDL_EDIT" | translate }}
+              <span class="material-icons" aria-hidden="true">edit</span>
             </button>
           }
         </div>

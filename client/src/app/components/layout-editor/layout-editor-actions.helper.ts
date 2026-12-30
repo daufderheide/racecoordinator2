@@ -925,6 +925,50 @@ export function handleUpgradeLegacyHeatView(comp: any): void {
   }
 }
 
+export async function handleToggleEditMode(comp: any): Promise<void> {
+  if (!comp.isEditMode) {
+    comp.isEditMode = true;
+    restoreLastOrDefaultWidgetSelection(comp);
+    if (comp.isWidgetLibraryVisible) {
+      comp.racedayComp?.ensureToolboxVisible?.();
+    }
+    comp.cdr.markForCheck();
+    return;
+  }
+
+  if (comp.isSaving) return;
+  comp.undoManager?.commitState();
+  if (comp.isAutoSaving) {
+    const layoutId = comp.editingLayout?.entity_id;
+    await comp.lifecycle.activeSavePromise?.catch(() => undefined);
+    if (!comp.isEditMode || comp.editingLayout?.entity_id !== layoutId) return;
+    if (comp.isSaving || comp.isAutoSaving) return handleToggleEditMode(comp);
+  }
+  if (comp.isDirtyState()) {
+    if (!comp.isConfigValid()) {
+      alert(comp.translationService.translate("LE_ERROR_NAME_INVALID"));
+      return;
+    }
+    comp.saveCurrentLayout();
+  } else {
+    comp.isEditMode = false;
+    comp.cdr.markForCheck();
+  }
+}
+
+export function handleCopyLayout(comp: any): void {
+  if (!comp.editingLayout || comp.isSaving) return;
+  if (comp.isEditMode && comp.isDirtyState()) {
+    comp.lifecycle.confirmDiscard().then((confirmed: boolean) => {
+      if (confirmed) {
+        comp.duplicateCurrentLayout();
+      }
+    });
+  } else {
+    comp.duplicateCurrentLayout();
+  }
+}
+
 export {
   exportMigrationDiagnostics,
   handleBringGridToFront,

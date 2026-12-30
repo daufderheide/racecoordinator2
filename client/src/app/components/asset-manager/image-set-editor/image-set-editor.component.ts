@@ -322,14 +322,16 @@ export class ImageSetEditorComponent implements OnInit {
   }
 
   onSave() {
-    if (!this.name || this.entries.length === 0) {
+    const trimmedName = (this.name || "").trim();
+    if (!trimmedName || this.entries.length === 0) {
       alert(this.translationService.translate("AM_SET_EDITOR_ERR_REQUIRED"));
       return;
     }
+    this.name = trimmedName;
 
     this.isSaving = true;
     this.dataService
-      .saveImageSet(this.name, this.entries, this.assetId())
+      .saveImageSet(trimmedName, this.entries, this.assetId())
       .subscribe({
         next: (asset) => {
           this.isSaving = false;

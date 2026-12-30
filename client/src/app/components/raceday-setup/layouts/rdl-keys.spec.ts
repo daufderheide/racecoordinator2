@@ -1,6 +1,11 @@
 import { fakeAsync, tick } from "@angular/core/testing";
 
-import { focusLane, RdlKeys } from "./rdl-keys";
+import {
+  focusLane,
+  focusPoolTileNow,
+  focusSearchNow,
+  RdlKeys,
+} from "./rdl-keys";
 
 const drv = (id: string) => ({ entity_id: id }) as any;
 
@@ -318,6 +323,136 @@ describe("RdlKeys", () => {
     });
   });
 
+  describe("in the available driver pool", () => {
+    it("navigates pool tiles with Arrow keys and moves DOM focus", () => {
+      const panel = document.createElement("div");
+      panel.className = "rdl-panel";
+      const buttons = ["a", "b", "c"].map((_, i) => {
+        const btn = document.createElement("button");
+        btn.style.display = "block";
+        btn.style.width = "120px";
+        btn.style.height = "40px";
+        btn.setAttribute("data-rdl-pool-index", String(i));
+        panel.appendChild(btn);
+        return btn;
+      });
+      document.body.appendChild(panel);
+
+      try {
+        const { keys } = setup(["a", "b", "c"]);
+        buttons[0].focus();
+
+        const down = key("ArrowDown");
+        Object.defineProperty(down, "currentTarget", { value: buttons[0] });
+        keys.onPoolKey(down, 0, drv("a"));
+        expect(down.defaultPrevented).toBeTrue();
+        expect(keys.isActive(1)).toBeTrue();
+        expect(document.activeElement).toBe(buttons[1]);
+
+        const down2 = key("ArrowDown");
+        Object.defineProperty(down2, "currentTarget", { value: buttons[1] });
+        keys.onPoolKey(down2, 1, drv("b"));
+        expect(keys.isActive(2)).toBeTrue();
+        expect(document.activeElement).toBe(buttons[2]);
+
+        const up = key("ArrowUp");
+        Object.defineProperty(up, "currentTarget", { value: buttons[2] });
+        keys.onPoolKey(up, 2, drv("c"));
+        expect(keys.isActive(1)).toBeTrue();
+        expect(document.activeElement).toBe(buttons[1]);
+
+        const up2 = key("ArrowUp");
+        Object.defineProperty(up2, "currentTarget", { value: buttons[1] });
+        keys.onPoolKey(up2, 1, drv("b"));
+        expect(keys.isActive(0)).toBeTrue();
+        expect(document.activeElement).toBe(buttons[0]);
+      } finally {
+        panel.remove();
+      }
+    });
+
+    it("adds the driver on Enter or Space and focuses the next tile or search when empty", fakeAsync(() => {
+      const panel = document.createElement("div");
+      panel.className = "rdl-panel";
+      const search = document.createElement("input");
+      search.id = "rdl-driver-search";
+      panel.appendChild(search);
+      const buttons = ["a", "b"].map((_, i) => {
+        const btn = document.createElement("button");
+        btn.setAttribute("data-rdl-pool-index", String(i));
+        panel.appendChild(btn);
+        return btn;
+      });
+      document.body.appendChild(panel);
+
+      try {
+        const { host, keys, setPool } = setup(["a", "b"]);
+        host.toggleParticipantSelection.and.callFake((p: any) => {
+          if (p.entity_id === "a") {
+            setPool(["b"]);
+            buttons[1].remove();
+          } else {
+            setPool([]);
+            buttons[0].remove();
+          }
+        });
+
+        buttons[0].focus();
+        const enter = key("Enter");
+        Object.defineProperty(enter, "currentTarget", { value: buttons[0] });
+        keys.onPoolKey(enter, 0, drv("a"));
+        expect(enter.defaultPrevented).toBeTrue();
+        tick();
+        expect(document.activeElement).toBe(buttons[0]);
+
+        const space = key(" ");
+        Object.defineProperty(space, "currentTarget", { value: buttons[0] });
+        keys.onPoolKey(space, 0, drv("b"));
+        tick();
+        expect(document.activeElement).toBe(search);
+      } finally {
+        panel.remove();
+      }
+    }));
+
+    it("adds all shown with Shift+Enter, clears on Escape, and edits on Ctrl+E", fakeAsync(() => {
+      const panel = document.createElement("div");
+      panel.className = "rdl-panel";
+      const search = document.createElement("input");
+      search.id = "rdl-driver-search";
+      panel.appendChild(search);
+      const btn = document.createElement("button");
+      btn.setAttribute("data-rdl-pool-index", "0");
+      panel.appendChild(btn);
+      document.body.appendChild(panel);
+
+      try {
+        const { host, keys, cleared } = setup(["a", "b"]);
+        const editEvt = key("e", { ctrlKey: true });
+        Object.defineProperty(editEvt, "currentTarget", { value: btn });
+        keys.onPoolKey(editEvt, 0, drv("a"));
+        expect(host.editParticipant).toHaveBeenCalledWith(
+          jasmine.objectContaining({ entity_id: "a" }),
+        );
+
+        const esc = key("Escape");
+        Object.defineProperty(esc, "currentTarget", { value: btn });
+        keys.onPoolKey(esc, 0, drv("a"));
+        expect(cleared).toHaveBeenCalled();
+        expect(document.activeElement).toBe(search);
+
+        const shiftEnter = key("Enter", { shiftKey: true });
+        Object.defineProperty(shiftEnter, "currentTarget", { value: btn });
+        keys.onPoolKey(shiftEnter, 0, drv("a"));
+        expect(host.toggleParticipantSelection).toHaveBeenCalledTimes(2);
+        tick();
+        expect(document.activeElement).toBe(search);
+      } finally {
+        panel.remove();
+      }
+    }));
+  });
+
   describe("focusLane", () => {
     it("puts the keyboard on the lane after the redraw", fakeAsync(() => {
       const el = document.createElement("div");
@@ -336,5 +471,13 @@ describe("RdlKeys", () => {
         tick();
       }).not.toThrow();
     }));
+
+    it("focusPoolTileNow and focusSearchNow ignore missing elements", () => {
+      expect(() => {
+        focusPoolTileNow(-1);
+        focusPoolTileNow(99);
+        focusSearchNow(document.createElement("div"));
+      }).not.toThrow();
+    });
   });
 });

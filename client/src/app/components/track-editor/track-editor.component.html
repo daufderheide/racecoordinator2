@@ -79,7 +79,7 @@
             [(ngModel)]="trackName"
             [appAutoSelectDefault]="defaultTrackName"
             (focus)="onInputFocus()"
-            (blur)="onInputBlur()"
+            (blur)="onNameBlur()"
             (ngModelChange)="onInputChange()"
           />
           <app-editor-diff-control

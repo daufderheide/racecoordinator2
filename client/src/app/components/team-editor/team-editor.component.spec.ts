@@ -1180,4 +1180,26 @@ describe("TeamEditorComponent", () => {
       GuideStepTestHelper.verifyGuideStepsExistInDom(fixture, steps);
     });
   });
+
+  describe("Whitespace trimming", () => {
+    it("should trim team name on blur and save", () => {
+      mockActivatedRoute.snapshot.queryParamMap.get.and.returnValue("t1");
+      component.loadData();
+      component.isEditMode = true;
+      dataService.updateTeam.calls.reset();
+      dataService.updateTeam.and.callFake((id: string, team: any) =>
+        of({ ...team, entity_id: id }),
+      );
+
+      component.onInputFocus();
+      component.editingTeam!.name = "  Apex Racing  ";
+      component.onNameBlur();
+
+      expect(component.editingTeam!.name).toBe("Apex Racing");
+      expect(dataService.updateTeam).toHaveBeenCalled();
+      expect(dataService.updateTeam.calls.mostRecent().args[1].name).toBe(
+        "Apex Racing",
+      );
+    });
+  });
 });
