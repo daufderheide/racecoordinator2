@@ -206,56 +206,70 @@ describe("RacingRosterDialogComponent", () => {
     expect(dialogComponent.gridRows()).toBe(1);
     expect(dialogComponent.densityClass()).toBe("density-spacious");
 
-    // 4 items
-    hostComponent.participants.set(makeDrivers(4));
+    // 2 items
+    hostComponent.participants.set(makeDrivers(2));
     fixture.detectChanges();
     expect(dialogComponent.gridColumns()).toBe(1);
-    expect(dialogComponent.gridRows()).toBe(4);
+    expect(dialogComponent.gridRows()).toBe(2);
     expect(dialogComponent.densityClass()).toBe("density-spacious");
 
-    // 10 items
-    hostComponent.participants.set(makeDrivers(10));
+    // 4 items (2x2 grid for taller cards)
+    hostComponent.participants.set(makeDrivers(4));
     fixture.detectChanges();
     expect(dialogComponent.gridColumns()).toBe(2);
+    expect(dialogComponent.gridRows()).toBe(2);
+    expect(dialogComponent.densityClass()).toBe("density-spacious");
+
+    // 6 items (2x3)
+    hostComponent.participants.set(makeDrivers(6));
+    fixture.detectChanges();
+    expect(dialogComponent.gridColumns()).toBe(2);
+    expect(dialogComponent.gridRows()).toBe(3);
+    expect(dialogComponent.densityClass()).toBe("density-spacious");
+
+    // 10 items (3x4)
+    hostComponent.participants.set(makeDrivers(10));
+    fixture.detectChanges();
+    expect(dialogComponent.gridColumns()).toBe(3);
+    expect(dialogComponent.gridRows()).toBe(4);
+    expect(dialogComponent.densityClass()).toBe("density-regular");
+
+    // 20 items (4x5)
+    hostComponent.participants.set(makeDrivers(20));
+    fixture.detectChanges();
+    expect(dialogComponent.gridColumns()).toBe(4);
     expect(dialogComponent.gridRows()).toBe(5);
     expect(dialogComponent.densityClass()).toBe("density-regular");
 
-    // 20 items
-    hostComponent.participants.set(makeDrivers(20));
-    fixture.detectChanges();
-    expect(dialogComponent.gridColumns()).toBe(3);
-    expect(dialogComponent.gridRows()).toBe(7);
-    expect(dialogComponent.densityClass()).toBe("density-regular");
-
-    // 36 items
+    // 36 items (5x8)
     hostComponent.participants.set(makeDrivers(36));
     fixture.detectChanges();
-    expect(dialogComponent.gridColumns()).toBe(4);
-    expect(dialogComponent.gridRows()).toBe(9);
+    expect(dialogComponent.gridColumns()).toBe(5);
+    expect(dialogComponent.gridRows()).toBe(8);
     expect(dialogComponent.densityClass()).toBe("density-compact");
 
-    // 55 items
+    // 55 items (6x10)
     hostComponent.participants.set(makeDrivers(55));
     fixture.detectChanges();
-    expect(dialogComponent.gridColumns()).toBe(5);
-    expect(dialogComponent.gridRows()).toBe(11);
+    expect(dialogComponent.gridColumns()).toBe(6);
+    expect(dialogComponent.gridRows()).toBe(10);
     expect(dialogComponent.densityClass()).toBe("density-dense");
 
-    // 78 items
+    // 78 items (7x12)
     hostComponent.participants.set(makeDrivers(78));
     fixture.detectChanges();
-    expect(dialogComponent.gridColumns()).toBe(6);
-    expect(dialogComponent.gridRows()).toBe(13);
+    expect(dialogComponent.gridColumns()).toBe(7);
+    expect(dialogComponent.gridRows()).toBe(12);
     expect(dialogComponent.densityClass()).toBe("density-ultra");
 
-    // 105 items
+    // 105 items (8x14)
     hostComponent.participants.set(makeDrivers(105));
     fixture.detectChanges();
-    expect(dialogComponent.gridColumns()).toBe(7);
-    expect(dialogComponent.gridRows()).toBe(15);
+    expect(dialogComponent.gridColumns()).toBe(8);
+    expect(dialogComponent.gridRows()).toBe(14);
     expect(dialogComponent.densityClass()).toBe("density-ultra");
 
-    // 120 items
+    // 120 items (8x15)
     hostComponent.participants.set(makeDrivers(120));
     fixture.detectChanges();
     expect(dialogComponent.gridColumns()).toBe(8);
@@ -739,7 +753,7 @@ describe("RacingRosterDialogComponent", () => {
     expect(parseFloat(metaFontSize)).toBeGreaterThanOrEqual(20);
   });
 
-  it("should display driver labels on roster cards and include them in tooltip", async () => {
+  it("should not render driver labels on roster cards while keeping them in tooltip", async () => {
     const dialogComponent = fixture.debugElement.children[0]
       .componentInstance as RacingRosterDialogComponent;
 
@@ -756,8 +770,10 @@ describe("RacingRosterDialogComponent", () => {
     fixture.detectChanges();
 
     expect(await harness.getItemCount()).toBe(1);
-    const itemLabels = await harness.getItemLabels(0);
-    expect(itemLabels).toEqual(["Pro", "Veteran"]);
+    expect(await harness.getItemLabels(0)).toEqual([]);
+    expect(
+      fixture.nativeElement.querySelector(".driver-labels-chips"),
+    ).toBeNull();
 
     const rosterItem = dialogComponent.rosterItems()[0];
     expect(dialogComponent.getItemTooltip(rosterItem)).toBe(
@@ -765,7 +781,7 @@ describe("RacingRosterDialogComponent", () => {
     );
   });
 
-  it("should display team labels on team roster cards", async () => {
+  it("should not render team labels on roster cards while keeping them in tooltip", async () => {
     const dialogComponent = fixture.debugElement.children[0]
       .componentInstance as RacingRosterDialogComponent;
 
@@ -786,8 +802,7 @@ describe("RacingRosterDialogComponent", () => {
     fixture.detectChanges();
 
     expect(await harness.getItemCount()).toBe(1);
-    const itemLabels = await harness.getItemLabels(0);
-    expect(itemLabels).toEqual(["GT3"]);
+    expect(await harness.getItemLabels(0)).toEqual([]);
 
     const rosterItem = dialogComponent.rosterItems()[0];
     expect(dialogComponent.getItemTooltip(rosterItem)).toBe(
@@ -795,7 +810,10 @@ describe("RacingRosterDialogComponent", () => {
     );
   });
 
-  it("should resolve labels from allDrivers and allTeams when participant objects lack labelIds directly", async () => {
+  it("should resolve labels from allDrivers for tooltip even when participant objects lack labelIds directly", () => {
+    const dialogComponent = fixture.debugElement.children[0]
+      .componentInstance as RacingRosterDialogComponent;
+
     const labels: DriverLabel[] = [
       { entity_id: "l1", name: "Junior", color: "#f59e0b" },
     ];
@@ -814,22 +832,18 @@ describe("RacingRosterDialogComponent", () => {
     hostComponent.visible.set(true);
     fixture.detectChanges();
 
-    expect(await harness.getItemCount()).toBe(1);
-    const itemLabels = await harness.getItemLabels(0);
-    expect(itemLabels).toEqual(["Junior"]);
+    const rosterItem = dialogComponent.rosterItems()[0];
+    expect(dialogComponent.getItemTooltip(rosterItem)).toBe(
+      "(#1) Hammer (Lewis Hamilton) {Junior}",
+    );
   });
 
-  it("should calculate and apply --card-label-font-size in scaleText when labels are present", () => {
+  it("should scale seed badge and name well above 38px on large spacious cards", () => {
     const dialogComponent = fixture.debugElement.children[0]
       .componentInstance as RacingRosterDialogComponent;
 
-    const labels: DriverLabel[] = [
-      { entity_id: "l1", name: "Pro", color: "#ef4444" },
-    ];
-    const d1 = new Driver("d1", "Max Verstappen", "Mad Max");
-    d1.labelIds = ["l1"];
+    const d1 = new Driver("d1", "Alice", "The Rocket");
 
-    hostComponent.driverLabels.set(labels);
     hostComponent.participants.set([d1]);
     hostComponent.visible.set(true);
     fixture.detectChanges();
@@ -841,8 +855,64 @@ describe("RacingRosterDialogComponent", () => {
       ".driver-info",
     ) as HTMLElement;
 
+    Object.defineProperty(cardEl, "clientWidth", {
+      value: 720,
+      configurable: true,
+    });
     Object.defineProperty(cardEl, "clientHeight", {
-      value: 90,
+      value: 360,
+      configurable: true,
+    });
+    Object.defineProperty(infoEl, "clientWidth", {
+      value: 520,
+      configurable: true,
+    });
+
+    dialogComponent.scaleText();
+
+    const seedSize = parseFloat(
+      cardEl.style.getPropertyValue("--card-seed-size"),
+    );
+    const seedFontSize = parseFloat(
+      cardEl.style.getPropertyValue("--card-seed-font-size"),
+    );
+    const nameFontSize = parseFloat(
+      infoEl.style.getPropertyValue("--card-name-font-size"),
+    );
+    const metaFontSize = parseFloat(
+      infoEl.style.getPropertyValue("--card-meta-font-size"),
+    );
+
+    expect(seedSize).toBeGreaterThanOrEqual(120);
+    expect(seedFontSize).toBeGreaterThanOrEqual(65);
+    expect(nameFontSize).toBeGreaterThanOrEqual(80);
+    expect(metaFontSize).toBeGreaterThanOrEqual(45);
+  });
+
+  it("should wrap long multi-word names onto 2 lines for larger font sizes when card height allows", () => {
+    const dialogComponent = fixture.debugElement.children[0]
+      .componentInstance as RacingRosterDialogComponent;
+
+    const d1 = new Driver("d1", "Chris", "The Unstoppable Speed Demon");
+
+    hostComponent.participants.set([d1]);
+    hostComponent.visible.set(true);
+    fixture.detectChanges();
+
+    const cardEl = fixture.nativeElement.querySelector(
+      ".roster-card",
+    ) as HTMLElement;
+    const infoEl = fixture.nativeElement.querySelector(
+      ".driver-info",
+    ) as HTMLElement;
+
+    // Narrower width with generous vertical space (e.g. 2x2 or 3x2 card)
+    Object.defineProperty(cardEl, "clientWidth", {
+      value: 420,
+      configurable: true,
+    });
+    Object.defineProperty(cardEl, "clientHeight", {
+      value: 300,
       configurable: true,
     });
     Object.defineProperty(infoEl, "clientWidth", {
@@ -852,41 +922,158 @@ describe("RacingRosterDialogComponent", () => {
 
     dialogComponent.scaleText();
 
-    const labelFontSize = infoEl.style.getPropertyValue(
-      "--card-label-font-size",
+    const nameFontSize = parseFloat(
+      infoEl.style.getPropertyValue("--card-name-font-size"),
     );
-    expect(labelFontSize).toBeTruthy();
-    expect(parseFloat(labelFontSize)).toBeGreaterThanOrEqual(7);
-    expect(parseFloat(labelFontSize)).toBeLessThanOrEqual(12);
-    expect(dialogComponent.getContrastColor("#000000")).toBe("#ffffff");
+    // Single-line "The Unstoppable Speed Demon" in 276px width would be < 24px;
+    // wrapping onto 2 lines allows a much larger font size.
+    expect(nameFontSize).toBeGreaterThan(28);
+    expect(infoEl.style.getPropertyValue("--card-name-white-space")).toBe(
+      "normal",
+    );
   });
 
-  it("should render labels as colored dots when more than 2 labels are assigned to a participant", async () => {
-    const labels: DriverLabel[] = [
-      { entity_id: "l1", name: "Pro", color: "#ef4444" },
-      { entity_id: "l2", name: "Veteran", color: "#3b82f6" },
-      { entity_id: "l3", name: "Champion", color: "#10b981" },
-    ];
-    const d1 = new Driver("d1", "Mario Andretti", "Speedy");
-    d1.labelIds = ["l1", "l2", "l3"];
+  it("should keep single-word names on one line without mid-word wrapping", () => {
+    const dialogComponent = fixture.debugElement.children[0]
+      .componentInstance as RacingRosterDialogComponent;
 
-    hostComponent.driverLabels.set(labels);
+    const d1 = new Driver("d1", "Emma", "Lightning");
+
     hostComponent.participants.set([d1]);
     hostComponent.visible.set(true);
     fixture.detectChanges();
 
-    const dotsContainer = fixture.nativeElement.querySelector(
-      ".driver-labels-chips.dots-mode",
+    const cardEl = fixture.nativeElement.querySelector(
+      ".roster-card",
+    ) as HTMLElement;
+    const infoEl = fixture.nativeElement.querySelector(
+      ".driver-info",
+    ) as HTMLElement;
+
+    Object.defineProperty(cardEl, "clientWidth", {
+      value: 280,
+      configurable: true,
+    });
+    Object.defineProperty(cardEl, "clientHeight", {
+      value: 140,
+      configurable: true,
+    });
+    Object.defineProperty(infoEl, "clientWidth", {
+      value: 180,
+      configurable: true,
+    });
+
+    dialogComponent.scaleText();
+
+    expect(infoEl.style.getPropertyValue("--card-name-white-space")).toBe(
+      "nowrap",
     );
-    expect(dotsContainer).toBeTruthy();
+    const nameFontSize = parseFloat(
+      infoEl.style.getPropertyValue("--card-name-font-size"),
+    );
+    expect(nameFontSize).toBeGreaterThanOrEqual(8);
+    expect(nameFontSize).toBeLessThan(50);
+  });
 
-    const dots = fixture.nativeElement.querySelectorAll(".driver-label-dot");
-    expect(dots.length).toBe(3);
-    expect(dots[0].getAttribute("title")).toBe("Pro");
-    expect(dots[1].getAttribute("title")).toBe("Veteran");
-    expect(dots[2].getAttribute("title")).toBe("Champion");
+  it("should allow hyphenated names to wrap at the hyphen when height permits", () => {
+    const dialogComponent = fixture.debugElement.children[0]
+      .componentInstance as RacingRosterDialogComponent;
 
-    const itemLabels = await harness.getItemLabels(0);
-    expect(itemLabels).toEqual(["Pro", "Veteran", "Champion"]);
+    const d1 = new Driver("d1", "Sam", "Super-Velocity");
+
+    hostComponent.participants.set([d1]);
+    hostComponent.visible.set(true);
+    fixture.detectChanges();
+
+    const cardEl = fixture.nativeElement.querySelector(
+      ".roster-card",
+    ) as HTMLElement;
+    const infoEl = fixture.nativeElement.querySelector(
+      ".driver-info",
+    ) as HTMLElement;
+
+    Object.defineProperty(cardEl, "clientWidth", {
+      value: 340,
+      configurable: true,
+    });
+    Object.defineProperty(cardEl, "clientHeight", {
+      value: 260,
+      configurable: true,
+    });
+    Object.defineProperty(infoEl, "clientWidth", {
+      value: 220,
+      configurable: true,
+    });
+
+    dialogComponent.scaleText();
+
+    expect(infoEl.style.getPropertyValue("--card-name-white-space")).toBe(
+      "normal",
+    );
+  });
+
+  it("should reduce font size if rendered DOM element still overflows its bounds", () => {
+    const dialogComponent = fixture.debugElement.children[0]
+      .componentInstance as RacingRosterDialogComponent;
+
+    const d1 = new Driver("d1", "Rachel", "Racer X");
+
+    hostComponent.participants.set([d1]);
+    hostComponent.visible.set(true);
+    fixture.detectChanges();
+
+    const cardEl = fixture.nativeElement.querySelector(
+      ".roster-card",
+    ) as HTMLElement;
+    const infoEl = fixture.nativeElement.querySelector(
+      ".driver-info",
+    ) as HTMLElement;
+    const nameEl = fixture.nativeElement.querySelector(
+      ".driver-name",
+    ) as HTMLElement;
+
+    Object.defineProperty(cardEl, "clientWidth", {
+      value: 360,
+      configurable: true,
+    });
+    Object.defineProperty(cardEl, "clientHeight", {
+      value: 140,
+      configurable: true,
+    });
+    Object.defineProperty(infoEl, "clientWidth", {
+      value: 240,
+      configurable: true,
+    });
+    Object.defineProperty(nameEl, "clientWidth", {
+      value: 236,
+      configurable: true,
+    });
+    // First measure baseline without DOM overflow
+    Object.defineProperty(nameEl, "scrollWidth", {
+      get: () => 200,
+      configurable: true,
+    });
+    dialogComponent.scaleText();
+    const baselineSize = parseFloat(
+      infoEl.style.getPropertyValue("--card-name-font-size"),
+    );
+
+    // Now simulate DOM text rendering wider than clientWidth on first check
+    let calls = 0;
+    Object.defineProperty(nameEl, "scrollWidth", {
+      get: () => {
+        calls++;
+        return calls === 1 ? 285 : 230;
+      },
+      configurable: true,
+    });
+
+    dialogComponent.scaleText();
+
+    const adjustedSize = parseFloat(
+      infoEl.style.getPropertyValue("--card-name-font-size"),
+    );
+    expect(calls).toBeGreaterThanOrEqual(2);
+    expect(adjustedSize).toBeLessThan(baselineSize);
   });
 });

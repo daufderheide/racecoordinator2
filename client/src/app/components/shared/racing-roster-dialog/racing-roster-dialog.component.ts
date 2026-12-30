@@ -12,13 +12,11 @@ import {
   signal,
   untracked,
 } from "@angular/core";
-import { DriverLabelsOverflowDirective } from "@app/directives/driver-labels-overflow.directive";
 import { Driver } from "@app/models/driver";
 import { DriverLabel } from "@app/models/driver-label";
 import { Team } from "@app/models/team";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { TranslationService } from "@app/services/translation.service";
-import { getContrastColor } from "@app/utils/color.utils";
 import { naturalSortCompare } from "@app/utils/sorting.utils";
 
 export interface RosterItem {
@@ -40,7 +38,7 @@ export type RosterSortOption = "seed" | "nickname" | "driverName" | "name";
   selector: "app-racing-roster-dialog",
   templateUrl: "./racing-roster-dialog.component.html",
   styleUrl: "./racing-roster-dialog.component.css",
-  imports: [TranslatePipe, DriverLabelsOverflowDirective],
+  imports: [TranslatePipe],
 })
 export class RacingRosterDialogComponent implements AfterViewInit, OnDestroy {
   private translationService = inject(TranslationService);
@@ -55,10 +53,6 @@ export class RacingRosterDialogComponent implements AfterViewInit, OnDestroy {
   close = output<void>();
 
   sortBy = signal<RosterSortOption>("nickname");
-
-  getContrastColor(color: string | undefined): string {
-    return getContrastColor(color);
-  }
 
   private resizeObserver?: ResizeObserver;
   private canvasContext?: CanvasRenderingContext2D | null;
@@ -421,13 +415,13 @@ export class RacingRosterDialogComponent implements AfterViewInit, OnDestroy {
 
   gridColumns = computed<number>(() => {
     const n = this.rosterItems().length;
-    if (n <= 4) return 1;
-    if (n <= 10) return 2;
-    if (n <= 21) return 3;
-    if (n <= 36) return 4;
-    if (n <= 55) return 5;
-    if (n <= 78) return 6;
-    if (n <= 105) return 7;
+    if (n <= 2) return 1;
+    if (n <= 6) return 2;
+    if (n <= 12) return 3;
+    if (n <= 24) return 4;
+    if (n <= 40) return 5;
+    if (n <= 60) return 6;
+    if (n <= 84) return 7;
     return 8;
   });
 
@@ -487,125 +481,367 @@ export class RacingRosterDialogComponent implements AfterViewInit, OnDestroy {
     if (!ctx) return;
 
     const items = this.rosterItems();
+    const firstCard = cardEls[0];
     const fontFamily =
       typeof window !== "undefined"
-        ? window.getComputedStyle(document.body).fontFamily || "sans-serif"
+        ? window.getComputedStyle(firstCard).fontFamily ||
+          window.getComputedStyle(document.body).fontFamily ||
+          "sans-serif"
         : "sans-serif";
+
+    // Pass 1: apply card-level geometry (seed badge & spacing) before reading driver-info widths
+    for (let i = 0; i < cardEls.length; i++) {
+      const card = cardEls[i];
+      if (card && items[i]) {
+        this.applyCardGeometry(card);
+      }
+    }
+
+    // Pass 2: measure available driver-info width and scale text to fit card height
+    const cardPlans: Array<{
+      card: HTMLElement;
+      infoEl: HTMLElement;
+      linesUsed: number;
+      targetNamePx: number;
+      targetMetaPx: number;
+      availableHeight: number;
+      gapPx: number;
+      metaRatio: number;
+    }> = [];
 
     for (let i = 0; i < cardEls.length; i++) {
       const card = cardEls[i];
       const item = items[i];
       if (card && item) {
-        this.scaleCard(card, item, ctx, fontFamily);
+        const plan = this.scaleCardText(card, item, ctx, fontFamily);
+        if (plan) {
+          cardPlans.push(plan);
+        }
+      }
+    }
+
+    // Pass 3: verify rendered DOM bounds so font-rendering differences never clip or overlap
+    for (let pass = 0; pass < 3; pass++) {
+      let adjustedAny = false;
+      for (const plan of cardPlans) {
+        if (this.adjustOverflowingCard(plan)) {
+          adjustedAny = true;
+        }
+      }
+      if (!adjustedAny) {
+        break;
       }
     }
   }
 
-  private scaleCard(
+  private applyCardGeometry(card: HTMLElement): void {
+    const cardHeight = card.clientHeight;
+    const cardWidth = card.clientWidth;
+    if (cardHeight <= 0) return;
+
+    let seedSize = Math.max(18, Math.min(160, Math.round(cardHeight * 0.58)));
+    if (cardWidth > 0) {
+      seedSize = Math.min(seedSize, Math.floor(cardWidth * 0.22));
+    }
+    const seedFontSize = Math.max(11, Math.round(seedSize * 0.56));
+    const seedRadius = Math.max(4, Math.min(14, Math.round(seedSize * 0.12)));
+    const paddingH = Math.max(4, Math.min(24, Math.round(cardHeight * 0.08)));
+    const cardGap = Math.max(4, Math.min(24, Math.round(cardHeight * 0.08)));
+    const cardRadius = Math.max(6, Math.min(14, Math.round(cardHeight * 0.06)));
+
+    card.style.setProperty("--card-seed-size", `${seedSize}px`);
+    card.style.setProperty("--card-seed-font-size", `${seedFontSize}px`);
+    card.style.setProperty("--card-seed-radius", `${seedRadius}px`);
+    card.style.setProperty("--card-padding-h", `${paddingH}px`);
+    card.style.setProperty("--card-gap", `${cardGap}px`);
+    card.style.setProperty("--card-radius", `${cardRadius}px`);
+  }
+
+  private scaleCardText(
     card: HTMLElement,
     item: RosterItem,
     ctx: CanvasRenderingContext2D,
     fontFamily: string,
-  ): void {
+  ): {
+    card: HTMLElement;
+    infoEl: HTMLElement;
+    linesUsed: number;
+    targetNamePx: number;
+    targetMetaPx: number;
+    availableHeight: number;
+    gapPx: number;
+    metaRatio: number;
+  } | null {
     const infoEl = card.querySelector<HTMLElement>(".driver-info");
-    if (!infoEl) return;
+    if (!infoEl) return null;
 
     const cardHeight = card.clientHeight;
     const availableWidth = Math.max(20, infoEl.clientWidth - 4);
-    if (availableWidth <= 0 || cardHeight <= 0) return;
+    if (availableWidth <= 0 || cardHeight <= 0) return null;
 
-    // Measure line 1 (driver nickname / team name) at 100px
+    const primaryText = item.primaryName || "";
     ctx.font = `600 100px ${fontFamily}`;
-    const nameWidth100 = ctx.measureText(item.primaryName || "").width || 1;
+    const nameWidth100 = ctx.measureText(primaryText).width || 1;
 
-    // Measure line 2 (driver name / member nicknames and/or team name / labels) at 100px
+    const line2Width100 = this.measureSecondaryWidth100(item, ctx, fontFamily);
+    const hasMeta = line2Width100 > 0;
+    const metaRatio = cardHeight > 120 ? 0.58 : 0.72;
+    const gapPx = hasMeta
+      ? Math.max(4, Math.min(16, Math.round(cardHeight * 0.045)))
+      : 0;
+    const verticalMargin = Math.max(8, Math.round(cardHeight * 0.12));
+    const availableHeight = Math.max(16, cardHeight - verticalMargin);
+    const maxNameCeiling = Math.min(
+      160,
+      Math.floor(cardHeight * (hasMeta ? 0.54 : 0.72)),
+    );
+
+    const widthBudget = availableWidth * 0.92;
+    const maxFromHeight1 =
+      (availableHeight - gapPx) / (1.18 + (hasMeta ? 1.22 * metaRatio : 0));
+    const maxFromWidth1 = (widthBudget / nameWidth100) * 100;
+    const size1 = Math.floor(
+      Math.min(maxNameCeiling, maxFromHeight1, maxFromWidth1),
+    );
+
+    const size2 = this.findTwoLineNameSize(
+      primaryText,
+      size1,
+      maxNameCeiling,
+      widthBudget,
+      availableHeight,
+      gapPx,
+      hasMeta,
+      metaRatio,
+      ctx,
+      fontFamily,
+    );
+
+    const useTwoLines = size2 > size1;
+    const targetNamePx = Math.max(8, useTwoLines ? size2 : size1);
+    const linesUsed = useTwoLines ? 2 : 1;
+
+    let targetMetaPx = 8;
+    if (hasMeta) {
+      const remainingHeight =
+        availableHeight - gapPx - linesUsed * 1.18 * targetNamePx;
+      const maxMetaFromHeight = Math.min(
+        Math.floor(targetNamePx * metaRatio),
+        Math.floor(remainingHeight / 1.22),
+      );
+      const maxMetaFromWidth = (widthBudget / line2Width100) * 100;
+      targetMetaPx = Math.max(
+        8,
+        Math.min(maxMetaFromHeight, Math.floor(maxMetaFromWidth)),
+      );
+    }
+
+    infoEl.style.setProperty("--card-name-font-size", `${targetNamePx}px`);
+    infoEl.style.setProperty("--card-meta-font-size", `${targetMetaPx}px`);
+    infoEl.style.setProperty("--card-lines-gap", `${gapPx}px`);
+    infoEl.style.setProperty(
+      "--card-name-white-space",
+      useTwoLines ? "normal" : "nowrap",
+    );
+
+    return {
+      card,
+      infoEl,
+      linesUsed,
+      targetNamePx,
+      targetMetaPx,
+      availableHeight,
+      gapPx,
+      metaRatio,
+    };
+  }
+
+  private adjustOverflowingCard(plan: {
+    card: HTMLElement;
+    infoEl: HTMLElement;
+    linesUsed: number;
+    targetNamePx: number;
+    targetMetaPx: number;
+    availableHeight: number;
+    gapPx: number;
+    metaRatio: number;
+  }): boolean {
+    const nameEl = plan.infoEl.querySelector<HTMLElement>(".driver-name");
+    if (!nameEl || nameEl.clientWidth <= 0 || plan.infoEl.clientWidth <= 0) {
+      return false;
+    }
+
+    const nameOverflowsWidth = nameEl.scrollWidth > nameEl.clientWidth + 1;
+    const nameOverflowsLines =
+      plan.linesUsed === 2 &&
+      nameEl.scrollHeight > Math.ceil(plan.targetNamePx * 1.24 * 2 + 4);
+    const infoOverflowsHeight =
+      plan.infoEl.clientHeight > 0 &&
+      plan.infoEl.scrollHeight > plan.infoEl.clientHeight + 1;
+
+    if (!nameOverflowsWidth && !nameOverflowsLines && !infoOverflowsHeight) {
+      return false;
+    }
+    if (plan.targetNamePx <= 8) {
+      return false;
+    }
+
+    let nextNamePx = plan.targetNamePx;
+    if (nameOverflowsWidth && nameEl.scrollWidth > 0) {
+      const ratio = nameEl.clientWidth / nameEl.scrollWidth;
+      nextNamePx = Math.min(
+        nextNamePx - 1,
+        Math.floor(nextNamePx * ratio * 0.96),
+      );
+    } else {
+      nextNamePx = Math.floor(nextNamePx * 0.9);
+    }
+    nextNamePx = Math.max(8, nextNamePx);
+    if (nextNamePx >= plan.targetNamePx) {
+      return false;
+    }
+
+    plan.targetNamePx = nextNamePx;
+    if (plan.gapPx > 0) {
+      const remainingHeight =
+        plan.availableHeight -
+        plan.gapPx -
+        plan.linesUsed * 1.18 * plan.targetNamePx;
+      plan.targetMetaPx = Math.max(
+        8,
+        Math.min(
+          plan.targetMetaPx,
+          Math.floor(plan.targetNamePx * plan.metaRatio),
+          Math.floor(remainingHeight / 1.22),
+        ),
+      );
+      plan.infoEl.style.setProperty(
+        "--card-meta-font-size",
+        `${plan.targetMetaPx}px`,
+      );
+    }
+    plan.infoEl.style.setProperty(
+      "--card-name-font-size",
+      `${plan.targetNamePx}px`,
+    );
+    return true;
+  }
+
+  private measureSecondaryWidth100(
+    item: RosterItem,
+    ctx: CanvasRenderingContext2D,
+    fontFamily: string,
+  ): number {
     const secondaryText = item.secondaryName || "";
     const showTeamName = !!(
       item.teamName &&
       (!item.isTeam || item.teamName !== item.primaryName)
     );
     const teamText = showTeamName ? item.teamName! : "";
-    const itemLabels = item.labels || [];
 
-    let line2Width100 = 0;
     if (secondaryText && teamText) {
       ctx.font = `italic 400 100px ${fontFamily}`;
       const secWidth100 = ctx.measureText(secondaryText).width;
       ctx.font = `500 100px ${fontFamily}`;
       const teamWidth100 = ctx.measureText(teamText).width;
-      const gap100 = 20;
-      line2Width100 = secWidth100 + teamWidth100 + gap100;
-    } else if (secondaryText) {
+      return secWidth100 + teamWidth100 + 20;
+    }
+    if (secondaryText) {
       ctx.font = `italic 400 100px ${fontFamily}`;
-      line2Width100 = ctx.measureText(secondaryText).width;
-    } else if (teamText) {
+      return ctx.measureText(secondaryText).width;
+    }
+    if (teamText) {
       ctx.font = `500 100px ${fontFamily}`;
-      line2Width100 = ctx.measureText(teamText).width;
+      return ctx.measureText(teamText).width;
+    }
+    return 0;
+  }
+
+  private findTwoLineNameSize(
+    text: string,
+    singleLineSize: number,
+    maxNameCeiling: number,
+    widthBudget: number,
+    availableHeight: number,
+    gapPx: number,
+    hasMeta: boolean,
+    metaRatio: number,
+    ctx: CanvasRenderingContext2D,
+    fontFamily: string,
+  ): number {
+    const tokens = this.tokenizeForWrapping(text);
+    if (tokens.length <= 1) {
+      return 0;
+    }
+    const maxFromHeight2 = Math.floor(
+      (availableHeight - gapPx) / (2.36 + (hasMeta ? 1.22 * metaRatio : 0)),
+    );
+    const upper = Math.min(maxNameCeiling, maxFromHeight2);
+    if (upper <= singleLineSize) {
+      return 0;
     }
 
-    if (itemLabels.length > 0) {
-      ctx.font = `600 100px ${fontFamily}`;
-      let labelsWidth100 = 0;
-      for (const l of itemLabels) {
-        labelsWidth100 += ctx.measureText(l.name).width + 50;
+    let low = Math.max(8, singleLineSize + 1);
+    let high = upper;
+    let best = 0;
+
+    while (low <= high) {
+      const mid = Math.floor((low + high) / 2);
+      if (this.fitsInTwoLines(tokens, mid, widthBudget, ctx, fontFamily)) {
+        best = mid;
+        low = mid + 1;
+      } else {
+        high = mid - 1;
       }
-      line2Width100 =
-        line2Width100 > 0
-          ? line2Width100 + 20 + labelsWidth100
-          : labelsWidth100;
     }
+    return best;
+  }
 
-    const hasTwoLines = !!(secondaryText || teamText);
-    const gapPx = hasTwoLines
-      ? Math.max(2, Math.min(6, Math.round(cardHeight * 0.04)))
-      : 0;
-
-    // Allocate available vertical height (leaving subtle top/bottom breathing margin)
-    const availableHeight = Math.min(
-      cardHeight - (hasTwoLines ? 10 : 8),
-      Math.floor(cardHeight * 0.86),
-    );
-
-    // Line-height is 1.2. Meta text is 74% of primary name size.
-    const metaRatio = 0.74;
-    const heightUnits = hasTwoLines ? 1.2 + metaRatio * 1.2 : 1.2;
-    const maxNameFromHeight = (availableHeight - gapPx) / heightUnits;
-    const maxNameFromWidth = (availableWidth / nameWidth100) * 100;
-
-    // Ceiling based on card height and readability
-    const maxNameCeiling = Math.min(
-      38,
-      Math.floor(cardHeight * (hasTwoLines ? 0.44 : 0.52)),
-    );
-    const minNameFloor = 8;
-
-    let targetNamePx = Math.min(maxNameFromHeight, maxNameFromWidth);
-    targetNamePx = Math.max(
-      minNameFloor,
-      Math.min(maxNameCeiling, Math.floor(targetNamePx)),
-    );
-
-    let targetMetaPx = 8;
-    if (hasTwoLines) {
-      const maxMetaFromWidth =
-        line2Width100 > 0 ? (availableWidth / line2Width100) * 100 : 100;
-      const maxMetaFromHeight = targetNamePx * metaRatio;
-      targetMetaPx = Math.min(maxMetaFromHeight, maxMetaFromWidth);
-      targetMetaPx = Math.max(
-        8,
-        Math.min(Math.floor(targetNamePx * 0.85), Math.floor(targetMetaPx)),
-      );
+  private tokenizeForWrapping(
+    text: string,
+  ): Array<{ token: string; joinWithSpace: boolean }> {
+    const spaceWords = text.trim().split(/\s+/).filter(Boolean);
+    const tokens: Array<{ token: string; joinWithSpace: boolean }> = [];
+    for (const word of spaceWords) {
+      const parts = word.split(/(?<=-)/).filter(Boolean);
+      for (let i = 0; i < parts.length; i++) {
+        tokens.push({
+          token: parts[i],
+          joinWithSpace: i === 0 && tokens.length > 0,
+        });
+      }
     }
+    return tokens;
+  }
 
-    const targetLabelPx = Math.max(
-      7,
-      Math.min(12, Math.floor(targetMetaPx * 0.9)),
-    );
+  private fitsInTwoLines(
+    tokens: Array<{ token: string; joinWithSpace: boolean }>,
+    fontPx: number,
+    maxWidth: number,
+    ctx: CanvasRenderingContext2D,
+    fontFamily: string,
+  ): boolean {
+    ctx.font = `600 ${fontPx}px ${fontFamily}`;
+    let lineCount = 1;
+    let currentLine = "";
 
-    infoEl.style.setProperty("--card-name-font-size", `${targetNamePx}px`);
-    infoEl.style.setProperty("--card-meta-font-size", `${targetMetaPx}px`);
-    infoEl.style.setProperty("--card-label-font-size", `${targetLabelPx}px`);
-    infoEl.style.setProperty("--card-lines-gap", `${gapPx}px`);
-    card.style.setProperty("--card-label-font-size", `${targetLabelPx}px`);
+    for (const { token, joinWithSpace } of tokens) {
+      if (ctx.measureText(token).width > maxWidth) {
+        return false;
+      }
+      const candidate = currentLine
+        ? `${currentLine}${joinWithSpace ? " " : ""}${token}`
+        : token;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        currentLine = candidate;
+      } else {
+        lineCount++;
+        if (lineCount > 2) {
+          return false;
+        }
+        currentLine = token;
+      }
+    }
+    return true;
   }
 }
