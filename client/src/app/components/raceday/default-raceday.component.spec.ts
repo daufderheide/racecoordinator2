@@ -15105,6 +15105,88 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
+    it("should ignore record and leader callouts in practice mode while honoring race overrides for bestLapAudio and lapAudio", () => {
+      const audioService = (component as any).audioService as AudioService;
+      const playCalloutSpy = spyOn(audioService, "playCallout").and.returnValue(
+        true,
+      );
+      const playSfxSpy = spyOn(audioService, "playSfx");
+
+      const practiceRace = {
+        ...MOCK_RACES[0],
+        practice: true,
+        driver_audio_overrides: {
+          lapAudio: { type: "preset" as const, url: "custom_lap_uuid" },
+          bestLapAudio: { type: "preset" as const, url: "custom_best_uuid" },
+        },
+      } as any;
+      component["race"] = practiceRace;
+      mockRaceService.getRace.and.returnValue(practiceRace);
+
+      const placeholderDriver = {
+        entity_id: "practice_lane_1",
+        name: "Lane 1",
+        lapAudio: { type: "preset" as const, url: "default_beep" },
+        bestLapAudio: { type: "preset" as const, url: "default_driveby" },
+        overallBestLapAudio: {
+          type: "preset" as const,
+          url: "default_record_lap",
+        },
+        overallLaneBestLapAudio: {
+          type: "preset" as const,
+          url: "default_record_lane_lap",
+        },
+        raceBestLapAudio: {
+          type: "preset" as const,
+          url: "default_best_race_lap",
+        },
+        raceLaneBestLapAudio: {
+          type: "preset" as const,
+          url: "default_best_race_lane_lap",
+        },
+        heatBestLapAudio: {
+          type: "preset" as const,
+          url: "default_best_heat_lap",
+        },
+        newRaceLeaderAudio: {
+          type: "preset" as const,
+          url: "default_new_race_leader",
+        },
+        newHeatLeaderAudio: {
+          type: "preset" as const,
+          url: "default_new_heat_leader",
+        },
+      };
+      const driverData = {
+        objectId: "hd-practice-1",
+        laneIndex: 0,
+        driver: placeholderDriver,
+      } as any;
+      (component as any).heat = {
+        heatDrivers: [driverData],
+      } as any;
+
+      const lap = {
+        objectId: "hd-practice-1",
+        lapNumber: 1,
+        lapTime: 7.5,
+        bestLapTime: 7.5,
+        recordTier: 6,
+        isNewRaceLeader: true,
+        isNewHeatLeader: true,
+      };
+
+      (component as any).handleLapEvent(lap, driverData);
+
+      expect(playCalloutSpy).not.toHaveBeenCalled();
+      expect(playSfxSpy).toHaveBeenCalledTimes(1);
+      expect(playSfxSpy).toHaveBeenCalledWith("custom_best_uuid", {
+        widgetType: "lane-view",
+        laneIndex: 0,
+        driverId: "practice_lane_1",
+      });
+    });
+
     it("should suppress yellow flag audio when min lap time audio plays and auto_yellow_on_min_lap_time is enabled", () => {
       const audioService = (component as any).audioService as AudioService;
       const playCalloutSpy = spyOn(audioService, "playCallout").and.returnValue(

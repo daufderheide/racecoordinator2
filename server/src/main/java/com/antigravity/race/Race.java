@@ -249,6 +249,9 @@ public class Race implements ProtocolListener {
   }
 
   private void loadExistingRecords(boolean isDemoMode, RecordData injectedRecords) {
+    if (isPractice()) {
+      return;
+    }
     if (injectedRecords != null) {
       if (injectedRecords.hasOverall()) {
         this.recordsManager.loadOverallRaceRecords(injectedRecords.getOverall());
@@ -1713,7 +1716,7 @@ public class Race implements ProtocolListener {
       if (hardwareManager != null && hardwareManager.getProtocols() != null) {
         hardwareManager.getProtocols().triggerLap(lane);
       }
-      if (!isWarmup) {
+      if (!isWarmup && !isPractice()) {
         DriverHeatData dhd = currentHeat.getDrivers().get(lane);
         if (dhd != null) {
           boolean countTowardsRecords = true;

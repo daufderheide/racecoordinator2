@@ -19,6 +19,7 @@ import com.antigravity.models.Lane;
 import com.antigravity.models.OverallScoring;
 import com.antigravity.models.Track;
 import com.antigravity.proto.CurrentRecords;
+import com.antigravity.proto.Lap.RecordTier;
 import com.antigravity.proto.OverallRecords;
 import com.antigravity.proto.RecordData;
 import com.antigravity.proto.RecordEntry;
@@ -790,5 +791,95 @@ public class RaceRecordsTest {
 
     race.changeState(new RaceOver());
     verify(dbService).saveRaceRecords(dbContext, race);
+  }
+
+  @Test
+  public void testPracticeRace_DoesNotTrackLoadOrPersistRecords_AndOnlyAllowsPersonalBestTier() {
+    ClientSubscriptionManager mockCsm = mock(ClientSubscriptionManager.class);
+    when(mockCsm.getDatabaseContext()).thenReturn(dbContext);
+    ClientSubscriptionManager.setInstance(mockCsm);
+
+    RecordData existing =
+        RecordData.newBuilder()
+            .setOverall(
+                OverallRecords.newBuilder()
+                    .setFastestLap(
+                        RecordEntry.newBuilder().setValue(4.0).setHolderName("Champ").build())
+                    .build())
+            .setCurrent(
+                CurrentRecords.newBuilder()
+                    .setFastestLap(
+                        RecordEntry.newBuilder().setValue(4.5).setHolderName("Leader").build())
+                    .build())
+            .build();
+    when(dbService.getRaceRecords(any(DatabaseContext.class), anyString(), anyBoolean()))
+        .thenReturn(existing);
+
+    com.antigravity.models.Race practiceModel =
+        new com.antigravity.models.Race.Builder()
+            .withName("Practice")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.SingleHeat)
+            .withHeatScoring(
+                new HeatScoring(
+                    HeatScoring.FinishMethod.Timed,
+                    0,
+                    HeatScoring.HeatRanking.LAP_COUNT,
+                    HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME))
+            .withOverallScoring(new OverallScoring())
+            .withPractice(true)
+            .withInfiniteTimesThrough(true)
+            .withEntityId("practice_1")
+            .build();
+
+    com.antigravity.race.Race practiceRace =
+        new com.antigravity.race.Race.Builder()
+            .model(practiceModel)
+            .drivers(new ArrayList<>())
+            .track(track)
+            .databaseContext(dbContext)
+            .isDemoMode(true)
+            .build();
+    practiceRace.injectProtocols(mock(ProtocolDelegate.class));
+    practiceRace.changeState(new Racing());
+
+    try {
+      // Should not load existing records from DB or inject them
+      verify(dbService, never()).getRaceRecords(any(), anyString(), anyBoolean());
+      practiceRace.getRecordsManager().loadOverallRaceRecords(existing.getOverall());
+      practiceRace.getRecordsManager().loadCurrentRaceRecords(existing.getCurrent());
+
+      DriverHeatData dhd0 = practiceRace.getCurrentHeat().getDrivers().get(0);
+      assertEquals(
+          RecordTier.RECORD_TIER_PERSONAL_BEST,
+          practiceRace.getRecordsManager().determineRecordTier(dhd0, 5.0, 0, true, 0.0));
+      assertEquals(
+          RecordTier.RECORD_TIER_NONE,
+          practiceRace.getRecordsManager().determineRecordTier(dhd0, 5.5, 0, true, 5.0));
+      assertEquals(
+          RecordTier.RECORD_TIER_PERSONAL_BEST,
+          practiceRace.getRecordsManager().determineRecordTier(dhd0, 4.2, 0, true, 5.0));
+      assertEquals(
+          RecordTier.RECORD_TIER_NONE,
+          practiceRace.getRecordsManager().determineRecordTier(dhd0, 3.0, 0, false, 5.0));
+
+      dhd0.addLap(4.2, false, true);
+      practiceRace.getRecordsManager().onLap(dhd0, 4.2, 0);
+      practiceRace.updateScoreRecords();
+      practiceRace.getRecordsManager().recalculateHeatBestLap();
+      practiceRace.saveGlobalRecords();
+
+      RecordData practiceRecords = practiceRace.getRecordData();
+      assertEquals(0.0, practiceRecords.getOverall().getFastestLap().getValue(), 0.001);
+      assertEquals(0.0, practiceRecords.getCurrent().getFastestLap().getValue(), 0.001);
+      assertEquals(0.0, practiceRecords.getCurrent().getHeatFastestLap().getValue(), 0.001);
+      assertEquals(0.0, practiceRecords.getCurrent().getLaneFastestLap(0).getValue(), 0.001);
+      verify(dbService, never()).updateGlobalStatistics(any(), any());
+
+      practiceRace.changeState(new RaceOver());
+      verify(dbService, never()).saveRaceRecords(any(), any());
+    } finally {
+      practiceRace.stop();
+    }
   }
 }

@@ -188,7 +188,9 @@ public class RaceOver implements IRaceState {
             dbService.updateGlobalStatistics(dbCtx, race);
             dbService.saveDriverStatistics(dbCtx, race);
             dbService.updateDriverTrackStats(dbCtx, race, race.isDemoMode());
-            dbService.saveRaceRecords(dbCtx, race);
+            if (!race.isPractice()) {
+              dbService.saveRaceRecords(dbCtx, race);
+            }
 
             if (race.getSeasonEntityId() != null
                 && !race.getSeasonEntityId().isEmpty()

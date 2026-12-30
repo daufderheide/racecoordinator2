@@ -701,4 +701,25 @@ public class DatabaseServiceTest {
     assertEquals(1, remaining.size());
     assertEquals("rec_dup_2", remaining.get(0).getId());
   }
+
+  @Test
+  public void testSaveRaceRecords_SkipsPracticeRaces() {
+    String practiceRaceId = "practice_race_no_records";
+    com.antigravity.models.Race practiceModel =
+        new com.antigravity.models.Race.Builder()
+            .withName("Practice")
+            .withPractice(true)
+            .withEntityId(practiceRaceId)
+            .build();
+    Race practiceRace =
+        new Race.Builder()
+            .model(practiceModel)
+            .track(dbService.getFactoryTrack())
+            .isDemoMode(false)
+            .build();
+
+    dbService.saveRaceRecords(databaseContext, practiceRace);
+
+    assertNull(dbService.getRaceRecords(databaseContext, practiceRaceId, false));
+  }
 }
