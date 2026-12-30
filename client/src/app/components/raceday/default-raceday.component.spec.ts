@@ -6127,6 +6127,64 @@ describe("DefaultRacedayComponent", () => {
       expect(component["goRevealAt"]).toBe(0);
     }));
 
+    it("should schedule 3, 2, 1 and Go when auto-start expires from NOT_STARTED (#1487)", fakeAsync(() => {
+      const audioService = (component as any).audioService as AudioService;
+      const scheduleSfxSpy = spyOn(audioService, "scheduleSfx").and.returnValue(
+        { cancel: jasmine.createSpy("cancel") },
+      );
+      spyOn<any>(component, "getAudioFromSetEntry").and.callFake(
+        (_slot: string, index: number) => ({
+          config: { type: "preset", url: `assets/audio/${index}.wav` },
+          playableUrl: `http://localhost:7070/assets/audio/${index}.wav`,
+        }),
+      );
+
+      const race = {
+        ...MOCK_RACES[0],
+        auto_start_time: 2.0,
+        start_time: 3.0,
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
+
+      const now = Date.now();
+      raceStateSubject.next(RaceState.NOT_STARTED);
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 0.1,
+        serverNowMs: now - 100,
+      });
+      tick();
+
+      // DataSocketHelper emits raceState before raceTime on state transition.
+      raceStateSubject.next(RaceState.STARTING);
+      expect(component["lastPlayedCountdownSecond"]).toBe(-1);
+      expect(component["autoStartRemaining"]).toBe(0);
+
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 3.0,
+        countdownEndEpochMs: now + 3000,
+        goAtEpochMs: now + 3000,
+        serverNowMs: now,
+      });
+      tick();
+
+      expect(
+        scheduleSfxSpy.calls.allArgs().map((args) => [args[0], args[1]]),
+      ).toEqual([
+        ["http://localhost:7070/assets/audio/3.wav", 0],
+        ["http://localhost:7070/assets/audio/2.wav", 1000],
+        ["http://localhost:7070/assets/audio/1.wav", 2000],
+        ["http://localhost:7070/assets/audio/0.wav", 3000],
+      ]);
+
+      tick(3000);
+      raceStateSubject.next(RaceState.RACING);
+      tick(1000);
+      expect(component["showCountdownOverlay"]).toBeFalse();
+    }));
+
     it("should cancel the scheduled countdown when it is paused (#1367)", fakeAsync(() => {
       const audioService = (component as any).audioService as AudioService;
       const cancelSpy = jasmine.createSpy("cancel");
@@ -6767,6 +6825,26 @@ describe("DefaultRacedayComponent", () => {
       tick();
 
       expect(component["lastPlayedCountdownSecond"]).toBe(3);
+    }));
+
+    it("should not latch lastPlayedCountdownSecond from stale NOT_STARTED autoStartRemaining when starting (#1487)", fakeAsync(() => {
+      const race = {
+        ...MOCK_RACES[0],
+        auto_start_time: 2.0,
+        start_time: 3.0,
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
+
+      raceStateSubject.next(RaceState.NOT_STARTED);
+      raceTimeSubject.next({ time: 0, autoStartRemaining: 0.1 });
+      tick();
+
+      raceStateSubject.next(RaceState.STARTING);
+      tick();
+
+      expect(component["lastPlayedCountdownSecond"]).toBe(-1);
+      expect(component["autoStartRemaining"]).toBe(0);
     }));
 
     it("should not play audio for seconds higher than countdownTotalLamps", fakeAsync(() => {
