@@ -598,6 +598,7 @@ La barra de herramientas del Editor de carreras permite exportar e importar conf
 
 La sección **Imágenes** configura los gráficos de carrera (banderas, luces de salida y medidor de combustible), heredados automáticamente por las ventanas secundarias abiertas durante la carrera:
 
+- **Imágenes de banderas**: Configure banderas para en carrera, pausa, bandera amarilla en marcha, finalización de manga/carrera, calentamiento, enfriamiento (por defecto usa la misma imagen que calentamiento si no se configura por separado), no iniciado, iniciando, reanudando, última vuelta, penalización, piloto terminado y descalificado.
 - **Copiar y pegar imágenes y audio**: Copie imágenes y ajustes de audio entre configuraciones de carrera directamente desde esta sección.
 
 ---

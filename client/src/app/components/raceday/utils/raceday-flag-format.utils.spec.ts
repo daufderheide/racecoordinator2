@@ -53,7 +53,7 @@ describe("RacedayFlagFormatUtils", () => {
     expect(result).toBe("url-for-flag.penalty");
   });
 
-  it("should return warmup flag when in warmup or cooldown mode", () => {
+  it("should return warmup flag when in warmup mode", () => {
     ctx.isWarmup = () => true;
 
     const result = RacedayFlagFormatUtils.formatFlagValue(
@@ -63,6 +63,18 @@ describe("RacedayFlagFormatUtils", () => {
       ctx,
     );
     expect(result).toBe("url-for-flag.warmup");
+  });
+
+  it("should return cooldown flag when in cooldown mode", () => {
+    ctx.isCooldown = () => true;
+
+    const result = RacedayFlagFormatUtils.formatFlagValue(
+      RaceFlag.GREEN_YELLOW,
+      undefined,
+      undefined,
+      ctx,
+    );
+    expect(result).toBe("url-for-flag.cooldown");
   });
 
   it("should return heat_over flag when all drivers are finished and race is not over", () => {

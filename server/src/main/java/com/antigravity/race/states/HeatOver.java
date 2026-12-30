@@ -29,7 +29,7 @@ public class HeatOver implements IRaceState {
     if (race == null) return RaceFlag.RED;
 
     if (isWarmupActive(race)) {
-      return IRaceState.resolveRaceFlag(race, "flag.warmup", RaceFlag.GREEN_YELLOW);
+      return IRaceState.resolveRaceFlag(race, "flag.cooldown", RaceFlag.GREEN_YELLOW);
     }
 
     return IRaceState.resolveRaceFlag(race, "flag.heat_over", RaceFlag.RED);

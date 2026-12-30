@@ -47,12 +47,19 @@ public interface IRaceState {
       return resolveRaceFlag(race, "flag.penalty", RaceFlag.BLACK);
     }
 
+    boolean isCooldownState =
+        (this instanceof HeatOver)
+            || (this instanceof RaceOver)
+            || (race.getState() instanceof HeatOver)
+            || (race.getState() instanceof RaceOver);
+    String activePracticeSlot = isCooldownState ? "flag.cooldown" : "flag.warmup";
+
     // 3) Driver Finished
     // The driver finished driver state flag should only be shown in allow finish races
     // when the driver has finished but not all drivers have finished.
     if (isAllowFinish(race) && isDriverFinished(race, lane, dhd) && !areAllDriversFinished(race)) {
-      RaceFlag warmupFlag = resolveRaceFlag(race, "flag.warmup", RaceFlag.GREEN_YELLOW);
-      if (baseFlag == warmupFlag) {
+      RaceFlag practiceFlag = resolveRaceFlag(race, activePracticeSlot, RaceFlag.GREEN_YELLOW);
+      if (baseFlag == practiceFlag) {
         return baseFlag;
       }
 
@@ -62,8 +69,8 @@ public interface IRaceState {
     // Once all drivers finish the driver state flag should use the heat over or race over flag
     // depending on the state of the race.
     if (areAllDriversFinished(race)) {
-      RaceFlag warmupFlag = resolveRaceFlag(race, "flag.warmup", RaceFlag.GREEN_YELLOW);
-      if (baseFlag == warmupFlag) {
+      RaceFlag practiceFlag = resolveRaceFlag(race, activePracticeSlot, RaceFlag.GREEN_YELLOW);
+      if (baseFlag == practiceFlag) {
         return baseFlag;
       }
 

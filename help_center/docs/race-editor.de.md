@@ -573,6 +573,7 @@ Die Symbolleiste des Renneditors bietet Funktionen zum Exportieren und Importier
 
 Der Bereich **Bilder** konfiguriert alle rennspezifischen Grafiken (Flaggen, Startampeln, Tankuhr-Bildsatz), die auf dem Renntag-Bildschirm sowie in geöffneten Zusatzfenstern (Fahrerstand, Fahreransicht, Ergebnisse) automatisch übernommen werden:
 
+- **Flaggenbilder**: Konfigurieren Sie Flaggen für Rennen läuft, Pause, Racing Yellow, Durchgangs-/Rennende, Aufwärmen, Abkühlen (standardmäßig wie das Aufwärmen-Bild, sofern nicht separat geändert), Nicht gestartet, Startet, Neustart, Letzte Runde, Strafe, Fahrer im Ziel und Disqualifiziert.
 - **Bilder & Audio kopieren / einfügen**: Übertragen Sie Bild-Slots und Audio-Einstellungen direkt zwischen verschiedenen Rennen.
 
 ---

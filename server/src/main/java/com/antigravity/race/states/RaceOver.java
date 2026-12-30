@@ -75,7 +75,7 @@ public class RaceOver implements IRaceState {
   public RaceFlag getFlagType(Race race) {
     if (race == null) return RaceFlag.CHECKERED;
     if (isWarmupActive(race)) {
-      return IRaceState.resolveRaceFlag(race, "flag.warmup", RaceFlag.GREEN_YELLOW);
+      return IRaceState.resolveRaceFlag(race, "flag.cooldown", RaceFlag.GREEN_YELLOW);
     }
     return IRaceState.resolveRaceFlag(race, "flag.race_over", RaceFlag.CHECKERED);
   }

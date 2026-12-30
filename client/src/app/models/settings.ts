@@ -628,6 +628,7 @@ export class Settings {
   flagOneLapToGo?: string;
   flagHeatFinishing?: string;
   flagWarmup?: string;
+  flagCooldown?: string;
   flagDriverFinished?: string;
   flagPenalty?: string;
   flagDisqualified?: string;

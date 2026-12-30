@@ -578,6 +578,7 @@ La barra degli strumenti dell'Editor gare consente di esportare e importare conf
 
 La sezione **Immagini** configura tutte le grafiche della gara (bandiere, luci di partenza e indicatore carburante), ereditate automaticamente dalle finestre secondarie aperte durante la gara:
 
+- **Immagini bandiere**: Configura le bandiere per in gara, manche in pausa, bandiera gialla in movimento, fine manche/gara, riscaldamento, raffreddamento (usa in modo predefinito la stessa immagine del riscaldamento se non configurato separatamente), non iniziato, partenza, ripartenza, ultimo giro, penalità, pilota arrivato e squalificato.
 - **Copia e incolla immagini e audio**: Trasferisci immagini e impostazioni audio tra configurazioni di gara diverse.
 
 ---

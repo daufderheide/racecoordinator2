@@ -593,6 +593,7 @@ A barra de ferramentas do Editor de corridas oferece recursos para exportar e im
 
 A seção **Imagens** configura todas as imagens da corrida (bandeiras, luzes de largada e medidor de combustível), herdadas automaticamente por quaisquer janelas abertas na tela de corrida:
 
+- **Imagens de bandeiras**: Configure bandeiras para em corrida, bateria pausada, bandeira amarela em movimento, fim de bateria/corrida, aquecimento, resfriamento (usa por padrão a mesma imagem do aquecimento se não configurado separadamente), não iniciado, largada, relargada, última volta, penalidade, piloto terminado e desqualificado.
 - **Copiar e colar imagens e áudio**: Copie configurações de imagens e áudio entre corridas diretamente desta seção.
 
 ---

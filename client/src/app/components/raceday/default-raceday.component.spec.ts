@@ -3069,20 +3069,20 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
-    it("should use warmup flag when all drivers finish in HeatOver during cooldown", () => {
+    it("should use cooldown flag when all drivers finish in HeatOver during cooldown", () => {
       mockRaceService.getRace.and.returnValue({
         heat_scoring: { allow_finish: "Allow" },
       } as any);
       (component as any).raceState = RaceState.HEAT_OVER;
       spyOnProperty(component, "isCooldown", "get").and.returnValue(true);
       mockRaceFlagService.getFlagUrl.and.returnValue(
-        "http://localhost/warmup.png",
+        "http://localhost/cooldown.png",
       );
       const finishedHd = { ...mockHd, isFinished: true } as any;
       const result = component.formatValue("flag", RaceFlag.RED, finishedHd);
-      expect(result).toBe("http://localhost/warmup.png");
+      expect(result).toBe("http://localhost/cooldown.png");
       expect(mockRaceFlagService.getFlagUrl).toHaveBeenCalledWith(
-        "flag.warmup",
+        "flag.cooldown",
       );
     });
 

@@ -874,6 +874,18 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
     hintKey: "RE_IMAGES_HEADER",
   },
   {
+    id: "help-race-flag-warmup",
+    sectionId: "media-images-section",
+    labelKey: "UE_LABEL_FLAG_WARMUP",
+    hintKey: "RE_IMAGES_HEADER",
+  },
+  {
+    id: "help-race-flag-cooldown",
+    sectionId: "media-images-section",
+    labelKey: "UE_LABEL_FLAG_COOLDOWN",
+    hintKey: "RE_IMAGES_HEADER",
+  },
+  {
     id: "help-race-lamp-red-on",
     sectionId: "media-images-section",
     labelKey: "UE_LABEL_LAMP_RED_ON",

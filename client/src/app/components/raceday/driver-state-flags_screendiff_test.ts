@@ -1139,4 +1139,166 @@ test.describe("Raceday Driver State Flags Visuals", () => {
       "raceday-driver-state-flags-one-lap-to-go.png",
     );
   });
+
+  test("should display distinct cooldown flag image during HeatOver cooldown", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, {
+      racedayColumns: ["driver.nickname", "flag", "lapCount"],
+      columnLayouts: {
+        "driver.nickname": {
+          [AnchorPoint.CenterCenter]: "driver.nickname",
+        },
+        flag: {
+          [AnchorPoint.CenterCenter]: "flag",
+        },
+        lapCount: {
+          [AnchorPoint.CenterCenter]: "lapCount",
+        },
+      },
+      columnAnchors: {
+        "driver.nickname": AnchorPoint.CenterCenter,
+        flag: AnchorPoint.CenterCenter,
+        lapCount: AnchorPoint.CenterCenter,
+      },
+      columnWidths: {
+        "driver.nickname": 250,
+        flag: 120,
+        lapCount: 150,
+      },
+      columnVisibility: {},
+    });
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/default-raceday"),
+    );
+
+    await page.locator(".dashboard-wrapper").waitFor();
+
+    const raceData = {
+      race: {
+        race: {
+          model: { entityId: "r1" },
+          name: "Cooldown Flag Race",
+          autoAdvanceTime: 10,
+          autoAdvanceWarmupTime: 5,
+          slots: {
+            "flag.warmup": "default_flag_green_yellow",
+            "flag.cooldown": "default_flag_yellow",
+            "flag.heat_over": "default_flag_red",
+          },
+          heatScoring: {
+            allowFinish: AllowFinish.AF_ALLOW,
+          },
+          heat_scoring: {
+            allow_finish: AllowFinish.AF_ALLOW,
+          },
+          track: {
+            model: { entityId: "t1" },
+            name: "Grand Prix Circuit",
+            lanes: [
+              {
+                objectId: "l1",
+                backgroundColor: "#dc2626",
+                foregroundColor: "#ffffff",
+                length: 10,
+              },
+              {
+                objectId: "l2",
+                backgroundColor: "#2563eb",
+                foregroundColor: "#ffffff",
+                length: 10,
+              },
+            ],
+          },
+        },
+        drivers: [
+          {
+            objectId: "rp1",
+            driver: {
+              model: { entityId: "d1" },
+              name: "Alice",
+              nickname: "Alice",
+            },
+          },
+          {
+            objectId: "rp2",
+            driver: {
+              model: { entityId: "d2" },
+              name: "Bob",
+              nickname: "Bob",
+            },
+          },
+        ],
+        currentHeat: {
+          objectId: "h1",
+          heatNumber: 1,
+          heatDrivers: [
+            {
+              objectId: "hd1",
+              laneIndex: 0,
+              lapCount: 20,
+              isFinished: true,
+              flag: RaceFlag.YELLOW,
+              driver: {
+                objectId: "rp1",
+                driver: {
+                  model: { entityId: "d1" },
+                  name: "Alice",
+                  nickname: "Alice",
+                },
+              },
+            },
+            {
+              objectId: "hd2",
+              laneIndex: 1,
+              lapCount: 19,
+              isFinished: true,
+              flag: RaceFlag.YELLOW,
+              driver: {
+                objectId: "rp2",
+                driver: {
+                  model: { entityId: "d2" },
+                  name: "Bob",
+                  nickname: "Bob",
+                },
+              },
+            },
+          ],
+        },
+      },
+    };
+
+    await TestSetupHelper.mockRaceData(page, raceData);
+    await TestSetupHelper.sendRaceState(page, RaceState.HEAT_OVER);
+    await TestSetupHelper.sendRaceFlag(page, RaceFlag.YELLOW);
+    await TestSetupHelper.sendRaceTime(page, { autoAdvanceRemaining: 3.0 });
+
+    await page
+      .locator(".raceday-lane-column-card, .table-row")
+      .first()
+      .waitFor({ state: "visible" });
+    const laneView = page.locator(
+      ".raceday-grid-container, app-raceday-lane-view",
+    );
+    await expect(laneView).toBeVisible();
+
+    await laneView
+      .locator("img[src*='flag_yellow']")
+      .first()
+      .waitFor({ state: "attached" });
+
+    await TestSetupHelper.waitForImagesLoaded(laneView);
+
+    await page.addStyleTag({
+      content:
+        "* { caret-color: transparent !important; } .blink { animation: none !important; }",
+    });
+
+    await expect(laneView).toHaveScreenshot(
+      "raceday-driver-state-flags-cooldown.png",
+    );
+  });
 });

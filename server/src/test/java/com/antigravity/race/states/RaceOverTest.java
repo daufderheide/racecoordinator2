@@ -376,4 +376,37 @@ public class RaceOverTest {
 
     verify(em).applyEndHeatAutoSegments();
   }
+
+  @Test
+  public void testGetFlagType_CooldownSlotResolutionAndWarmupFallback() {
+    com.antigravity.models.Race cooldownModel =
+        new com.antigravity.models.Race.Builder()
+            .withAutoAdvanceTime(10.0)
+            .withAutoAdvanceWarmupTime(4.0)
+            .withHeatScoring(new HeatScoring())
+            .build();
+    when(race.getRaceModel()).thenReturn(cooldownModel);
+    when(race.isAutoAdvanceFired()).thenReturn(false);
+    when(race.getAutoAdvanceRemaining()).thenReturn(3.0);
+
+    java.util.Map<String, String> slots = new java.util.HashMap<>();
+    slots.put("flag.race_over", "default_flag_checkered");
+    slots.put("flag.warmup", "default_flag_yellow");
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                com.antigravity.models.RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
+
+    // Cooldown unset -> falls back to flag.warmup (YELLOW)
+    assertEquals(RaceFlag.YELLOW, raceOver.getFlagType(race));
+
+    // Cooldown explicitly set -> overrides flag.warmup
+    slots.put("flag.cooldown", "default_flag_white");
+    assertEquals(RaceFlag.WHITE, raceOver.getFlagType(race));
+
+    // After cooldown ends -> flag.race_over
+    when(race.isAutoAdvanceFired()).thenReturn(true);
+    assertEquals(RaceFlag.CHECKERED, raceOver.getFlagType(race));
+  }
 }

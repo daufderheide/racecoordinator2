@@ -427,6 +427,30 @@ describe("RaceConverter", () => {
     });
   });
 
+  it("should default flag.cooldown to flag.warmup when omitted from proto slots, and preserve explicit flag.cooldown", () => {
+    const withWarmupOnly: IRaceModel = {
+      model: { entityId: "r16a" },
+      name: "Warmup Only",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+      slots: { "flag.warmup": "custom_warmup" },
+    };
+    const res1 = RaceConverter.fromProto(withWarmupOnly);
+    expect(res1.slots?.["flag.cooldown"]).toBe("custom_warmup");
+
+    const withBoth: IRaceModel = {
+      model: { entityId: "r16b" },
+      name: "Both",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+      slots: {
+        "flag.warmup": "custom_warmup",
+        "flag.cooldown": "custom_cooldown",
+      },
+    };
+    const res2 = RaceConverter.fromProto(withBoth);
+    expect(res2.slots?.["flag.warmup"]).toBe("custom_warmup");
+    expect(res2.slots?.["flag.cooldown"]).toBe("custom_cooldown");
+  });
+
   it("should map allowFinish from proto enum values including SingleLapAutoSegments", () => {
     const mockProto: IRaceModel = {
       model: { entityId: "r17" },

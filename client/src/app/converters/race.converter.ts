@@ -19,6 +19,7 @@ import {
   createDefaultRaceAudioSlots,
   createDefaultRaceSlots,
   DEFAULT_CUSTOM_UI_ID,
+  RACE_SLOT_KEYS,
 } from "@app/models/race-media";
 import { TeamOptions } from "@app/models/team_options";
 import { TechFlagOptions } from "@app/models/tech_flag_options";
@@ -183,6 +184,13 @@ export class RaceConverter {
       for (const [k, v] of Object.entries(rawSlots)) {
         if (typeof v === "string" && v.trim()) {
           slots[k] = v;
+        }
+      }
+      const rawCooldown = rawSlots[RACE_SLOT_KEYS.FLAG_COOLDOWN];
+      if (typeof rawCooldown !== "string" || !rawCooldown.trim()) {
+        const warmup = slots[RACE_SLOT_KEYS.FLAG_WARMUP];
+        if (warmup) {
+          slots[RACE_SLOT_KEYS.FLAG_COOLDOWN] = warmup;
         }
       }
     }

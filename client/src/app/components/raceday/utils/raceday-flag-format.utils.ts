@@ -20,12 +20,16 @@ export class RacedayFlagFormatUtils {
       return ctx.getFlagUrl("flag.penalty");
     }
 
+    const isCooldown =
+      Boolean(ctx.isCooldown?.()) || ctx.getFlagType?.() === "flag.cooldown";
+    const isWarmup =
+      Boolean(ctx.isWarmup?.()) || ctx.getFlagType?.() === "flag.warmup";
     const isWarmupOrCooldown =
-      Boolean(ctx.isWarmup?.()) ||
-      Boolean(ctx.isCooldown?.()) ||
-      ctx.getFlagType?.() === "flag.warmup" ||
+      isCooldown ||
+      isWarmup ||
       value === RaceFlag.GREEN_YELLOW ||
       hd?.flag === RaceFlag.GREEN_YELLOW;
+    const practiceFlagKey = isCooldown ? "flag.cooldown" : "flag.warmup";
 
     const allFinished =
       ctx.areAllDriversFinished !== undefined
@@ -33,12 +37,17 @@ export class RacedayFlagFormatUtils {
         : false;
 
     if (allFinished) {
-      if (isWarmupOrCooldown) return ctx.getFlagUrl("flag.warmup");
+      if (isWarmupOrCooldown) return ctx.getFlagUrl(practiceFlagKey);
       const isRaceOver = ctx.isRaceOver ? ctx.isRaceOver() : false;
       return ctx.getFlagUrl(isRaceOver ? "flag.race_over" : "flag.heat_over");
     }
 
-    const finishFlag = this.checkFinishedFlag(hd, ctx, isWarmupOrCooldown);
+    const finishFlag = this.checkFinishedFlag(
+      hd,
+      ctx,
+      isWarmupOrCooldown,
+      practiceFlagKey,
+    );
     if (finishFlag) return finishFlag;
 
     const oneLapFlag = this.checkOneLapToGoFlag(value, hd, ctx);
@@ -52,7 +61,7 @@ export class RacedayFlagFormatUtils {
       hd?.flag === RaceFlag.GREEN_YELLOW ||
       isWarmupOrCooldown
     ) {
-      return ctx.getFlagUrl("flag.warmup");
+      return ctx.getFlagUrl(practiceFlagKey);
     }
     if (value === RaceFlag.BLACK || hd?.flag === RaceFlag.BLACK) {
       if (hd?.isDisqualified) {
@@ -97,6 +106,7 @@ export class RacedayFlagFormatUtils {
     hd: DriverHeatData | undefined,
     ctx: FormatContext,
     isWarmupOrCooldown: boolean,
+    practiceFlagKey: "flag.warmup" | "flag.cooldown",
   ): string | null {
     const isFinished =
       Boolean(hd?.isFinished) ||
@@ -110,7 +120,7 @@ export class RacedayFlagFormatUtils {
       );
 
     if (isFinished && RacedayFormatUtils.isAllowFinish(ctx.getRace())) {
-      if (isWarmupOrCooldown) return ctx.getFlagUrl("flag.warmup");
+      if (isWarmupOrCooldown) return ctx.getFlagUrl(practiceFlagKey);
       return ctx.getFlagUrl("flag.driver_finished");
     }
     return null;

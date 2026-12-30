@@ -582,6 +582,7 @@ La barre d'outils de l'éditeur de course permet d'exporter et d'importer des co
 
 La section **Images** configure tous les visuels de la course (drapeaux, feux de départ et jauge de carburant), hérités automatiquement par les fenêtres secondaires ouvertes depuis le jour de course :
 
+- **Images de drapeaux** : Configurez les drapeaux pour en course, manche en pause, neutralisation en piste, fin de manche/course, échauffement, refroidissement (utilise par défaut l'image d'échauffement s'il n'est pas configuré séparément), non démarré, départ, redémarrage, dernier tour, pénalité, pilote arrivé et disqualifié.
 - **Copier / coller images et audio** : Transférez les visuels et réglages audio entre deux courses directement depuis cette section.
 
 ---

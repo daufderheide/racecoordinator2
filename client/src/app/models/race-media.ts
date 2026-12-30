@@ -21,6 +21,7 @@ export const RACE_SLOT_KEYS = {
   FLAG_ONE_LAP_TO_GO: "flag.one_lap_to_go",
   FLAG_HEAT_FINISHING: "flag.heat_finishing",
   FLAG_WARMUP: "flag.warmup",
+  FLAG_COOLDOWN: "flag.cooldown",
   FLAG_RACING_YELLOW: "flag.racing_yellow",
   FLAG_DRIVER_FINISHED: "flag.driver_finished",
   FLAG_PENALTY: "flag.penalty",
@@ -60,6 +61,7 @@ export const DEFAULT_RACE_SLOTS: Readonly<Record<string, string>> = {
   [RACE_SLOT_KEYS.FLAG_ONE_LAP_TO_GO]: "default_flag_white",
   [RACE_SLOT_KEYS.FLAG_HEAT_FINISHING]: "default_flag_checkered",
   [RACE_SLOT_KEYS.FLAG_WARMUP]: "default_flag_green_yellow",
+  [RACE_SLOT_KEYS.FLAG_COOLDOWN]: "default_flag_green_yellow",
   [RACE_SLOT_KEYS.FLAG_RACING_YELLOW]: "default_flag_green_yellow",
   [RACE_SLOT_KEYS.FLAG_DRIVER_FINISHED]: "default_flag_red",
   [RACE_SLOT_KEYS.FLAG_PENALTY]: "default_flag_black",
@@ -131,7 +133,10 @@ export function resolveRaceSlotAssetId(
 ): string | undefined {
   const direct = race?.slots?.[slot];
   if (direct) return direct;
-  if (slot === RACE_SLOT_KEYS.FLAG_RACING_YELLOW) {
+  if (
+    slot === RACE_SLOT_KEYS.FLAG_RACING_YELLOW ||
+    slot === RACE_SLOT_KEYS.FLAG_COOLDOWN
+  ) {
     const warmup = race?.slots?.[RACE_SLOT_KEYS.FLAG_WARMUP];
     if (warmup) return warmup;
   }
@@ -190,9 +195,9 @@ export function resolveRaceMediaAssetUrl(
   fallbackAssetId?: string,
 ): string | undefined {
   const assetId =
-    race?.slots?.[slot] ||
-    (slot === RACE_SLOT_KEYS.FUEL_GAUGE ? fallbackAssetId : undefined) ||
-    DEFAULT_RACE_SLOTS[slot];
+    slot === RACE_SLOT_KEYS.FUEL_GAUGE
+      ? race?.slots?.[slot] || fallbackAssetId || DEFAULT_RACE_SLOTS[slot]
+      : resolveRaceSlotAssetId(race, slot);
   if (!assetId) {
     return undefined;
   }

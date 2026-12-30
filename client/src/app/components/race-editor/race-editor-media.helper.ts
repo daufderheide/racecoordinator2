@@ -10,6 +10,7 @@ import {
   createDefaultRaceAudioSlots,
   createDefaultRaceSlots,
   DEFAULT_RACE_AUDIO_SLOTS,
+  DEFAULT_RACE_SLOTS,
   findRaceMediaAsset,
   RACE_SLOT_KEYS,
   resolveRaceAudioConfig,
@@ -98,6 +99,11 @@ export const RACE_FLAG_SLOT_DEFS: readonly RaceImageSlotDef[] = [
     slot: RACE_SLOT_KEYS.FLAG_WARMUP,
     labelKey: "UE_LABEL_FLAG_WARMUP",
     elementId: "help-race-flag-warmup",
+  },
+  {
+    slot: RACE_SLOT_KEYS.FLAG_COOLDOWN,
+    labelKey: "UE_LABEL_FLAG_COOLDOWN",
+    elementId: "help-race-flag-cooldown",
   },
   {
     slot: RACE_SLOT_KEYS.FLAG_PENALTY,
@@ -206,6 +212,12 @@ export function normalizeRaceSlots(
     ...createDefaultRaceSlots(),
     ...(rawSlots || {}),
   };
+  const rawCooldown = rawSlots?.[RACE_SLOT_KEYS.FLAG_COOLDOWN];
+  if (typeof rawCooldown !== "string" || !rawCooldown.trim()) {
+    slots[RACE_SLOT_KEYS.FLAG_COOLDOWN] =
+      slots[RACE_SLOT_KEYS.FLAG_WARMUP] ||
+      DEFAULT_RACE_SLOTS[RACE_SLOT_KEYS.FLAG_COOLDOWN];
+  }
   return slots;
 }
 

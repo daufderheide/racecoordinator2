@@ -573,6 +573,7 @@ De werkbalk van de Race Editor biedt mogelijkheden om configuraties te exportere
 
 De sectie **Afbeeldingen** configureert alle visuele race-items (vlaggen, startlampen, brandstofmeter), die automatisch worden overgenomen door geopende nevenvensters:
 
+- **Vlagafbeeldingen**: Configureer vlaggen voor racen, gepauzeerd, racing yellow, heat/race afgelopen, opwarmen, afkoelen (gebruikt standaard dezelfde afbeelding als opwarmen indien niet apart ingesteld), niet gestart, starten, herstarten, laatste ronde, straf, rijder gefinisht en gediskwalificeerd.
 - **Afbeeldingen & Audio kopiëren / plakken**: Kopieer afbeeldingen en audio-instellingen eenvoudig tussen verschillende raceconfiguraties.
 
 ---

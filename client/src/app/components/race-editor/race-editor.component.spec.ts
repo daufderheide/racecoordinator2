@@ -4337,6 +4337,130 @@ describe("RaceEditorComponent", () => {
       });
     });
 
+    it("should expose and configure flag.cooldown in flagSlotDefs with dirty/undo tracking and default to flag.warmup", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      const cooldownDef = component.flagSlotDefs.find(
+        (d) => d.slot === "flag.cooldown",
+      );
+      expect(cooldownDef).toBeDefined();
+      expect(cooldownDef?.labelKey).toBe("UE_LABEL_FLAG_COOLDOWN");
+      expect(cooldownDef?.elementId).toBe("help-race-flag-cooldown");
+
+      component.mediaAssets = [
+        ...(component.mediaAssets || []),
+        {
+          entity_id: "custom_warmup_flag",
+          url: "/assets/custom_warmup_flag.png",
+        },
+      ];
+      component.editingRace.slots = {
+        ...component.editingRace.slots,
+        "flag.warmup": "custom_warmup_flag",
+      };
+      delete component.editingRace.slots["flag.cooldown"];
+      component.originalRace = JSON.parse(
+        JSON.stringify(component.editingRace),
+      );
+      component.undoManager.initialize(component.editingRace);
+      component.sectionsExpanded.media_images = true;
+      component.isEditMode = true;
+      fixture.detectChanges();
+
+      const cooldownEl = fixture.nativeElement.querySelector(
+        "#help-race-flag-cooldown",
+      );
+      expect(cooldownEl).not.toBeNull();
+      expect(component.getFlagUrl("flag.cooldown")).toContain(
+        "custom_warmup_flag",
+      );
+
+      const autoSaveSpy = spyOn(component as any, "autoSaveRace");
+      component.onRaceSlotChanged("flag.cooldown", {
+        entity_id: "custom_cooldown_flag",
+        url: "/assets/custom_cooldown_flag.png",
+      });
+      expect(component.editingRace.slots["flag.cooldown"]).toBe(
+        "custom_cooldown_flag",
+      );
+      expect(component.getFlagUrl("flag.cooldown")).toContain(
+        "custom_cooldown_flag.png",
+      );
+      expect(autoSaveSpy).toHaveBeenCalledTimes(1);
+      expect(component.isDirtyState()).toBeTrue();
+
+      component.undoManager.undo();
+      expect(component.editingRace.slots["flag.cooldown"]).toBeUndefined();
+    }));
+
+    it("should trigger auto-save when selecting a new cooldown image through ImageSelectorComponent UI", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      const yellowFlagAsset = {
+        model: { entityId: "default_flag_yellow" },
+        name: "Yellow Flag",
+        type: "image",
+        url: "/api/assets/download?filename=flag_yellow.png",
+      };
+      component.mediaAssets = [
+        ...(component.mediaAssets || []),
+        {
+          model: { entityId: "default_flag_green_yellow" },
+          name: "Yellow Green Flag",
+          type: "image",
+          url: "/api/assets/download?filename=flag_green_yellow.png",
+        },
+        yellowFlagAsset,
+      ];
+      component.editingRace.entity_id = "r1";
+      component.editingRace.name = "Cooldown AutoSave Race";
+      component.editingRace.slots = {
+        ...component.editingRace.slots,
+        "flag.warmup": "default_flag_green_yellow",
+        "flag.cooldown": "default_flag_green_yellow",
+      };
+      component.originalRace = JSON.parse(
+        JSON.stringify(component.editingRace),
+      );
+      component.undoManager.initialize(component.editingRace);
+      component.sectionsExpanded.media_images = true;
+      component.isEditMode = true;
+      dataService.updateRace.calls.reset();
+      dataService.updateRace.and.returnValue(of({ entity_id: "r1" }));
+      fixture.detectChanges();
+
+      const previewEl = fixture.nativeElement.querySelector(
+        "#help-race-flag-cooldown .image-preview",
+      ) as HTMLElement;
+      expect(previewEl).not.toBeNull();
+      previewEl.click();
+      fixture.detectChanges();
+
+      const itemCards = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          "#help-race-flag-cooldown app-item-selector .item-card",
+        ),
+      ) as HTMLElement[];
+      const yellowCard = itemCards.find((card) =>
+        card.textContent?.includes("Yellow Flag"),
+      );
+      expect(yellowCard).toBeDefined();
+      yellowCard!.click();
+      fixture.detectChanges();
+      tick();
+
+      expect(component.editingRace.slots["flag.cooldown"]).toBe(
+        "default_flag_yellow",
+      );
+      expect(dataService.updateRace).toHaveBeenCalledTimes(1);
+      const [id, payload] = dataService.updateRace.calls.mostRecent().args;
+      expect(id).toBe("r1");
+      expect(payload.slots["flag.cooldown"]).toBe("default_flag_yellow");
+      expect(component.isDirtyState()).toBeFalse();
+    }));
+
     it("should update, mute, and reset race driver audio overrides with dirty and undo tracking", fakeAsync(() => {
       fixture.detectChanges();
       tick();

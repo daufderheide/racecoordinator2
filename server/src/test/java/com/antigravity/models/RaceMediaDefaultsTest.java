@@ -34,6 +34,8 @@ public class RaceMediaDefaultsTest {
   public void testDefaultsAndResolveFlag() {
     Map<String, String> slots = RaceMediaDefaults.createDefaultSlots();
     assertEquals("default_flag_green", slots.get("flag.racing"));
+    assertEquals("default_flag_green_yellow", slots.get("flag.warmup"));
+    assertEquals("default_flag_green_yellow", slots.get("flag.cooldown"));
     assertEquals("default_fuel_gauge", slots.get("gauge.fuel"));
 
     Map<String, AudioConfig> audioSlots = RaceMediaDefaults.createDefaultAudioSlots();
@@ -65,9 +67,28 @@ public class RaceMediaDefaultsTest {
     assertEquals("my_red", legacy.get("flag.heat_over"));
     assertEquals("my_white", legacy.get("flag.one_lap_to_go"));
     assertEquals("my_gy", legacy.get("flag.warmup"));
+    assertEquals("my_gy", legacy.get("flag.cooldown"));
     assertEquals("my_chk", legacy.get("flag.race_over"));
     assertEquals("my_blk", legacy.get("flag.penalty"));
     assertFalse(RaceMediaDefaults.migrateLegacySlots(legacy, false));
+
+    // Backfill missing flag.cooldown from existing flag.warmup
+    Map<String, String> partialSlots = new HashMap<>();
+    partialSlots.put("flag.warmup", "default_flag_yellow");
+    assertTrue(RaceMediaDefaults.populateMissingDefaultSlots(partialSlots));
+    assertEquals("default_flag_yellow", partialSlots.get("flag.cooldown"));
+    assertFalse(RaceMediaDefaults.populateMissingDefaultSlots(partialSlots));
+
+    // Resolve flag.cooldown falls back to flag.warmup when unset, and uses flag.cooldown when set
+    Map<String, String> fallbackSlots = new HashMap<>();
+    fallbackSlots.put("flag.warmup", "default_flag_yellow");
+    assertEquals(
+        RaceFlag.YELLOW,
+        RaceMediaDefaults.resolveFlag(fallbackSlots, "flag.cooldown", RaceFlag.GREEN, null, null));
+    fallbackSlots.put("flag.cooldown", "default_flag_white");
+    assertEquals(
+        RaceFlag.WHITE,
+        RaceMediaDefaults.resolveFlag(fallbackSlots, "flag.cooldown", RaceFlag.GREEN, null, null));
 
     Map<String, AudioConfig> partialAudio = new HashMap<>();
     assertTrue(RaceMediaDefaults.populateMissingDefaultAudioSlots(partialAudio));
