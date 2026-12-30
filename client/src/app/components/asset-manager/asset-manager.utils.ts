@@ -22,6 +22,7 @@ export interface AssetView {
     | "csv";
   size: string;
   url: string;
+  folder?: string;
   editMode?: boolean;
   selected?: boolean;
   images?: IImageSetEntry[];
@@ -240,6 +241,7 @@ export function mapServerAssetsToViews(
       type: type,
       size: a.size || "0 B",
       url: getAssetUrl(a),
+      folder: a.folder || "",
       editMode: false,
       selected: false,
       images: a.images || [],
@@ -249,4 +251,112 @@ export function mapServerAssetsToViews(
       currentPreviewIndex: 0,
     };
   });
+}
+
+export function areSupportedUploadFiles(files: FileList): boolean {
+  const allowedExtensions =
+    /\.(png|jpe?g|gif|webp|svg|mp3|wav|ogg|m4a|aac|flac)$/i;
+  return !Array.from(files).some((file: any) => {
+    const isMimeValid =
+      file.type &&
+      (file.type.startsWith("image/") || file.type.startsWith("audio/"));
+    const isExtValid = allowedExtensions.test(file.name);
+    return !isMimeValid && !isExtValid;
+  });
+}
+
+export function advanceImageSetPreviews(assets: AssetView[]): boolean {
+  let hasImageSets = false;
+  for (const asset of assets) {
+    if (asset.type === "image_set" && asset.images && asset.images.length > 1) {
+      hasImageSets = true;
+      const index = asset.currentPreviewIndex ?? 0;
+      asset.currentPreviewIndex = (index + 1) % asset.images.length;
+    }
+  }
+  return hasImageSets;
+}
+
+export function resolveUploadedAudioAsset(
+  assets: AssetView[],
+  fileData: { name: string; type: string },
+  uploadedResult: any,
+  resolveUrl: (asset: IAssetMessage) => string,
+): AssetView {
+  const uploadedId =
+    uploadedResult?.model?.entityId ||
+    uploadedResult?.entity_id ||
+    uploadedResult?.id;
+
+  const existing = assets.find(
+    (a) =>
+      (uploadedId && a.id === uploadedId) ||
+      (uploadedResult?.name && a.name === uploadedResult.name) ||
+      a.name === fileData.name,
+  );
+  if (existing) {
+    return existing;
+  }
+
+  return {
+    id: uploadedId || "",
+    name: uploadedResult?.name || fileData.name,
+    type: "audio",
+    size: uploadedResult?.size || "0 B",
+    url: uploadedResult?.url ? resolveUrl(uploadedResult) : "",
+  };
+}
+
+export interface ListGridCache {
+  width: number;
+  height: number;
+  count: number;
+}
+
+export function syncListGridDimensions(
+  grid: HTMLElement | undefined,
+  count: number,
+  cache: ListGridCache,
+): void {
+  if (!grid) {
+    return;
+  }
+  const availableWidth = grid.clientWidth || 1200;
+  const availableHeight = grid.clientHeight || 600;
+  if (
+    availableWidth === cache.width &&
+    availableHeight === cache.height &&
+    count === cache.count
+  ) {
+    return;
+  }
+  cache.width = availableWidth;
+  cache.height = availableHeight;
+  cache.count = count;
+  const { rows } = calculateListGridDimensions(
+    availableWidth,
+    availableHeight,
+    count,
+  );
+  grid.style.setProperty("--list-row-count", rows.toString());
+}
+
+export function scrollHorizontalOnWheel(
+  event: WheelEvent,
+  grid: HTMLElement | undefined,
+): void {
+  if (!grid || grid.scrollWidth <= grid.clientWidth) {
+    return;
+  }
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+    return;
+  }
+  event.preventDefault();
+  const deltaMultiplier =
+    event.deltaMode === WheelEvent.DOM_DELTA_LINE
+      ? 40
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+        ? grid.clientWidth
+        : 1;
+  grid.scrollLeft += event.deltaY * deltaMultiplier;
 }

@@ -937,3 +937,377 @@
   background: #38bdf8;
   border-radius: 6px;
 }
+
+/* Folder Tree Panel in Left Sidebar */
+.folder-tree-panel {
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.folder-tree-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background: rgba(30, 41, 59, 0.55);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+  gap: 6px;
+}
+
+.folder-tree-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: #f1f5f9;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 2px 4px;
+  text-align: left;
+}
+
+.folder-header-icon {
+  font-size: 18px;
+  color: #38bdf8;
+}
+
+.folder-header-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-header-chevron {
+  font-size: 18px;
+  color: #94a3b8;
+  transition: transform 0.2s ease;
+}
+
+.folder-header-chevron.collapsed {
+  transform: rotate(-90deg);
+}
+
+.ghost-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.ghost-icon-btn .material-icons {
+  font-size: 18px;
+}
+
+.ghost-icon-btn:hover {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+.ghost-icon-btn.mini {
+  width: 22px;
+  height: 22px;
+}
+
+.ghost-icon-btn.mini .material-icons {
+  font-size: 14px;
+}
+
+.ghost-icon-btn.danger:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.folder-tree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.folder-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-width: 0;
+}
+
+.folder-tree-row:hover {
+  background: rgba(56, 189, 248, 0.1);
+  color: #38bdf8;
+}
+
+.folder-tree-row.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.folder-tree-row.drag-over {
+  background: rgba(56, 189, 248, 0.25);
+  border-color: #38bdf8;
+  box-shadow: inset 0 0 0 1px #38bdf8;
+}
+
+.tree-chevron-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tree-chevron-btn .material-icons {
+  font-size: 16px;
+}
+
+.tree-chevron-spacer {
+  width: 18px;
+  flex-shrink: 0;
+}
+
+.tree-folder-icon {
+  font-size: 16px;
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.tree-folder-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree-folder-count {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.tree-row-actions {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.folder-tree-row:hover .tree-row-actions {
+  display: inline-flex;
+}
+
+.folder-tree-row:hover .tree-folder-count {
+  display: none;
+}
+
+/* Breadcrumbs & Toolbar */
+.library-band-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.asset-breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.breadcrumb-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #94a3b8;
+  padding: 2px 6px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.breadcrumb-btn:hover,
+.breadcrumb-btn.drag-over {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.breadcrumb-btn.current {
+  color: #f1f5f9;
+  font-weight: 600;
+}
+
+.breadcrumb-sep {
+  color: #475569;
+  user-select: none;
+}
+
+.type-filter-select {
+  width: 150px;
+  flex-shrink: 0;
+}
+
+.toolbar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 12px;
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.toolbar-icon-btn .material-icons {
+  font-size: 20px;
+}
+
+.toolbar-icon-btn:hover:not(:disabled) {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.toolbar-icon-btn.active {
+  color: #0f172a;
+  background: #38bdf8;
+  border-color: #38bdf8;
+}
+
+.toolbar-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.toolbar-icon-btn.move-btn {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.1);
+}
+
+/* Folder Cards in Grid */
+.folder-card {
+  border-color: rgba(56, 189, 248, 0.2);
+  background: rgba(30, 41, 59, 0.55);
+}
+
+.folder-card.drag-over {
+  border: 2px solid #38bdf8;
+  background: rgba(56, 189, 248, 0.2);
+}
+
+.folder-preview {
+  position: relative;
+}
+
+.folder-tile-icon {
+  font-size: 46px;
+  color: #38bdf8;
+}
+
+.asset-card.layout-small .folder-tile-icon {
+  font-size: 32px;
+}
+
+.asset-card.layout-large .folder-tile-icon {
+  font-size: 72px;
+}
+
+.asset-card.layout-list .folder-tile-icon {
+  font-size: 20px;
+}
+
+.folder-count-badge {
+  position: absolute;
+  bottom: 6px;
+  right: 8px;
+  padding: 1px 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 10px;
+}
+
+.asset-card.layout-list .folder-count-badge {
+  display: none;
+}
+
+.asset-name-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.asset-folder-subtitle {
+  font-size: 0.72rem;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+
+.asset-card.layout-list .asset-name-group {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.asset-card.layout-list .asset-folder-subtitle {
+  margin-bottom: 0;
+  max-width: 180px;
+}

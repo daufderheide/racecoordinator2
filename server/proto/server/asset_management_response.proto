@@ -9,6 +9,31 @@ option java_outer_classname = "AssetManagementResponseProto";
 
 message ListAssetsResponse {
   repeated AssetMessage assets = 1;
+  repeated string folders = 2;
+}
+
+message CreateAssetFolderResponse {
+  bool success = 1;
+  string message = 2;
+  repeated string folders = 3;
+}
+
+message RenameAssetFolderResponse {
+  bool success = 1;
+  string message = 2;
+  repeated string folders = 3;
+}
+
+message DeleteAssetFolderResponse {
+  bool success = 1;
+  string message = 2;
+  repeated string folders = 3;
+}
+
+message MoveAssetsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated string folders = 3;
 }
 
 message UploadAssetResponse {

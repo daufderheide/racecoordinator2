@@ -106,6 +106,7 @@ public class AssetTaskHandlerTest {
     when(assetService.getAllAssets()).thenReturn(java.util.Collections.emptyList());
 
     invoke(handler, "listAssets", ctx);
+    verify(assetService).ensureDefaultFoldersInitialized();
     verify(handler).setResult(eq(ctx), any(byte[].class));
   }
 
@@ -434,5 +435,53 @@ public class AssetTaskHandlerTest {
     invoke(handler, "serveAsset", ctxDb2);
     verify(handler, org.mockito.Mockito.never()).setStatus(eq(ctxDb2), eq(304));
     verify(handler).setStream(eq(ctxDb2), any());
+  }
+
+  @Test
+  public void testFolderEndpointsAndMoveAssets() throws Exception {
+    AssetService assetService = handler.getAssetService();
+    when(assetService.createFolder("Track/Logos"))
+        .thenReturn(java.util.Arrays.asList("Track", "Track/Logos"));
+    when(assetService.renameFolder("Track/Logos", "Track/Signs"))
+        .thenReturn(java.util.Arrays.asList("Track", "Track/Signs"));
+    when(assetService.deleteFolder("Track/Signs", false))
+        .thenReturn(java.util.Collections.singletonList("Track"));
+    when(assetService.moveAssets(java.util.Arrays.asList("a1", "a2"), "Track"))
+        .thenReturn(java.util.Collections.singletonList("Track"));
+
+    com.antigravity.proto.CreateAssetFolderRequest createReq =
+        com.antigravity.proto.CreateAssetFolderRequest.newBuilder()
+            .setFolder("Track/Logos")
+            .build();
+    org.mockito.Mockito.doReturn(createReq.toByteArray()).when(handler).getBodyBytes(any());
+    handler.createAssetFolder(ctx);
+    verify(assetService).createFolder("Track/Logos");
+
+    com.antigravity.proto.RenameAssetFolderRequest renameReq =
+        com.antigravity.proto.RenameAssetFolderRequest.newBuilder()
+            .setOldFolder("Track/Logos")
+            .setNewFolder("Track/Signs")
+            .build();
+    org.mockito.Mockito.doReturn(renameReq.toByteArray()).when(handler).getBodyBytes(any());
+    handler.renameAssetFolder(ctx);
+    verify(assetService).renameFolder("Track/Logos", "Track/Signs");
+
+    com.antigravity.proto.DeleteAssetFolderRequest deleteReq =
+        com.antigravity.proto.DeleteAssetFolderRequest.newBuilder()
+            .setFolder("Track/Signs")
+            .setDeleteAssets(false)
+            .build();
+    org.mockito.Mockito.doReturn(deleteReq.toByteArray()).when(handler).getBodyBytes(any());
+    handler.deleteAssetFolder(ctx);
+    verify(assetService).deleteFolder("Track/Signs", false);
+
+    com.antigravity.proto.MoveAssetsRequest moveReq =
+        com.antigravity.proto.MoveAssetsRequest.newBuilder()
+            .addAllAssetIds(java.util.Arrays.asList("a1", "a2"))
+            .setFolder("Track")
+            .build();
+    org.mockito.Mockito.doReturn(moveReq.toByteArray()).when(handler).getBodyBytes(any());
+    handler.moveAssets(ctx);
+    verify(assetService).moveAssets(java.util.Arrays.asList("a1", "a2"), "Track");
   }
 }

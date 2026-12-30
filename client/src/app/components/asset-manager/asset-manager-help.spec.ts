@@ -15,9 +15,9 @@ describe("AssetManagerHelpHelper", () => {
     };
   });
 
-  it("should return all 8 expected help steps in order with targets and selectors", () => {
+  it("should return all 9 expected help steps in order with targets and selectors", () => {
     const steps = AssetManagerHelpHelper.getHelpSteps(mockTranslationService);
-    expect(steps.length).toBe(8);
+    expect(steps.length).toBe(9);
 
     // Step 0: Overview (General info)
     expect(steps[0].title).toBe("translated_AM_HELP_WELCOME_TITLE");
@@ -51,31 +51,37 @@ describe("AssetManagerHelpHelper", () => {
     expect(steps[4].title).toBe("translated_AM_HELP_LIBRARY_TITLE");
     expect(steps[4].position).toBe("left");
 
-    // Step 5: Library list in the left column
-    expect(steps[5].targetId).toBe("asset-filter-tabs");
-    expect(steps[5].selector).toBe("#asset-filter-tabs");
-    expect(steps[5].title).toBe("translated_AM_HELP_FILTER_TABS_TITLE");
+    // Step 5: Folder Tree in the left column
+    expect(steps[5].targetId).toBe("asset-folder-tree");
+    expect(steps[5].selector).toBe("#asset-folder-tree");
+    expect(steps[5].title).toBe("translated_AM_HELP_FOLDERS_TITLE");
     expect(steps[5].position).toBe("right");
 
-    // Step 6: View Layout Options
-    expect(steps[6].targetId).toBe("asset-layout-switcher");
-    expect(steps[6].selector).toBe("#asset-layout-switcher");
-    expect(steps[6].title).toBe("translated_AM_HELP_LAYOUT_TITLE");
+    // Step 6: Filter by Asset Type
+    expect(steps[6].targetId).toBe("asset-type-filter");
+    expect(steps[6].selector).toBe("#asset-type-filter");
+    expect(steps[6].title).toBe("translated_AM_HELP_FILTER_TABS_TITLE");
     expect(steps[6].position).toBe("bottom");
 
-    // Step 7: Filter by Name
-    expect(steps[7].targetId).toBe("asset-filter-input");
-    expect(steps[7].selector).toBe("#asset-filter-input");
-    expect(steps[7].title).toBe("translated_AM_HELP_FILTER_NAME_TITLE");
+    // Step 7: View Layout Options
+    expect(steps[7].targetId).toBe("asset-layout-switcher");
+    expect(steps[7].selector).toBe("#asset-layout-switcher");
+    expect(steps[7].title).toBe("translated_AM_HELP_LAYOUT_TITLE");
     expect(steps[7].position).toBe("bottom");
+
+    // Step 8: Filter by Name
+    expect(steps[8].targetId).toBe("asset-filter-input");
+    expect(steps[8].selector).toBe("#asset-filter-input");
+    expect(steps[8].title).toBe("translated_AM_HELP_FILTER_NAME_TITLE");
+    expect(steps[8].position).toBe("bottom");
   });
 
   it("should support getAssetManagerHelpSteps helper function", () => {
     const steps = getAssetManagerHelpSteps(mockTranslationService);
-    expect(steps.length).toBe(8);
+    expect(steps.length).toBe(9);
     expect(steps[0].title).toBe("translated_AM_HELP_WELCOME_TITLE");
     expect(steps[1].targetId).toBe("toolbar-container");
-    expect(steps[7].targetId).toBe("asset-filter-input");
+    expect(steps[8].targetId).toBe("asset-filter-input");
   });
 
   it("should verify that all help links in en.json for asset manager steps are well-formed", () => {
@@ -85,7 +91,7 @@ describe("AssetManagerHelpHelper", () => {
     } as any;
 
     const steps = AssetManagerHelpHelper.getHelpSteps(realTranslationService);
-    expect(steps.length).toBe(8);
+    expect(steps.length).toBe(9);
 
     for (const step of steps) {
       expect(step.title).not.toBe("");
@@ -106,7 +112,7 @@ describe("AssetManagerHelpHelper", () => {
     expect(steps[3].content).toContain("help-section-adding-assets");
     expect(steps[4].content).toContain("help-article-asset-manager");
     expect(steps[4].content).toContain("help-section-asset-library");
-    expect(steps[5].content).toContain("help-article-asset-manager");
-    expect(steps[5].content).toContain("help-section-filter-tabs");
+    expect(steps[6].content).toContain("help-article-asset-manager");
+    expect(steps[6].content).toContain("help-section-filter-tabs");
   });
 });

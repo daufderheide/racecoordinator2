@@ -114,12 +114,16 @@ describe("AssetManagerComponent", () => {
     localStorage.removeItem(ASSET_MANAGER_FILTER_STORAGE_KEY);
     localStorage.removeItem("am_filter_type");
     localStorage.removeItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY);
+    localStorage.removeItem("am_current_folder");
+    localStorage.removeItem("am_flatten_folders");
   });
 
   beforeEach(() => {
     localStorage.removeItem(ASSET_MANAGER_FILTER_STORAGE_KEY);
     localStorage.removeItem("am_filter_type");
     localStorage.removeItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY);
+    localStorage.removeItem("am_current_folder");
+    localStorage.removeItem("am_flatten_folders");
     fixture = TestBed.createComponent(AssetManagerComponent);
     component = fixture.componentInstance;
     _dataService = TestBed.inject(DataService);
@@ -296,7 +300,7 @@ describe("AssetManagerComponent", () => {
     expect(component.assets.find((a) => a.id === "a2")?.editMode).toBeTrue();
   });
 
-  it("should prevent asset drag when asset is in edit mode or not an image", () => {
+  it("should prevent asset drag in edit mode and support folder drag for all asset types", () => {
     const mockDataTransfer = {
       setData: jasmine.createSpy("setData"),
     };
@@ -314,8 +318,12 @@ describe("AssetManagerComponent", () => {
       editMode: false,
     };
 
-    // When editMode is false: dataTransfer is set with url
+    // When editMode is false: sets folder-drag ids and text/plain url for images
     component.onAssetDragStart(mockEvent, imageAsset);
+    expect(mockDataTransfer.setData).toHaveBeenCalledWith(
+      "application/x-rc-asset-ids",
+      JSON.stringify(["img1"]),
+    );
     expect(mockDataTransfer.setData).toHaveBeenCalledWith(
       "text/plain",
       "assets/images/img1.png",
@@ -331,7 +339,7 @@ describe("AssetManagerComponent", () => {
     expect(mockDataTransfer.setData).not.toHaveBeenCalled();
     expect(mockEvent.preventDefault).toHaveBeenCalled();
 
-    // When asset is sound: drag is prevented
+    // When asset is sound: sets folder-drag ids, does not set text/plain image url
     mockDataTransfer.setData.calls.reset();
     (mockEvent.preventDefault as jasmine.Spy).calls.reset();
     const soundAsset: AssetView = {
@@ -343,8 +351,15 @@ describe("AssetManagerComponent", () => {
       editMode: false,
     };
     component.onAssetDragStart(mockEvent, soundAsset);
-    expect(mockDataTransfer.setData).not.toHaveBeenCalled();
-    expect(mockEvent.preventDefault).toHaveBeenCalled();
+    expect(mockDataTransfer.setData).toHaveBeenCalledWith(
+      "application/x-rc-asset-ids",
+      JSON.stringify(["snd1"]),
+    );
+    expect(mockDataTransfer.setData).not.toHaveBeenCalledWith(
+      "text/plain",
+      jasmine.any(String),
+    );
+    expect(mockEvent.preventDefault).not.toHaveBeenCalled();
   });
 
   it("should stop click event propagation in edit-mode container", () => {
@@ -1150,9 +1165,9 @@ describe("AssetManagerComponent", () => {
       expect(component.showAudioSetEditor).toBeFalse();
     });
 
-    it("should return all 8 guide steps in correct order", () => {
+    it("should return all 9 guide steps in correct order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(8);
+      expect(steps.length).toBe(9);
 
       const targetIds = steps.map((s) => s.targetId);
       expect(targetIds).toEqual([
@@ -1161,7 +1176,8 @@ describe("AssetManagerComponent", () => {
         "asset-stats-panel",
         "asset-creation-actions",
         "asset-library-panel",
-        "asset-filter-tabs",
+        "asset-folder-tree",
+        "asset-type-filter",
         "asset-layout-switcher",
         "asset-filter-input",
       ]);
@@ -1666,5 +1682,167 @@ describe("AssetManagerComponent", () => {
         "Trimmed Asset",
       );
     });
+  });
+
+  describe("Folder Organization", () => {
+    beforeEach(() => {
+      component.folders = [
+        "Defaults",
+        "Defaults/Images",
+        "Defaults/Images/Helmets",
+        "Defaults/Audio",
+        "Custom",
+      ];
+      component.assets = [
+        {
+          id: "h1",
+          name: "Helmet Black",
+          type: "image",
+          size: "10 KB",
+          url: "/a/h1",
+          folder: "Defaults/Images/Helmets",
+        },
+        {
+          id: "s1",
+          name: "Beep",
+          type: "audio",
+          size: "5 KB",
+          url: "/a/s1",
+          folder: "Defaults/Audio",
+        },
+        {
+          id: "r1",
+          name: "Root Logo",
+          type: "image",
+          size: "8 KB",
+          url: "/a/r1",
+          folder: "",
+        },
+      ];
+      fixture.detectChanges();
+    });
+
+    it("should behave like Explorer by default and support flatten toggle", () => {
+      expect(component.currentFolder).toBe("");
+      expect(component.visibleSubfolders.map((f) => f.path)).toEqual([
+        "Custom",
+        "Defaults",
+      ]);
+      expect(component.filteredAssets.map((a) => a.id)).toEqual(["r1"]);
+
+      component.selectFolder("Defaults");
+      expect(component.visibleSubfolders.map((f) => f.path)).toEqual([
+        "Defaults/Audio",
+        "Defaults/Images",
+      ]);
+      expect(component.filteredAssets.length).toBe(0);
+
+      component.toggleFlattenFolders();
+      expect(component.flattenFolders).toBeTrue();
+      expect(component.visibleSubfolders.length).toBe(0);
+      expect(component.filteredAssets.map((a) => a.id)).toEqual(["s1", "h1"]);
+    });
+
+    it("should search across all folders when filterName is entered", () => {
+      component.selectFolder("Custom");
+      expect(component.filteredAssets.length).toBe(0);
+
+      component.filterName = "Helmet";
+      expect(component.visibleSubfolders.length).toBe(0);
+      expect(component.filteredAssets.map((a) => a.id)).toEqual(["h1"]);
+    });
+
+    it("should create, rename, delete folders and move selected assets", () => {
+      mockDataService.createAssetFolder.and.returnValue(
+        of([...component.folders, "Custom/GT3"]),
+      );
+      component.openCreateFolderModal("Custom");
+      component.onConfirmCreateFolder("GT3");
+      expect(mockDataService.createAssetFolder).toHaveBeenCalledWith(
+        "Custom/GT3",
+      );
+
+      const renamedFolders = ["Defaults", "CustomRenamed"];
+      mockDataService.loadedFolders = renamedFolders;
+      mockDataService.listAssets.and.returnValue(
+        of([
+          {
+            model: { entityId: "r1" },
+            name: "Root Logo",
+            type: "image",
+            size: "8 KB",
+            url: "/a/r1",
+            folder: "",
+          },
+        ]),
+      );
+      mockDataService.renameAssetFolder.and.returnValue(of(renamedFolders));
+      component.selectFolder("Custom");
+      component.openRenameFolderModal("Custom");
+      component.onConfirmRenameFolder("CustomRenamed");
+      expect(mockDataService.renameAssetFolder).toHaveBeenCalledWith(
+        "Custom",
+        "CustomRenamed",
+      );
+      expect(component.currentFolder).toBe("CustomRenamed");
+
+      mockDataService.loadedFolders = ["Defaults"];
+      mockDataService.deleteAssetFolder.and.returnValue(of(["Defaults"]));
+      component.openDeleteFolderModal("CustomRenamed");
+      component.onConfirmDeleteFolder(false);
+      expect(mockDataService.deleteAssetFolder).toHaveBeenCalledWith(
+        "CustomRenamed",
+        false,
+      );
+      expect(component.currentFolder).toBe("");
+
+      const rootAsset = component.assets.find((a) => a.id === "r1")!;
+      rootAsset.selected = true;
+      mockDataService.moveAssets.and.returnValue(of(["Defaults"]));
+      component.openMoveAssetsModal();
+      component.onConfirmMoveAssets("Defaults/Images/Helmets");
+      expect(mockDataService.moveAssets).toHaveBeenCalledWith(
+        ["r1"],
+        "Defaults/Images/Helmets",
+      );
+    });
+
+    it("should validate duplicate and invalid folder names", () => {
+      component.openCreateFolderModal("");
+      component.onConfirmCreateFolder("..");
+      expect(component.folderModalError).toBe("AM_FOLDER_ERR_INVALID_NAME");
+
+      component.onConfirmCreateFolder("Defaults");
+      expect(component.folderModalError).toBe("AM_FOLDER_ERR_EXISTS");
+    });
+
+    it("should upload dropped files into the current folder", fakeAsync(() => {
+      component.selectFolder("Custom");
+      const mockFile = new File(["img"], "car.png", { type: "image/png" });
+      spyOn(component, "readFile").and.returnValue(
+        Promise.resolve({
+          name: "car.png",
+          type: "image",
+          data: new Uint8Array([1, 2, 3]),
+        }),
+      );
+      mockDataService.uploadAsset.and.returnValue(
+        of({ model: { entityId: "u1" }, name: "car.png", type: "image" }),
+      );
+
+      component.uploadFiles({
+        0: mockFile,
+        length: 1,
+        item: () => mockFile,
+      } as any);
+      tick();
+
+      expect(mockDataService.uploadAsset).toHaveBeenCalledWith(
+        "car.png",
+        "image",
+        jasmine.any(Uint8Array),
+        "Custom",
+      );
+    }));
   });
 });

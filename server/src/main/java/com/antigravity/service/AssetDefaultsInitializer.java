@@ -554,12 +554,20 @@ public class AssetDefaultsInitializer {
     return false;
   }
 
+  private String initialDefaultFolder(String id) {
+    if (assetService.getAssetById(id) == null) {
+      return AssetFolderService.getDefaultFolderForAssetId(id);
+    }
+    return null;
+  }
+
   public void backfillDefaults() {
     for (DefaultAsset asset : DEFAULT_IMAGE_ASSETS) {
       if (isAssetMissingOrFileMissing(asset.id, asset.displayName)) {
         try {
           byte[] data = readResource("/defaults/" + asset.filename);
-          assetService.saveAsset(asset.id, asset.displayName, "image", data);
+          assetService.saveAsset(
+              asset.id, asset.displayName, "image", data, initialDefaultFolder(asset.id));
         } catch (Exception e) {
           logger.error("Failed to backfill asset {}", asset.filename, e);
         }
@@ -570,7 +578,9 @@ public class AssetDefaultsInitializer {
       if (isAssetMissingOrFileMissing(asset.id, asset.displayName)) {
         try {
           byte[] data = readResource("/defaults/" + asset.filename);
-          AssetMessage saved = assetService.saveAsset(asset.id, asset.displayName, "audio", data);
+          AssetMessage saved =
+              assetService.saveAsset(
+                  asset.id, asset.displayName, "audio", data, initialDefaultFolder(asset.id));
           audioUrls.put(asset.id, saved.getUrl());
         } catch (Exception e) {
           logger.error("Failed to backfill asset {}", asset.filename, e);
@@ -584,6 +594,7 @@ public class AssetDefaultsInitializer {
     backfillAudioSetDefaults(audioUrls);
     backfillFuelGaugeDefaults();
     backfillFuelGaugeStyles();
+    new AssetFolderService(assetService).initializeDefaultFoldersIfNeeded();
     cleanupLegacyDuplicates();
   }
 
@@ -616,7 +627,11 @@ public class AssetDefaultsInitializer {
     }
     if (assetService.getAssetById("default_countdown") == null && !countdownEntries.isEmpty()) {
       try {
-        assetService.saveAudioSet("default_countdown", "Default Countdown", countdownEntries);
+        assetService.saveAudioSet(
+            "default_countdown",
+            "Default Countdown",
+            countdownEntries,
+            AssetFolderService.getDefaultFolderForAssetId("default_countdown"));
         logger.info("Backfilled default countdown audio set with ID default_countdown");
       } catch (Exception e) {
         logger.error("Failed to backfill default countdown audio set", e);
@@ -654,7 +669,10 @@ public class AssetDefaultsInitializer {
         && !secondsLeftEntries.isEmpty()) {
       try {
         assetService.saveAudioSet(
-            "default_seconds_left", "Default Seconds Left", secondsLeftEntries);
+            "default_seconds_left",
+            "Default Seconds Left",
+            secondsLeftEntries,
+            AssetFolderService.getDefaultFolderForAssetId("default_seconds_left"));
         logger.info("Backfilled default seconds left audio set with ID default_seconds_left");
       } catch (Exception e) {
         logger.error("Failed to backfill default seconds left audio set", e);
@@ -690,7 +708,11 @@ public class AssetDefaultsInitializer {
     }
     if (assetService.getAssetById("default_auto_start") == null && !autoStartEntries.isEmpty()) {
       try {
-        assetService.saveAudioSet("default_auto_start", "Default Auto Start", autoStartEntries);
+        assetService.saveAudioSet(
+            "default_auto_start",
+            "Default Auto Start",
+            autoStartEntries,
+            AssetFolderService.getDefaultFolderForAssetId("default_auto_start"));
         logger.info("Backfilled default auto start audio set with ID default_auto_start");
       } catch (Exception e) {
         logger.error("Failed to backfill default auto start audio set", e);
@@ -723,7 +745,10 @@ public class AssetDefaultsInitializer {
         && !autoAdvanceEntries.isEmpty()) {
       try {
         assetService.saveAudioSet(
-            "default_auto_advance", "Default Auto Advance", autoAdvanceEntries);
+            "default_auto_advance",
+            "Default Auto Advance",
+            autoAdvanceEntries,
+            AssetFolderService.getDefaultFolderForAssetId("default_auto_advance"));
         logger.info("Backfilled default auto advance audio set with ID default_auto_advance");
       } catch (Exception e) {
         logger.error("Failed to backfill default auto advance audio set", e);
@@ -752,7 +777,11 @@ public class AssetDefaultsInitializer {
     }
     if (assetService.getAssetById("default_laps_left") == null && !lapsLeftEntries.isEmpty()) {
       try {
-        assetService.saveAudioSet("default_laps_left", "Default Laps Left", lapsLeftEntries);
+        assetService.saveAudioSet(
+            "default_laps_left",
+            "Default Laps Left",
+            lapsLeftEntries,
+            AssetFolderService.getDefaultFolderForAssetId("default_laps_left"));
         logger.info("Backfilled default laps left audio set with ID default_laps_left");
       } catch (Exception e) {
         logger.error("Failed to backfill default laps left audio set", e);
@@ -783,7 +812,11 @@ public class AssetDefaultsInitializer {
     }
     if (assetService.getAssetById("default_fuel_level") == null && !fuelEntries.isEmpty()) {
       try {
-        assetService.saveAudioSet("default_fuel_level", "Default Fuel Level", fuelEntries);
+        assetService.saveAudioSet(
+            "default_fuel_level",
+            "Default Fuel Level",
+            fuelEntries,
+            AssetFolderService.getDefaultFolderForAssetId("default_fuel_level"));
         logger.info("Backfilled default fuel level audio set with ID default_fuel_level");
       } catch (Exception e) {
         logger.error("Failed to backfill default fuel level audio set", e);
@@ -797,7 +830,9 @@ public class AssetDefaultsInitializer {
       if (isAssetMissingOrFileMissing(asset.id, asset.displayName)) {
         try {
           byte[] data = readResource("/defaults/" + asset.filename);
-          AssetMessage saved = assetService.saveAsset(asset.id, asset.displayName, "image", data);
+          AssetMessage saved =
+              assetService.saveAsset(
+                  asset.id, asset.displayName, "image", data, initialDefaultFolder(asset.id));
           fuelSetEntries.add(
               SaveImageSetEntry.newBuilder()
                   .setUrl(saved.getUrl())
@@ -820,7 +855,11 @@ public class AssetDefaultsInitializer {
 
     if (assetService.getAssetById("default_fuel_gauge") == null && !fuelSetEntries.isEmpty()) {
       try {
-        assetService.saveImageSet("default_fuel_gauge", "Default Fuel Gauge", fuelSetEntries);
+        assetService.saveImageSet(
+            "default_fuel_gauge",
+            "Default Fuel Gauge",
+            fuelSetEntries,
+            AssetFolderService.getDefaultFolderForAssetId("default_fuel_gauge"));
         logger.info("Backfilled default fuel gauge image set with ID default_fuel_gauge");
       } catch (Exception e) {
         logger.error("Failed to backfill default fuel gauge image set", e);
@@ -852,7 +891,11 @@ public class AssetDefaultsInitializer {
         continue;
       }
       try {
-        assetService.saveImageSet(setId, "Fuel Gauge (" + style[1] + ")", entries);
+        assetService.saveImageSet(
+            setId,
+            "Fuel Gauge (" + style[1] + ")",
+            entries,
+            AssetFolderService.getDefaultFolderForAssetId(setId));
         logger.info("Backfilled fuel gauge image set {}", setId);
       } catch (Exception e) {
         logger.error("Failed to backfill fuel gauge image set {}", setId, e);

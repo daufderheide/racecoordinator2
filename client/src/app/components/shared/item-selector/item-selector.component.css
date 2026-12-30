@@ -287,6 +287,11 @@
   gap: 15px;
 }
 
+.folder-filter-select {
+  width: 220px;
+  flex-shrink: 0;
+}
+
 .btn-browse {
   display: flex;
   align-items: center;

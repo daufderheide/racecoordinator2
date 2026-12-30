@@ -112,6 +112,7 @@ export class DataService {
   private socketHelper: DataSocketHelper;
 
   public assets$: Observable<IAssetMessage[]>;
+  public folders$: Observable<string[]>;
   public socketConnected$: Observable<boolean>;
 
   constructor(
@@ -131,6 +132,7 @@ export class DataService {
       this.logger,
     );
     this.assets$ = this.assetHelper.assets$;
+    this.folders$ = this.assetHelper.folders$;
 
     this.interfaceHelper = new DataInterfaceHelper(
       this.http,
@@ -618,62 +620,42 @@ export class DataService {
   get loadedAssets(): IAssetMessage[] {
     return this.assetHelper.loadedAssets;
   }
-  setLoadedAssets(assets: IAssetMessage[]): void {
+  get loadedFolders(): string[] {
+    return this.assetHelper.loadedFolders;
+  }
+  setLoadedAssets = (assets: IAssetMessage[]) =>
     this.assetHelper.setLoadedAssets(assets);
-  }
-  registerAsset(asset: IAssetMessage): void {
+  registerAsset = (asset: IAssetMessage) =>
     this.assetHelper.registerAsset(asset);
-  }
-  async computeFileHash(file: File): Promise<string> {
-    return this.assetHelper.computeFileHash(file);
-  }
-  findAssetByHash(hash: string, type?: string): IAssetMessage | undefined {
-    return this.assetHelper.findAssetByHash(hash, type);
-  }
-  listAssets(): Observable<IAssetMessage[]> {
-    return this.assetHelper.listAssets();
-  }
-  getAssetUrl(id: string): string {
-    return this.assetHelper.getAssetUrl(id);
-  }
-  resolveAssetUrl(url?: string): string {
-    return this.assetHelper.resolveAssetUrl(url);
-  }
-  uploadAsset(
-    name: string,
-    type: string,
-    data: Uint8Array,
-  ): Observable<IAssetMessage> {
-    return this.assetHelper.uploadAsset(name, type, data);
-  }
-  saveImageSet(
-    name: string,
-    entries: ISaveImageSetEntry[],
+  computeFileHash = (file: File) => this.assetHelper.computeFileHash(file);
+  findAssetByHash = (hash: string, type?: string) =>
+    this.assetHelper.findAssetByHash(hash, type);
+  listAssets = () => this.assetHelper.listAssets();
+  getAssetUrl = (id: string) => this.assetHelper.getAssetUrl(id);
+  resolveAssetUrl = (url?: string) => this.assetHelper.resolveAssetUrl(url);
+  uploadAsset = (n: string, t: string, d: Uint8Array, f = "") =>
+    this.assetHelper.uploadAsset(n, t, d, f);
+  saveImageSet = (n: string, e: ISaveImageSetEntry[], id?: string, f = "") =>
+    this.assetHelper.saveImageSet(n, e, id, f);
+  saveAudioSet = (n: string, e: ISaveAudioSetEntry[], id?: string, f = "") =>
+    this.assetHelper.saveAudioSet(n, e, id, f);
+  saveCustomRotation = (
+    n: string,
+    lanes: number,
+    rot: ICustomRotation[],
     id?: string,
-  ): Observable<IAssetMessage> {
-    return this.assetHelper.saveImageSet(name, entries, id);
-  }
-  saveAudioSet(
-    name: string,
-    entries: ISaveAudioSetEntry[],
-    id?: string,
-  ): Observable<IAssetMessage> {
-    return this.assetHelper.saveAudioSet(name, entries, id);
-  }
-  saveCustomRotation(
-    name: string,
-    numLanes: number,
-    rotations: ICustomRotation[],
-    id?: string,
-  ): Observable<IAssetMessage> {
-    return this.assetHelper.saveCustomRotation(name, numLanes, rotations, id);
-  }
-  deleteAsset(id: string): Observable<boolean> {
-    return this.assetHelper.deleteAsset(id);
-  }
-  renameAsset(id: string, newName: string): Observable<boolean> {
-    return this.assetHelper.renameAsset(id, newName);
-  }
+  ) => this.assetHelper.saveCustomRotation(n, lanes, rot, id);
+  deleteAsset = (id: string) => this.assetHelper.deleteAsset(id);
+  renameAsset = (id: string, newName: string) =>
+    this.assetHelper.renameAsset(id, newName);
+  createAssetFolder = (folder: string) =>
+    this.assetHelper.createAssetFolder(folder);
+  renameAssetFolder = (oldFolder: string, newFolder: string) =>
+    this.assetHelper.renameAssetFolder(oldFolder, newFolder);
+  deleteAssetFolder = (folder: string, deleteAssets: boolean) =>
+    this.assetHelper.deleteAssetFolder(folder, deleteAssets);
+  moveAssets = (assetIds: string[], folder: string) =>
+    this.assetHelper.moveAssets(assetIds, folder);
 
   public get raceDataSocket(): WebSocket | undefined {
     return this.socketHelper.raceDataSocket;

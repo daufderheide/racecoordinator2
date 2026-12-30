@@ -11,7 +11,9 @@ import {
   TrackmateConfig,
 } from "@app/models/track";
 import {
+  CreateAssetFolderResponse,
   DeferHeatResponse,
+  DeleteAssetFolderResponse,
   DeleteAssetResponse,
   EndRaceResponse,
   GetPhidgetDevicesResponse,
@@ -21,12 +23,14 @@ import {
   InterfaceEvent,
   ListAssetsResponse,
   ModifyHeatsResponse,
+  MoveAssetsResponse,
   NextHeatResponse,
   PauseRaceResponse,
   RaceData,
   RaceFlag,
   RaceState,
   RegenerateHeatsResponse,
+  RenameAssetFolderResponse,
   RenameAssetResponse,
   RestartHeatResponse,
   SaveAudioSetResponse,
@@ -943,6 +947,89 @@ describe("DataService", () => {
       expect(hash.length).toBe(64);
       const emptyHash = await service.computeFileHash(null as any);
       expect(emptyHash).toBe("");
+    });
+
+    it("should handle asset folder create, rename, delete, and moveAssets", (done) => {
+      const listProto = ListAssetsResponse.encode({
+        assets: [
+          {
+            model: { entityId: "a1" },
+            name: "car.png",
+            type: "image",
+            folder: "Cars",
+          },
+        ],
+        folders: ["Cars", "Defaults"],
+      }).finish();
+
+      service.listAssets().subscribe(() => {
+        expect(service.loadedFolders).toEqual(["Cars", "Defaults"]);
+
+        service.createAssetFolder("Custom").subscribe((folders) => {
+          expect(folders).toEqual(["Cars", "Custom", "Defaults"]);
+          service
+            .renameAssetFolder("Custom", "Custom2")
+            .subscribe((rFolders) => {
+              expect(rFolders).toEqual(["Cars", "Custom2", "Defaults"]);
+              service.moveAssets(["a1"], "Custom2").subscribe((mFolders) => {
+                expect(mFolders).toEqual(["Cars", "Custom2", "Defaults"]);
+                expect(service.loadedAssets[0].folder).toBe("Custom2");
+                service
+                  .deleteAssetFolder("Cars", false)
+                  .subscribe((dFolders) => {
+                    expect(dFolders).toEqual(["Custom2", "Defaults"]);
+                    done();
+                  });
+                httpMock
+                  .expectOne((r) =>
+                    r.url.endsWith("/api/assets/folders/delete"),
+                  )
+                  .flush(
+                    DeleteAssetFolderResponse.encode({
+                      success: true,
+                      folders: ["Custom2", "Defaults"],
+                    })
+                      .finish()
+                      .slice().buffer,
+                  );
+              });
+              httpMock
+                .expectOne((r) => r.url.endsWith("/api/assets/move"))
+                .flush(
+                  MoveAssetsResponse.encode({
+                    success: true,
+                    folders: ["Cars", "Custom2", "Defaults"],
+                  })
+                    .finish()
+                    .slice().buffer,
+                );
+            });
+          httpMock
+            .expectOne((r) => r.url.endsWith("/api/assets/folders/rename"))
+            .flush(
+              RenameAssetFolderResponse.encode({
+                success: true,
+                folders: ["Cars", "Custom2", "Defaults"],
+              })
+                .finish()
+                .slice().buffer,
+            );
+        });
+        httpMock
+          .expectOne((r) => r.url.endsWith("/api/assets/folders/create"))
+          .flush(
+            CreateAssetFolderResponse.encode({
+              success: true,
+              folders: ["Cars", "Custom", "Defaults"],
+            })
+              .finish()
+              .slice().buffer,
+          );
+      });
+
+      httpMock
+        .expectOne((r) => r.url.endsWith("/api/assets/list"))
+        .flush(listProto.slice().buffer);
     });
 
     it("should register, update, and find assets by hash and type", () => {

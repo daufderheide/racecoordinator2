@@ -39,6 +39,7 @@ export class AudioSetEditorComponent implements OnInit, OnDestroy {
   initialName = input("");
   initialEntries = input<ISaveAudioSetEntry[]>([]);
   allAudio = input<any[]>([]);
+  folder = input<string>("");
 
   close = output<void>();
   saved = output<IAssetMessage>();
@@ -381,19 +382,30 @@ export class AudioSetEditorComponent implements OnInit, OnDestroy {
       };
     });
 
-    this.dataService
-      .saveAudioSet(trimmedName, sanitizedEntries, this.assetId())
-      .subscribe({
-        next: (asset) => {
-          this.isSaving = false;
-          this.saved.emit(asset);
-          this.close.emit();
-        },
-        error: (err) => {
-          this.isSaving = false;
-          this.logger.error("Failed to save audio set", err);
-          alert("Error: " + err.message);
-        },
-      });
+    const targetFolder = !this.assetId() ? this.folder() : "";
+    const save$ = targetFolder
+      ? this.dataService.saveAudioSet(
+          trimmedName,
+          sanitizedEntries,
+          this.assetId(),
+          targetFolder,
+        )
+      : this.dataService.saveAudioSet(
+          trimmedName,
+          sanitizedEntries,
+          this.assetId(),
+        );
+    save$.subscribe({
+      next: (asset) => {
+        this.isSaving = false;
+        this.saved.emit(asset);
+        this.close.emit();
+      },
+      error: (err) => {
+        this.isSaving = false;
+        this.logger.error("Failed to save audio set", err);
+        alert("Error: " + err.message);
+      },
+    });
   }
 }

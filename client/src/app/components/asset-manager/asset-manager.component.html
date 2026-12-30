@@ -82,15 +82,140 @@
           </button>
         </div>
       </div>
-      <app-editor-saved-list
-        id="asset-filter-tabs"
-        titleKey="AM_LIBRARY_TITLE"
-        icon="photo_library"
-        [items]="libraryItems"
-        [selectedId]="libraryFilterId"
-        [(collapsed)]="libraryCollapsed"
-        (picked)="setFilterType($any($event))"
-      ></app-editor-saved-list>
+      <div id="asset-folder-tree" class="folder-tree-panel">
+        <div class="folder-tree-header-row">
+          <button
+            type="button"
+            class="folder-tree-toggle"
+            [class.open]="!foldersCollapsed"
+            [attr.aria-expanded]="!foldersCollapsed"
+            (click)="foldersCollapsed = !foldersCollapsed"
+          >
+            <span class="material-icons folder-header-icon" aria-hidden="true"
+              >folder</span
+            >
+            <span class="folder-header-title">{{
+              "AM_FOLDERS_TITLE" | translate
+            }}</span>
+            <span
+              class="material-icons folder-header-chevron"
+              [class.collapsed]="foldersCollapsed"
+              aria-hidden="true"
+              >expand_more</span
+            >
+          </button>
+          <button
+            type="button"
+            id="btn-new-folder"
+            class="ghost-icon-btn"
+            [title]="'AM_FOLDER_NEW_TOOLTIP' | translate"
+            (click)="openCreateFolderModal(currentFolder)"
+          >
+            <span class="material-icons" aria-hidden="true"
+              >create_new_folder</span
+            >
+          </button>
+        </div>
+
+        @if (!foldersCollapsed) {
+          <div class="folder-tree-list" role="tree">
+            <div
+              class="folder-tree-row root-row"
+              [class.active]="currentFolder === ''"
+              [class.drag-over]="dragOverFolder === ''"
+              (click)="selectFolder('')"
+              (dragover)="onFolderDragOver($event, '')"
+              (dragleave)="onFolderDragLeave($event, '')"
+              (drop)="onFolderDrop($event, '')"
+            >
+              <span class="tree-chevron-spacer"></span>
+              <span class="material-icons tree-folder-icon" aria-hidden="true"
+                >home</span
+              >
+              <span class="tree-folder-name">{{
+                "AM_LIB_ALL" | translate
+              }}</span>
+              <span class="tree-folder-count">{{ assets.length }}</span>
+            </div>
+
+            @for (node of folderTreeNodes; track node.path) {
+              <div
+                class="folder-tree-row"
+                [class.active]="
+                  currentFolder.toLowerCase() === node.path.toLowerCase()
+                "
+                [class.drag-over]="
+                  dragOverFolder?.toLowerCase() === node.path.toLowerCase()
+                "
+                [style.padding-left.px]="8 + node.depth * 14"
+                [title]="node.path"
+                (click)="selectFolder(node.path)"
+                (dragover)="onFolderDragOver($event, node.path)"
+                (dragleave)="onFolderDragLeave($event, node.path)"
+                (drop)="onFolderDrop($event, node.path)"
+              >
+                @if (node.hasChildren) {
+                  <button
+                    type="button"
+                    class="tree-chevron-btn"
+                    (click)="toggleFolderExpanded(node.path, $event)"
+                    [attr.aria-label]="node.name"
+                  >
+                    <span class="material-icons" aria-hidden="true">{{
+                      node.expanded ? "expand_more" : "chevron_right"
+                    }}</span>
+                  </button>
+                } @else {
+                  <span class="tree-chevron-spacer"></span>
+                }
+                <span
+                  class="material-icons tree-folder-icon"
+                  aria-hidden="true"
+                  >{{
+                    currentFolder.toLowerCase() === node.path.toLowerCase()
+                      ? "folder_open"
+                      : "folder"
+                  }}</span
+                >
+                <span class="tree-folder-name">{{ node.name }}</span>
+                <span class="tree-folder-count">{{ node.totalCount }}</span>
+                <div class="tree-row-actions">
+                  <button
+                    type="button"
+                    class="ghost-icon-btn mini"
+                    [title]="'AM_FOLDER_NEW_TOOLTIP' | translate"
+                    (click)="
+                      $event.stopPropagation(); openCreateFolderModal(node.path)
+                    "
+                  >
+                    <span class="material-icons" aria-hidden="true"
+                      >create_new_folder</span
+                    >
+                  </button>
+                  <button
+                    type="button"
+                    class="ghost-icon-btn mini"
+                    [title]="'AM_FOLDER_RENAME_TITLE' | translate"
+                    (click)="openRenameFolderModal(node.path, $event)"
+                  >
+                    <span class="material-icons" aria-hidden="true">edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="ghost-icon-btn mini danger"
+                    [title]="'AM_FOLDER_DELETE_TITLE' | translate"
+                    (click)="openDeleteFolderModal(node.path, $event)"
+                  >
+                    <span class="material-icons" aria-hidden="true"
+                      >delete</span
+                    >
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
       <div id="asset-stats-panel" class="stats-content">
         <!-- Database Icon -->
         <div class="db-icon-container">
@@ -220,7 +345,49 @@
         }
 
         <div class="group-band library-band" id="asset-library-band">
-          <h2>{{ filterLabel }}</h2>
+          <div class="library-band-main">
+            <h2>{{ filterLabel }}</h2>
+            @if (!isSearchingByName && breadcrumbs.length > 0) {
+              <nav
+                id="asset-breadcrumbs"
+                class="asset-breadcrumbs"
+                [attr.aria-label]="'AM_FOLDERS_TITLE' | translate"
+              >
+                <button
+                  type="button"
+                  class="breadcrumb-btn"
+                  [class.drag-over]="dragOverFolder === ''"
+                  (click)="selectFolder('')"
+                  (dragover)="onFolderDragOver($event, '')"
+                  (dragleave)="onFolderDragLeave($event, '')"
+                  (drop)="onFolderDrop($event, '')"
+                >
+                  {{ "AM_LIB_ALL" | translate }}
+                </button>
+                @for (
+                  crumb of breadcrumbs;
+                  track crumb.path;
+                  let last = $last
+                ) {
+                  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                  <button
+                    type="button"
+                    class="breadcrumb-btn"
+                    [class.current]="last"
+                    [class.drag-over]="
+                      dragOverFolder?.toLowerCase() === crumb.path.toLowerCase()
+                    "
+                    (click)="selectFolder(crumb.path)"
+                    (dragover)="onFolderDragOver($event, crumb.path)"
+                    (dragleave)="onFolderDragLeave($event, crumb.path)"
+                    (drop)="onFolderDrop($event, crumb.path)"
+                  >
+                    {{ crumb.label }}
+                  </button>
+                }
+              </nav>
+            }
+          </div>
           <p>
             {{
               "AM_LIBRARY_COUNT" | translate: { count: filteredAssets.length }
@@ -228,7 +395,7 @@
           </p>
         </div>
 
-        <!-- Toolbar: filter by name and the layout switcher -->
+        <!-- Toolbar: filter by name, type filter, flatten toggle, move, layout -->
         <div class="library-toolbar">
           <input
             type="text"
@@ -248,6 +415,47 @@
             autocapitalize="off"
             name="filter-ignore-field"
           />
+          <app-custom-select
+            id="asset-type-filter"
+            class="type-filter-select"
+            [value]="libraryFilterId"
+            (change)="setFilterType($event)"
+            fitText
+          >
+            @for (opt of typeFilterOptions; track opt.id) {
+              <app-custom-option [value]="opt.id">
+                {{ opt.labelKey | translate }}
+              </app-custom-option>
+            }
+          </app-custom-select>
+          <button
+            type="button"
+            id="asset-flatten-toggle"
+            class="toolbar-icon-btn"
+            [class.active]="flattenFolders"
+            [disabled]="isSearchingByName"
+            [title]="'AM_FLATTEN_FOLDERS_TOOLTIP' | translate"
+            [attr.aria-pressed]="flattenFolders"
+            (click)="toggleFlattenFolders()"
+          >
+            <span class="material-icons" aria-hidden="true">layers</span>
+          </button>
+          @if (selectedAssets.length > 0) {
+            <button
+              type="button"
+              id="btn-move-selected"
+              class="toolbar-icon-btn move-btn"
+              [title]="'AM_BTN_MOVE_TO_FOLDER' | translate"
+              (click)="openMoveAssetsModal()"
+            >
+              <span class="material-icons" aria-hidden="true"
+                >drive_file_move</span
+              >
+              <span class="move-btn-label">{{
+                "AM_BTN_MOVE_TO_FOLDER" | translate
+              }}</span>
+            </button>
+          }
           <app-asset-layout-switcher
             id="asset-layout-switcher"
             [layout]="layoutMode"
@@ -266,6 +474,50 @@
           [class.layout-large]="layoutMode === 'large'"
           (wheel)="onAssetGridWheel($event)"
         >
+          @for (folder of visibleSubfolders; track folder.path) {
+            <div
+              class="asset-card folder-card"
+              [class.layout-list]="layoutMode === 'list'"
+              [class.layout-small]="layoutMode === 'small'"
+              [class.layout-medium]="layoutMode === 'medium'"
+              [class.layout-large]="layoutMode === 'large'"
+              [class.drag-over]="
+                dragOverFolder?.toLowerCase() === folder.path.toLowerCase()
+              "
+              (click)="selectFolder(folder.path)"
+              (dragover)="onFolderDragOver($event, folder.path)"
+              (dragleave)="onFolderDragLeave($event, folder.path)"
+              (drop)="onFolderDrop($event, folder.path)"
+            >
+              <div class="asset-preview folder-preview">
+                <span class="material-icons folder-tile-icon" aria-hidden="true"
+                  >folder</span
+                >
+                <span class="folder-count-badge">{{ folder.itemCount }}</span>
+              </div>
+              <div class="asset-info">
+                <div class="view-mode">
+                  <div class="asset-name" [title]="folder.name">
+                    {{ folder.name }}
+                  </div>
+                  <div class="asset-actions">
+                    <span
+                      class="material-icons action-icon"
+                      (click)="openRenameFolderModal(folder.path, $event)"
+                      [title]="'AM_FOLDER_RENAME_TITLE' | translate"
+                      >edit</span
+                    >
+                    <span
+                      class="material-icons action-icon delete"
+                      (click)="openDeleteFolderModal(folder.path, $event)"
+                      [title]="'AM_FOLDER_DELETE_TITLE' | translate"
+                      >delete</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
           @for (asset of filteredAssets; track asset.id) {
             <div
               class="asset-card"
@@ -275,10 +527,9 @@
               [class.layout-large]="layoutMode === 'large'"
               [class.selected]="asset.selected"
               [class.playing]="currentlyPlayingAsset?.id === asset.id"
-              [draggable]="
-                asset.type === 'image' && !isCsvAsset(asset) && !asset.editMode
-              "
+              [draggable]="!asset.editMode"
               (dragstart)="onAssetDragStart($event, asset)"
+              (dragend)="onAssetDragEnd()"
               (click)="toggleSelection(asset, $event)"
             >
               <!-- Preview Area -->
@@ -384,8 +635,20 @@
                 <!-- View Mode -->
                 @if (!asset.editMode) {
                   <div class="view-mode">
-                    <div class="asset-name" [title]="asset.name">
-                      {{ asset.name }}
+                    <div class="asset-name-group">
+                      <div class="asset-name" [title]="asset.name">
+                        {{ asset.name }}
+                      </div>
+                      @if (
+                        (isSearchingByName || flattenFolders) && asset.folder
+                      ) {
+                        <div
+                          class="asset-folder-subtitle"
+                          [title]="asset.folder"
+                        >
+                          {{ asset.folder }}
+                        </div>
+                      }
                     </div>
                     <div class="asset-actions">
                       @if (
@@ -466,6 +729,7 @@
     [initialName]="editingAssetName"
     [initialEntries]="editingAssetEntries"
     [allImages]="allImages"
+    [folder]="currentFolder"
     (close)="showImageSetEditor = false"
     (saved)="onImageSetSaved($event)"
   >
@@ -477,10 +741,25 @@
     [initialName]="editingAudioAssetName"
     [initialEntries]="editingAudioAssetEntries"
     [allAudio]="allAudio"
+    [folder]="currentFolder"
     (close)="showAudioSetEditor = false"
     (saved)="onAudioSetSaved($event)"
   >
   </app-audio-set-editor>
+
+  <app-asset-folder-modals
+    [mode]="folderModalMode"
+    [targetFolder]="folderModalTarget"
+    [allFolders]="allKnownFolders"
+    [moveCount]="selectedAssets.length"
+    [errorMessage]="folderModalError"
+    (cancel)="closeFolderModal()"
+    (confirmCreate)="onConfirmCreateFolder($event)"
+    (confirmRename)="onConfirmRenameFolder($event)"
+    (confirmDelete)="onConfirmDeleteFolder($event)"
+    (confirmMove)="onConfirmMoveAssets($event)"
+  >
+  </app-asset-folder-modals>
 
   <app-confirmation-modal
     [visible]="showDeleteConfirm"

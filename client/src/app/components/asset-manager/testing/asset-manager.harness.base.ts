@@ -4,8 +4,9 @@ export abstract class AssetManagerHarnessBase {
   static readonly selectors = {
     dbName: ".active-db-name",
     totalSizeText: ".usage-text",
-    assetCard: ".asset-card",
-    filterTab: "#asset-filter-tabs button.saved-list-item",
+    assetCard: ".asset-card:not(.folder-card)",
+    folderCard: ".folder-card",
+    typeFilterSelect: "#asset-type-filter",
     filterInput: ".filter-input",
     btnNewImageSet: ".new-set-zone button:nth-child(1)",
     btnNewAudioSet: ".new-set-zone button:nth-child(2)",

@@ -38,15 +38,23 @@ export class AssetManagerHelpHelper {
         content: t.translate("AM_HELP_LIBRARY_CONTENT"),
         position: "left",
       },
-      // 6) Library list in the left column (filter by asset type)
+      // 6) Folder Tree in the left column
       {
-        targetId: "asset-filter-tabs",
-        selector: "#asset-filter-tabs",
-        title: t.translate("AM_HELP_FILTER_TABS_TITLE"),
-        content: t.translate("AM_HELP_FILTER_TABS_CONTENT"),
+        targetId: "asset-folder-tree",
+        selector: "#asset-folder-tree",
+        title: t.translate("AM_HELP_FOLDERS_TITLE"),
+        content: t.translate("AM_HELP_FOLDERS_CONTENT"),
         position: "right",
       },
-      // 7) View Layout Options
+      // 7) Filter by asset type
+      {
+        targetId: "asset-type-filter",
+        selector: "#asset-type-filter",
+        title: t.translate("AM_HELP_FILTER_TABS_TITLE"),
+        content: t.translate("AM_HELP_FILTER_TABS_CONTENT"),
+        position: "bottom",
+      },
+      // 8) View Layout Options
       {
         targetId: "asset-layout-switcher",
         selector: "#asset-layout-switcher",
@@ -54,7 +62,7 @@ export class AssetManagerHelpHelper {
         content: t.translate("AM_HELP_LAYOUT_CONTENT"),
         position: "bottom",
       },
-      // 8) Filter by Name
+      // 9) Filter by Name
       {
         targetId: "asset-filter-input",
         selector: "#asset-filter-input",

@@ -247,4 +247,26 @@ public class AssetDefaultsInitializerTest {
     assertEquals(2, minY);
     assertEquals(150, maxY);
   }
+
+  @Test
+  public void testBackfillDefaults_AssignsDefaultFoldersAndPreservesUserMoves() {
+    initializer.backfillDefaults();
+
+    AssetMessage helmet = assetService.getAssetById("default_black");
+    assertEquals("Defaults/Images/Helmets", helmet.getFolder());
+    AssetMessage countdown = assetService.getAssetById("default_countdown");
+    assertEquals("Defaults/Audio/Countdown", countdown.getFolder());
+    AssetMessage gauge = assetService.getAssetById("default_fuel_gauge_dial");
+    assertEquals("Defaults/Images/Fuel Gauges", gauge.getFolder());
+    AssetMessage gaugePart = assetService.getAssetById("default_fuel_dial_50");
+    assertEquals("Defaults/Images/Fuel Gauges/Parts", gaugePart.getFolder());
+
+    // User moves a default asset to a custom folder and deletes Defaults/Images/Helmets
+    assetService.moveAssets(java.util.Collections.singletonList("default_black"), "Custom/Drivers");
+    assetService.deleteFolder("Defaults/Images/Helmets", false);
+
+    // Re-running backfillDefaults must NOT overwrite the user's reorganization
+    initializer.backfillDefaults();
+    assertEquals("Custom/Drivers", assetService.getAssetById("default_black").getFolder());
+  }
 }

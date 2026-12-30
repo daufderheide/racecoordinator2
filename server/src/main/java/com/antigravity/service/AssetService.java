@@ -61,6 +61,10 @@ public class AssetService {
     return assetDir;
   }
 
+  public DatabaseContext getDatabaseContext() {
+    return databaseContext;
+  }
+
   public List<AssetMessage> getAllAssets() {
     databaseContext.ensureTable("assets");
     List<AssetMessage> assets = new ArrayList<>();
@@ -226,10 +230,15 @@ public class AssetService {
   }
 
   public AssetMessage saveAsset(String name, String type, byte[] data) throws IOException {
-    return saveAsset(null, name, type, data);
+    return saveAsset(null, name, type, data, null);
   }
 
   public AssetMessage saveAsset(String id, String name, String type, byte[] data)
+      throws IOException {
+    return saveAsset(id, name, type, data, null);
+  }
+
+  public AssetMessage saveAsset(String id, String name, String type, byte[] data, String folder)
       throws IOException {
     String trimmedName = name == null ? "" : name.trim();
     String normalizedType = AssetType.normalize(type);
@@ -258,6 +267,7 @@ public class AssetService {
     String sizeStr = humanReadableByteCountBin(data.length);
     String url = "/assets/" + filename;
     boolean isDefault = id.startsWith("default_");
+    String resolvedFolder = resolveFolderForSave(id, folder);
 
     ObjectNode node = objectMapper.createObjectNode();
     node.put("_id", id);
@@ -268,6 +278,7 @@ public class AssetService {
     node.put("filename", filename);
     node.put("url", url);
     node.put("hash", hash);
+    node.put("folder", resolvedFolder);
     if (isDefault) {
       node.put("is_default", true);
     }
@@ -276,7 +287,24 @@ public class AssetService {
     return jsonToAsset(node);
   }
 
-  private void saveAssetNode(String id, JsonNode node) {
+  private String resolveFolderForSave(String id, String requestedFolder) {
+    if (requestedFolder != null) {
+      String normalized = AssetFolderService.normalizeFolderPath(requestedFolder);
+      if (!normalized.isEmpty()) {
+        new AssetFolderService(this).ensureFolderRegistered(normalized);
+      }
+      return normalized;
+    }
+    if (id != null && !id.trim().isEmpty()) {
+      AssetMessage existing = getAssetById(id);
+      if (existing != null) {
+        return AssetFolderService.normalizeFolderPath(existing.getFolder());
+      }
+    }
+    return "";
+  }
+
+  void saveAssetNode(String id, JsonNode node) {
     databaseContext.ensureTable("assets");
     String sql =
         "INSERT INTO assets (entity_id, sequence_id, json_data) VALUES (?, NULL, ?) "
@@ -389,11 +417,17 @@ public class AssetService {
 
   public AssetMessage saveImageSet(String id, String name, List<SaveImageSetEntry> entries)
       throws IOException {
+    return saveImageSet(id, name, entries, null);
+  }
+
+  public AssetMessage saveImageSet(
+      String id, String name, List<SaveImageSetEntry> entries, String folder) throws IOException {
     String trimmedName = name == null ? "" : name.trim();
     boolean isNew = (id == null || id.isEmpty());
     if (isNew) {
       id = UUID.randomUUID().toString();
     }
+    String resolvedFolder = resolveFolderForSave(isNew ? null : id, folder);
 
     ArrayNode imagesArray = objectMapper.createArrayNode();
     long totalSize = 0;
@@ -444,6 +478,7 @@ public class AssetService {
     doc.put("is_default", id.startsWith("default_"));
     doc.put("size", humanReadableByteCountBin(totalSize));
     doc.put("url", imagesArray.size() > 0 ? imagesArray.get(0).get("url").asText() : "");
+    doc.put("folder", resolvedFolder);
     doc.set("images", imagesArray);
 
     saveAssetNode(id, doc);
@@ -452,11 +487,17 @@ public class AssetService {
 
   public AssetMessage saveAudioSet(String id, String name, List<SaveAudioSetEntry> entries)
       throws IOException {
+    return saveAudioSet(id, name, entries, null);
+  }
+
+  public AssetMessage saveAudioSet(
+      String id, String name, List<SaveAudioSetEntry> entries, String folder) throws IOException {
     String trimmedName = name == null ? "" : name.trim();
     boolean isNew = (id == null || id.isEmpty());
     if (isNew) {
       id = UUID.randomUUID().toString();
     }
+    String resolvedFolder = resolveFolderForSave(isNew ? null : id, folder);
 
     ArrayNode audioArray = objectMapper.createArrayNode();
     long totalSize = 0;
@@ -517,6 +558,7 @@ public class AssetService {
     doc.put("is_default", id.startsWith("default_"));
     doc.put("size", humanReadableByteCountBin(totalSize));
     doc.put("url", audioArray.size() > 0 ? audioArray.get(0).get("url").asText() : "");
+    doc.put("folder", resolvedFolder);
     doc.set("audio_entries", audioArray);
 
     saveAssetNode(id, doc);
@@ -585,6 +627,9 @@ public class AssetService {
 
     if (node.has("hash")) {
       builder.setHash(node.get("hash").asText());
+    }
+    if (node.has("folder")) {
+      builder.setFolder(AssetFolderService.normalizeFolderPath(node.get("folder").asText()));
     }
 
     parseImages(node, builder);
@@ -813,6 +858,31 @@ public class AssetService {
       logger.error("Error clearing assets table during reset", e);
     }
 
+    new AssetFolderService(this).clearFolderMetadata();
     backfillDefaults();
+  }
+
+  public List<String> getAllFolders() {
+    return new AssetFolderService(this).getAllFolders();
+  }
+
+  public List<String> createFolder(String folder) {
+    return new AssetFolderService(this).createFolder(folder);
+  }
+
+  public List<String> renameFolder(String oldFolder, String newFolder) {
+    return new AssetFolderService(this).renameFolder(oldFolder, newFolder);
+  }
+
+  public List<String> deleteFolder(String folder, boolean deleteAssets) {
+    return new AssetFolderService(this).deleteFolder(folder, deleteAssets);
+  }
+
+  public List<String> moveAssets(List<String> assetIds, String folder) {
+    return new AssetFolderService(this).moveAssets(assetIds, folder);
+  }
+
+  public void ensureDefaultFoldersInitialized() {
+    new AssetFolderService(this).initializeDefaultFoldersIfNeeded();
   }
 }

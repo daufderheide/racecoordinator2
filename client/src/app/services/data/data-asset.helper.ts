@@ -3,6 +3,10 @@ import { Reader } from "protobufjs/minimal";
 import { BehaviorSubject, Observable } from "rxjs";
 import { map } from "rxjs/operators";
 import {
+  CreateAssetFolderRequest,
+  CreateAssetFolderResponse,
+  DeleteAssetFolderRequest,
+  DeleteAssetFolderResponse,
   DeleteAssetRequest,
   DeleteAssetResponse,
   IAssetMessage,
@@ -10,6 +14,10 @@ import {
   ISaveAudioSetEntry,
   ISaveImageSetEntry,
   ListAssetsResponse,
+  MoveAssetsRequest,
+  MoveAssetsResponse,
+  RenameAssetFolderRequest,
+  RenameAssetFolderResponse,
   RenameAssetRequest,
   RenameAssetResponse,
   SaveAudioSetRequest,
@@ -26,6 +34,8 @@ import { LoggerService } from "@app/services/logger.service";
 export class DataAssetHelper {
   private assetsSubject = new BehaviorSubject<IAssetMessage[]>([]);
   public assets$ = this.assetsSubject.asObservable();
+  private foldersSubject = new BehaviorSubject<string[]>([]);
+  public folders$ = this.foldersSubject.asObservable();
 
   constructor(
     private http: HttpClient,
@@ -37,8 +47,16 @@ export class DataAssetHelper {
     return this.assetsSubject.getValue();
   }
 
+  get loadedFolders(): string[] {
+    return this.foldersSubject.getValue();
+  }
+
   setLoadedAssets(assets: IAssetMessage[]): void {
     this.assetsSubject.next(assets || []);
+  }
+
+  setLoadedFolders(folders: string[]): void {
+    this.foldersSubject.next(folders || []);
   }
 
   registerAsset(asset: IAssetMessage): void {
@@ -95,6 +113,7 @@ export class DataAssetHelper {
             );
             const assets = listResponse.assets || [];
             this.assetsSubject.next(assets);
+            this.foldersSubject.next(listResponse.folders || []);
             return assets;
           } catch (error) {
             this.logger.error("Error decoding asset list protobuf", error);
@@ -212,11 +231,13 @@ export class DataAssetHelper {
     name: string,
     type: string,
     data: Uint8Array,
+    folder: string = "",
   ): Observable<IAssetMessage> {
     const request = UploadAssetRequest.create({
       name,
       type,
       data,
+      folder,
     });
     const buffer = UploadAssetRequest.encode(request).finish();
 
@@ -253,11 +274,13 @@ export class DataAssetHelper {
     name: string,
     entries: ISaveImageSetEntry[],
     id?: string,
+    folder: string = "",
   ): Observable<IAssetMessage> {
     const request = SaveImageSetRequest.create({
       id,
       name,
       entries,
+      folder,
     });
     const buffer = SaveImageSetRequest.encode(request).finish();
     const headers = new HttpHeaders().set(
@@ -293,11 +316,13 @@ export class DataAssetHelper {
     name: string,
     entries: ISaveAudioSetEntry[],
     id?: string,
+    folder: string = "",
   ): Observable<IAssetMessage> {
     const request = SaveAudioSetRequest.create({
       id,
       name,
       entries,
+      folder,
     });
     const buffer = SaveAudioSetRequest.encode(request).finish();
     const headers = new HttpHeaders().set(
@@ -440,6 +465,136 @@ export class DataAssetHelper {
             this.assetsSubject.next(updated);
           }
           return true;
+        }),
+      );
+  }
+
+  createAssetFolder(folder: string): Observable<string[]> {
+    const request = CreateAssetFolderRequest.create({ folder });
+    const buffer = CreateAssetFolderRequest.encode(request).finish();
+    const headers = new HttpHeaders({
+      "Content-Type": "application/octet-stream",
+      Accept: "application/octet-stream",
+    });
+
+    return this.http
+      .post(
+        `${this.getBaseUrl()}/api/assets/folders/create`,
+        new Blob([buffer as any]),
+        { headers, responseType: "arraybuffer" },
+      )
+      .pipe(
+        map((response) => {
+          const res = CreateAssetFolderResponse.decode(
+            Reader.create(new Uint8Array(response as any)),
+          );
+          if (!res.success) {
+            throw new Error(res.message);
+          }
+          const folders = res.folders || [];
+          this.foldersSubject.next(folders);
+          return folders;
+        }),
+      );
+  }
+
+  renameAssetFolder(
+    oldFolder: string,
+    newFolder: string,
+  ): Observable<string[]> {
+    const request = RenameAssetFolderRequest.create({ oldFolder, newFolder });
+    const buffer = RenameAssetFolderRequest.encode(request).finish();
+    const headers = new HttpHeaders({
+      "Content-Type": "application/octet-stream",
+      Accept: "application/octet-stream",
+    });
+
+    return this.http
+      .post(
+        `${this.getBaseUrl()}/api/assets/folders/rename`,
+        new Blob([buffer as any]),
+        { headers, responseType: "arraybuffer" },
+      )
+      .pipe(
+        map((response) => {
+          const res = RenameAssetFolderResponse.decode(
+            Reader.create(new Uint8Array(response as any)),
+          );
+          if (!res.success) {
+            throw new Error(res.message);
+          }
+          const folders = res.folders || [];
+          this.foldersSubject.next(folders);
+          return folders;
+        }),
+      );
+  }
+
+  deleteAssetFolder(
+    folder: string,
+    deleteAssets: boolean,
+  ): Observable<string[]> {
+    const request = DeleteAssetFolderRequest.create({ folder, deleteAssets });
+    const buffer = DeleteAssetFolderRequest.encode(request).finish();
+    const headers = new HttpHeaders({
+      "Content-Type": "application/octet-stream",
+      Accept: "application/octet-stream",
+    });
+
+    return this.http
+      .post(
+        `${this.getBaseUrl()}/api/assets/folders/delete`,
+        new Blob([buffer as any]),
+        { headers, responseType: "arraybuffer" },
+      )
+      .pipe(
+        map((response) => {
+          const res = DeleteAssetFolderResponse.decode(
+            Reader.create(new Uint8Array(response as any)),
+          );
+          if (!res.success) {
+            throw new Error(res.message);
+          }
+          const folders = res.folders || [];
+          this.foldersSubject.next(folders);
+          return folders;
+        }),
+      );
+  }
+
+  moveAssets(assetIds: string[], folder: string): Observable<string[]> {
+    const request = MoveAssetsRequest.create({ assetIds, folder });
+    const buffer = MoveAssetsRequest.encode(request).finish();
+    const headers = new HttpHeaders({
+      "Content-Type": "application/octet-stream",
+      Accept: "application/octet-stream",
+    });
+
+    return this.http
+      .post(`${this.getBaseUrl()}/api/assets/move`, new Blob([buffer as any]), {
+        headers,
+        responseType: "arraybuffer",
+      })
+      .pipe(
+        map((response) => {
+          const res = MoveAssetsResponse.decode(
+            Reader.create(new Uint8Array(response as any)),
+          );
+          if (!res.success) {
+            throw new Error(res.message);
+          }
+          const folders = res.folders || [];
+          this.foldersSubject.next(folders);
+          const idSet = new Set(assetIds);
+          const updatedAssets = this.assetsSubject
+            .getValue()
+            .map((a) =>
+              a.model?.entityId && idSet.has(a.model.entityId)
+                ? { ...a, folder }
+                : a,
+            );
+          this.assetsSubject.next(updatedAssets);
+          return folders;
         }),
       );
   }

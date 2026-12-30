@@ -37,4 +37,5 @@ message AssetMessage {
   int32 num_lanes = 8;
   repeated CustomRotation custom_rotations = 9;
   string hash = 10;
+  string folder = 11;
 }
