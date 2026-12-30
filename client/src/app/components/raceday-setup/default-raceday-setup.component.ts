@@ -989,6 +989,10 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupNavigationHelper.openRaceManager(this);
   }
 
+  openCustomRotationEditor() {
+    RacedaySetupNavigationHelper.openCustomRotationEditor(this);
+  }
+
   openEventManager() {
     RacedaySetupNavigationHelper.openEventManager(this);
   }

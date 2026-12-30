@@ -80,14 +80,6 @@
           >
             {{ "AM_BTN_NEW_AUDIO_SET" | translate }}
           </button>
-          <button
-            id="btn-new-custom-rotation"
-            class="btn-new-set btn-custom-rotation"
-            (click)="openNewCustomRotationEditor()"
-            [disabled]="isUploading"
-          >
-            {{ "AM_BTN_NEW_CUSTOM_ROTATION" | translate }}
-          </button>
         </div>
       </div>
       <app-editor-saved-list
@@ -205,30 +197,6 @@
               <div
                 class="fill audio-set-fill"
                 [style.width.%]="audioSetUsagePercent"
-              ></div>
-            </div>
-          </div>
-
-          <div class="breakdown-item">
-            <div class="breakdown-label">
-              <img
-                src="assets/images/am_icon_rotation.svg"
-                alt="Rot"
-                class="mini-icon icon-cyan"
-                style="opacity: 0.5"
-              />
-              <span>{{
-                "AM_CUSTOM_ROTATIONS_LABEL"
-                  | translate: { count: customRotationCount }
-              }}</span>
-            </div>
-            <div
-              class="progress-bar"
-              [attr.title]="formatAssetTooltip(customRotationBytes)"
-            >
-              <div
-                class="fill rotation-fill"
-                [style.width.%]="customRotationUsagePercent"
               ></div>
             </div>
           </div>
@@ -366,12 +334,6 @@
                     }
                   </button>
                 }
-                @if (asset.type === "custom_rotation") {
-                  <div class="rotation-preview">
-                    <span class="material-icons">sync</span>
-                    <span class="lane-count">{{ asset.numLanes }} Lanes</span>
-                  </div>
-                }
               </div>
               <!-- Name Area -->
               <div class="asset-info">
@@ -457,9 +419,7 @@
                               ? openEditImageSetEditor(asset)
                               : asset.type === 'audio_set'
                                 ? openEditAudioSetEditor(asset)
-                                : asset.type === 'custom_rotation'
-                                  ? openEditCustomRotationEditor(asset)
-                                  : startEditing(asset.id))
+                                : startEditing(asset.id))
                         "
                         title="Edit"
                         >edit</span

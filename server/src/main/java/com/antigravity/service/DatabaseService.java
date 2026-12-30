@@ -3,6 +3,7 @@ package com.antigravity.service;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.context.RaceScope;
 import com.antigravity.models.Car;
+import com.antigravity.models.CustomRotationSet;
 import com.antigravity.models.CustomUI;
 import com.antigravity.models.Driver;
 import com.antigravity.models.DriverStatistics;
@@ -145,6 +146,15 @@ public class DatabaseService {
 
   public List<CustomUI> getCustomUIs(DatabaseContext context) {
     return new SqliteRepository<>(context, "custom_uis", CustomUI.class).findAll();
+  }
+
+  public CustomRotationSet getCustomRotationSet(DatabaseContext context, String entityId) {
+    return new SqliteRepository<>(context, "custom_rotations", CustomRotationSet.class)
+        .findByEntityId(entityId);
+  }
+
+  public List<CustomRotationSet> getCustomRotationSets(DatabaseContext context) {
+    return new SqliteRepository<>(context, "custom_rotations", CustomRotationSet.class).findAll();
   }
 
   public Driver getDriver(DatabaseContext context, String entityId) {

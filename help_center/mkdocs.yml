@@ -65,6 +65,7 @@ nav:
     - Slot Car Editor: car-editor.md
     - Track Editor: track-editor.md
     - Race Editor: race-editor.md
+    - Custom Rotation Sets: custom-rotations.md
     - Event Editor: event-editor.md
     - Season Editor: season-editor.md
     - Layout Editor: layout-editor.md
@@ -82,7 +83,6 @@ nav:
   - Customization:
     - UI Editor: ui-editor.md
     - Custom Widgets: custom-widgets.md
-    - Custom Rotation Sets: custom-rotations.md
     - Custom Raceday: custom-raceday.md
     - Custom XLS Export: custom-xls-export.md
     - Audio System: audio.md

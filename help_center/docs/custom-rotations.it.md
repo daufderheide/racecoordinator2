@@ -85,27 +85,20 @@ Ipotizzando un'entità di set di rotazioni personalizzate con tre rotazioni defi
 
 ## Creazione di un Set di Rotazioni Personalizzate {: #creating-custom-rotations }
 
-Per creare una nuova entità di set di rotazioni personalizzate:
+Per aprire l'Editor rotazioni personalizzate e creare un set di rotazioni:
 
-1. Aprire il **Gestore Risorse** dal menu principale o dalla schermata di configurazione.
-2. Nella colonna di sinistra, fare clic sul pulsante **Nuovo set di rotazioni personalizzate** (oppure scegliere **Set di rotazioni personalizzate** nell'elenco **Libreria** e selezionare una scheda esistente per modificarla).
-3. Si aprirà l'**Editor rotazione**:
-   - Un nuovo set parte vuoto, con un breve messaggio di aiuto e il collegamento **Ulteriori informazioni sui set di rotazioni personalizzate** a questa pagina.
-   - Digitare un **Nome del set** univoco in cima alla colonna di sinistra.
-   - Scegliere subito sotto la **Pista**. La pista stabilisce il numero di corsie di tutte le rotazioni del set.
-4. Fare clic su **+ Rotazione** per aggiungere la prima rotazione (vedere [Aggiunta di Rotazioni all'Insieme](#adding-rotations)).
+1. Aprire **Impostazioni Gara → Rotazioni personalizzate** dal menu principale (oppure nell'[Editor di Gara](race-editor.md), impostare **Tipo di rotazione manche** su **Set di rotazioni personalizzate** e fare clic sulla **matita** per modificare un set compatibile o su **`+`** per crearne uno preimpostato su quella pista).
+2. Fare clic su **`+`** nella barra superiore per creare un nuovo set (oppure su **Nuovo set di rotazioni** quando non ne esistono ancora). I nuovi set si aprono in modalità **Modifica**; i set salvati si aprono in modalità **Visualizzazione** finché non si fa clic sulla **matita** (`edit`) o non si preme `Ctrl+E`.
+3. Digitare un **Nome del set** univoco in alto a sinistra.
+4. Sotto **Configurazione → Pista e pool**, scegliere la **Pista** che stabilisce il numero di corsie per ogni rotazione del set.
+5. Sotto **Rotazioni**, fare clic su **+ Rotazione** in fondo all'elenco (o sulla scheda vuota) per aggiungere la prima rotazione (vedere [Aggiunta di Rotazioni all'Insieme](#adding-rotations)). Le modifiche vengono salvate automaticamente con Annulla/Ripristina (`Ctrl+Z` / `Ctrl+Y`).
 
 ### Orientarsi {: #section-menu }
 
-L'Editor rotazione ha tre colonne:
+L'Editor rotazioni personalizzate adotta il layout standard a due colonne:
 
-- **Sinistra:** il **Nome del set**, la **Pista**, l'elenco **Set di rotazioni salvati** e la tavolozza **Piloti** della rotazione aperta.
-- **Centro:** una scheda per rotazione, la barra della rotazione aperta e la sua **griglia delle manche**.
-- **Destra:** i controlli in tempo reale della rotazione aperta: **Equilibrio corsie**, **Riposo tra le manche** e **Dimensioni del campo**.
-
-L'elenco **Set di rotazioni salvati** mostra tutti i set di rotazioni. Fare clic su un set per aprirlo; in presenza di modifiche non salvate viene chiesta prima una conferma. Con più di sei set compare una casella di filtro, e l'elenco può essere ripiegato su una sola riga.
-
-Il pulsante **«** in cima alla colonna di sinistra la riduce a una barra sottile per lasciare più spazio alla griglia; **»** la ripristina.
+- **Pannello sinistro:** il campo **Nome del set** e la struttura comprimibile **Sezioni** (**Pista e pool**, più **Generali**, **Elenco batterie** e **Riepilogo** per ciascuna rotazione). Scorrendo a destra, la struttura evidenzia la sezione attiva; `«` / `»` comprime il pannello laterale.
+- **Pannello destro:** schede scorrevoli organizzate in **Configurazione** (**Pista e pool** con selettore **Pista** e tabella **Dimensioni griglia**) e **Rotazioni** (una scheda espandibile per numero di piloti divisa in **Generali**, **Elenco batterie** e **Riepilogo**). La barra superiore include **Zoom** (`50%`–`150%`), **Espandi/Comprimi tutto** e **Ordina rotazioni** (`swap_vert`). Anche in modalità **Visualizzazione** è possibile espandere le schede, filtrare gruppi o gradini, comprimere le righe di riposo, evidenziare piloti e usare **Esporta rotazione** o **Esporta** nella barra superiore.
 
 ---
 
@@ -113,67 +106,58 @@ Il pulsante **«** in cima alla colonna di sinistra la riduce a una barra sottil
 
 ### Aggiunta di Rotazioni all'Insieme {: #adding-rotations }
 
-Ogni rotazione ha una propria scheda sopra la griglia, che porta il numero di piloti (ad esempio **6 piloti**). Fare clic su una scheda per aprire quella rotazione.
+Ogni rotazione ha una propria scheda espandibile (intitolata al numero di piloti, es. **4 piloti** o **6 piloti**) con tre sottoschede: **Generali**, **Elenco batterie** e **Riepilogo**.
 
-1. Fare clic su **+ Rotazione** dopo l'ultima scheda (oppure su `+` nella barra del titolo). La nuova rotazione riceve il numero di piloti più basso, a partire dal numero di corsie, non ancora presente nel set, e una manche vuota.
-2. Impostare **Piloti** nella barra sotto le schede. È la capacità massima di piloti della rotazione; la tavolozza **Piloti** segue questo valore.
-3. Facoltativamente, inserire una **Descrizione** per riconoscere la rotazione (ad es. `EURO D18 G3-666 X>1`, `Formato Sprint` o `Esibizione`). Una nuova rotazione parte vuota; una rotazione importata riceve il nome del file.
-4. Fare clic su **Riempi come round robin** per sostituire le manche con un round robin: una manche per pilota, e ogni pilota avanza di una corsia a ogni manche. Con almeno tanti piloti quante corsie, ogni pilota corre una volta su ogni corsia.
-
-La barra mostra anche il numero di manche e contiene i pulsanti **+ Manche**, **Esporta**, **Uguaglianza corsie** ed **Elimina rotazione**.
+1. Fare clic su **+ Rotazione** in fondo alla sezione **Rotazioni** (sotto l'ultima scheda). Le nuove rotazioni vengono aggiunte in fondo con una manche vuota e usano il successivo numero di piloti disponibile rispetto alla rotazione precedente (`numDrivers + 1`).
+2. In **Generali**, impostare **Piloti**, inserire facoltativamente una **Descrizione** (ad es. `EURO D18 G3-666 X>1`, `Formato Sprint` o `Esibizione`) e impostare i posti **Step-Up**. Se due rotazioni hanno lo stesso numero di piloti, l'editor mostra un badge e un avviso di errore su entrambe.
+3. Scegliere una rotazione predefinita (**Round Robin**, **Friendly Round Robin**, **Round Robin Europeo**, **Singola Batteria**, **Singola Batteria (Solo)** o **Singola Batteria (Solo Tutte le Corsie)**) in **Generali** e fare clic su **Riempi** per generare automaticamente le batterie per quel numero di piloti e corsie.
+4. **Generali** include inoltre il pulsante **Esporta rotazione** per esportare soltanto questa singola rotazione.
 
 ### Aggiunta e Riordino delle Manche {: #adding-heats }
 
-La **griglia delle manche** ha una riga per manche e una colonna per corsia nel colore della corsia. Quando uno o più piloti non corrono una manche, vengono mostrati in una riga **A riposo** direttamente sotto le corsie di quella manche e possono essere cliccati per evidenziarli o trascinati su qualsiasi corsia.
+Nell'elenco **Elenco batterie** è presente una riga per batteria e una colonna per corsia nel colore della corsia. Quando alcuni piloti non corrono una batteria, appaiono nella riga **A riposo** sotto le corsie.
 
-- **Aggiungi manche:** fare clic su **+ Manche** nella barra della rotazione.
-- **Etichetta della manche:** ogni riga mostra **Manche k**, il gruppo (e il gradino, se la rotazione usa gradini) e `#n`, il numero originale della manche. Il `#n` resta legato alla manche quando la si sposta; le nuove manche mostrano `#--`.
-- **Riordina manche:** trascinare una riga tramite la maniglia (`drag_indicator`) a destra.
-- **Elimina manche:** fare clic sul cestino in fondo alla riga.
+- **Aggiungi batteria:** fare clic su **+ Batteria** in fondo all'**Elenco batterie**.
+- **Etichetta:** ogni riga mostra **Batteria k**, il gruppo e il gradino (se ci sono delimitatori).
+- **Riordina batterie:** trascinare una riga tramite la maniglia (`drag_indicator`) a destra.
+- **Elimina batteria:** fare clic sul cestino (`delete`) a fine riga.
 
 ### Assegnazione dei Piloti alle Corsie {: #assigning-drivers }
 
-La tavolozza **Piloti** nella colonna di sinistra ha un gettone per ogni pilota della rotazione aperta (da 1 a N). Il piccolo **×k** su un gettone è il numero di manche che quel pilota corre. Sotto i gettoni, la riga **Avanzamento** contiene i gettoni di avanzamento (vedere [Pool dei Piloti di Avanzamento](#step-up-driver-pool)).
+In modalità **Modifica**, ogni corsia è interattiva direttamente sul posto:
 
-- **Trascina e rilascia:** trascinare un gettone su una corsia.
-- **Tastiera:** fare clic su una corsia e digitare 1–9 per inserire quel pilota, oppure `s` e poi un numero per un pilota di avanzamento. Dopo un numero la selezione passa alla corsia successiva. Canc o Backspace svuota la corsia, i tasti freccia spostano la selezione ed Esc la annulla. I numeri superiori al numero di piloti della rotazione vengono ignorati.
-- **Scambio:** digitando o rilasciando un pilota già presente in quella manche, i due si scambiano la corsia. Trascinare un pilota da una corsia a un'altra per scambiarli, anche tra manche diverse.
-- **Svuota corsia:** fare doppio clic su una corsia per svuotarla.
-- **Evidenziazione:** fare clic su un gettone (o sul nome di un pilota nei controlli a destra) per evidenziare quel pilota in tutte le manche. Le manche senza quel pilota vengono attenuate, e le manche con un pilota evidenziato mostrano un punto colorato. Si possono evidenziare più piloti, ciascuno con il proprio colore; un nuovo clic su un pilota toglie l'evidenziazione.
+- **Assegna o svuota corsia (Selettore corsia):** fare clic su una corsia vuota o sulla freccia (`▾`) di una corsia occupata per aprire il selettore ancorato. Scegliere un pilota tra **Disponibili** (ordinati per numero minore di batterie), fare clic su **Corsia vuota** per liberarla oppure scegliere uno slot **Step-Up** (`Avanzamento 1`, `Avanzamento 2`, ecc.).
+- **Scambia piloti tra corsie:** trascinare una corsia occupata sopra un'altra corsia della stessa batteria — o di un'altra batteria — per scambiare i due piloti.
+- **Evidenzia pilota:** fare clic sul nome di qualsiasi pilota in una corsia (o in **A riposo** o in **Riepilogo**) per evidenziarlo in tutte le batterie sia in Visualizzazione che in Modifica. È possibile evidenziare più piloti contemporaneamente con colori diversi.
 
 ### Assegnazione dei Gruppi {: #group-assignments }
 
-Ogni riga di manche ha, accanto alla maniglia, una casella numerica per il **Gruppo**:
+In modalità Modifica, ogni riga mostra un campo numerico **Gruppo** sotto il titolo della batteria, a sinistra:
 
-- Assegnare manche a numeri di gruppo differenti (ad es. Gruppo 1, Gruppo 2) quando si disputano gare a gruppi.
-- I piloti di gruppi distinti gareggiano separatamente e le classifiche possono essere suddivise per gruppo nelle impostazioni di gara.
-- Se la rotazione usa gruppi o gradini, una barra di filtro sopra la griglia permette di mostrare un gruppo o un gradino alla volta.
+- Assegnare le batterie a diversi numeri di gruppo (ad es. `1`, `2`) per le gare a gruppi.
+- I piloti di gruppi distinti gareggiano separatamente e le classifiche possono essere divise per gruppo.
+- Se la rotazione usa gruppi o gradini, i filtri in alto in **Elenco batterie** consentono di isolare un gruppo o un gradino e mostrare/nascondere i divisori.
+- Assegnare lo stesso numero di pilota a batterie di più gruppi mostra un'icona di avviso sulle batterie coinvolte e un badge di errore sulla rotazione.
 
-### Verifica dell'Equità delle Corsie {: #lane-equality-validation }
+### Riepilogo: Equilibrio corsie e riposo tra le manche {: #lane-equality-validation }
 
-L'equità è essenziale nello slot car racing. Race Coordinator 2 verifica la distribuzione delle corsie di ogni rotazione mentre la si modifica:
+La sottoscheda **Riepilogo** controlla l'equità della rotazione mentre la si modifica:
 
-- **Icona della scheda:** ogni scheda di rotazione mostra un segno di spunta verde quando ogni pilota corre ogni corsia lo stesso numero di volte, altrimenti un avviso arancione.
-- **Equilibrio corsie:** il pannello in alto a destra mostra quante volte ogni pilota corre su ogni corsia. Verde è una quota uguale, arancione troppo poco (spesso 0), rosso troppo (2 o più). Sopra la tabella si legge se ogni pilota corre ugualmente su ogni corsia, oppure quanti piloti no.
-- **Rapporto di uguaglianza:** fare clic su **Uguaglianza corsie** nella barra della rotazione per aprire il **Rapporto uguaglianza corsie**, che indica corsia per corsia quali piloti la corrono più o meno spesso degli altri.
+- **Icona nell'intestazione:** l'intestazione mostra una spunta verde se ogni pilota corre tutte le corsie in modo uguale, un avviso arancione se sbilanciato o un'icona rossa per errori di convalida (come conteggi piloti duplicati o piloti Step-Up nel Gradino 1).
+- **Equilibrio corsie:** mostra quante volte ciascun pilota corre su ogni corsia (verde = uguale, arancione = troppo poco, rosso = troppo).
+- **Riposo tra le batterie:** mostra una striscia per pilota per individuare batterie consecutive o lunghe attese.
 
-### Riposo tra le manche {: #rest-between-heats }
+### Dimensioni griglia {: #field-sizes }
 
-Il pannello **Riposo tra le manche** ha una striscia per pilota con un blocco per manche; i blocchi pieni sono le manche che quel pilota corre. I vuoti mostrano quanto attende un pilota, e passando il mouse su una striscia si vede l'attesa più lunga. Così si individuano i piloti che corrono manche consecutive o attendono troppo.
+La tabella **Dimensioni griglia** in **Configurazione → Pista e pool** mostra, per ogni numero di piloti, quale rotazione userà la gara:
 
-### Dimensioni del campo {: #field-sizes }
-
-Il pannello **Dimensioni del campo** indica, per ogni numero di piloti, quale rotazione del set userebbe una gara:
-
-- **esatta:** il set ha una rotazione per esattamente quel numero di piloti.
-- **k vuota/e:** si usa la rotazione più grande più vicina, e i suoi k posti pilota in eccesso corrono come corsie vuote.
-- **k non corrono:** esistono solo rotazioni più piccole; si usa la più vicina e k piloti non corrono.
-
-È la stessa regola dell'[Algoritmo di Selezione della Rotazione](#rotation-selection-algorithm). Le righe che usano la rotazione aperta sono evidenziate.
+- **esatta:** esiste una rotazione per esattamente quel numero di piloti.
+- **k vuota/e:** viene usata la rotazione maggiore più vicina con `k` corsie vuote.
+- **k non corrono:** esistono solo rotazioni più piccole; viene usata la più vicina e `k` piloti non corrono.
 
 ### Ordinamento e Organizzazione delle Rotazioni {: #sorting-rotations }
 
-- **Ordina rotazioni:** fare clic sul pulsante **Ordina rotazioni per numero di piloti** (`swap_vert`) nella barra del titolo per ordinare le schede di rotazione per numero di piloti crescente (ad es. 4 piloti, poi 5, poi 6).
+- **Ordina rotazioni:** fare clic su **Ordina rotazioni per numero di piloti** (`swap_vert`) nella barra del titolo per ordinare le schede per numero crescente di piloti.
 
 ---
 
@@ -181,13 +165,12 @@ Il pannello **Dimensioni del campo** indica, per ogni numero di piloti, quale ro
 
 Race Coordinator 2 supporta pienamente le **gare Step Up** (note anche come gare a scala, progressione a finali principali o bump-up) nei set di rotazioni personalizzate. In questo formato, la manifestazione è suddivisa in livelli o turni ascendenti—quali **Finale D $\rightarrow$ Finale C $\rightarrow$ Finale B $\rightarrow$ Finale A**. I piloti con teste di serie inferiori gareggiano nei primi gradini e i migliori avanzano ("Step Up") ai gradini successivi per sfidare i piloti direttamente inseriti in tali categorie superiori.
 
-### Pool dei Piloti di Avanzamento {: #step-up-driver-pool }
+### Posizioni di avanzamento (Step-Up) {: #step-up-driver-pool }
 
-La tavolozza **Piloti** ha, sotto i gettoni dei piloti, una riga **Avanzamento**:
+All'interno di **Generali** di ciascuna rotazione, il valore **Step-Up** stabilisce quante posizioni di qualificazione (`Avanzamento 1`, `Avanzamento 2`, ecc.) appaiono nella sezione **Step-Up** del selettore di corsia:
 
-- **Numero di piloti di avanzamento:** la casella numerica sulla riga **Avanzamento** stabilisce quanti gettoni di avanzamento ci sono. È impostata in modo predefinito sul numero di avanzamento più alto presente nel set di rotazioni, oppure su `2` se non ne viene usato nessuno, e può andare da 1 a 99.
-- **Gettoni di avanzamento:** i piloti di avanzamento mostrano una freccia verso l'alto (`arrow_upward`) e un numero (`Avanzamento 1`, `Avanzamento 2`, ecc.).
-- **Assegnazione alle corsie:** trascinare un gettone di avanzamento su una corsia del Gradino 2 o superiore, oppure fare clic sulla corsia e digitare `s` e poi il numero. Durante la gara questi posti vengono occupati dai piloti che avanzano dal gradino precedente.
+- **Imposta conteggio:** impostare **Step-Up** da `1` a `99` (valore predefinito: l'indice più alto già presente nel set, oppure `2`).
+- **Assegnazione alle corsie:** in una batteria del Gradino 2 o successivo, fare clic su una corsia vuota o sulla freccia (`▾`) e scegliere una posizione **Step-Up** (`↑ Step-Up 1`, `↑ Step-Up 2`, ecc.). Durante la gara questi slot si riempiono automaticamente con i qualificati dal gradino precedente.
 
 ### Limiti di Avanzamento e Gradini {: #step-up-boundaries }
 
@@ -223,7 +206,7 @@ L'editor applica verifiche rigorose per garantire la regolarità sportiva:
 È possibile condividere rotazioni tra postazioni o archiviarle:
 
 - **Esporta Intera Risorsa:** Fare clic su **Esporta** nella barra degli strumenti superiore per scaricare l'intera entità di set di rotazioni personalizzate in formato `.json`.
-- **Esporta Singola Rotazione:** fare clic su **Esporta** nella barra della rotazione per esportare soltanto la rotazione aperta.
+- **Esporta Singola Rotazione:** fare clic su **Esporta rotazione** nella scheda **Generali** della rotazione per esportare soltanto quella rotazione.
 - **Importa Rotazioni:** Fare clic su **Importa** per caricare file `.json` o file cronologici di Race Coordinator (`.txt` in formato RC1) nella propria risorsa. La descrizione della rotazione assume automaticamente per impostazione predefinita il nome del file importato.
 
 ---
@@ -233,8 +216,8 @@ L'editor applica verifiche rigorose per garantire la regolarità sportiva:
 Dopo aver salvato la risorsa di set di rotazioni personalizzate:
 
 1. Aprire l'[Editor di Gara](race-editor.md).
-2. Nella sezione **Configurazione Gara** del pannello di sinistra, impostare **Formato di Rotazione Manche** su **Set di rotazioni personalizzate**.
-3. Selezionare l'entità di set di rotazioni personalizzate dal menu a discesa **Set di rotazioni personalizzate**.
+2. In **Configurazione Gara** (o **Batterie**), impostare **Tipo di rotazione manche** su **Set di rotazioni personalizzate**.
+3. Selezionare un set compatibile dal menu **Set di rotazioni personalizzate** (filtrato in base al numero di corsie della pista). Fare clic sulla **matita (`edit`)** per aprirlo nell'editor, oppure su **`+`** se nessun set corrisponde ancora alla pista.
 4. Regolare i parametri di gara:
    - **Giri Completi di Manche:** Ripete l'intera sequenza di rotazione personalizzata $N$ volte (disattivato in presenza di avanzamenti).
    - **Inverti Manche:** Inverte l'ordine delle manche per disputare la sequenza al contrario (disattivato in presenza di avanzamenti).

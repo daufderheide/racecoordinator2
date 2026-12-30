@@ -36,6 +36,7 @@ export interface SetupOptions {
   assetManagerHelpShown?: boolean;
   raceManagerHelpShown?: boolean;
   raceEditorHelpShown?: boolean;
+  customRotationEditorHelpShown?: boolean;
   uiEditorHelpShown?: boolean;
   layoutEditorHelpShown?: boolean;
   themeEditorHelpShown?: boolean;
@@ -183,6 +184,8 @@ export class TestSetupHelper {
       assetManagerHelpShown: options.assetManagerHelpShown ?? true,
       raceManagerHelpShown: options.raceManagerHelpShown ?? true,
       raceEditorHelpShown: options.raceEditorHelpShown ?? true,
+      customRotationEditorHelpShown:
+        options.customRotationEditorHelpShown ?? true,
       uiEditorHelpShown: options.uiEditorHelpShown ?? true,
       layoutEditorHelpShown: options.layoutEditorHelpShown ?? true,
       themeEditorHelpShown: options.themeEditorHelpShown ?? true,

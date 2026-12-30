@@ -176,11 +176,35 @@ export class EditorCardNav {
 
   onScroll(event: Event): void {
     if (Date.now() < this.scrollUntil) return;
-    const id = EditorNavScroll.sectionInView(
-      event.target as Element,
-      this.sectionIds(),
-    );
-    if (id && id !== this.activeSectionId) this.activeSectionId = id;
+    const container = event.target as Element;
+    const id = EditorNavScroll.sectionInView(container, this.sectionIds());
+    if (id && id !== this.activeSectionId) {
+      this.activeSectionId = id;
+      this.activeOptionId = null;
+    }
+
+    const activeId = this.activeSectionId;
+    const childIds = activeId ? this.childIdsForSection(activeId) : [];
+    if (childIds.length > 0) {
+      this.activeOptionId = EditorNavScroll.sectionInView(container, childIds);
+    } else if (this.activeOptionId) {
+      const optionSection = this.sectionLookup().get(
+        this.activeOptionId,
+      )?.sectionId;
+      if (optionSection !== activeId) {
+        this.activeOptionId = null;
+      }
+    }
+  }
+
+  private childIdsForSection(sectionId: string): string[] {
+    for (const group of this.groupList) {
+      const section = group.sections.find((s) => s.id === sectionId);
+      if (section) {
+        return (section.children ?? []).map((c) => c.id);
+      }
+    }
+    return [];
   }
 
   /**

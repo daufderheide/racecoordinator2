@@ -18,7 +18,7 @@ Race Coordinator 2 bietet mehrere **Export-** und **Import-Funktionen** für Dat
 | **Fahrer** | **Fahrer & Autos → Fahrer** (Symbolleiste des Fahrer-Editors) | `.zip`, `.csv`, `.xlsx`, `.json` | Fahrernamen, Spitznamen, Labels, Avatare und persönliche Audioansagen. |
 | **Slotcars** | **Fahrer & Autos → Slotcars** (Symbolleiste des Slotcar-Editors) | `.zip`, `.csv`, `.xlsx`, `.json` | Slotcar-Profile, Setup-Daten, eigene Felder und Bilder. |
 | **Bildschirm-Layouts** | **Bearbeiten → Layout-Editor** Symbolleiste *(Import nur im Bearbeitungsmodus)* | `.json` | Ein einzelnes Bildschirm-Layout (Widgets, Positionen, Design, Hintergrund und Layout-Audio-Überschreibungen). |
-| **Benutzerdefinierte Rotationssets** | **Bearbeiten → Assets** → Rotations-Editor | `.json` (Import auch `.txt`) | Benutzerdefinierte Heat-Rotationssets oder einzelne Rotationen. |
+| **Benutzerdefinierte Rotationssets** | **Renn-Setup → Benutzerdefinierte Rotationen** (Symbolleiste) | `.json` (Import auch `.txt`) | Benutzerdefinierte Heat-Rotationssets oder einzelne Rotationen. |
 | **Rennergebnisse & Berichte** | **Renntag → Datei → Exportieren**, Rennhistorie, Rennergebnisse oder **Ansicht → Ranglisten-Explorer** | `.csv`, `.xlsx`, `.pdf` | Rennergebnisse, Rundentabellen und ELO-Ranglisten. |
 | **Club-ELO-USB-Sync** | **Ansicht → Ranglisten-Explorer** → Club-ELO-Sync | `.rcelo.json` | Ausstehende Club-Rennergebnisse für den Offline-ELO-Abgleich per USB. |
 
@@ -44,7 +44,7 @@ Enthalten sind:
 - Strecken, Hardware-Interfaces, Pins oder Spureinstellungen
 - Fahrer, Teams oder Slotcars
 - Rennformate, Events oder Saisons
-- Bildschirm-Layouts oder Bilder, Audiodateien und Rotationen aus dem Asset-Manager
+- Bildschirm-Layouts, benutzerdefinierte Rotationssets sowie Bilder und Audiodateien aus dem Asset-Manager
 - Gespeicherte Rennen oder die Rennhistorie
 
 > [!WARNING]

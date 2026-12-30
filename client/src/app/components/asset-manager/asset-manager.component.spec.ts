@@ -422,16 +422,6 @@ describe("AssetManagerComponent", () => {
 
     expect(
       component.isCsvAsset({
-        id: "2",
-        name: "rot",
-        type: "custom_rotation",
-        size: "1KB",
-        url: "",
-      }),
-    ).toBeFalse();
-
-    expect(
-      component.isCsvAsset({
         id: "3",
         name: "car.png",
         type: "image",
@@ -775,20 +765,12 @@ describe("AssetManagerComponent", () => {
           url: "",
           audioEntries: [{ url: "1.mp3" }, { url: "2.mp3" }],
         },
-        {
-          id: "a5",
-          name: "Rot1",
-          type: "custom_rotation",
-          size: "10 KB",
-          url: "",
-        },
       ];
     });
 
     it("should calculate totalBytes correctly", () => {
-      // 100 + 200 + 50 + 150 + 10 = 510 KB
-      // 510 * 1024 = 522240 bytes
-      expect(component.totalBytes).toBe(510 * 1024);
+      // 100 + 200 + 50 + 150 = 500 KB
+      expect(component.totalBytes).toBe(500 * 1024);
     });
 
     it("should calculate bytes by type correctly", () => {
@@ -796,11 +778,10 @@ describe("AssetManagerComponent", () => {
       expect(component.imageSetBytes).toBe(200 * 1024);
       expect(component.soundBytes).toBe(50 * 1024);
       expect(component.audioSetBytes).toBe(150 * 1024);
-      expect(component.customRotationBytes).toBe(10 * 1024);
     });
 
     it("should calculate usage percentages correctly", () => {
-      const total = 510;
+      const total = 500;
       expect(component.imageUsagePercent).toBeCloseTo((100 / total) * 100, 2);
       expect(component.imageSetUsagePercent).toBeCloseTo(
         (200 / total) * 100,
@@ -809,10 +790,6 @@ describe("AssetManagerComponent", () => {
       expect(component.soundUsagePercent).toBeCloseTo((50 / total) * 100, 2);
       expect(component.audioSetUsagePercent).toBeCloseTo(
         (150 / total) * 100,
-        2,
-      );
-      expect(component.customRotationUsagePercent).toBeCloseTo(
-        (10 / total) * 100,
         2,
       );
     });
@@ -829,33 +806,6 @@ describe("AssetManagerComponent", () => {
       expect(component.soundCount).toBe(1);
       expect(component.imageSetCount).toBe(1);
       expect(component.audioSetCount).toBe(1);
-      expect(component.customRotationCount).toBe(1);
-    });
-    it("should filter custom rotations correctly", () => {
-      component.assets = deepCopy(MOCK_ASSETS);
-      const customRotationId = "cr1";
-
-      // Select Audio Sets filter
-      component.setFilterType("audio_set");
-      expect(
-        component.filteredAssets.some((a) => a.id === customRotationId),
-      ).toBeFalse();
-
-      // Select Custom Rotations filter
-      component.setFilterType("custom_rotation");
-      expect(
-        component.filteredAssets.some((a) => a.id === customRotationId),
-      ).toBeTrue();
-      // Only custom rotations should be present
-      expect(
-        component.filteredAssets.every((a) => a.type === "custom_rotation"),
-      ).toBeTrue();
-
-      // Select All filter
-      component.setFilterType("all");
-      expect(
-        component.filteredAssets.some((a) => a.id === customRotationId),
-      ).toBeTrue();
     });
   });
 
@@ -1194,30 +1144,7 @@ describe("AssetManagerComponent", () => {
       expect(component.playAsset).not.toHaveBeenCalled();
     }));
 
-    it("should handle custom rotation navigation and saved handlers", () => {
-      component.openNewCustomRotationEditor();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(
-        ["/custom-rotation-editor"],
-        jasmine.any(Object),
-      );
-
-      const mockAsset = {
-        id: "rot_1",
-        name: "Rotation 1",
-        type: "custom_rotation",
-      } as any;
-      component.openEditCustomRotationEditor(mockAsset);
-      expect(mockRouter.navigate).toHaveBeenCalledWith(
-        ["/custom-rotation-editor"],
-        {
-          queryParams: { id: "rot_1", from: null, returnUrl: null },
-        },
-      );
-
-      spyOn(component, "loadAssets");
-      component.onCustomRotationSaved({} as any);
-      expect(component.loadAssets).toHaveBeenCalled();
-
+    it("should handle audio set saved handler", () => {
       component.showAudioSetEditor = true;
       component.onAudioSetSaved({} as any);
       expect(component.showAudioSetEditor).toBeFalse();
@@ -1528,11 +1455,6 @@ describe("AssetManagerComponent", () => {
         "audio_set",
       );
 
-      component.setFilterType("custom_rotation");
-      expect(localStorage.getItem(ASSET_MANAGER_FILTER_STORAGE_KEY)).toBe(
-        "custom_rotation",
-      );
-
       component.setFilterType("all");
       expect(localStorage.getItem(ASSET_MANAGER_FILTER_STORAGE_KEY)).toBe(
         "all",
@@ -1618,13 +1540,6 @@ describe("AssetManagerComponent", () => {
           size: "10KB",
           url: "",
         },
-        {
-          id: "7",
-          name: "Echo Rotation",
-          type: "custom_rotation",
-          size: "10KB",
-          url: "",
-        },
       ];
       component.filterType = "all";
       component.filterName = "";
@@ -1634,7 +1549,6 @@ describe("AssetManagerComponent", () => {
         "sound:Apple Sound",
         "audio:Banana Audio",
         "audio_set:Delta Audio Set",
-        "custom_rotation:Echo Rotation",
         "image:Beta Image",
         "image:Zebra Image",
         "image_set:Alpha Image Set",

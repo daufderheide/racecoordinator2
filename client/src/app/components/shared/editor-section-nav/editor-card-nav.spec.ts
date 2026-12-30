@@ -467,10 +467,23 @@ describe("EditorCardNav parts under a card", () => {
       nav.onScroll({ target: wrapper } as unknown as Event);
       expect(nav.activeSectionId).toBe("card");
 
-      // Once settle window passes, scrolling updates normally.
+      // Once settle window passes, scrolling updates normally and clears stale activeOptionId.
       jasmine.clock().tick(EditorNavScroll.CLICK_SETTLE_MS + 1);
       nav.onScroll({ target: wrapper } as unknown as Event);
       expect(nav.activeSectionId).toBe("plain");
+      expect(nav.activeOptionId).toBeNull();
+
+      // Scrolling within a card that has child parts tracks the active child part too.
+      inViewSpy.and.callFake((_target: Element | null, ids: string[]) =>
+        ids.includes("card")
+          ? "card"
+          : ids.includes("part-a")
+            ? "part-a"
+            : null,
+      );
+      nav.onScroll({ target: wrapper } as unknown as Event);
+      expect(nav.activeSectionId).toBe("card");
+      expect(nav.activeOptionId).toBe("part-a");
 
       // Clicking card itself clears activeOptionId.
       expect(

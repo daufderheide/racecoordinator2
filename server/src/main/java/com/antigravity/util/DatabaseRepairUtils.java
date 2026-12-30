@@ -1,12 +1,11 @@
 package com.antigravity.util;
 
 import com.antigravity.context.DatabaseContext;
-import com.antigravity.proto.AssetMessage;
-import com.antigravity.service.AssetService;
+import com.antigravity.models.CustomRotationSet;
+import com.antigravity.service.CustomRotationService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import java.nio.file.Paths;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
@@ -30,6 +29,7 @@ public final class DatabaseRepairUtils {
       return;
     }
     dbContext.ensureTable("races");
+    dbContext.ensureTable("custom_rotations");
     dbContext.ensureTable("assets");
     dbContext.ensureTable("tracks");
 
@@ -63,12 +63,14 @@ public final class DatabaseRepairUtils {
         }
 
         int numLanes = extractTrackLaneCount(dbContext, node);
-        AssetMessage matched = resolveFallbackAsset(dbContext, assetName, numLanes);
+        CustomRotationSet matched =
+            CustomRotationService.resolve(
+                dbContext,
+                null,
+                (assetName != null && !assetName.isEmpty()) ? assetName : null,
+                numLanes);
         if (matched != null) {
-          String matchedId =
-              matched.getModel() != null && matched.getModel().getEntityId() != null
-                  ? matched.getModel().getEntityId()
-                  : "";
+          String matchedId = matched.getEntityId() != null ? matched.getEntityId() : "";
           ObjectNode raceObj = (ObjectNode) node;
           raceObj.put("custom_rotation_asset_id", matchedId);
           raceObj.put("custom_rotation_asset_name", matched.getName());
@@ -92,16 +94,18 @@ public final class DatabaseRepairUtils {
     if (assetId == null || assetId.isEmpty()) {
       return false;
     }
-    String checkSql = "SELECT count(*) FROM assets WHERE entity_id = ?";
-    try (PreparedStatement checkStmt = dbContext.getConnection().prepareStatement(checkSql)) {
-      checkStmt.setString(1, assetId);
-      try (ResultSet checkRs = checkStmt.executeQuery()) {
-        if (checkRs.next() && checkRs.getInt(1) > 0) {
-          return true;
+    for (String table : new String[] {"custom_rotations", "assets"}) {
+      String checkSql = "SELECT count(*) FROM " + table + " WHERE entity_id = ?";
+      try (PreparedStatement checkStmt = dbContext.getConnection().prepareStatement(checkSql)) {
+        checkStmt.setString(1, assetId);
+        try (ResultSet checkRs = checkStmt.executeQuery()) {
+          if (checkRs.next() && checkRs.getInt(1) > 0) {
+            return true;
+          }
         }
+      } catch (Exception e) {
+        logger.error("Error checking existence in {} for ID {}", table, assetId, e);
       }
-    } catch (Exception e) {
-      logger.error("Error checking asset existence for ID {}", assetId, e);
     }
     return false;
   }
@@ -129,26 +133,6 @@ public final class DatabaseRepairUtils {
       logger.error("Error reading track lane count for track ID {}", trackId, e);
     }
     return 0;
-  }
-
-  private static AssetMessage resolveFallbackAsset(
-      DatabaseContext dbContext, String assetName, int numLanes) {
-    AssetService assetService =
-        new AssetService(
-            dbContext,
-            Paths.get(dbContext.getDataRoot(), dbContext.getCurrentDatabaseName(), "assets")
-                .toString());
-    AssetMessage matched = null;
-    if (assetName != null && !assetName.isEmpty()) {
-      matched = assetService.getAssetByNameAndType(assetName, "custom_rotation");
-      if (matched == null) {
-        matched = assetService.getAssetByName(assetName);
-      }
-    }
-    if (matched == null && numLanes > 0) {
-      matched = assetService.getCustomRotationAssetForLanes(numLanes);
-    }
-    return matched;
   }
 
   private static void persistRepairedRaces(

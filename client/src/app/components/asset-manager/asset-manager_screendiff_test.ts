@@ -149,14 +149,4 @@ test.describe("Asset Manager Visuals", () => {
       "asset-manager-filtered-audio-sets.png",
     );
   });
-
-  test("should show custom rotation assets visuals", async ({ page }) => {
-    const harness = await openAssetManager(page);
-    await harness.setFilterType("custom_rotation");
-
-    await TestSetupHelper.blurActiveElement(page);
-    await expect(page.locator("#asset-library-panel")).toHaveScreenshot(
-      "asset-manager-filtered-rotations.png",
-    );
-  });
 });

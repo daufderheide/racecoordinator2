@@ -7,6 +7,10 @@ import {
   CarImportResult,
 } from "@app/models/car-import.model";
 import {
+  CustomRotationSet,
+  normalizeCustomRotationSet,
+} from "@app/models/custom-rotation-set";
+import {
   DriverImportCommitRequest,
   DriverImportPreview,
   DriverImportResult,
@@ -470,5 +474,48 @@ export class DataEntityCrudHelper {
         name,
       },
     );
+  }
+
+  getCustomRotations(): Observable<CustomRotationSet[]> {
+    return this.http
+      .get<any[]>(`${this.getBaseUrl()}/api/custom-rotations`)
+      .pipe(map((items) => (items || []).map(normalizeCustomRotationSet)));
+  }
+
+  getCustomRotation(id: string): Observable<CustomRotationSet> {
+    return this.http
+      .get<any>(`${this.getBaseUrl()}/api/custom-rotations/${id}`)
+      .pipe(map(normalizeCustomRotationSet));
+  }
+
+  createCustomRotation(set: any): Observable<CustomRotationSet> {
+    return this.http
+      .post<any>(`${this.getBaseUrl()}/api/custom-rotations`, set)
+      .pipe(map(normalizeCustomRotationSet));
+  }
+
+  updateCustomRotation(id: string, set: any): Observable<CustomRotationSet> {
+    return this.http
+      .put<any>(`${this.getBaseUrl()}/api/custom-rotations/${id}`, set)
+      .pipe(map(normalizeCustomRotationSet));
+  }
+
+  deleteCustomRotation(id: string): Observable<any> {
+    return this.http.delete<any>(
+      `${this.getBaseUrl()}/api/custom-rotations/${id}`,
+    );
+  }
+
+  duplicateCustomRotation(
+    id: string,
+    name?: string,
+  ): Observable<CustomRotationSet> {
+    const query = name ? `?name=${encodeURIComponent(name)}` : "";
+    return this.http
+      .post<any>(
+        `${this.getBaseUrl()}/api/custom-rotations/${id}/duplicate${query}`,
+        {},
+      )
+      .pipe(map(normalizeCustomRotationSet));
   }
 }

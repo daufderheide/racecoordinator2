@@ -341,7 +341,7 @@ export class AssetManagerComponent
       next: (serverAssets) => {
         this.assets = mapServerAssetsToViews(serverAssets, (a) =>
           this.getAssetUrl(a),
-        );
+        ).filter((a) => a.type !== "custom_rotation");
         if (this.assets.length > 0) {
           this.startPreviewCycling();
         }
@@ -431,9 +431,6 @@ export class AssetManagerComponent
   get audioSetBytes(): number {
     return getAssetBytesByType(this.assets, "audio_set");
   }
-  get customRotationBytes(): number {
-    return getAssetBytesByType(this.assets, "custom_rotation");
-  }
 
   get imageUsagePercent(): number {
     return calculateAssetUsagePercent(this.imageBytes, this.totalBytes);
@@ -446,12 +443,6 @@ export class AssetManagerComponent
   }
   get audioSetUsagePercent(): number {
     return calculateAssetUsagePercent(this.audioSetBytes, this.totalBytes);
-  }
-  get customRotationUsagePercent(): number {
-    return calculateAssetUsagePercent(
-      this.customRotationBytes,
-      this.totalBytes,
-    );
   }
 
   formatAssetTooltip(bytes: number): string {
@@ -469,9 +460,6 @@ export class AssetManagerComponent
   }
   get audioSetCount(): number {
     return getAssetCountByType(this.assets, "audio_set");
-  }
-  get customRotationCount(): number {
-    return getAssetCountByType(this.assets, "custom_rotation");
   }
 
   setFilterType(type: AssetFilterType) {
@@ -753,8 +741,6 @@ export class AssetManagerComponent
         this.openEditImageSetEditor(asset);
       } else if (asset.type === "audio_set") {
         this.openEditAudioSetEditor(asset);
-      } else if (asset.type === "custom_rotation") {
-        this.openEditCustomRotationEditor(asset);
       } else {
         this.startEditing(asset.id);
       }
@@ -1026,31 +1012,6 @@ export class AssetManagerComponent
 
   onAudioSetSaved(_asset: IAssetMessage) {
     this.showAudioSetEditor = false;
-    this.loadAssets();
-  }
-
-  openNewCustomRotationEditor() {
-    this.router.navigate(["/custom-rotation-editor"], {
-      queryParams: {
-        id: "new",
-        isNew: "true",
-        from: this.route.snapshot.queryParamMap.get("from"),
-        returnUrl: this.route.snapshot.queryParamMap.get("returnUrl"),
-      },
-    });
-  }
-
-  openEditCustomRotationEditor(asset: AssetView) {
-    this.router.navigate(["/custom-rotation-editor"], {
-      queryParams: {
-        id: asset.id,
-        from: this.route.snapshot.queryParamMap.get("from"),
-        returnUrl: this.route.snapshot.queryParamMap.get("returnUrl"),
-      },
-    });
-  }
-
-  onCustomRotationSaved(_asset: IAssetMessage) {
     this.loadAssets();
   }
 

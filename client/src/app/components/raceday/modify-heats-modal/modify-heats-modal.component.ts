@@ -23,7 +23,7 @@ import { FormsModule } from "@angular/forms";
 import { DomSanitizer, SafeStyle } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { Subscription } from "rxjs";
-import { rotationGroupColor } from "@app/components/asset-manager/custom-rotation-editor/rotation-checks.utils";
+import { rotationGroupColor } from "@app/components/custom-rotation-editor/rotation-checks.utils";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { CarPickDialogComponent } from "@app/components/shared/car-pick-dialog/car-pick-dialog.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";

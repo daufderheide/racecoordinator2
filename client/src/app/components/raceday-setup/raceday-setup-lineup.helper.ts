@@ -41,6 +41,7 @@ const MENU_METHODS: Partial<Record<MainMenuAction, string>> = {
   cars: "openCarManager",
   track: "openTrackManager",
   "race-formats": "openRaceManager",
+  "custom-rotations": "openCustomRotationEditor",
   events: "openEventManager",
   seasons: "openSeasonManager",
   "layout-editor": "openLayoutEditor",

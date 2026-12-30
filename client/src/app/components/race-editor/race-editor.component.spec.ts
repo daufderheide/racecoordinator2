@@ -2306,6 +2306,70 @@ describe("RaceEditorComponent", () => {
       expect(component.selectedCustomRotationAssetId).toBe("asset-4lanes-1");
     });
 
+    it("should navigate to custom-rotation-editor when editCustomRotation is called", () => {
+      component.selectedCustomRotationAssetId = "rot-123";
+      component.editCustomRotation();
+      expect(_router.navigate).toHaveBeenCalledWith(
+        ["/custom-rotation-editor"],
+        {
+          queryParams: {
+            id: "rot-123",
+            edit: "true",
+            from: "race-editor",
+            returnUrl: jasmine.any(String),
+          },
+        },
+      );
+    });
+
+    it("should show + and navigate to create a new custom rotation set when none match or exist", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+      component.isEditMode = true;
+      component.tracks = [{ entity_id: "t1", lanes: [{}, {}, {}, {}] } as any];
+      component.customRotationAssets = [
+        { model: { entityId: "asset-2lanes" }, numLanes: 2 },
+      ] as any;
+      component.editingRace = {
+        ...component.editingRace,
+        track_entity_id: "t1",
+        heat_rotation_type: "Custom",
+        custom_rotation_asset_id: "",
+      } as any;
+      component.syncSelectedCustomRotationAsset();
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      expect(component.selectedCustomRotationAssetId).toBe("");
+      const btn = fixture.nativeElement.querySelector(
+        "#edit-custom-rotation-btn",
+      ) as HTMLButtonElement;
+      expect(btn).toBeTruthy();
+      expect(btn.disabled).toBeFalse();
+      expect(btn.querySelector(".material-icons")?.textContent?.trim()).toBe(
+        "add",
+      );
+      expect(fixture.nativeElement.textContent).toContain(
+        "RE_ERROR_NO_MATCHING_CUSTOM_ROTATION",
+      );
+
+      btn.click();
+      expect(_router.navigate).toHaveBeenCalledWith(
+        ["/custom-rotation-editor"],
+        {
+          queryParams: {
+            id: "new",
+            isNew: "true",
+            edit: "true",
+            trackId: "t1",
+            from: "race-editor",
+            returnUrl: jasmine.any(String),
+          },
+        },
+      );
+    }));
+
     it("should preserve the saved custom rotation asset ID when race is loaded", () => {
       component.tracks = [{ entity_id: "t1", lanes: [{}, {}, {}, {}] } as any];
       component.customRotationAssets = [

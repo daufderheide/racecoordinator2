@@ -14,6 +14,7 @@ export type MainMenuAction =
   | "cars"
   | "track"
   | "race-formats"
+  | "custom-rotations"
   | "events"
   | "seasons"
   | "layout-editor"
@@ -43,6 +44,7 @@ const ROUTES: Partial<Record<MainMenuAction, string>> = {
   cars: "/car-editor",
   track: "/track-editor",
   "race-formats": "/race-editor",
+  "custom-rotations": "/custom-rotation-editor",
   events: "/event-editor",
   seasons: "/season-editor",
   "layout-editor": "/layout-editor",
@@ -62,7 +64,7 @@ const PAGE_PLACE: Record<string, { menu: string; action?: MainMenuAction }> = {
   "/car-stats": { menu: "racers", action: "cars" },
   "/track-editor": { menu: "setup", action: "track" },
   "/race-editor": { menu: "setup", action: "race-formats" },
-  "/custom-rotation-editor": { menu: "setup", action: "race-formats" },
+  "/custom-rotation-editor": { menu: "setup", action: "custom-rotations" },
   "/event-editor": { menu: "setup", action: "events" },
   "/season-editor": { menu: "setup", action: "seasons" },
   "/layout-editor": { menu: "edit", action: "layout-editor" },

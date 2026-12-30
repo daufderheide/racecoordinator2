@@ -78,6 +78,7 @@ export class DataRaceControlHelper {
     practice: boolean = false,
     openPractice: boolean = false,
     infiniteTimesThrough: boolean = false,
+    numLanes?: number,
   ): Observable<any> {
     return this.http.post<any>(`${this.getBaseUrl()}/api/heats/preview`, {
       trackId,
@@ -94,6 +95,7 @@ export class DataRaceControlHelper {
       practice,
       openPractice,
       infiniteTimesThrough,
+      ...(numLanes && numLanes > 0 ? { numLanes } : {}),
     });
   }
 

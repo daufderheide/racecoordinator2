@@ -36,7 +36,6 @@ describe("asset-manager-storage.helper", () => {
         "audio",
         "image_set",
         "audio_set",
-        "custom_rotation",
       ];
       for (const type of validTypes) {
         localStorage.setItem(ASSET_MANAGER_FILTER_STORAGE_KEY, type);
@@ -62,9 +61,7 @@ describe("asset-manager-storage.helper", () => {
 
     it("should handle localStorage errors gracefully", () => {
       spyOn(localStorage, "getItem").and.throwError("Permission denied");
-      expect(loadSavedAssetFilterType("custom_rotation")).toBe(
-        "custom_rotation",
-      );
+      expect(loadSavedAssetFilterType("audio_set")).toBe("audio_set");
     });
   });
 

@@ -64,6 +64,10 @@ describe("MainMenuService", () => {
   it("knows which menu each page belongs to", () => {
     expect(mainMenuPlace("/raceday-setup")?.menu).toBe("home");
     expect(mainMenuPlace("/track-editor?id=t1")?.menu).toBe("setup");
+    expect(mainMenuPlace("/custom-rotation-editor?id=cr1")?.menu).toBe("setup");
+    expect(mainMenuPlace("/custom-rotation-editor?id=cr1")?.action).toBe(
+      "custom-rotations",
+    );
     expect(mainMenuPlace("/car-editor")?.action).toBe("cars");
     expect(mainMenuPlace("/race-history")?.menu).toBe("view");
     expect(mainMenuPlace("/layout-editor#x")?.menu).toBe("edit");

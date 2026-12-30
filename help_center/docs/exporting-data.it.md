@@ -18,7 +18,7 @@ Race Coordinator 2 include diversi strumenti di **Esportazione** e **Importazion
 | **Piloti** | **Piloti e auto → Piloti** (barra Editor Piloti) | `.zip`, `.csv`, `.xlsx`, `.json` | Nomi, soprannomi, etichette, avatar e avvisi audio personali. |
 | **Auto slot** | **Piloti e auto → Auto slot** (barra Editor Auto) | `.zip`, `.csv`, `.xlsx`, `.json` | Profili auto, setup, campi personalizzati e foto. |
 | **Layout schermata** | **Modifica → Editor dei layout** *(richiede Modalità Modifica per importare)* | `.json` | Un singolo layout di schermata (widget, posizioni, stile, sfondo e override audio). |
-| **Set di rotazione personalizzati** | **Modifica → Asset** → Editor rotazioni | `.json` (importa anche `.txt`) | Set di rotazione personalizzati o singole rotazioni. |
+| **Set di rotazione personalizzati** | **Impostazioni Gara → Rotazioni personalizzate** (barra degli strumenti) | `.json` (importa anche `.txt`) | Set di rotazione personalizzati o singole rotazioni. |
 | **Risultati e report** | **Schermata Gara → File → Esporta**, Cronologia o **Visualizza → Esplora classifiche** | `.csv`, `.xlsx`, `.pdf` | Risultati di gara, tabelle giri e classifiche ELO. |
 | **Sincronizzazione ELO USB** | **Visualizza → Esplora classifiche** → Sincronizzazione Club | `.rcelo.json` | Gare in sospeso per sincronizzare offline le classifiche ELO tra PC del club. |
 

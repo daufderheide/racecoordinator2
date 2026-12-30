@@ -562,6 +562,14 @@ export class RaceEditorComponent
     RaceEditorHeatHelper.onCustomRotationAssetChange(this);
   }
 
+  editCustomRotation() {
+    RaceEditorHeatHelper.openCustomRotationEditor(
+      this.router,
+      this.selectedCustomRotationAssetId,
+      this.editingRace?.track_entity_id,
+    );
+  }
+
   getDefaultLayoutId(): string {
     return RaceEditorCatalogHelper.getDefaultLayoutId(this.layouts);
   }

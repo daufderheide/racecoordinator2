@@ -10,8 +10,7 @@ export type AssetFilterType =
   | "sound"
   | "audio"
   | "image_set"
-  | "audio_set"
-  | "custom_rotation";
+  | "audio_set";
 
 const VALID_FILTER_TYPES: ReadonlySet<string> = new Set([
   "all",
@@ -20,7 +19,6 @@ const VALID_FILTER_TYPES: ReadonlySet<string> = new Set([
   "audio",
   "image_set",
   "audio_set",
-  "custom_rotation",
 ]);
 
 export function loadSavedAssetFilterType(

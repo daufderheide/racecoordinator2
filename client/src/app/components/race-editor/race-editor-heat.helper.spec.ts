@@ -15,6 +15,9 @@ describe("RaceEditorHeatHelper", () => {
       previewHeats: jasmine
         .createSpy("previewHeats")
         .and.returnValue(of({ heats: [{ heat_number: 1 }] })),
+      getCustomRotations: jasmine
+        .createSpy("getCustomRotations")
+        .and.returnValue(of([])),
       listAssets: jasmine.createSpy("listAssets").and.returnValue(
         of([
           {
@@ -204,9 +207,19 @@ describe("RaceEditorHeatHelper", () => {
       expect(filtered[0].id).toBe(1);
     });
 
-    it("should load custom rotation assets and filter custom_rotation types", (done) => {
+    it("should load custom rotation sets from dataService", (done) => {
+      mockDataService.getCustomRotations.and.returnValue(
+        of([
+          {
+            entity_id: "rot_1",
+            name: "4L Set",
+            num_lanes: 4,
+            custom_rotations: [],
+          },
+        ]),
+      );
       RaceEditorHeatHelper.loadCustomRotationAssets(mockHost);
-      expect(mockDataService.listAssets).toHaveBeenCalled();
+      expect(mockDataService.getCustomRotations).toHaveBeenCalled();
       expect(mockHost.customRotationAssets.length).toBe(1);
       setTimeout(() => {
         expect(mockHost.syncSelectedCustomRotationAsset).toHaveBeenCalled();
@@ -215,7 +228,7 @@ describe("RaceEditorHeatHelper", () => {
     });
 
     it("should log error if loadCustomRotationAssets fails", () => {
-      mockDataService.listAssets.and.returnValue(
+      mockDataService.getCustomRotations.and.returnValue(
         throwError(() => new Error("Network error")),
       );
       RaceEditorHeatHelper.loadCustomRotationAssets(mockHost);

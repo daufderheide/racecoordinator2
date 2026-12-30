@@ -2,7 +2,7 @@
 
 ## Visão Geral {: #overview }
 
-O **Gestor de Recursos** permite carregar, organizar e gerir todos os ficheiros multimédia das suas corridas, incluindo ficheiros de áudio, imagens personalizadas, conjuntos de imagens e esquemas de rotação no Race Coordinator 2.
+O **Gestor de Recursos** permite carregar, organizar e gerir todos os ficheiros multimédia das suas corridas, incluindo ficheiros de áudio, conjuntos de áudio, imagens personalizadas e conjuntos de imagens no Race Coordinator 2.
 
 Os recursos são ficheiros personalizáveis que tornam as corridas únicas:
 
@@ -10,15 +10,16 @@ Os recursos são ficheiros personalizáveis que tornam as corridas únicas:
 - **Conjuntos de áudio:** Recursos de áudio unificados cujas entradas (clipes ou frases TTS) são parametrizadas por variáveis de acionamento como segundos restantes/decorridos, voltas ou percentagem de combustível (`%`).
 - **Imagens:** Gráficos de carros, avatares de pilotos, bandeiras personalizadas, logótipos e fundos. O RC2 inclui bandeiras a ondular e três conjuntos adicionais de luzes de partida (**Neon**, **Panel**, **Dial**). Escolha-os para cada corrida no editor de corridas, na secção de imagens.
 - **Conjuntos de imagens:** Recursos visuais multifotograma unificados (como medidores de combustível) parametrizados de `0%` a `100%`.
-- **Conjuntos de rotações personalizadas:** Esquemas de rotação parametrizados por número de pilotos e sequências de mangas.
+
+*(Para criar rotações de baterias pista por pista, utilize o [Editor de rotações personalizadas](custom-rotations.pt.md) em **Configuração da corrida → Rotações personalizadas**.)*
 
 ### Orientação {: #section-menu }
 
 A coluna da esquerda contém, de cima para baixo:
 
-- A lista **Biblioteca**: **Todos**, **Imagens**, **Conjuntos de imagens**, **Áudio**, **Conjuntos de áudio** e **Conjuntos de rotações personalizadas**, cada um com a sua contagem. Clique num deles para mostrar apenas esse tipo. Tal como as listas de itens guardados nos editores, recolhe-se numa linha.
+- A lista **Biblioteca**: **Todos**, **Imagens**, **Conjuntos de imagens**, **Áudio** e **Conjuntos de áudio**, cada um com a sua contagem. Clique num deles para mostrar apenas esse tipo. Tal como as listas de itens guardados nos editores, recolhe-se numa linha.
 - O espaço ocupado na base de dados ativa, por tipo de recurso.
-- A zona de carregamento e os botões **Novo conjunto de imagens**, **Novo conjunto de áudio** e **Novo conjunto de rotações personalizadas**.
+- A zona de carregamento e os botões **Novo conjunto de imagens** e **Novo conjunto de áudio**.
 
 Os recursos do tipo escolhido aparecem à direita, sob uma faixa com o nome do tipo e quantos recursos contém.
 
@@ -26,7 +27,7 @@ Os recursos do tipo escolhido aparecem à direita, sob uma faixa com o nome do t
 
 ## O que é um conjunto de recursos (Asset Set)? {: #asset-sets }
 
-Um **conjunto de recursos (Asset Set)** agrupa elementos relacionados (clipes de áudio, avisos TTS, imagens ou tabelas de rotação) num **recurso único**. Cada item é **parametrizado** por variáveis de execução (segundos, voltas, `%` combustível, modo ou número de pilotos). Atribui esse conjunto único na corrida, piloto ou layout, e o RC2 escolhe automaticamente o item certo durante a corrida:
+Um **conjunto de recursos (Asset Set)** agrupa elementos relacionados (clipes de áudio, avisos TTS ou imagens) num **recurso único**. Cada item é **parametrizado** por variáveis de execução (segundos, voltas, `%` combustível ou modo). Atribui esse conjunto único na corrida, piloto ou layout, e o RC2 escolhe automaticamente o item certo durante a corrida:
 
 *   **Temporizador (`Conjunto de áudio`):**
     *   **Contagem (`Default Countdown`):** Parametriza 6 clipes (`5`–`0`s, `Restante`) reproduzidos em sequência até ao sinal verde.
@@ -34,20 +35,18 @@ Um **conjunto de recursos (Asset Set)** agrupa elementos relacionados (clipes de
 *   **Combustível (`Conjunto de imagens` e `Conjunto de áudio`):**
     *   **Medidor (`Default Fuel Gauge`):** Parametriza 11 imagens (`100%`–`0%`). Calcula `combustível / capacidade × 100` e mostra `0%` ou o fotograma mais próximo.
     *   **Alertas (`Default Fuel Level`):** Parametriza avisos aos `100%` (Cheio), `10%` (Baixo) e `0%` (Vazio) num único campo do piloto.
-*   **Rotações personalizadas:** Parametrizadas por **número de pilotos** para selecionar a grelha correta.
 
 ---
 
 ## Adicionar Recursos {: #adding-assets }
 
-A parte de baixo da coluna da esquerda disponibiliza quatro controlos para adicionar novos recursos à biblioteca, individualmente ou em lote:
+A parte de baixo da coluna da esquerda disponibiliza três controlos para adicionar novos recursos à biblioteca, individualmente ou em lote:
 
 1. **Zona de carregamento (Drop Zone):** Arraste e solte ficheiros diretamente na área tracejada ou clique para abrir o explorador de ficheiros. Pode carregar vários ficheiros em simultâneo.
    - Formatos de imagem suportados: `.png`, `.jpg`, `.jpeg`, `.svg`, `.gif`, `.webp`.
    - Formatos de áudio suportados: `.wav`, `.mp3`, `.ogg`.
 2. **Novo conjunto de imagens:** Abre o Editor de conjuntos de imagens para combinar várias imagens em animações e medidores visuais de estado.
 3. **Novo conjunto de áudio:** Abre o Editor de conjuntos de áudio para programar sequências de sons acionadas por temporizadores, voltas restantes ou combustível.
-4. **Novo conjunto de rotações personalizadas:** Abre o Editor de rotação para desenhar esquemas especializados de alternância de pistas.
 
 ---
 
@@ -75,7 +74,6 @@ O Gestor de Recursos disponibiliza estas ferramentas para encontrar e organizar 
   - **Conjuntos de imagens:** Animações e medidores formados por várias imagens.
   - **Áudio:** Ficheiros de áudio individuais (`.wav`, `.mp3`, `.ogg`).
   - **Conjuntos de áudio:** Coleções sonoras vinculadas a valores numéricos.
-  - **Conjuntos de rotações personalizadas:** Esquemas de rotação de pistas das mangas.
 - **Modos de visualização (topo da biblioteca):** Alterne entre **Vista de lista**, **Miniaturas pequenas**, **Miniaturas médias** e **Miniaturas grandes**.
 - **Filtrar por nome (topo da biblioteca):** Campo de pesquisa em tempo real que filtra instantaneamente a lista à medida que escreve.
 

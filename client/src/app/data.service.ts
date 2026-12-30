@@ -3,6 +3,7 @@ import { Injectable, NgZone } from "@angular/core";
 import { Observable } from "rxjs";
 import { CarImportCommitRequest } from "@app/models/car-import.model";
 import { CarStatsQuery } from "@app/models/car-stats";
+import { CustomRotationSet } from "@app/models/custom-rotation-set";
 import {
   DriverImportCommitRequest,
   DriverImportPreview,
@@ -559,6 +560,27 @@ export class DataService {
   }
   duplicateCustomUI(id: string, name?: string): Observable<any> {
     return this.crudHelper.duplicateCustomUI(id, name);
+  }
+  getCustomRotations(): Observable<CustomRotationSet[]> {
+    return this.crudHelper.getCustomRotations();
+  }
+  getCustomRotation(id: string): Observable<CustomRotationSet> {
+    return this.crudHelper.getCustomRotation(id);
+  }
+  createCustomRotation(set: any): Observable<CustomRotationSet> {
+    return this.crudHelper.createCustomRotation(set);
+  }
+  updateCustomRotation(id: string, set: any): Observable<CustomRotationSet> {
+    return this.crudHelper.updateCustomRotation(id, set);
+  }
+  deleteCustomRotation(id: string): Observable<any> {
+    return this.crudHelper.deleteCustomRotation(id);
+  }
+  duplicateCustomRotation(
+    id: string,
+    name?: string,
+  ): Observable<CustomRotationSet> {
+    return this.crudHelper.duplicateCustomRotation(id, name);
   }
 
   getDatabases(): Observable<any[]> {

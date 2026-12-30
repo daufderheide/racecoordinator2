@@ -126,6 +126,9 @@ export function withFooterPage(chunk) {
 }
 
 export function inferPageFromSlug(baseName) {
+  if (baseName === "custom-rotations") {
+    return "custom-rotation-editor";
+  }
   const knownPages = new Set([
     "race-editor",
     "track-editor",
@@ -137,6 +140,7 @@ export function inferPageFromSlug(baseName) {
     "layout-editor",
     "ui-editor",
     "asset-manager",
+    "custom-rotation-editor",
     "database-manager",
     "raceday-setup",
     "elo-explorer",

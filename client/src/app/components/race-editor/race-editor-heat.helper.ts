@@ -1,5 +1,6 @@
 import { ChangeDetectorRef } from "@angular/core";
-import { Subscription } from "rxjs";
+import { Router } from "@angular/router";
+import { Observable, Subscription } from "rxjs";
 import { DataService } from "@app/data.service";
 import { Track } from "@app/models/track";
 import { LoggerService } from "@app/services/logger.service";
@@ -157,17 +158,35 @@ export class RaceEditorHeatHelper {
   }
 
   static loadCustomRotationAssets(host: RaceHeatHost): void {
-    host.dataService.listAssets().subscribe({
-      next: (assets) => {
-        host.customRotationAssets = (assets || []).filter(
-          (a) => a.type === "custom_rotation",
-        );
+    const toLegacyCompatible = (item: any) => ({
+      ...item,
+      model: item?.model || {
+        entityId: item?.entity_id || item?.entityId || "",
+      },
+      numLanes: item?.numLanes ?? item?.num_lanes ?? 4,
+      customRotations: item?.customRotations ?? item?.custom_rotations ?? [],
+    });
+    const source$: Observable<any[]> =
+      typeof host.dataService.getCustomRotations === "function"
+        ? host.dataService.getCustomRotations()
+        : host.dataService.listAssets();
+    source$.subscribe({
+      next: (items: any[]) => {
+        host.customRotationAssets = (items || [])
+          .filter(
+            (a) =>
+              !a?.type ||
+              a.type === "custom_rotation" ||
+              a.entity_id !== undefined,
+          )
+          .map(toLegacyCompatible);
         setTimeout(() => {
           host.syncSelectedCustomRotationAsset();
           host.cdr.detectChanges();
         }, 0);
       },
-      error: (err) => host.logger.error("Failed to load assets", err),
+      error: (err: any) =>
+        host.logger.error("Failed to load custom rotations", err),
     });
   }
 
@@ -347,5 +366,36 @@ export class RaceEditorHeatHelper {
           host.cdr.detectChanges();
         },
       });
+  }
+
+  /** Navigates from Race Editor to the Custom Rotation Editor to edit or create a set. */
+  static openCustomRotationEditor(
+    router: Router,
+    selectedAssetId: string,
+    trackEntityId?: string,
+  ): void {
+    const returnUrl = router.url || "/race-editor";
+    if (selectedAssetId) {
+      router.navigate(["/custom-rotation-editor"], {
+        queryParams: {
+          id: selectedAssetId,
+          edit: "true",
+          from: "race-editor",
+          returnUrl,
+        },
+      });
+      return;
+    }
+
+    router.navigate(["/custom-rotation-editor"], {
+      queryParams: {
+        id: "new",
+        isNew: "true",
+        edit: "true",
+        ...(trackEntityId ? { trackId: trackEntityId } : {}),
+        from: "race-editor",
+        returnUrl,
+      },
+    });
   }
 }

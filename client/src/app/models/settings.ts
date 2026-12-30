@@ -606,6 +606,7 @@ export class Settings {
   uiEditorHelpShown: boolean = false;
   layoutEditorHelpShown: boolean = false;
   themeEditorHelpShown: boolean = false;
+  customRotationEditorHelpShown: boolean = false;
   layoutEditorMinimized: boolean = false;
   layoutEditorPositionX: number = 0;
   layoutEditorPositionY: number = 0;

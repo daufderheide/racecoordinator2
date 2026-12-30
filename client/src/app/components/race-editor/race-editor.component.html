@@ -601,30 +601,62 @@
                         <label>{{
                           "RE_CUSTOM_ROTATION_ASSET_LABEL" | translate
                         }}</label>
-                        <app-custom-select
-                          id="custom-rotation-asset-select"
-                          [disabled]="!isEditMode"
-                          [(ngModel)]="selectedCustomRotationAssetId"
-                          (ngModelChange)="onCustomRotationAssetChange()"
-                        >
-                          @if (!selectedCustomRotationAssetId) {
-                            <app-custom-option value="">
-                              --
-                              {{ "RE_SELECT_CUSTOM_ROTATION" | translate }} --
-                            </app-custom-option>
-                          }
-                          @for (
-                            asset of filteredCustomRotationAssets;
-                            track asset.model?.entityId
-                          ) {
-                            <app-custom-option [value]="asset.model?.entityId">
-                              {{ asset.name }}
-                            </app-custom-option>
-                          }
-                        </app-custom-select>
+                        <div class="custom-rotation-select-row">
+                          <app-custom-select
+                            id="custom-rotation-asset-select"
+                            [disabled]="!isEditMode"
+                            [(ngModel)]="selectedCustomRotationAssetId"
+                            (ngModelChange)="onCustomRotationAssetChange()"
+                          >
+                            @if (!selectedCustomRotationAssetId) {
+                              <app-custom-option value="">
+                                --
+                                {{ "RE_SELECT_CUSTOM_ROTATION" | translate }} --
+                              </app-custom-option>
+                            }
+                            @for (
+                              asset of filteredCustomRotationAssets;
+                              track asset.model?.entityId
+                            ) {
+                              <app-custom-option
+                                [value]="asset.model?.entityId"
+                              >
+                                {{ asset.name }}
+                              </app-custom-option>
+                            }
+                          </app-custom-select>
+                          <button
+                            type="button"
+                            id="edit-custom-rotation-btn"
+                            class="edit-custom-rotation-btn"
+                            (click)="editCustomRotation()"
+                            [title]="
+                              (selectedCustomRotationAssetId
+                                ? 'RE_BTN_EDIT_CUSTOM_ROTATION'
+                                : 'RE_BTN_CREATE_CUSTOM_ROTATION'
+                              ) | translate
+                            "
+                            [attr.aria-label]="
+                              (selectedCustomRotationAssetId
+                                ? 'RE_BTN_EDIT_CUSTOM_ROTATION'
+                                : 'RE_BTN_CREATE_CUSTOM_ROTATION'
+                              ) | translate
+                            "
+                          >
+                            <span class="material-icons">{{
+                              selectedCustomRotationAssetId ? "edit" : "add"
+                            }}</span>
+                          </button>
+                        </div>
                         @if (!selectedCustomRotationAssetId) {
                           <div class="error-message">
-                            {{ "RE_ERROR_NO_ROTATION_SELECTED" | translate }}
+                            {{
+                              (customRotationAssets.length > 0 &&
+                              filteredCustomRotationAssets.length === 0
+                                ? "RE_ERROR_NO_MATCHING_CUSTOM_ROTATION"
+                                : "RE_ERROR_NO_ROTATION_SELECTED"
+                              ) | translate
+                            }}
                           </div>
                         }
                       </div>

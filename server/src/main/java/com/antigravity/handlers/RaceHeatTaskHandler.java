@@ -4,6 +4,7 @@ import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.CustomHeat;
 import com.antigravity.models.CustomRotation;
+import com.antigravity.models.CustomRotationSet;
 import com.antigravity.models.Driver;
 import com.antigravity.models.GroupOptions;
 import com.antigravity.models.HeatRotationType;
@@ -13,21 +14,19 @@ import com.antigravity.models.OverallScoring;
 import com.antigravity.models.Race;
 import com.antigravity.models.RaceCompatibility;
 import com.antigravity.models.Track;
-import com.antigravity.proto.AssetMessage;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
 import com.antigravity.race.PracticeSessions;
 import com.antigravity.race.RaceParticipant;
 import com.antigravity.repository.SqliteRepository;
-import com.antigravity.service.AssetService;
+import com.antigravity.service.CustomRotationService;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.service.RaceCompatibilityEvaluator;
 import com.antigravity.util.GlobalIds;
 import com.antigravity.util.NameNormalizer;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -361,20 +360,34 @@ public class RaceHeatTaskHandler {
       return;
     }
 
-    if (trackId == null || trackId.isEmpty()) {
-      ctx.status(400).result("trackId is required");
-      return;
-    }
-
     if (rotationType == null || rotationType.isEmpty()) {
       ctx.status(400).result("rotationType is required");
       return;
     }
 
-    Track track = trackRepository.findByEntityId(trackId);
-    if (track == null) {
-      ctx.status(404).result("Track not found");
-      return;
+    Track track;
+    if (trackId != null && !trackId.isEmpty()) {
+      track = trackRepository.findByEntityId(trackId);
+      if (track == null) {
+        ctx.status(404).result("Track not found");
+        return;
+      }
+    } else {
+      Number numLanesNum = (Number) body.get("numLanes");
+      if (numLanesNum == null) {
+        numLanesNum = (Number) body.get("num_lanes");
+      }
+      int requestedLanes = numLanesNum != null ? numLanesNum.intValue() : 0;
+      if (requestedLanes <= 0) {
+        ctx.status(400).result("trackId is required");
+        return;
+      }
+      List<Lane> syntheticLanes = new ArrayList<>();
+      for (int i = 0; i < requestedLanes; i++) {
+        syntheticLanes.add(new Lane("#ffffff", "#000000", 100));
+      }
+      track = new Track.Builder().name("Preview Track").lanes(syntheticLanes).entityId("").build();
+      trackId = "";
     }
 
     String customRotationAssetId = (String) body.get("custom_rotation_asset_id");
@@ -816,45 +829,14 @@ public class RaceHeatTaskHandler {
     if (databaseContext == null) {
       return null;
     }
-    AssetService assetService =
-        new AssetService(
-            databaseContext,
-            Paths.get(
-                    databaseContext.getDataRoot(),
-                    databaseContext.getCurrentDatabaseName(),
-                    "assets")
-                .toString());
-    AssetMessage asset = null;
-    if (assetId != null && !assetId.isEmpty()) {
-      asset = assetService.getAssetById(assetId);
-      if (asset == null) {
-        asset = assetService.getAssetByNameAndType(assetId, "custom_rotation");
-      }
-      if (asset == null) {
-        asset = assetService.getAssetByName(assetId);
-      }
-    }
-    if (asset == null && numLanes > 0) {
-      asset = assetService.getCustomRotationAssetForLanes(numLanes);
-    }
-    if (asset == null || asset.getCustomRotationsCount() == 0) {
+    CustomRotationSet resolved =
+        CustomRotationService.resolve(databaseContext, null, assetId, numLanes);
+    if (resolved == null
+        || resolved.getCustomRotations() == null
+        || resolved.getCustomRotations().isEmpty()) {
       return null;
     }
-    List<CustomRotation> list = new ArrayList<>();
-    for (com.antigravity.proto.CustomRotation protoRot : // fqn-collision
-        asset.getCustomRotationsList()) { // fqn-collision
-      List<CustomHeat> heats = new ArrayList<>();
-      for (com.antigravity.proto.CustomHeat protoHeat : protoRot.getHeatsList()) { // fqn-collision
-        heats.add(
-            new CustomHeat(
-                new ArrayList<>(protoHeat.getDriverIndicesList()),
-                protoHeat.getGroup(),
-                protoHeat.getIsStepUpBoundary(),
-                protoHeat.getStep()));
-      }
-      list.add(new CustomRotation(protoRot.getNumDrivers(), heats, protoRot.getDescription()));
-    }
-    return list;
+    return new ArrayList<>(resolved.getCustomRotations());
   }
 
   @SuppressWarnings("unchecked")

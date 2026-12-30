@@ -20,9 +20,9 @@ import {
   computeRotationChecks,
   RotationChecks,
   rotationGroupColor,
-} from "@app/components/asset-manager/custom-rotation-editor/rotation-checks.utils";
-import { heatSitsOut } from "@app/components/asset-manager/custom-rotation-editor/rotation-grid.helper";
-import { RotationHighlightManager } from "@app/components/asset-manager/custom-rotation-editor/rotation-highlight.helper";
+} from "@app/components/custom-rotation-editor/rotation-checks.utils";
+import { heatSitsOut } from "@app/components/custom-rotation-editor/rotation-grid.helper";
+import { RotationHighlightManager } from "@app/components/custom-rotation-editor/rotation-highlight.helper";
 import {
   AvailableGroup,
   AvailableStep,

@@ -247,6 +247,20 @@
             {{ "MENU_RACE_FORMATS" | translate }}
           </div>
           <div
+            [class.current]="isCurrent('custom-rotations')"
+            [class.disabled]="isActionDisabled('custom-rotations')"
+            class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-custom-rotations'"
+            [title]="
+              isActionDisabled('custom-rotations')
+                ? ('RD_MENU_DIRECTOR_REQUIRED_TOOLTIP' | translate)
+                : ''
+            "
+            (click)="run('custom-rotations')"
+          >
+            {{ "MENU_CUSTOM_ROTATIONS" | translate }}
+          </div>
+          <div
             [class.current]="isCurrent('events')"
             [class.disabled]="isActionDisabled('events')"
             class="setup-menu-dropdown-item"

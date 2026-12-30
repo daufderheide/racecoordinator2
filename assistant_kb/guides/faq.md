@@ -26,15 +26,15 @@ Page: `race-editor`
 
 ### What is a custom rotation set?
 
-A custom rotation set is your own heat schedule, saved as an asset. You decide which driver is on which lane in every heat. Use it when the built-in rotations (Round Robin and so on) don't match your club's rules.
+A custom rotation set is your own heat schedule created in the Custom Rotation Editor. You decide which driver is on which lane in every heat. Use it when the built-in rotations (Round Robin and so on) don't match your club's rules.
 
 Drivers are numbered by seed: Driver 1, Driver 2 and so on, in the order of the Racing list on Race Day Setup.
 
-Make one: Race Day Setup: Manage > Assets, click New Custom Rotation Set, then build the heats.
+Make one: Race Day Setup: **Race Setup > Custom Rotations** (or click the **pencil** or **+** icon next to Custom Rotation Set in Race Editor > Heats). Click **+** on the toolbar (or **+ Rotation** at the bottom of Rotations), choose the track, assign lanes via the lane picker or drag-and-drop swap between lanes, and click **+ Heat** at the bottom of Heat List to add heats.
 
-Use it: Race Day Setup: Manage > Races, open your race, go to Heats and set Heat Rotation Type to Custom Rotation Set. Then pick it under Select Custom Rotation Set Asset.
+Use it: Race Day Setup: **Race Setup > Race**, open your race, go to Heats and set Heat Rotation Type to Custom Rotation Set. Then pick it under Custom Rotation Set Asset (only sets matching your track's lane count are listed).
 
-Page: `asset-manager`
+Page: `custom-rotation-editor`
 
 ### What's the difference between a custom rotation set and a custom rotation?
 
@@ -265,7 +265,7 @@ Set it in Race Editor > Heats > Heat Rotation Type:
 - Single Heat (Solo): one driver per heat, on one lane.
 - Single Heat (Solo All Lanes): one driver at a time, running on every lane.
 - Single Heat (Solo All Lanes Accumulate): the same, but laps on all lanes are added together.
-- Custom Rotation Set: your own schedule from the Asset Manager.
+- Custom Rotation Set: your own lane-by-lane schedule created in **Race Setup > Custom Rotations**.
 
 Heat Times Through repeats the rotation. Reverse Heats runs the heats in reverse order.
 
@@ -378,7 +378,7 @@ Remember that **every Export and Import in RC2 is paired and page-specific**—y
 - **Completed race package (`.rcpack`)**: `View > Race History` or `Race Setup > Seasons`
 - **Drivers / Slot cars (`.zip`, `.csv`, `.xlsx`, `.json`)**: `Drivers & Cars > Drivers` or `Drivers & Cars > Slot Cars`
 - **Screen layouts (`.json`)**: `Edit > Layout Editor` (enter Edit Mode to import)
-- **Custom rotations (`.json`, `.txt`)**: `Edit > Assets` > Custom Rotation Editor
+- **Custom rotations (`.json`, `.txt`)**: `Race Setup > Custom Rotations` (Custom Rotation Editor toolbar)
 
 Page: `raceday-setup`
 

@@ -9,7 +9,6 @@ export abstract class AssetManagerHarnessBase {
     filterInput: ".filter-input",
     btnNewImageSet: ".new-set-zone button:nth-child(1)",
     btnNewAudioSet: ".new-set-zone button:nth-child(2)",
-    btnNewCustomRotation: ".new-set-zone button:nth-child(3)",
     backBtn: "app-back-button button",
     assetName: ".asset-name",
   };
@@ -19,19 +18,11 @@ export abstract class AssetManagerHarnessBase {
   abstract getAssetCardsCount(): Promise<number>;
   abstract getAssetCardName(index: number): Promise<string>;
   abstract setFilterType(
-    type:
-      | "all"
-      | "image"
-      | "image_set"
-      | "sound"
-      | "audio"
-      | "audio_set"
-      | "custom_rotation",
+    type: "all" | "image" | "image_set" | "sound" | "audio" | "audio_set",
   ): Promise<void>;
   abstract getActiveFilterType(): Promise<string>;
   abstract setSearchText(text: string): Promise<void>;
   abstract clickNewImageSet(): Promise<void>;
   abstract clickNewAudioSet(): Promise<void>;
-  abstract clickNewCustomRotation(): Promise<void>;
   abstract clickBack(): Promise<void>;
 }

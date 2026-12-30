@@ -600,8 +600,8 @@ final class GlobalIdMigrator {
       remapAudioMapUrls(node.get("audioSlots"), idMaps);
       remapAudioMapUrls(node.get("driver_audio_overrides"), idMaps);
       remapAudioMapUrls(node.get("driverAudioOverrides"), idMaps);
-      remapTextField(ctx, "assets", node, "custom_rotation_asset_id", idMaps);
-      remapTextField(ctx, "assets", node, "customRotationAssetId", idMaps);
+      remapCustomRotationReference(ctx, node, "custom_rotation_asset_id", idMaps);
+      remapCustomRotationReference(ctx, node, "customRotationAssetId", idMaps);
     } else if ("themes".equals(table)) {
       remapThemeReferences(ctx, node, idMaps);
     } else if ("custom_uis".equals(table)) {
@@ -1038,8 +1038,27 @@ final class GlobalIdMigrator {
     remapEmbeddedModel(ctx, "races", node, idMaps, forceNew);
     remapTextField(ctx, "tracks", node, "track_entity_id", idMaps);
     remapTextField(ctx, "themes", node, "theme_id", idMaps);
-    remapTextField(ctx, "assets", node, "custom_rotation_asset_id", idMaps);
-    remapTextField(ctx, "assets", node, "customRotationAssetId", idMaps);
+    remapCustomRotationReference(ctx, node, "custom_rotation_asset_id", idMaps);
+    remapCustomRotationReference(ctx, node, "customRotationAssetId", idMaps);
+  }
+
+  private static void remapCustomRotationReference(
+      DatabaseContext ctx, ObjectNode node, String field, Map<String, Map<String, String>> idMaps) {
+    String raw = textOrNull(node, field);
+    if (raw == null) {
+      return;
+    }
+    Map<String, String> crMap = idMaps.get("custom_rotations");
+    if (crMap != null && crMap.containsKey(raw)) {
+      node.put(field, crMap.get(raw));
+      return;
+    }
+    Map<String, String> assetMap = idMaps.get("assets");
+    if (assetMap != null && assetMap.containsKey(raw)) {
+      node.put(field, assetMap.get(raw));
+      return;
+    }
+    remapTextField(ctx, "custom_rotations", node, field, idMaps);
   }
 
   private static void remapParticipants(
