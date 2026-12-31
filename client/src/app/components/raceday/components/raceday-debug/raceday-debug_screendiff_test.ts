@@ -215,7 +215,7 @@ test.describe("Raceday Debug Widget Visuals", () => {
     await TestSetupHelper.setupRaceWebSocketMocks(page);
     await TestSetupHelper.setupAssetMocks(page);
     await TestSetupHelper.disableAnimations(page);
-    await page.route("**/api/races/demo-manual-mode*", async (route) => {
+    await page.route("**/api/races/demo/manual-mode*", async (route) => {
       await route.fulfill({
         status: 200,
         contentType: "text/plain",
@@ -246,7 +246,7 @@ test.describe("Raceday Debug Widget Visuals", () => {
     });
   });
 
-  test("should disable lap and refuel buttons when Auto Demo toggle is enabled", async ({
+  test("should display Auto Demo toggle active with lap and refuel buttons enabled", async ({
     page,
   }) => {
     const widget = await openRacedayWithDebug(page, {

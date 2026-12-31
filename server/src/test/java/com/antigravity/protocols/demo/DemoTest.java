@@ -786,4 +786,240 @@ public class DemoTest {
     demo.simulateRefueling(5, false);
     assertEquals(2, listener.carData.size());
   }
+
+  @Test
+  public void testSimulateLapInAutoDemoDuringReactionLapAdvancesToRegularLap() {
+    DemoConfig customConfig =
+        DemoConfig.newBuilder()
+            .setMinLapTimeMs(4000)
+            .setMaxLapTimeMs(4000)
+            .setMinReactionTimeMs(500)
+            .setMaxReactionTimeMs(500)
+            .setNumSegments(2)
+            .build();
+    TestableDemo autoDemo = new TestableDemo(1, scheduler, new MockRandom(), false, customConfig);
+    MockProtocolListener autoListener = new MockProtocolListener();
+    autoDemo.setListener(autoListener);
+    autoDemo.startTimer();
+
+    // Trigger manual lap before reaction lap completes (at 150ms vs 500ms target)
+    autoDemo.advanceTime(150);
+    autoDemo.simulateLap(0);
+    assertEquals(1, autoListener.laps.size());
+    assertEquals(0.15, autoListener.laps.get(0), 0.001);
+    assertEquals(0, autoListener.segments.size());
+    autoListener.laps.clear();
+
+    // Next target must now be regular lap (4000ms), NOT stale 500ms reaction target
+    assertEquals(4000, autoDemo.laneStates[0].targetLapDuration);
+    autoDemo.advanceTime(1000);
+    scheduler.tick();
+    assertEquals("Must not fire a premature min-lap-time lap", 0, autoListener.laps.size());
+
+    autoDemo.advanceTime(3000);
+    scheduler.tick();
+    assertEquals(1, autoListener.laps.size());
+    assertEquals(4.0, autoListener.laps.get(0), 0.001);
+  }
+
+  @Test
+  public void testSimulateLapInAutoDemoMidLapEmitsClosingSegmentAndResetsTarget() {
+    DemoConfig customConfig =
+        DemoConfig.newBuilder()
+            .setMinLapTimeMs(4000)
+            .setMaxLapTimeMs(4000)
+            .setMinReactionTimeMs(200)
+            .setMaxReactionTimeMs(200)
+            .setNumSegments(2)
+            .build();
+    TestableDemo autoDemo = new TestableDemo(1, scheduler, new MockRandom(), false, customConfig);
+    MockProtocolListener autoListener = new MockProtocolListener();
+    autoDemo.setListener(autoListener);
+    autoDemo.startTimer();
+
+    // Complete reaction lap
+    autoDemo.advanceTime(250);
+    scheduler.tick();
+    assertEquals(1, autoListener.laps.size());
+    autoListener.laps.clear();
+
+    // Advance past segment 0 (0.35 * 4000 = 1400ms)
+    autoDemo.advanceTime(1500);
+    scheduler.tick();
+    assertEquals(1, autoListener.segments.size());
+    assertEquals(1.4, autoListener.segments.get(0).time, 0.001);
+
+    // Manually trigger lap at 2200ms (before 4000ms auto target)
+    autoDemo.advanceTime(700);
+    autoDemo.simulateLap(0);
+    assertEquals(1, autoListener.laps.size());
+    assertEquals(2.2, autoListener.laps.get(0), 0.001);
+    assertEquals("Closing segment should be emitted", 2, autoListener.segments.size());
+    assertEquals(0.8, autoListener.segments.get(1).time, 0.001);
+    autoListener.laps.clear();
+    autoListener.segments.clear();
+
+    // Next lap uses fresh 4000ms target starting from manual lap time
+    autoDemo.advanceTime(2000);
+    scheduler.tick();
+    assertEquals(0, autoListener.laps.size());
+    assertEquals(1, autoListener.segments.size());
+
+    autoDemo.advanceTime(2000);
+    scheduler.tick();
+    assertEquals(1, autoListener.laps.size());
+    assertEquals(4.0, autoListener.laps.get(0), 0.001);
+  }
+
+  @Test
+  public void testSimulateLapInAutoDemoExitsOpenAutoPitStop() {
+    MockRandom random = new MockRandom();
+    random.addNextInt(100); // reaction
+    random.addNextInt(0); // lapsUntilNextPit = 3 (pit after 0 more? wait: 3 regular laps)
+    // Wait: setNextTarget on reaction sets lapsUntilNextPit = 3, then 3 laps needed
+    random.addNextInt(1000); // lap 1
+    random.addNextInt(1000); // lap 2
+    random.addNextInt(1000); // lap 3
+    random.addNextInt(1000); // pit lap regular duration (4000)
+    random.addNextInt(1000); // pit duration (6000)
+    random.addNextInt(100); // pitEntryOffset (600)
+    random.addNextInt(1); // next lapsUntilNextPit
+    random.addNextInt(1000); // lap after manual finish
+
+    TestableDemo fuelDemo = new TestableDemo(1, scheduler, random, true);
+    MockProtocolListener fuelListener = new MockProtocolListener();
+    fuelDemo.setListener(fuelListener);
+    fuelDemo.startTimer();
+
+    // Reaction + 3 regular laps
+    fuelDemo.advanceTime(150);
+    scheduler.tick();
+    for (int i = 0; i < 3; i++) {
+      fuelDemo.advanceTime(4100);
+      scheduler.tick();
+    }
+    fuelListener.laps.clear();
+    fuelListener.carData.clear();
+
+    // Auto pit entry at 600ms
+    fuelDemo.advanceTime(700);
+    scheduler.tick();
+    assertEquals(1, fuelListener.carData.size());
+    assertEquals(CarLocation.PitRow, fuelListener.carData.get(0).getLocation());
+
+    // Manually trigger lap while auto pit stop is open
+    fuelDemo.advanceTime(1000);
+    fuelDemo.simulateLap(0);
+
+    assertEquals("Should emit pit exit CarData before lap", 2, fuelListener.carData.size());
+    assertEquals(CarLocation.Main, fuelListener.carData.get(1).getLocation());
+    assertFalse(fuelListener.carData.get(1).getCanRefuel());
+    assertEquals(1, fuelListener.laps.size());
+    assertEquals(1.7, fuelListener.laps.get(0), 0.001);
+  }
+
+  @Test
+  public void testManualRefuelPausesAndResumesSingleLaneInAutoDemo() {
+    DemoConfig customConfig =
+        DemoConfig.newBuilder()
+            .setMinLapTimeMs(4000)
+            .setMaxLapTimeMs(4000)
+            .setMinReactionTimeMs(200)
+            .setMaxReactionTimeMs(200)
+            .setNumSegments(2)
+            .setMinLapsBetweenPits(10)
+            .setMaxLapsBetweenPits(10)
+            .build();
+    TestableDemo fuelDemo = new TestableDemo(2, scheduler, new MockRandom(), true, customConfig);
+    MockProtocolListener fuelListener = new MockProtocolListener();
+    fuelDemo.setListener(fuelListener);
+    fuelDemo.startTimer();
+
+    // Reaction lap on both lanes
+    fuelDemo.advanceTime(250);
+    scheduler.tick();
+    assertEquals(2, fuelListener.laps.size());
+    fuelListener.laps.clear();
+    fuelListener.carData.clear();
+
+    // Advance 1000ms into lap 1, then manually enter pits on lane 0
+    fuelDemo.advanceTime(1000);
+    fuelDemo.simulateRefueling(0, true);
+    assertEquals(1, fuelListener.carData.size());
+    assertEquals(CarLocation.PitRow, fuelListener.carData.get(0).getLocation());
+    assertTrue(fuelListener.carData.get(0).getCanRefuel());
+
+    // Advance 6000ms: lane 1 completes a lap, lane 0 stays in pits without completing a lap
+    fuelDemo.advanceTime(6000);
+    scheduler.tick();
+    assertEquals(
+        "Only lane 1 should complete a lap while lane 0 is in manual pits",
+        1,
+        fuelListener.laps.size());
+    fuelListener.laps.clear();
+
+    // Exit pits on lane 0 after 6000ms in pits
+    fuelDemo.simulateRefueling(0, false);
+    assertEquals(2, fuelListener.carData.size());
+    assertEquals(CarLocation.Main, fuelListener.carData.get(1).getLocation());
+    assertFalse(fuelListener.carData.get(1).getCanRefuel());
+
+    // Immediately ticking must NOT fire an instant lap on lane 0
+    scheduler.tick();
+    assertEquals("Should not instantaneously fire lap on pit exit", 0, fuelListener.laps.size());
+
+    // Remaining lap duration was 4000 - 1000 = 3000ms (+ 6000ms pit = 10000ms total)
+    fuelDemo.advanceTime(3100);
+    scheduler.tick();
+    assertEquals(1, fuelListener.laps.size());
+    assertEquals(10.1, fuelListener.laps.get(0), 0.001);
+  }
+
+  @Test
+  public void testManualExitPitEndsActiveAutoPitStopCleanly() {
+    MockRandom random = new MockRandom();
+    random.addNextInt(100); // reaction
+    random.addNextInt(0); // lapsUntilNextPit = 3
+    random.addNextInt(1000); // lap 1
+    random.addNextInt(1000); // lap 2
+    random.addNextInt(1000); // lap 3
+    random.addNextInt(1000); // pit lap regular duration (4000)
+    random.addNextInt(4000); // pit duration (9000)
+    random.addNextInt(100); // pitEntryOffset (600), pitExitOffset = 9600, target = 13000
+    random.addNextInt(1); // next lapsUntilNextPit
+
+    TestableDemo fuelDemo = new TestableDemo(1, scheduler, random, true);
+    MockProtocolListener fuelListener = new MockProtocolListener();
+    fuelDemo.setListener(fuelListener);
+    fuelDemo.startTimer();
+
+    fuelDemo.advanceTime(150);
+    scheduler.tick();
+    for (int i = 0; i < 3; i++) {
+      fuelDemo.advanceTime(4100);
+      scheduler.tick();
+    }
+    fuelListener.laps.clear();
+    fuelListener.carData.clear();
+
+    // Auto pit entry at 600ms
+    fuelDemo.advanceTime(700);
+    scheduler.tick();
+    assertEquals(1, fuelListener.carData.size());
+    assertEquals(CarLocation.PitRow, fuelListener.carData.get(0).getLocation());
+
+    // User exits pit manually at 2000ms (instead of waiting until 9600ms)
+    fuelDemo.advanceTime(1300);
+    fuelDemo.simulateRefueling(0, false);
+    assertEquals(2, fuelListener.carData.size());
+    assertEquals(CarLocation.Main, fuelListener.carData.get(1).getLocation());
+    assertFalse(fuelListener.carData.get(1).getCanRefuel());
+
+    // Lap should finish around 2000 + (13000 - 9600) = 5400ms (no duplicate pit exit)
+    fuelDemo.advanceTime(3500);
+    scheduler.tick();
+    assertEquals(1, fuelListener.laps.size());
+    assertEquals(2, fuelListener.carData.size());
+    assertEquals(5.5, fuelListener.laps.get(0), 0.001);
+  }
 }

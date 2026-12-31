@@ -570,6 +570,8 @@ export class Settings {
   /** Cars stay in their lanes (#1210): the car id per lane, keyed by track id. */
   selectedLaneCars: Record<string, string[]> = {};
   demoConfig?: IDemoConfig;
+  /** Whether Auto Demo mode is enabled in the Raceday Debug widget. */
+  debugAutoDemoEnabled: boolean = false;
   /** Whether the last race started from Race Day Setup was a demo race (used by "Race Again"). */
   lastStartIsDemo: boolean = false;
   /** Saved window & page layout per race or event, keyed by "race:<id>" or "event:<id>" (DB-scoped). */

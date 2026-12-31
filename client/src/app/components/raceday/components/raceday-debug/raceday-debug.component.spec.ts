@@ -2,12 +2,13 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { BehaviorSubject, of, Subject } from "rxjs";
 import { DataService } from "@app/data.service";
 import { Role } from "@app/models/role";
-import { AbsoluteWidgetNode } from "@app/models/settings";
+import { AbsoluteWidgetNode, Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { ICarData, IPowerState, RaceState } from "@app/proto/antigravity";
 import { AudioService } from "@app/services/audio.service";
 import { AuthService } from "@app/services/auth.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
+import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { RacedayDebugComponent } from "./raceday-debug.component";
@@ -20,11 +21,14 @@ describe("RacedayDebugComponent", () => {
   let raceStateSubject: BehaviorSubject<RaceState>;
   let carDataSubject: Subject<ICarData>;
   let roleSubject: BehaviorSubject<Role>;
+  let settingsSubject: BehaviorSubject<Settings>;
+  let savedSettings: Settings;
 
   let mockDataService: any;
   let mockRaceConnectionService: any;
   let mockAuthService: any;
   let mockAudioService: any;
+  let mockSettingsService: any;
   let mockTranslationService: any;
 
   const baseWidget: AbsoluteWidgetNode = {
@@ -76,6 +80,24 @@ describe("RacedayDebugComponent", () => {
     raceStateSubject = new BehaviorSubject<RaceState>(RaceState.RACING);
     carDataSubject = new Subject<ICarData>();
     roleSubject = new BehaviorSubject<Role>(Role.ADMIN);
+    savedSettings = new Settings();
+    settingsSubject = new BehaviorSubject<Settings>(savedSettings);
+
+    mockSettingsService = {
+      settings$: settingsSubject.asObservable(),
+      getSettingsSnapshot: jasmine
+        .createSpy("getSettingsSnapshot")
+        .and.callFake(() => savedSettings),
+      getSettings: jasmine
+        .createSpy("getSettings")
+        .and.callFake(() => Object.assign(new Settings(), savedSettings)),
+      saveSettings: jasmine
+        .createSpy("saveSettings")
+        .and.callFake((s: Settings) => {
+          savedSettings = Object.assign(new Settings(), s);
+          settingsSubject.next(savedSettings);
+        }),
+    };
 
     mockDataService = {
       setDemoManualMode: jasmine
@@ -124,6 +146,7 @@ describe("RacedayDebugComponent", () => {
         { provide: RaceConnectionService, useValue: mockRaceConnectionService },
         { provide: AuthService, useValue: mockAuthService },
         { provide: AudioService, useValue: mockAudioService },
+        { provide: SettingsService, useValue: mockSettingsService },
         { provide: TranslationService, useValue: mockTranslationService },
       ],
     }).compileComponents();
@@ -299,7 +322,7 @@ describe("RacedayDebugComponent", () => {
     expect(mockDataService.setDemoManualMode).not.toHaveBeenCalled();
   });
 
-  it("toggles auto demo mode to disable manual buttons and re-enable random generation while keeping power LEDs active", () => {
+  it("toggles auto demo mode and keeps manual lap/refuel buttons and power LEDs active", () => {
     isDemoModeSubject.next(true);
     fixture.detectChanges();
     expect(mockDataService.setDemoManualMode).toHaveBeenCalledWith(true);
@@ -328,10 +351,28 @@ describe("RacedayDebugComponent", () => {
     fixture.detectChanges();
 
     expect(toggleBtn.getAttribute("aria-checked")).toBe("true");
-    expect(lap0Btn.disabled).toBeTrue();
-    expect(refuelBegin0Btn.disabled).toBeTrue();
-    expect(refuelEnd0Btn.disabled).toBeTrue();
+    expect(lap0Btn.disabled).toBeFalse();
+    expect(refuelBegin0Btn.disabled).toBeFalse();
+    expect(refuelEnd0Btn.disabled).toBeFalse();
     expect(mockDataService.setDemoManualMode).toHaveBeenCalledWith(false);
+    expect(mockSettingsService.saveSettings).toHaveBeenCalled();
+    expect(savedSettings.debugAutoDemoEnabled).toBeTrue();
+
+    // Manual lap and refuel buttons remain callable while Auto Demo is active
+    lap0Btn.click();
+    expect(mockAudioService.unlockAudio).toHaveBeenCalled();
+    expect(mockDataService.simulateDemoLap).toHaveBeenCalledWith(0);
+
+    refuelBegin0Btn.click();
+    expect(mockDataService.simulateDemoRefueling).toHaveBeenCalledWith(0, true);
+    fixture.detectChanges();
+    expect(refuelBegin0Btn.classList).toContain("is-active");
+
+    refuelEnd0Btn.click();
+    expect(mockDataService.simulateDemoRefueling).toHaveBeenCalledWith(
+      0,
+      false,
+    );
 
     // Power LEDs still update normally while auto demo is active
     powerStateSubject.next({ mainPower: false, lanePower: [false, true] });
@@ -339,7 +380,7 @@ describe("RacedayDebugComponent", () => {
     expect(masterEl.classList).toContain("power-off");
     expect(lane1Led.classList).toContain("led-on");
 
-    // Switching back to manual re-enables buttons and pauses random generation
+    // Switching back to manual pauses random generation and persists false
     mockDataService.setDemoManualMode.calls.reset();
     toggleBtn.click();
     fixture.detectChanges();
@@ -349,6 +390,60 @@ describe("RacedayDebugComponent", () => {
     expect(refuelBegin0Btn.disabled).toBeFalse();
     expect(refuelEnd0Btn.disabled).toBeFalse();
     expect(mockDataService.setDemoManualMode).toHaveBeenCalledWith(true);
+    expect(savedSettings.debugAutoDemoEnabled).toBeFalse();
+  });
+
+  it("restores saved Auto Demo setting on initialization for subsequent demo races", () => {
+    savedSettings.debugAutoDemoEnabled = true;
+    const freshFixture = TestBed.createComponent(RacedayDebugComponent);
+    freshFixture.componentRef.setInput("widget", baseWidget);
+    freshFixture.componentRef.setInput("parent", {
+      ...mockParent,
+      layout: { widgets: [baseWidget] },
+    });
+    freshFixture.componentRef.setInput("isEditor", false);
+    freshFixture.detectChanges();
+
+    mockDataService.setDemoManualMode.calls.reset();
+    isDemoModeSubject.next(true);
+    freshFixture.detectChanges();
+
+    const toggleBtn = freshFixture.nativeElement.querySelector(
+      '[data-testid="debug-auto-demo-toggle"]',
+    ) as HTMLButtonElement;
+    const lap0Btn = freshFixture.nativeElement.querySelector(
+      '[data-testid="debug-lap-btn-0"]',
+    ) as HTMLButtonElement;
+    const refuelBegin0Btn = freshFixture.nativeElement.querySelector(
+      '[data-testid="debug-refuel-begin-btn-0"]',
+    ) as HTMLButtonElement;
+
+    expect(toggleBtn.getAttribute("aria-checked")).toBe("true");
+    expect(lap0Btn.disabled).toBeFalse();
+    expect(refuelBegin0Btn.disabled).toBeFalse();
+    expect(mockDataService.setDemoManualMode).toHaveBeenCalledWith(false);
+    expect(mockDataService.setDemoManualMode).not.toHaveBeenCalledWith(true);
+
+    freshFixture.destroy();
+  });
+
+  it("syncs Auto Demo toggle when SettingsService emits external changes", () => {
+    isDemoModeSubject.next(true);
+    fixture.detectChanges();
+
+    const toggleBtn = fixture.nativeElement.querySelector(
+      '[data-testid="debug-auto-demo-toggle"]',
+    ) as HTMLButtonElement;
+    expect(toggleBtn.getAttribute("aria-checked")).toBe("false");
+
+    const updated = new Settings();
+    updated.debugAutoDemoEnabled = true;
+    savedSettings = updated;
+    settingsSubject.next(updated);
+    fixture.detectChanges();
+
+    expect(toggleBtn.getAttribute("aria-checked")).toBe("true");
+    expect(mockDataService.setDemoManualMode).toHaveBeenCalledWith(false);
   });
 
   it("does not enable manual demo mode when showDemoControls is false", () => {

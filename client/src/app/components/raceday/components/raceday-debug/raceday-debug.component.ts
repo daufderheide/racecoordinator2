@@ -23,6 +23,7 @@ import { IPowerState, RaceState } from "@app/proto/antigravity";
 import { AudioService } from "@app/services/audio.service";
 import { AuthService } from "@app/services/auth.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
+import { SettingsService } from "@app/services/settings.service";
 import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
 export interface DebugLaneRow {
@@ -60,9 +61,11 @@ export class RacedayDebugComponent implements OnInit, OnDestroy {
   });
   private authService = inject(AuthService, { optional: true });
   private audioService = inject(AudioService, { optional: true });
+  private settingsService = inject(SettingsService, { optional: true });
 
   private subscriptions: Subscription[] = [];
   private manualModeActivated = false;
+  private lastSyncedManualMode: boolean | null = null;
 
   readonly currentRole = toSignal(
     this.authService?.currentRole$ || of(Role.ADMIN),
@@ -84,7 +87,7 @@ export class RacedayDebugComponent implements OnInit, OnDestroy {
   private laneLocations = signal<Map<number, number>>(new Map());
   private laneCanRefuel = signal<Map<number, boolean>>(new Map());
   private laneRefueling = signal<Map<number, boolean>>(new Map());
-  readonly autoDemoEnabled = signal<boolean>(false);
+  readonly autoDemoEnabled = signal<boolean>(this.readSavedAutoDemo());
 
   readonly effectiveBackgroundColor = computed(() =>
     resolveWidgetBackgroundColor(this.widget(), "rgba(15, 23, 42, 0.88)"),
@@ -144,11 +147,7 @@ export class RacedayDebugComponent implements OnInit, OnDestroy {
   );
 
   readonly canTriggerLaps = computed(
-    () =>
-      !this.isEditor() &&
-      this.isDemoMode() &&
-      !this.isViewer() &&
-      !this.autoDemoEnabled(),
+    () => !this.isEditor() && this.isDemoMode() && !this.isViewer(),
   );
 
   readonly canSimulateRefuel = computed(
@@ -156,8 +155,7 @@ export class RacedayDebugComponent implements OnInit, OnDestroy {
       !this.isEditor() &&
       this.isDemoMode() &&
       this.isFuelRace() &&
-      !this.isViewer() &&
-      !this.autoDemoEnabled(),
+      !this.isViewer(),
   );
 
   readonly mainPowerOn = computed(() => {
@@ -185,9 +183,6 @@ export class RacedayDebugComponent implements OnInit, OnDestroy {
     if (!this.isDemoMode()) {
       return "RD_DEBUG_DEMO_ONLY_TOOLTIP";
     }
-    if (this.autoDemoEnabled()) {
-      return "RD_DEBUG_AUTO_DEMO_ACTIVE_TOOLTIP";
-    }
     return "RD_DEBUG_TRIGGER_LAP_TOOLTIP";
   });
 
@@ -197,9 +192,6 @@ export class RacedayDebugComponent implements OnInit, OnDestroy {
     }
     if (!this.isDemoMode()) {
       return "RD_DEBUG_DEMO_ONLY_TOOLTIP";
-    }
-    if (this.autoDemoEnabled()) {
-      return "RD_DEBUG_AUTO_DEMO_ACTIVE_TOOLTIP";
     }
     if (!this.isFuelRace()) {
       return "RD_DEBUG_FUEL_ONLY_TOOLTIP";
@@ -212,26 +204,31 @@ export class RacedayDebugComponent implements OnInit, OnDestroy {
       const demo = this.isDemoMode();
       const editor = this.isEditor();
       const viewer = this.isViewer();
+      const controlsVisible = this.showDemoControls();
       const wantsManual =
         !editor &&
         demo &&
         !viewer &&
-        this.showDemoControls() &&
+        controlsVisible &&
         !this.autoDemoEnabled();
-      if (wantsManual) {
-        if (!this.manualModeActivated) {
-          this.manualModeActivated = true;
-          this.dataService?.setDemoManualMode?.(true)?.subscribe({
+      if (!editor && demo && !viewer && controlsVisible) {
+        this.manualModeActivated = wantsManual;
+        if (this.lastSyncedManualMode !== wantsManual) {
+          this.lastSyncedManualMode = wantsManual;
+          this.dataService?.setDemoManualMode?.(wantsManual)?.subscribe({
             error: () => {},
           });
         }
       } else if (this.manualModeActivated) {
         this.manualModeActivated = false;
+        this.lastSyncedManualMode = null;
         if (demo && !editor && !viewer) {
           this.dataService?.setDemoManualMode?.(false)?.subscribe({
             error: () => {},
           });
         }
+      } else {
+        this.lastSyncedManualMode = null;
       }
     });
 
@@ -283,6 +280,18 @@ export class RacedayDebugComponent implements OnInit, OnDestroy {
       this.subscriptions.push(
         this.raceConnectionService.laps$.subscribe(() => {
           this.cdr.markForCheck();
+        }),
+      );
+    }
+
+    if (this.settingsService?.settings$) {
+      this.subscriptions.push(
+        this.settingsService.settings$.subscribe((settings) => {
+          const saved = Boolean(settings?.debugAutoDemoEnabled);
+          if (this.autoDemoEnabled() !== saved) {
+            this.autoDemoEnabled.set(saved);
+            this.cdr.markForCheck();
+          }
         }),
       );
     }
@@ -381,12 +390,25 @@ export class RacedayDebugComponent implements OnInit, OnDestroy {
     return driver?.nickname || driver?.name || hd.participant?.team?.name || "";
   }
 
+  private readSavedAutoDemo(): boolean {
+    const snapshot =
+      this.settingsService?.getSettingsSnapshot?.() ??
+      this.settingsService?.getSettings?.();
+    return Boolean(snapshot?.debugAutoDemoEnabled);
+  }
+
   onToggleAutoDemo(event: Event): void {
     event.stopPropagation();
     if (!this.canToggleAutoDemo()) {
       return;
     }
-    this.autoDemoEnabled.update((enabled) => !enabled);
+    const next = !this.autoDemoEnabled();
+    this.autoDemoEnabled.set(next);
+    const settings = this.settingsService?.getSettings?.();
+    if (settings) {
+      settings.debugAutoDemoEnabled = next;
+      this.settingsService?.saveSettings?.(settings);
+    }
   }
 
   onTriggerLap(laneIndex: number, event: Event): void {
