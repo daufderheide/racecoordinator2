@@ -8,7 +8,7 @@ import {
 import { FormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
-import { of } from "rxjs";
+import { of, Subject } from "rxjs";
 import { DataService } from "@app/data.service";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { ICustomHeat } from "@app/proto/antigravity";
@@ -462,6 +462,85 @@ describe("CustomRotationEditorComponent", () => {
       );
       expect(component.allSets.length).toBe(1);
       expect(component.internalAssetId).toBe("set-2");
+    }));
+
+    it("should synchronously reset dirty state before router.navigate when deleting a set with async tracks and clear edit query param", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      component.allSets = [
+        {
+          entity_id: "set-1",
+          name: "Set 1",
+          num_lanes: 4,
+          custom_rotations: [
+            { numDrivers: 4, heats: [{ driverIndices: [1, 2, 3, 4] }] },
+          ],
+        },
+        {
+          entity_id: "set-2",
+          name: "Set 2",
+          num_lanes: 4,
+          custom_rotations: [
+            { numDrivers: 4, heats: [{ driverIndices: [1, 2, 3, 4] }] },
+          ],
+        },
+      ];
+      component.internalAssetId = "set-1";
+      component.internalAssetName = "Set 1";
+      component.internalRotations = [
+        { numDrivers: 4, heats: [{ driverIndices: [1, 2, 3, 4] }] },
+      ];
+      component.isEditMode = true;
+      component.undoManager.initialize({
+        assetName: "Set 1",
+        selectedTrackId: component.selectedTrackId,
+        numLanes: 4,
+        rotations: component.internalRotations,
+      });
+
+      const activatedRoute = TestBed.inject(ActivatedRoute);
+      spyOn(activatedRoute.snapshot.queryParamMap, "get").and.callFake(
+        (key: string) => {
+          if (key === "id") return "set-1";
+          if (key === "edit") return "true";
+          if (key === "from") return "race-editor";
+          if (key === "returnUrl") return "/race-editor?id=r1";
+          return null;
+        },
+      );
+
+      // Simulate an in-flight / async getTracks() call that has NOT emitted yet when router.navigate fires.
+      const tracksSubject = new Subject<any[]>();
+      mockDataService.getTracks.and.returnValue(tracksSubject.asObservable());
+
+      let dirtyDuringNavigate: boolean | undefined;
+      mockRouter.navigate.and.callFake(() => {
+        dirtyDuringNavigate = component.hasChanges();
+        return Promise.resolve(true);
+      });
+
+      component.onDeleteSet();
+      component.onConfirmDelete();
+      tick();
+
+      expect(mockRouter.navigate).toHaveBeenCalledWith(
+        ["/custom-rotation-editor"],
+        {
+          queryParams: {
+            id: "set-2",
+            from: "race-editor",
+            returnUrl: "/race-editor?id=r1",
+          },
+        },
+      );
+      expect(dirtyDuringNavigate).toBeFalse();
+      expect(component.hasChanges()).toBeFalse();
+      expect(component.isEditMode).toBeFalse();
+
+      tracksSubject.next(MOCK_TRACK_INSTANCES);
+      tracksSubject.complete();
+      tick();
     }));
   });
 

@@ -23,6 +23,7 @@ export interface RaceCatalogHost {
   editingRace: any;
   originalRace: any;
   defaultRaceName: string;
+  isEditMode?: boolean;
   isNavigationApproved: boolean;
   isLoading: boolean;
   driverCount: number;
@@ -73,7 +74,13 @@ export class RaceEditorCatalogHelper {
           !host.editingRace.layout_id &&
           host.layouts.length > 0
         ) {
+          const wasClean =
+            !host.isEditMode && (!host.hasChanges || !host.hasChanges());
           host.editingRace.layout_id = this.getDefaultLayoutId(host.layouts);
+          if (wasClean) {
+            host.originalRace = deepCopy(host.editingRace);
+            host.undoManager.initialize(host.editingRace);
+          }
         }
         host.cdr.detectChanges();
       },
@@ -133,6 +140,10 @@ export class RaceEditorCatalogHelper {
               arduino_configs: t.arduino_configs,
             }),
         );
+        const wasClean =
+          !host.isEditMode &&
+          Boolean(host.editingRace) &&
+          (!host.hasChanges || !host.hasChanges());
         if (
           host.editingRace &&
           host.editingRace.entity_id === "new" &&
@@ -141,12 +152,19 @@ export class RaceEditorCatalogHelper {
         ) {
           host.editingRace.track_entity_id = host.tracks[0].entity_id;
           host.syncHeatPositionPoints();
+          host.enforceFuelRules();
           host.originalRace = deepCopy(host.editingRace);
           host.undoManager.initialize(host.editingRace);
         } else if (host.editingRace) {
           host.syncHeatPositionPoints();
+          host.enforceFuelRules();
+          if (wasClean) {
+            host.originalRace = deepCopy(host.editingRace);
+            host.undoManager.initialize(host.editingRace);
+          }
+        } else {
+          host.enforceFuelRules();
         }
-        host.enforceFuelRules();
         setTimeout(() => host.cdr.detectChanges(), 0);
       },
       error: (error: any) => {
@@ -166,9 +184,9 @@ export class RaceEditorCatalogHelper {
       layoutId,
     );
     host.syncHeatPositionPoints();
+    host.syncSelectedCustomRotationAsset();
     host.originalRace = deepCopy(host.editingRace);
     host.undoManager.initialize(host.editingRace);
-    host.syncSelectedCustomRotationAsset();
     host.syncSequenceTextFromModel();
     host.isLoading = false;
     setTimeout(() => host.cdr.detectChanges(), 0);

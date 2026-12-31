@@ -379,10 +379,20 @@ export function confirmDeleteRotationSetHelper(
       const nextSet = firstByName(host.allSets);
       if (nextSet?.entity_id) {
         applyRotationSetHelper(host, nextSet);
+        host.undoManager.initialize({
+          assetName: host.internalAssetName,
+          selectedTrackId: host.selectedTrackId,
+          numLanes: host.internalNumLanes,
+          rotations: host.internalRotations,
+        });
         host.initEditorState();
+        const q = host.route?.snapshot?.queryParamMap;
         host.router.navigate(["/custom-rotation-editor"], {
-          queryParams: { id: nextSet.entity_id },
-          queryParamsHandling: "merge",
+          queryParams: {
+            id: nextSet.entity_id,
+            from: q?.get("from"),
+            returnUrl: q?.get("returnUrl"),
+          },
         });
       } else {
         host.internalAssetId = undefined;

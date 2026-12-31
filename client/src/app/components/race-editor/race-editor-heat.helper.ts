@@ -1,18 +1,23 @@
 import { ChangeDetectorRef } from "@angular/core";
 import { Router } from "@angular/router";
 import { Observable, Subscription } from "rxjs";
+import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { DataService } from "@app/data.service";
 import { Track } from "@app/models/track";
 import { LoggerService } from "@app/services/logger.service";
+import { deepCopy } from "@app/utils/clone.utils";
 
 export interface RaceHeatHost {
   editingRace: any;
+  originalRace?: any;
   tracks: Track[];
   driverCount: number;
   generatedHeats: any[];
   customRotationAssets: any[];
   selectedCustomRotationAssetId: string;
   customSequenceText: string;
+  isEditMode?: boolean;
+  undoManager?: UndoManager<any>;
   dataService: DataService;
   logger: LoggerService;
   cdr: ChangeDetectorRef;
@@ -22,6 +27,7 @@ export interface RaceHeatHost {
   loadHeats(): void;
   filteredCustomRotationAssets: any[];
   syncSelectedCustomRotationAsset(): void;
+  hasChanges?: () => boolean;
 }
 
 interface HeatPreviewState {
@@ -181,7 +187,15 @@ export class RaceEditorHeatHelper {
           )
           .map(toLegacyCompatible);
         setTimeout(() => {
+          const wasClean =
+            !host.isEditMode &&
+            Boolean(host.editingRace) &&
+            (!host.hasChanges || !host.hasChanges());
           host.syncSelectedCustomRotationAsset();
+          if (wasClean && host.editingRace) {
+            host.originalRace = deepCopy(host.editingRace);
+            host.undoManager?.initialize(host.editingRace);
+          }
           host.cdr.detectChanges();
         }, 0);
       },
@@ -231,7 +245,6 @@ export class RaceEditorHeatHelper {
         host.selectedCustomRotationAssetId = match.model?.entityId || "";
         host.editingRace.custom_rotation_asset_id = match.model?.entityId;
         (host.editingRace as any).custom_rotation_asset_name = match.name;
-        (host.editingRace as any).customRotationAssetName = match.name;
         return;
       }
     }
@@ -252,18 +265,15 @@ export class RaceEditorHeatHelper {
         host.editingRace.custom_rotation_asset_id = match.model?.entityId;
         host.selectedCustomRotationAssetId = match.model?.entityId || "";
         (host.editingRace as any).custom_rotation_asset_name = match.name;
-        (host.editingRace as any).customRotationAssetName = match.name;
       } else {
         host.editingRace.custom_rotation_asset_id = undefined;
         host.selectedCustomRotationAssetId = "";
         delete (host.editingRace as any).custom_rotation_asset_name;
-        delete (host.editingRace as any).customRotationAssetName;
       }
     } else {
       host.selectedCustomRotationAssetId = match.model?.entityId || "";
       host.editingRace.custom_rotation_asset_id = match.model?.entityId;
       (host.editingRace as any).custom_rotation_asset_name = match.name;
-      (host.editingRace as any).customRotationAssetName = match.name;
     }
   }
 
@@ -276,10 +286,8 @@ export class RaceEditorHeatHelper {
       );
       if (match) {
         (host.editingRace as any).custom_rotation_asset_name = match.name;
-        (host.editingRace as any).customRotationAssetName = match.name;
       } else {
         delete (host.editingRace as any).custom_rotation_asset_name;
-        delete (host.editingRace as any).customRotationAssetName;
       }
       delete host.editingRace.custom_rotations;
       host.captureState();

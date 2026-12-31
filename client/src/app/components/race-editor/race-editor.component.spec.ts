@@ -2406,6 +2406,58 @@ describe("RaceEditorComponent", () => {
       );
       expect(component.selectedCustomRotationAssetId).toBe("asset-4lanes-1");
     });
+
+    it("should remain clean (hasChanges() === false) after loading a Custom rotation race and resolving custom rotation assets before clicking edit-custom-rotation-btn", fakeAsync(() => {
+      const customRace = {
+        ...deepCopy(MOCK_RACES[0]),
+        entity_id: "race-custom-1",
+        track_entity_id: MOCK_TRACKS[0].entity_id,
+        heat_rotation_type: "Custom",
+        custom_rotation_asset_id: "asset-4lanes-1",
+      };
+      delete (customRace as any).custom_rotation_asset_name;
+      delete (customRace as any).customRotationAssetName;
+
+      dataService.getRaces.and.returnValue(of([customRace]));
+      dataService.getTracks.and.returnValue(of(deepCopy(MOCK_TRACKS)));
+      dataService.getCustomRotations = jasmine
+        .createSpy("getCustomRotations")
+        .and.returnValue(
+          of([
+            {
+              entity_id: "asset-4lanes-1",
+              name: "Club 4 Lane",
+              num_lanes: MOCK_TRACKS[0].lanes.length,
+              custom_rotations: [],
+            },
+          ]),
+        );
+      dataService.previewHeats.and.returnValue(of({ heats: [] }));
+
+      component.loadRace("race-custom-1");
+      component.loadCustomRotationAssets();
+      tick();
+
+      expect(component.isEditMode).toBeFalse();
+      expect(component.selectedCustomRotationAssetId).toBe("asset-4lanes-1");
+      expect(
+        (component.editingRace as any).customRotationAssetName,
+      ).toBeUndefined();
+      expect(component.hasChanges()).toBeFalse();
+
+      component.editCustomRotation();
+      expect(_router.navigate).toHaveBeenCalledWith(
+        ["/custom-rotation-editor"],
+        {
+          queryParams: {
+            id: "asset-4lanes-1",
+            edit: "true",
+            from: "race-editor",
+            returnUrl: jasmine.any(String),
+          },
+        },
+      );
+    }));
   });
 
   describe("Heat Times Through and Reverse Heats", () => {

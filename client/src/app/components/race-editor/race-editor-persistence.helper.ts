@@ -75,11 +75,11 @@ export class RaceEditorPersistenceHelper {
       race,
       host.layouts,
     );
-    host.originalRace = deepCopy(host.editingRace);
-    host.undoManager.initialize(host.editingRace);
     host.enforceFuelRules();
     host.syncHeatPositionPoints();
     host.syncSelectedCustomRotationAsset();
+    host.originalRace = deepCopy(host.editingRace);
+    host.undoManager.initialize(host.editingRace);
     if (host.driverCount > 0) {
       host.loadHeats();
     }
@@ -486,14 +486,14 @@ export class RaceEditorPersistenceHelper {
       host.layouts,
     );
     host.editingRace = savedRace;
-    host.originalRace = deepCopy(savedRace);
     host.selectedRace = savedRace;
     host.selectedRaceId = savedRace.entity_id;
     host.defaultRaceName = savedRace.name;
-    host.undoManager.resetTracking(host.editingRace);
     host.enforceFuelRules();
     host.syncHeatPositionPoints();
     host.syncSelectedCustomRotationAsset();
+    host.originalRace = deepCopy(host.editingRace);
+    host.undoManager.resetTracking(host.editingRace);
     host.syncSequenceTextFromModel();
     host.loadHeats();
     const idx = host.allRaces.findIndex(

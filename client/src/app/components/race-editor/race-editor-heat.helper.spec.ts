@@ -272,6 +272,81 @@ describe("RaceEditorHeatHelper", () => {
       expect((mockHost.editingRace as any).custom_rotation_asset_name).toBe(
         "Llany Rotations",
       );
+      expect(
+        (mockHost.editingRace as any).customRotationAssetName,
+      ).toBeUndefined();
+    });
+
+    it("should refresh originalRace and undoManager baseline when loadCustomRotationAssets hydrates a clean view-only race", (done) => {
+      const initializeSpy = jasmine.createSpy("initialize");
+      mockHost.isEditMode = false;
+      mockHost.hasChanges = () => false;
+      mockHost.undoManager = { initialize: initializeSpy } as any;
+      mockHost.editingRace = {
+        entity_id: "race_1",
+        track_entity_id: "track_1",
+        heat_rotation_type: "Custom",
+        custom_rotation_asset_id: "rot_1",
+      };
+      mockHost.originalRace = { ...mockHost.editingRace };
+      mockHost.syncSelectedCustomRotationAsset = () => {
+        (mockHost.editingRace as any).custom_rotation_asset_name = "4L Set";
+      };
+      mockDataService.getCustomRotations.and.returnValue(
+        of([
+          {
+            entity_id: "rot_1",
+            name: "4L Set",
+            num_lanes: 4,
+            custom_rotations: [],
+          },
+        ]),
+      );
+
+      RaceEditorHeatHelper.loadCustomRotationAssets(mockHost);
+      setTimeout(() => {
+        expect(mockHost.originalRace.custom_rotation_asset_name).toBe("4L Set");
+        expect(initializeSpy).toHaveBeenCalledWith(mockHost.editingRace);
+        done();
+      }, 10);
+    });
+
+    it("should NOT overwrite originalRace when loadCustomRotationAssets resolves while already dirty in edit mode", (done) => {
+      const initializeSpy = jasmine.createSpy("initialize");
+      mockHost.isEditMode = true;
+      mockHost.hasChanges = () => true;
+      mockHost.undoManager = { initialize: initializeSpy } as any;
+      mockHost.editingRace = {
+        entity_id: "race_1",
+        name: "Edited Name",
+        track_entity_id: "track_1",
+        heat_rotation_type: "Custom",
+        custom_rotation_asset_id: "rot_1",
+      };
+      mockHost.originalRace = {
+        entity_id: "race_1",
+        name: "Original Name",
+        track_entity_id: "track_1",
+        heat_rotation_type: "Custom",
+        custom_rotation_asset_id: "rot_1",
+      };
+      mockDataService.getCustomRotations.and.returnValue(
+        of([
+          {
+            entity_id: "rot_1",
+            name: "4L Set",
+            num_lanes: 4,
+            custom_rotations: [],
+          },
+        ]),
+      );
+
+      RaceEditorHeatHelper.loadCustomRotationAssets(mockHost);
+      setTimeout(() => {
+        expect(mockHost.originalRace.name).toBe("Original Name");
+        expect(initializeSpy).not.toHaveBeenCalled();
+        done();
+      }, 10);
     });
 
     it("should handle onCustomRotationAssetChange", () => {
