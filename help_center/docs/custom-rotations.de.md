@@ -98,7 +98,7 @@ So öffnen Sie den Custom-Rotation-Editor und erstellen ein benutzerdefiniertes 
 Der Custom-Rotation-Editor nutzt das standardmäßige zweispaltige Editor-Layout:
 
 - **Linke Spalte:** Der **Set-Name** und die einklappbare **Abschnittsübersicht** (**Strecke & Pools** sowie für jede Rotation **Allgemein**, **Laufliste** und **Zusammenfassung**). Ein Klick springt direkt zum Abschnitt; beim Scrollen rechts wird der aktive Bereich automatisch markiert. Über das Suchfeld filtern Sie die Übersicht, und `«` / `»` klappt die linke Leiste ein oder aus.
-- **Rechte Spalte:** Scrollbare Karten für **Setup** (**Strecke & Pools** mit **Streckenauswahl** und der Tabelle **Feldgrößen**) sowie **Rotationen** (pro Fahrerzahl eine ausklappbare Rotationskarte mit den drei Unterkarten **Allgemein**, **Laufliste** und **Zusammenfassung**). In der Symbolleiste stehen **Zoom** (`50%`–`150%`), **Alle aus-/einklappen** und **Rotationen sortieren** (`swap_vert`) bereit. Auch im **Ansichtsmodus** bleiben Karten, Gruppen-/Stufenfilter, Pausiert-Zeilen, Fahrer-Hervorhebung sowie **Rotation exportieren** und **Exportieren** in der Symbolleiste nutzbar.
+- **Rechte Spalte:** Scrollbare Karten für **Setup** (**Strecke & Pools** mit **Streckenauswahl** und der Tabelle **Feldgrößen**) sowie **Rotationen** (pro Fahrerzahl eine ausklappbare Rotationskarte mit den drei Unterkarten **Allgemein**, **Laufliste** und **Zusammenfassung**). In der Symbolleiste stehen **Alle aus-/einklappen** und **Rotationen sortieren** (`swap_vert`) bereit. Auch im **Ansichtsmodus** bleiben Karten, Gruppen-/Stufenfilter, Pausiert-Zeilen, Fahrer-Hervorhebung sowie **Rotation exportieren** und **Exportieren** in der Symbolleiste nutzbar.
 
 ---
 

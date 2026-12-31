@@ -98,7 +98,7 @@ Para abrir o Editor de rotações personalizadas e criar um conjunto de rotaçõ
 O Editor de rotações personalizadas usa o layout padrão de duas colunas:
 
 - **Painel esquerdo:** o campo **Nome do conjunto** e o índice recolhível **Seções** (**Pista e grupos**, além de **Geral**, **Lista de baterias** e **Resumo** para cada rotação). Ao rolar à direita, a seção ativa é destacada automaticamente; `«` / `»` recolhe o painel lateral.
-- **Painel direito:** cartões organizados em **Configuração** (**Pista e grupos** com o seletor de **Pista** e a tabela **Tamanhos de grid**) e **Rotações** (um cartão expansível por quantidade de pilotos dividido em **Geral**, **Lista de baterias** e **Resumo**). A barra superior inclui **Zoom** (`50%`–`150%`), **Expandir/Recolher tudo** e **Ordenar rotações** (`swap_vert`). Mesmo no modo **Visualização**, você pode expandir cartões, filtrar grupos ou degraus, recolher linhas de descanso, destacar pilotos e usar **Exportar rotação** ou **Exportar** na barra superior.
+- **Painel direito:** cartões organizados em **Configuração** (**Pista e grupos** com o seletor de **Pista** e a tabela **Tamanhos de grid**) e **Rotações** (um cartão expansível por quantidade de pilotos dividido em **Geral**, **Lista de baterias** e **Resumo**). A barra superior inclui **Expandir/Recolher tudo** e **Ordenar rotações** (`swap_vert`). Mesmo no modo **Visualização**, você pode expandir cartões, filtrar grupos ou degraus, recolher linhas de descanso, destacar pilotos e usar **Exportar rotação** ou **Exportar** na barra superior.
 
 ---
 

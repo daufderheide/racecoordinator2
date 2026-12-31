@@ -98,7 +98,7 @@ To open the Custom Rotation Editor and create a custom rotation set:
 The Custom Rotation Editor uses the standard two-column editor layout:
 
 - **Left panel:** The **Set Name** field and the collapsible **Sections** outline (**Track and Pools**, plus each rotation's **General**, **Heat List**, and **Summary** cards). Click an item to jump to it or collapse sections; scrolling on the right automatically highlights the active rotation and sub-section. With a search box you can filter sections, and `«` / `»` collapses the left rail for extra room.
-- **Right panel:** Scrollable cards organized into **Setup** (**Track and Pools** with the **Track** picker and **Field Sizes** fit table) and **Rotations** (one expandable rotation card per driver count, each divided into **General**, **Heat List**, and **Summary**). Use **Zoom** (`50%`–`150%`), **Expand/Collapse All**, and **Sort Rotations by Driver Count** (`swap_vert`) in the top toolbar as needed. Even in **View** mode, you can expand/collapse cards, filter groups or steps, toggle sit-out rows, click driver pills to highlight, and use **Export Rotation** or toolbar **Export**.
+- **Right panel:** Scrollable cards organized into **Setup** (**Track and Pools** with the **Track** picker and **Field Sizes** fit table) and **Rotations** (one expandable rotation card per driver count, each divided into **General**, **Heat List**, and **Summary**). Use **Expand/Collapse All** and **Sort Rotations by Driver Count** (`swap_vert`) in the top toolbar as needed. Even in **View** mode, you can expand/collapse cards, filter groups or steps, toggle sit-out rows, click driver pills to highlight, and use **Export Rotation** or toolbar **Export**.
 
 ---
 

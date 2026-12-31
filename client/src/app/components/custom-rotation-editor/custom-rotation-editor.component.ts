@@ -238,7 +238,6 @@ export class CustomRotationEditorComponent
   numVirtualDrivers: number = 10;
   stepUpDrivers: StepUpDriver[] = [];
   numStepUpDrivers: number = 2;
-  zoomLevel = 100;
   sidePanelCollapsed = false;
 
   readonly cards = new RotationEditorCards(

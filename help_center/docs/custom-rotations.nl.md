@@ -98,7 +98,7 @@ Om de Aangepaste rotatie-editor te openen en een rotatieset te maken:
 De Aangepaste rotatie-editor volgt de standaardindeling met twee kolommen:
 
 - **Linkerpaneel:** het veld **Setnaam** en het inklapbare overzicht **Secties** (**Baan & groepen**, plus **Algemeen**, **Heatlijst** en **Samenvatting** voor elke rotatie). Scrollen aan de rechterkant werkt de actieve sectie automatisch bij; `«` / `»` klapt de linkerzijde in of uit.
-- **Rechterpaneel:** scrollbare kaarten verdeeld in **Instellingen** (**Baan & groepen** met de **Baan**-kiezer en de tabel **Deelnemersaantallen**) en **Rotaties** (één uitklapbare kaart per aantal coureurs, elk opgedeeld in **Algemeen**, **Heatlijst** en **Samenvatting**). Bovenin staan **Zoom** (`50%`–`150%`), **Alles in-/uitklappen** en **Rotaties sorteren** (`swap_vert`). Ook in de **Weergavemodus** blijven kaarten, groeps-/tredefilters, rust-regels, rijdermarkering, **Rotatie exporteren** en **Exporteren** in de werkbalk bruikbaar.
+- **Rechterpaneel:** scrollbare kaarten verdeeld in **Instellingen** (**Baan & groepen** met de **Baan**-kiezer en de tabel **Deelnemersaantallen**) en **Rotaties** (één uitklapbare kaart per aantal coureurs, elk opgedeeld in **Algemeen**, **Heatlijst** en **Samenvatting**). Bovenin staan **Alles in-/uitklappen** en **Rotaties sorteren** (`swap_vert`). Ook in de **Weergavemodus** blijven kaarten, groeps-/tredefilters, rust-regels, rijdermarkering, **Rotatie exporteren** en **Exporteren** in de werkbalk bruikbaar.
 
 ---
 

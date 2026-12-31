@@ -297,22 +297,6 @@ test.describe("Custom Rotation Editor Visuals", () => {
     );
   });
 
-  test("should zoom heats list when zoomed in", async ({ page }) => {
-    await openNewCustomRotationEditor(page);
-    await addRotationWithSpeedway(page, "4", 1);
-
-    const zoomIn = page.locator(
-      "app-custom-rotation-editor .zoom-icon:has-text('zoom_in')",
-    );
-    await zoomIn.click();
-    await zoomIn.click();
-
-    await TestSetupHelper.blurActiveElement(page);
-    await expect(page.locator("#rotation-card-0")).toHaveScreenshot(
-      "custom-rotation-zoomed-in.png",
-    );
-  });
-
   test("should show highlighted drivers across heats and driver pools", async ({
     page,
   }) => {

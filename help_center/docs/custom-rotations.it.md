@@ -98,7 +98,7 @@ Per aprire l'Editor rotazioni personalizzate e creare un set di rotazioni:
 L'Editor rotazioni personalizzate adotta il layout standard a due colonne:
 
 - **Pannello sinistro:** il campo **Nome del set** e la struttura comprimibile **Sezioni** (**Pista e pool**, più **Generali**, **Elenco batterie** e **Riepilogo** per ciascuna rotazione). Scorrendo a destra, la struttura evidenzia la sezione attiva; `«` / `»` comprime il pannello laterale.
-- **Pannello destro:** schede scorrevoli organizzate in **Configurazione** (**Pista e pool** con selettore **Pista** e tabella **Dimensioni griglia**) e **Rotazioni** (una scheda espandibile per numero di piloti divisa in **Generali**, **Elenco batterie** e **Riepilogo**). La barra superiore include **Zoom** (`50%`–`150%`), **Espandi/Comprimi tutto** e **Ordina rotazioni** (`swap_vert`). Anche in modalità **Visualizzazione** è possibile espandere le schede, filtrare gruppi o gradini, comprimere le righe di riposo, evidenziare piloti e usare **Esporta rotazione** o **Esporta** nella barra superiore.
+- **Pannello destro:** schede scorrevoli organizzate in **Configurazione** (**Pista e pool** con selettore **Pista** e tabella **Dimensioni griglia**) e **Rotazioni** (una scheda espandibile per numero di piloti divisa in **Generali**, **Elenco batterie** e **Riepilogo**). La barra superiore include **Espandi/Comprimi tutto** e **Ordina rotazioni** (`swap_vert`). Anche in modalità **Visualizzazione** è possibile espandere le schede, filtrare gruppi o gradini, comprimere le righe di riposo, evidenziare piloti e usare **Esporta rotazione** o **Esporta** nella barra superiore.
 
 ---
 

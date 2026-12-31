@@ -98,7 +98,7 @@ Pour ouvrir l'Éditeur de rotations personnalisées et créer un ensemble de rot
 L'Éditeur de rotations personnalisées reprend la disposition standard à deux colonnes :
 
 - **À gauche :** le **Nom de l'ensemble** et le plan repliable **Sections** (**Circuit et groupes**, plus **Général**, **Liste des manches** et **Résumé** pour chaque rotation). Le défilement à droite met automatiquement à jour la section active. Un champ de recherche permet de filtrer le plan et `«` / `»` replie le panneau gauche.
-- **À droite :** les cartes défilantes organisées en **Configuration** (**Circuit et groupes** avec le sélecteur de **Circuit** et le tableau **Tailles de plateau**) et **Rotations** (une carte dépliable par nombre de pilotes, divisée en **Général**, **Liste des manches** et **Résumé**). La barre d'outils offre le **Zoom** (`50%`–`150%`), **Tout développer/réduire** et **Trier les rotations** (`swap_vert`). Même en mode **Consultation**, vous pouvez déplier les cartes, filtrer par groupe ou palier, replier les lignes au repos, surligner des pilotes et utiliser **Exporter la rotation** ou **Exporter** dans la barre d'outils.
+- **À droite :** les cartes défilantes organisées en **Configuration** (**Circuit et groupes** avec le sélecteur de **Circuit** et le tableau **Tailles de plateau**) et **Rotations** (une carte dépliable par nombre de pilotes, divisée en **Général**, **Liste des manches** et **Résumé**). La barre d'outils offre **Tout développer/réduire** et **Trier les rotations** (`swap_vert`). Même en mode **Consultation**, vous pouvez déplier les cartes, filtrer par groupe ou palier, replier les lignes au repos, surligner des pilotes et utiliser **Exporter la rotation** ou **Exporter** dans la barre d'outils.
 
 ---
 

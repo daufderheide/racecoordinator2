@@ -29,8 +29,6 @@
     [undoManager]="undoManager"
     [helpSteps]="getHelpSteps()"
     [helpRecordName]="'customRotationEditorHelpShown'"
-    [showZoom]="true"
-    [(zoomLevel)]="zoomLevel"
     (selectedIdChange)="onSelectSetById($event)"
     (edit)="onToggleEditMode()"
     (expandCollapse)="toggleAllSections()"
@@ -620,7 +618,6 @@
                         cdkScrollable
                         [class.has-driver-highlight]="hasHighlightedDrivers()"
                         [style.--lanes]="lanes.length"
-                        [style.zoom]="zoomLevel / 100"
                       >
                         <div class="grid-head grid-row-cols" role="row">
                           <div class="gh-cell">{{ "RD_HEAT" | translate }}</div>

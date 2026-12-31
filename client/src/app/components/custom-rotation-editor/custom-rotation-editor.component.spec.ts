@@ -107,10 +107,10 @@ describe("CustomRotationEditorComponent", () => {
     expect(titleEl.componentInstance.itemName()).toBe(
       "New Custom Rotation Set",
     );
-    expect(titleEl.componentInstance.showZoom()).toBeTrue();
+    expect(titleEl.componentInstance.showZoom()).toBeFalse();
 
     const headerEl = titleEl.nativeElement.querySelector(".header");
-    expect(headerEl.classList.contains("has-zoom")).toBeTrue();
+    expect(headerEl.classList.contains("has-zoom")).toBeFalse();
 
     component.internalAssetName = "Sprint Cup";
     fixture.detectChanges();
@@ -2424,22 +2424,6 @@ describe("CustomRotationEditorComponent", () => {
         "#custom-rotation-name-input",
       );
       expect(inputEl).toBeTruthy();
-    });
-  });
-  describe("Zoom Support", () => {
-    it("should update zoomLevel and bind it to the heats grid", () => {
-      fixture.detectChanges();
-      component.addRotation();
-      fixture.detectChanges();
-
-      const compiled = fixture.nativeElement as HTMLElement;
-      const grid = compiled.querySelector("#rotation-grid") as HTMLElement;
-      expect(grid).toBeTruthy();
-      expect(grid.style.zoom).toBe("1");
-
-      component.zoomLevel = 120;
-      fixture.detectChanges();
-      expect(grid.style.zoom).toBe("1.2");
     });
   });
 

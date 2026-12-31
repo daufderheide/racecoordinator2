@@ -98,7 +98,7 @@ Para abrir el Editor de rotaciones personalizadas y crear un conjunto de rotacio
 El Editor de rotaciones personalizadas utiliza el diseño estándar de dos columnas:
 
 - **Panel izquierdo:** El campo **Nombre del conjunto** y el esquema plegable **Secciones** (**Pista y grupos**, además de **General**, **Lista de mangas** y **Resumen** para cada rotación). Al desplazarse a la derecha, el esquema resalta la sección activa. Incluye buscador y `«` / `»` para plegar el panel lateral.
-- **Panel derecho:** Tarjetas desplazables organizadas en **Configuración** (**Pista y grupos** con el selector de **Pista** y la tabla **Tamaños de parrilla**) y **Rotaciones** (una tarjeta desplegable por número de pilotos, dividida en **General**, **Lista de mangas** y **Resumen**). La barra superior incluye **Zoom** (`50%`–`150%`), **Expandir/Contraer todo** y **Ordenar rotaciones** (`swap_vert`). Incluso en modo **Vista**, puede desplegar tarjetas, filtrar grupos o escalones, contraer filas de descanso, resaltar pilotos y usar **Exportar rotación** o **Exportar** en la barra superior.
+- **Panel derecho:** Tarjetas desplazables organizadas en **Configuración** (**Pista y grupos** con el selector de **Pista** y la tabla **Tamaños de parrilla**) y **Rotaciones** (una tarjeta desplegable por número de pilotos, dividida en **General**, **Lista de mangas** y **Resumen**). La barra superior incluye **Expandir/Contraer todo** y **Ordenar rotaciones** (`swap_vert`). Incluso en modo **Vista**, puede desplegar tarjetas, filtrar grupos o escalones, contraer filas de descanso, resaltar pilotos y usar **Exportar rotación** o **Exportar** en la barra superior.
 
 ---
 
