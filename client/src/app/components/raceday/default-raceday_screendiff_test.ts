@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { ListAssetsResponse, RaceData } from "@app/proto/antigravity";
+import {
+  ListAssetsResponse,
+  RaceData,
+  RaceFlag,
+  RaceState,
+} from "@app/proto/antigravity";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 import { DefaultRacedayHarnessE2e } from "./testing/default-raceday.harness.e2e";
@@ -1208,6 +1213,92 @@ test.describe("Raceday Visuals for Fuel", () => {
     await page.mouse.move(0, 0);
 
     await expect(page).toHaveScreenshot("default-raceday-fr.png", {
+      animations: "disabled",
+    });
+  });
+
+  test("should display configured cooldown flag in flag widget during HeatOver cooldown", async ({
+    page,
+  }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/default-raceday"),
+    );
+
+    await page.locator(".dashboard-wrapper").waitFor();
+
+    const raceData = {
+      race: {
+        race: {
+          model: { entityId: "r1" },
+          name: "Cooldown Widget GP",
+          autoAdvanceTime: 10,
+          autoAdvanceWarmupTime: 5,
+          slots: {
+            "flag.warmup": "default_flag_green_yellow",
+            "flag.cooldown": "default_flag_yellow",
+            "flag.heat_over": "default_flag_red",
+          },
+          track: {
+            model: { entityId: "t1" },
+            name: "Test Track",
+            lanes: [
+              {
+                objectId: "l1",
+                length: 10,
+                backgroundColor: "#550000",
+                foregroundColor: "#ffffff",
+              },
+            ],
+          },
+        },
+        drivers: [
+          {
+            objectId: "rp1",
+            driver: {
+              model: { entityId: "d1" },
+              name: "Alice",
+              nickname: "The Rocket",
+            },
+          },
+        ],
+        currentHeat: {
+          objectId: "h1",
+          heatNumber: 1,
+          heatDrivers: [
+            {
+              objectId: "hd1",
+              laneIndex: 0,
+              lapCount: 10,
+              driver: {
+                objectId: "rp1",
+                driver: {
+                  model: { entityId: "d1" },
+                  name: "Alice",
+                  nickname: "The Rocket",
+                },
+              },
+            },
+          ],
+        },
+      },
+    };
+
+    await TestSetupHelper.mockRaceData(page, raceData);
+    await TestSetupHelper.sendRaceState(page, RaceState.HEAT_OVER);
+    await TestSetupHelper.sendRaceFlag(page, RaceFlag.YELLOW);
+    await TestSetupHelper.sendRaceTime(page, { autoAdvanceRemaining: 3.0 });
+
+    const flagWidget = page.locator("app-raceday-flag");
+    await flagWidget
+      .locator("img[src*='flag_yellow']")
+      .waitFor({ state: "attached", timeout: 10000 });
+    await TestSetupHelper.waitForImagesLoaded(flagWidget);
+    await TestSetupHelper.disableAnimations(page);
+    await page.mouse.move(0, 0);
+
+    await expect(flagWidget).toHaveScreenshot("raceday-cooldown-flag.png", {
       animations: "disabled",
     });
   });

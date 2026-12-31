@@ -39,10 +39,11 @@ export function isAudioRelevant(
     return !!filter.allowTimer;
   }
 
-  // 3. Race state audio (flag, yellow flag, heat over, race over)
+  // 3. Race state audio (flag, pit window, yellow flag, heat over, race over)
   if (
     association?.widgetType === "flag" ||
-    association?.widgetType === "race-state"
+    association?.widgetType === "race-state" ||
+    association?.widgetType === "pit-window"
   ) {
     return !!filter.allowRaceState;
   }

@@ -28,6 +28,7 @@ export class ImageSetEditorComponent implements OnInit {
   initialName = input("");
   initialEntries = input<ISaveImageSetEntry[]>([]);
   allImages = input<any[]>([]);
+  folder = input<string>("");
 
   close = output<void>();
   saved = output<IAssetMessage>();
@@ -330,19 +331,30 @@ export class ImageSetEditorComponent implements OnInit {
     this.name = trimmedName;
 
     this.isSaving = true;
-    this.dataService
-      .saveImageSet(trimmedName, this.entries, this.assetId())
-      .subscribe({
-        next: (asset) => {
-          this.isSaving = false;
-          this.saved.emit(asset);
-          this.close.emit();
-        },
-        error: (err) => {
-          this.isSaving = false;
-          this.logger.error("Failed to save image set", err);
-          alert("Error: " + err.message);
-        },
-      });
+    const targetFolder = !this.assetId() ? this.folder() : "";
+    const save$ = targetFolder
+      ? this.dataService.saveImageSet(
+          trimmedName,
+          this.entries,
+          this.assetId(),
+          targetFolder,
+        )
+      : this.dataService.saveImageSet(
+          trimmedName,
+          this.entries,
+          this.assetId(),
+        );
+    save$.subscribe({
+      next: (asset) => {
+        this.isSaving = false;
+        this.saved.emit(asset);
+        this.close.emit();
+      },
+      error: (err) => {
+        this.isSaving = false;
+        this.logger.error("Failed to save image set", err);
+        alert("Error: " + err.message);
+      },
+    });
   }
 }

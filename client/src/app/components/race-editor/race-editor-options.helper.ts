@@ -6,6 +6,8 @@ import {
 import { EditorNavOption } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { TranslationService } from "@app/services/translation.service";
 
+import { RACE_PIT_OPTION_DEFS } from "./race-editor-pit-options.data";
+
 const RACE_OPTION_DEFS: EditorOptionDef[] = [
   // General
   {
@@ -755,6 +757,8 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
     hintKey: "RE_GRP_TANK_PITS",
   },
 
+  ...RACE_PIT_OPTION_DEFS,
+
   // Tech Inspection Flags
   {
     id: "tech-flags-enabled-input",
@@ -871,6 +875,18 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
     id: "help-race-flag-not-started",
     sectionId: "media-images-section",
     labelKey: "UE_LABEL_FLAG_NOT_STARTED",
+    hintKey: "RE_IMAGES_HEADER",
+  },
+  {
+    id: "help-race-flag-warmup",
+    sectionId: "media-images-section",
+    labelKey: "UE_LABEL_FLAG_WARMUP",
+    hintKey: "RE_IMAGES_HEADER",
+  },
+  {
+    id: "help-race-flag-cooldown",
+    sectionId: "media-images-section",
+    labelKey: "UE_LABEL_FLAG_COOLDOWN",
     hintKey: "RE_IMAGES_HEADER",
   },
   {

@@ -15,45 +15,41 @@ El Editor de Carreras ofrece una interfaz unificada para seleccionar, visualizar
 - **Salir del Modo de Edición**: Al hacer clic en el icono **Listo** (marca de verificación) se validan los cambios y se regresa al modo de solo lectura.
 - **Descartar Cambios**: Al hacer clic en Descartar se revierten todos los cambios a la última versión guardada y se sale del modo de edición.
 
-El espacio de trabajo se divide en dos paneles sincronizados:
+El espacio de trabajo se divide en dos columnas sincronizadas:
 
-- **Panel Izquierdo (Configuración de Carrera)**: Propiedades generales, formato de carrera, métodos de puntuación, tipo de rotación, opciones de grupo y simulación de combustible analógico/digital.
-- **Panel Derecho (Vista Previa de Mangas en Vivo)**: Genera dinámicamente la lista completa de mangas según la rotación activa y el número de pilotos.
-
----
+- **Columna Izquierda (Encabezado y Menú de Secciones)**: Selecciona o renombra la carrera activa y salta directamente a cualquier grupo de ajustes con el **Menú de secciones** y el buscador **Buscar una opción**.
+- **Columna Derecha (Tarjetas de Sección)**: Tarjetas desplegables organizadas en grupos: General, Mangas, Grupos, Equipos, Crash and Learn, Método de salida, Puntuación, Puntuación por puntos, Puntos de temporada, Combustible analógico, Combustible digital, Opciones de Boxes, Imágenes, Audio, Anulaciones de audio del piloto e Inspección técnica, además de la **Vista previa de mangas** al final de **Mangas**.
 
 ---
 
 ## Configuración de carrera {: #race-setup }
 
-El panel izquierdo configura el formato básico y la pista asociada para su carrera:
+Las tarjetas **General** y **Mangas** configuran la pista asociada y el calendario de rotación de la carrera:
 
-- **Nombre de carrera**: Nombre único para identificar el formato de carrera el día de la carrera y en estadísticas.
-- **Pista**: La pista física asignada a esta carrera. Determina la disponibilidad de simulación de combustible analógico o digital.
+- **Nombre de carrera**: Nombre único para identificar el formato el día de la carrera y en estadísticas.
+- **Pista**: La pista física asignada a esta carrera. Determina si está disponible la simulación de combustible analógico o digital.
 - **Diseño**: El diseño de interfaz mostrado durante esta carrera.
-- **Formato de rotación de tandas**: Elija entre rotaciones estándar (**Round Robin**, **Escalera**, **Torneo**) o secuencias personalizadas.
-- **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación entera de tandas.
-- **Tandas invertidas**: Invierte el orden de las tandas para que los pilotos compitan en sentido inverso.
-- **Vista previa de número de pilotos**: Previsualiza dinámicamente la lista de tandas según el número de pilotos configurado.
-
-El panel derecho muestra la **Vista previa de tandas en vivo**, generando dinámicamente la lista completa de tandas, rotaciones de pilotos y carriles en tiempo real a medida que ajusta la configuración.
+- **Formato de rotación de tandas**: Elija entre rotaciones integradas (**Round Robin**, **Round Robin Amistoso**, **Round Robin Europeo**, **Round Robin Personalizado**, **Manga Única**, **Manga Única (Solo)**, **Manga Única (Solo Todos los Carriles)**, **Manga Única (Solo Acumulado)**) o un **Conjunto de rotaciones personalizado**.
+- **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación entera (**Ciclos infinitos** repite sin fin hasta detener la carrera).
+- **Tandas invertidas**: Invierte el orden de las tandas para competir en sentido inverso.
+- **Vista previa de número de pilotos**: Previsualiza dinámicamente la lista de tandas dentro de la tarjeta **Mangas** según el número de pilotos configurado.
 
 ---
 
 ## Menú de secciones {: #navigation-tabs }
 
-El menú de la columna izquierda, bajo el nombre de la carrera, muestra los ajustes de la carrera en grupos: **Carrera** (General, Mangas, Grupos, Equipos, Crash and Learn), **Salida y puntuación** (Método de salida, Puntuación), **Puntos** (Puntuación por puntos, Puntos de temporada), **Combustible** (Combustible analógico, Combustible digital) y **Extras** (Inspección técnica). Los ajustes siguen el mismo orden, con los mismos nombres de grupo.
+El menú de la columna izquierda, bajo el nombre de la carrera, muestra los ajustes en seis grupos: **Carrera** (General, Mangas, Grupos, Equipos, Crash and Learn), **Salida y puntuación** (Método de salida, Puntuación), **Puntos** (Puntuación por puntos, Puntos de temporada), **Combustible** (Combustible analógico, Combustible digital, Opciones de Boxes), **Imágenes y Audio** (Imágenes, Audio, Anulaciones de audio del piloto) y **Extras** (Inspección técnica). Las tarjetas siguen el mismo orden bajo los mismos encabezados.
 
-- Haz clic en una sección para abrirla e ir a ella. La sección que estás viendo se resalta, y el cuadro **Buscar una opción** busca todas las opciones de configuración en todas las secciones para saltar directamente a cualquier ajuste coincidente.
-- **Sí** o **No** junto a Grupos, Crash and Learn, las secciones de combustible y la Inspección técnica indica si esa función está activada.
-- El menú se pliega en una sola barra **Secciones** con la flecha de la derecha. La barra sigue mostrando la sección que estás viendo.
-- El botón **«** de la parte superior de la columna izquierda pliega toda la columna en un carril estrecho, para que las tarjetas ocupen todo el ancho; **»** la vuelve a mostrar. La elección se recuerda para cada editor con menú de secciones.
+- Haga clic en una sección para abrirla y desplazarse hasta ella. La sección actual se resalta y **Buscar una opción** filtra todos los ajustes de cada tarjeta.
+- **Sí** o **No** junto a Grupos, Crash and Learn, Combustible analógico/digital e Inspección técnica muestra si la función está activada. **Opciones de Boxes** muestra una insignia **Vista previa** (**Preview**) tanto en el menú como en la cabecera de la tarjeta.
+- El menú se pliega en una sola barra **Secciones** con la flecha de la derecha.
+- El botón **«** superior contrae toda la columna izquierda en un raíl estrecho; **»** la restaura.
 
 ## Tarjetas de sección {: #section-cards }
 
-Cada sección es una tarjeta. Su cabecera resume los ajustes principales en una línea, como la rotación, el número de mangas y el tiempo de inicio automático, para ver lo que está configurado sin abrirla. Dentro, los ajustes se agrupan bajo pequeños títulos, los interruptores están a la derecha con una breve explicación, y las vueltas y los segundos muestran su unidad.
+Cada sección es una tarjeta. Su cabecera resume los ajustes principales en una línea para ver qué está configurado sin abrirla. Dentro, los ajustes se agrupan bajo títulos cortos, los interruptores quedan a la derecha y las vueltas y segundos muestran su unidad.
 
-Grupos, Crash and Learn, Combustible analógico, Combustible digital e Inspección técnica tienen un interruptor en la cabecera de su tarjeta. Mientras una función está desactivada, su tarjeta queda cerrada; al activarla se abre. Un interruptor de combustible solo se puede usar si la pista tiene el hardware de combustible correspondiente.
+Grupos, Crash and Learn, Combustible analógico, Combustible digital e Inspección técnica tienen un interruptor en su cabecera. **Opciones de Boxes** lleva una insignia **Vista previa** en su cabecera y se expande al hacer clic.
 
 ## Vista previa de mangas {: #heat-preview }
 
@@ -63,18 +59,16 @@ La **Vista previa de mangas** al final de la tarjeta **Mangas** muestra las mang
 
 ## Ajustes generales {: #general-settings }
 
-El expansor de Ajustes generales controla la presentación, los filtros de tiempo y el comportamiento del director de carrera:
+La tarjeta **General** configura la pista, el diseño de interfaz, los filtros de vuelta y las reglas de participación:
 
-- **Selección de diseño**: Seleccione el diseño de interfaz usado en carrera.
-- **Locuciones de voz**: Habilite avisos de voz automáticos para cambios de líder, vueltas rápidas, paradas en boxes y finales.
+- **Pista**: Selecciona la pista física usada en esta carrera (determina el número de carriles y el soporte de combustible analógico o digital).
+- **Diseño**: Seleccione el diseño de interfaz usado en carrera.
 - **Tiempo mínimo de vuelta (s)**: Tiempo mínimo permitido para filtrar fallos eléctricos o falsos sensores.
-- **Bandera amarilla automática en vuelta mínima**: Desactivado por defecto. Cuando está activado, un paso por debajo del tiempo mínimo de vuelta actúa como una llamada de pista en ese carril, activando Racing Yellow (si está habilitado) o pausando la manga.
-- **Tiempo de deslizamiento (s)**: Ventana de detección para gestionar coches derrapando sobre la línea de meta.
+- **Bandera amarilla automática en vuelta mínima**: Desactivado por defecto. Cuando está activado, un paso por debajo del tiempo mínimo de vuelta actúa como llamada de pista en ese carril, activando Racing Yellow (si está habilitado) o pausando la manga.
+- **Tiempo de deslizamiento (s)**: Ventana de detección tras cortar la corriente para coches que cruzan la meta por inercia.
+- **Usar para el ranking de pilotos**: Activado por defecto. Desactívelo para carreras que no deban cambiar el ranking ELO, como clasificaciones o carreras informales. Activar **Practice** lo desactiva por defecto. Consulte [Clasificación ELO de Pilotos](elo-rankings.es.md).
 - **Excluir vueltas con derrape de los récords**: Cuando está activado, las vueltas completadas con derrape se excluyen de los récords de carrera, manga y piloto.
-- **Practice**: Desactivado por defecto. Habilita el modo de práctica: permite iniciar sin pilotos seleccionados (usando marcadores `Lane N`), cambiar pilotos y reiniciar carriles individuales en carrera, clasificaciones sin orden competitivo y configurar el límite de **Tiempo** en `0` segundos para una manga abierta. Al activar **Practice**, se desactiva **Usar para el ranking de pilotos** por defecto.
-- **Usar para el ranking de pilotos**: Activado por defecto. Desactívelo para carreras que no deban cambiar el ranking de pilotos, como clasificaciones o carreras de diversión. Al activar **Practice** se desactiva por defecto, así que las carreras de práctica solo cuentan si lo vuelve a activar. Cambiarlo después también cambia las carreras ya corridas con esta carrera. Consulte [Clasificación ELO de Pilotos](elo-rankings.es.md) para ver cómo se calculan las puntuaciones.
-- **Reglas de bandera amarilla**: Pausas automáticas o manuales de bandera amarilla con corte de energía en pista.
-- **Opciones de interfaz personalizada**: Tablas de clasificación y widgets de telemetría especializados.
+- **Practice**: Desactivado por defecto. Habilita el modo de práctica: permite iniciar sin pilotos seleccionados (usando `Lane N`), cambiar pilotos y reiniciar carriles individuales en carrera, mantener clasificaciones sin ranking y fijar el límite de **Tiempo** en `0` segundos para una manga abierta.
 
 ### Mecánica de Deriva y Cronometraje de Drift {: #drifting-and-drift-timing }
 
@@ -449,13 +443,13 @@ El expansor de Métodos de salida configura el inicio de las tandas, la posició
 
 ## Opciones de carrera en equipo {: #team-racing }
 
-El expansor de Opciones de carrera en equipo habilita formatos de resistencia con varios pilotos por equipo:
+La tarjeta **Equipos** configura los límites de relevo y reglas de cambio de piloto en carreras por equipos (cree equipos en el [Editor de equipos](team-editor.es.md)):
 
-- **Modo de carrera en equipo**: Activa la puntuación por equipos donde los pilotos comparten las tandas.
-- **Estrategia de rotación de pilotos**: Alterna automáticamente a los pilotos en orden rotativo a lo largo de las tandas.
-- **Relevos durante la tanda**: Permite a los pilotos relevarse durante las paradas en boxes o en hitos de vueltas.
-- **Límites de turnos (stints)**: Turnos de conducción mínimos y máximos por piloto para garantizar una participación equilibrada.
-- **Relevos obligatorios**: Exige un número mínimo de paradas y cambios de piloto por tanda o carrera.
+- **Límite de vueltas por manga**: Máximo de vueltas que un piloto puede completar en una manga (`0` = sin límite).
+- **Límite de tiempo por manga (s)**: Máximo de segundos que un piloto puede conducir en una manga (`0` = sin límite).
+- **Límite total de vueltas**: Máximo de vueltas acumuladas por piloto en toda la carrera (`0` = sin límite).
+- **Límite total de tiempo (s)**: Máximo de segundos totales de conducción por piloto en toda la carrera (`0` = sin límite).
+- **Requiere parada en boxes para cambiar de piloto**: Cuando está activo, los relevos en carrera solo se permiten mientras el coche está detenido en boxes.
 
 ---
 
@@ -530,21 +524,41 @@ Los pilotos que conducen con suavidad o levantan el gatillo en curvas consumen m
     - **Lineal**: El consumo escala en proporción directa a la posición del acelerador.
     - **Cuadrático**: El consumo crece con moderación a medio gas y se acelera hacia el acelerador a fondo.
     - **Cúbico**: Las aceleraciones máximas consumen exponencialmente más combustible que la conducción a medio gas.
-    - **Curva personali
+    - **Curva personalizada**: Permite personalizar el consumo del $0\,\%$ al $100\,\%$ de aceleración sobre el gráfico interactivo.
+- **Tasa de consumo**: Unidades máximas de combustible consumidas por segundo al **100 % de aceleración**.
+- **Capacidad**, **Nivel inicial (%)**, **Velocidad de repostaje (%/s)** y **Retardo en boxes (s)**: Volumen del depósito, nivel inicial, velocidad de llenado y pausa previa al flujo.
+- **Restablecer combustible al inicio de manga**: Reinicia el depósito al **Nivel inicial** en cada manga o conserva el combustible restante entre mangas.
+- **Acción al quedarse sin combustible**: **No contar vueltas** o **Finalizar manga**.
+- **Gráficos comparativos y curva personalizada**: Muestra **Consumo de combustible digital** y **Tiempo hasta vacío** para todos los modelos, con leyenda interactiva, tarjetas flotantes y edición arrastrando puntos en **Curva personalizada**.
+
+---
+
+## Opciones de Boxes {: #pit-options-and-cps }
+
+La tarjeta **Opciones de Boxes** (con insignia **Vista previa**) ofrece una configuración unificada para combustible analógico y digital (también funciona sin combustible para paradas obligatorias). Todas las opciones vienen desactivadas por defecto para mantener intacto el repostaje estándar de RC2.
+
+### Reglas Generales y Límites Iniciales
+
+- **Alcance de Seguimiento**: Elige si las paradas obligatorias y límites se aplican **Por Manga** o en **Toda la Carrera**.
+- **Detener Repostaje durante Allow Finish**: Evita repostar durante el período **Allow Finish** (al llegar el reloj a `0:00` o cuando el líder cruza la meta en mangas por vueltas).
+- **Vueltas / Tiempo Mín. Antes de Repostar** y **Combustible Mín. de Recuperación (%)**: Impone un mínimo al inicio o garantiza un nivel mínimo al retomar combustible entre mangas.
+
+### Ventanas de Boxes, Paradas Obligatorias (CPS) y Widget
+
+- **Ventanas de Boxes**: Define una o varias ventanas basadas en Tiempo Transcurrido, Tiempo Restante o Vueltas del Líder, con bloqueo opcional fuera de ventana, finalización de parada activa, aviso de cierre, duración de destello y penalizaciones (Advertencia, Tiempo, Vueltas, Corte de Energía o DQ).
+- **Widget en Día de Carrera**: Para ver el estado de ventana (`Pendiente`, `Abierta`, `Cerrando`, `Cerrada`), índice de ventana y cuenta atrás en carrera, añade el widget **Ventana de Boxes** (`pit-window`) en el [Editor de diseños](layout-editor.es.md); sin el widget no aparece ningún banner automático.
+- **Inicio Automático, Calentamiento y Avance Automático**: Durante el **Inicio automático / Calentamiento** previo y el **Avance automático** entre mangas, las ventanas no descuentan tiempo (**Abierta** si el repostaje en calentamiento está permitido, de lo contrario **Cerrada**), y el combustible ganado en calentamiento se restablece antes de iniciar la manga.
+- **Paradas Obligatorias (CPS)**: Configura paradas requeridas (totales o por ventana), tiempo mínimo detenido, combustible mínimo añadido (unidades o % del depósito) y penalizaciones al cierre de manga o carrera. Dirección de Carrera puede ajustar paradas o anular sanciones en **Añadir Vueltas/Secciones**, y añadir columnas **CPS** y **Penalización de Boxes** a la vista de carril.
 
 ---
 
 ## Puntuación de temporada {: #season-scoring }
 
-El expansor de Puntuación de temporada define la distribución de puntos para campeonatos y series:
+La tarjeta **Puntos de temporada** define la distribución de puntos de campeonato cuando la carrera forma parte de una temporada en el [Editor de temporadas](season-editor.es.md):
 
-- **Tabla de puntos por posición**: Asigne puntos para cada posición final (por ejemplo, 25 al 1º, 18 al 2º, etc.).
-- **Puntos por tanda**: Otorgue opcionalmente puntos por resultados de tandas individuales además del resultado general.
-- **Puntos de bonificación**:
-    - *Vuelta rápida*: Puntos adicionales para el piloto con la vuelta más rápida de la carrera.
-    - *Pole position*: Puntos de bonificación por la mejor posición de clasificación.
-    - *Más vueltas lideradas*: Puntos por liderar la mayor cantidad de vueltas.
-- **Agregación del campeonato**: Suma automática de puntos de temporada con soporte para descartar los peores resultados.
+- **Puntos por posición general** y **Puntos por posición en manga**: Asigna puntos para cada puesto (use **Añadir posición** para más plazas).
+- **Bonificaciones generales y por manga**: *% de arrastre*, *Vuelta más rápida*, *Vuelta más rápida por carril* (general), *Más vueltas lideradas*, *Lideró una vuelta* y *Límite de una bonificación*.
+- **Agregación del campeonato**: Suma automática de puntos de temporada con soporte para descartar los peores resultados configurados en la temporada.
 
 ---
 
@@ -598,13 +612,14 @@ La barra de herramientas del Editor de carreras permite exportar e importar conf
 
 La sección **Imágenes** configura los gráficos de carrera (banderas, luces de salida y medidor de combustible), heredados automáticamente por las ventanas secundarias abiertas durante la carrera:
 
+- **Imágenes de banderas**: Configure banderas para en carrera, pausa, bandera amarilla en marcha, finalización de manga/carrera, calentamiento, enfriamiento (por defecto usa la misma imagen que calentamiento si no se configura por separado), no iniciado, iniciando, reanudando, última vuelta, penalización, piloto terminado y descalificado.
 - **Copiar y pegar imágenes y audio**: Copie imágenes y ajustes de audio entre configuraciones de carrera directamente desde esta sección.
 
 ---
 
 ## Audio {: #media-audio }
 
-La sección **Audio** configura los efectos de audio del sistema, avisos por voz (TTS) y conjuntos de audio de la carrera. En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio de la carrera a la vez.
+La sección **Audio** configura los efectos de audio del sistema, avisos por voz (TTS) y conjuntos de audio de la carrera (cuenta atrás, GO, amarilla, inicio/avance automático, tiempo restante, mitad de carrera, vueltas restantes, fin de manga/carrera, tiempo mínimo de vuelta y las seis señales de boxes: **Ventana abierta / cerrándose / cerrada**, **Repostaje bloqueado**, **CPS completada** y **Penalización en boxes**). En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio de la carrera a la vez.
 
 ---
 

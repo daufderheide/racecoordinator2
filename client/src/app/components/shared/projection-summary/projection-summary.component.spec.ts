@@ -146,18 +146,34 @@ describe("ProjectionSummaryComponent", () => {
     expect(timedRows[0].textContent).toContain("40.0");
   });
 
-  it("emits help when the help button is clicked and omits the reload button", () => {
+  it("omits the redundant Pre-Race Projections title and keeps help button beside scope pills", () => {
     const spy = jasmine.createSpy("help");
     component.help.subscribe(spy);
+    fixture.componentRef.setInput("compact", true);
     fixture.componentRef.setInput("hasRace", true);
     fixture.componentRef.setInput("hasDrivers", true);
+    fixture.componentRef.setInput("raceName", "Sprint");
     fixture.componentRef.setInput("prediction", snapshot);
     fixture.detectChanges();
 
     expect(
+      fixture.nativeElement.querySelector("#projection-summary-title"),
+    ).toBeNull();
+    expect(
       fixture.nativeElement.querySelector("#projection-summary-refresh-btn"),
     ).toBeNull();
-    fixture.nativeElement.querySelector("#rdl-projections-help").click();
+    const scope = fixture.nativeElement.querySelector(
+      "#projection-summary-scope",
+    ) as HTMLElement;
+    const helpBtn = fixture.nativeElement.querySelector(
+      "#rdl-projections-help",
+    ) as HTMLElement;
+    expect(scope).not.toBeNull();
+    expect(helpBtn).not.toBeNull();
+    expect(helpBtn.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      scope.getBoundingClientRect().right,
+    );
+    helpBtn.click();
     expect(spy).toHaveBeenCalled();
   });
 });

@@ -62,6 +62,11 @@ message RaceParticipant {
   double last_lap_time = 45;
   double previous_lap_time = 46;
   double previous_best_lap_time = 47;
+  int32 cps_completed = 48;
+  int32 cps_required = 49;
+  bool cps_satisfied = 50;
+  string pit_penalty_status = 51;
+  repeated int32 cps_completed_by_window = 52;
 }
 
 // Why a racer may need a tech inspection (#1262).

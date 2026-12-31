@@ -21,6 +21,7 @@ export const RACE_SLOT_KEYS = {
   FLAG_ONE_LAP_TO_GO: "flag.one_lap_to_go",
   FLAG_HEAT_FINISHING: "flag.heat_finishing",
   FLAG_WARMUP: "flag.warmup",
+  FLAG_COOLDOWN: "flag.cooldown",
   FLAG_RACING_YELLOW: "flag.racing_yellow",
   FLAG_DRIVER_FINISHED: "flag.driver_finished",
   FLAG_PENALTY: "flag.penalty",
@@ -47,6 +48,12 @@ export const RACE_SLOT_KEYS = {
   AUDIO_HEAT_OVER: "audio.heat_over",
   AUDIO_RACE_OVER: "audio.race_over",
   AUDIO_MIN_LAP_TIME: "audio.min_lap_time",
+  AUDIO_PIT_WINDOW_OPEN: "audio.pit_window_open",
+  AUDIO_PIT_WINDOW_CLOSING: "audio.pit_window_closing",
+  AUDIO_PIT_WINDOW_CLOSED: "audio.pit_window_closed",
+  AUDIO_CPS_COMPLETED: "audio.cps_completed",
+  AUDIO_PIT_REFUEL_BLOCKED: "audio.pit_refuel_blocked",
+  AUDIO_CPS_PENALTY: "audio.cps_penalty",
 } as const;
 
 export const DEFAULT_RACE_SLOTS: Readonly<Record<string, string>> = {
@@ -60,6 +67,7 @@ export const DEFAULT_RACE_SLOTS: Readonly<Record<string, string>> = {
   [RACE_SLOT_KEYS.FLAG_ONE_LAP_TO_GO]: "default_flag_white",
   [RACE_SLOT_KEYS.FLAG_HEAT_FINISHING]: "default_flag_checkered",
   [RACE_SLOT_KEYS.FLAG_WARMUP]: "default_flag_green_yellow",
+  [RACE_SLOT_KEYS.FLAG_COOLDOWN]: "default_flag_green_yellow",
   [RACE_SLOT_KEYS.FLAG_RACING_YELLOW]: "default_flag_green_yellow",
   [RACE_SLOT_KEYS.FLAG_DRIVER_FINISHED]: "default_flag_red",
   [RACE_SLOT_KEYS.FLAG_PENALTY]: "default_flag_black",
@@ -111,6 +119,30 @@ export const DEFAULT_RACE_AUDIO_SLOTS: Readonly<Record<string, AudioConfig>> = {
     type: "tts",
     text: "Min lap time for {driver.nickname}",
   },
+  [RACE_SLOT_KEYS.AUDIO_PIT_WINDOW_OPEN]: {
+    type: "tts",
+    text: "Pit window open",
+  },
+  [RACE_SLOT_KEYS.AUDIO_PIT_WINDOW_CLOSING]: {
+    type: "tts",
+    text: "Pit window closing",
+  },
+  [RACE_SLOT_KEYS.AUDIO_PIT_WINDOW_CLOSED]: {
+    type: "tts",
+    text: "Pit window closed",
+  },
+  [RACE_SLOT_KEYS.AUDIO_CPS_COMPLETED]: {
+    type: "tts",
+    text: "Pit stop complete for {driver.nickname}",
+  },
+  [RACE_SLOT_KEYS.AUDIO_PIT_REFUEL_BLOCKED]: {
+    type: "tts",
+    text: "Pit lane closed for {driver.nickname}",
+  },
+  [RACE_SLOT_KEYS.AUDIO_CPS_PENALTY]: {
+    type: "tts",
+    text: "Pit stop penalty for {driver.nickname}",
+  },
 };
 
 export function createDefaultRaceSlots(): Record<string, string> {
@@ -131,7 +163,10 @@ export function resolveRaceSlotAssetId(
 ): string | undefined {
   const direct = race?.slots?.[slot];
   if (direct) return direct;
-  if (slot === RACE_SLOT_KEYS.FLAG_RACING_YELLOW) {
+  if (
+    slot === RACE_SLOT_KEYS.FLAG_RACING_YELLOW ||
+    slot === RACE_SLOT_KEYS.FLAG_COOLDOWN
+  ) {
     const warmup = race?.slots?.[RACE_SLOT_KEYS.FLAG_WARMUP];
     if (warmup) return warmup;
   }
@@ -190,9 +225,9 @@ export function resolveRaceMediaAssetUrl(
   fallbackAssetId?: string,
 ): string | undefined {
   const assetId =
-    race?.slots?.[slot] ||
-    (slot === RACE_SLOT_KEYS.FUEL_GAUGE ? fallbackAssetId : undefined) ||
-    DEFAULT_RACE_SLOTS[slot];
+    slot === RACE_SLOT_KEYS.FUEL_GAUGE
+      ? race?.slots?.[slot] || fallbackAssetId || DEFAULT_RACE_SLOTS[slot]
+      : resolveRaceSlotAssetId(race, slot);
   if (!assetId) {
     return undefined;
   }

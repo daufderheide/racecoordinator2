@@ -13,12 +13,20 @@ import {
   OverallRankingTiebreaker,
   OverallScoring,
 } from "@app/models/overall_scoring";
+import {
+  PitOptions,
+  PitPenaltyType,
+  PitScope,
+  PitWindow,
+  PitWindowBasis,
+} from "@app/models/pit_options";
 import { PointsScoring } from "@app/models/points_scoring";
 import { DEFAULT_RACING_YELLOW_RESTART_TIME, Race } from "@app/models/race";
 import {
   createDefaultRaceAudioSlots,
   createDefaultRaceSlots,
   DEFAULT_CUSTOM_UI_ID,
+  RACE_SLOT_KEYS,
 } from "@app/models/race-media";
 import { TeamOptions } from "@app/models/team_options";
 import { TechFlagOptions } from "@app/models/tech_flag_options";
@@ -169,6 +177,7 @@ export class RaceConverter {
       tech_flag_options: this.parseTechFlagOptions(
         p.techFlagOptions ?? p.tech_flag_options,
       ),
+      pit_options: this.parsePitOptions(p.pitOptions ?? p.pit_options),
       allow_warmup_lap_counting:
         p.allowWarmupLapCounting ?? p.allow_warmup_lap_counting ?? true,
       auto_yellow_on_min_lap_time: Boolean(
@@ -183,6 +192,13 @@ export class RaceConverter {
       for (const [k, v] of Object.entries(rawSlots)) {
         if (typeof v === "string" && v.trim()) {
           slots[k] = v;
+        }
+      }
+      const rawCooldown = rawSlots[RACE_SLOT_KEYS.FLAG_COOLDOWN];
+      if (typeof rawCooldown !== "string" || !rawCooldown.trim()) {
+        const warmup = slots[RACE_SLOT_KEYS.FLAG_WARMUP];
+        if (warmup) {
+          slots[RACE_SLOT_KEYS.FLAG_COOLDOWN] = warmup;
         }
       }
     }
@@ -487,6 +503,148 @@ export class RaceConverter {
       show_after_each_heat: Boolean(
         pick("showAfterEachHeat", "show_after_each_heat"),
       ),
+    });
+  }
+
+  private static parsePitEnum<T extends string>(
+    val: any,
+    arr: T[],
+    prefix: string,
+    fallback: T,
+  ): T {
+    if (typeof val === "number") return arr[val] ?? fallback;
+    if (typeof val === "string") {
+      const stripped = val.startsWith(prefix)
+        ? val.substring(prefix.length)
+        : val;
+      if (arr.includes(stripped as T)) return stripped as T;
+    }
+    return fallback;
+  }
+
+  private static parsePitWindows(rawWindows: any): PitWindow[] {
+    if (!Array.isArray(rawWindows)) return [];
+    return rawWindows.map((w: any) => ({
+      open_value: Number(w?.openValue ?? w?.open_value ?? 0),
+      close_value: Number(w?.closeValue ?? w?.close_value ?? 0),
+    }));
+  }
+
+  private static readonly PIT_SCOPE_MAP: PitScope[] = [
+    "PER_HEAT",
+    "ENTIRE_RACE",
+  ];
+  private static readonly PIT_BASIS_MAP: PitWindowBasis[] = [
+    "ELAPSED_TIME",
+    "REMAINING_TIME",
+    "COMPLETED_LAPS",
+  ];
+  private static readonly PIT_PENALTY_MAP: PitPenaltyType[] = [
+    "NONE",
+    "WARNING",
+    "TIME",
+    "LAP",
+    "LANE_POWER",
+    "DISQUALIFY",
+  ];
+
+  private static parsePitWindowSettings(raw: any, defaults: PitOptions) {
+    return {
+      pit_window_enabled: Boolean(
+        raw.pitWindowEnabled ?? raw.pit_window_enabled ?? false,
+      ),
+      window_basis: this.parsePitEnum(
+        raw.windowBasis ?? raw.window_basis,
+        this.PIT_BASIS_MAP,
+        "PIT_WINDOW_",
+        defaults.window_basis,
+      ),
+      windows: this.parsePitWindows(raw.windows),
+      enforce_window_on_refuel: Boolean(
+        raw.enforceWindowOnRefuel ?? raw.enforce_window_on_refuel ?? false,
+      ),
+      allow_active_stop_to_finish: Boolean(
+        raw.allowActiveStopToFinish ?? raw.allow_active_stop_to_finish ?? true,
+      ),
+      window_advance_warning_seconds: Number(
+        raw.windowAdvanceWarningSeconds ??
+          raw.window_advance_warning_seconds ??
+          0,
+      ),
+      notification_duration_seconds: Number(
+        raw.notificationDurationSeconds ??
+          raw.notification_duration_seconds ??
+          defaults.notification_duration_seconds,
+      ),
+      outside_window_penalty_type: this.parsePitEnum(
+        raw.outsideWindowPenaltyType ?? raw.outside_window_penalty_type,
+        this.PIT_PENALTY_MAP,
+        "PIT_PENALTY_",
+        defaults.outside_window_penalty_type,
+      ),
+      outside_window_penalty_value: Number(
+        raw.outsideWindowPenaltyValue ?? raw.outside_window_penalty_value ?? 0,
+      ),
+    };
+  }
+
+  private static parsePitCpsSettings(raw: any, defaults: PitOptions) {
+    return {
+      cps_enabled: Boolean(raw.cpsEnabled ?? raw.cps_enabled ?? false),
+      required_stops: Number(raw.requiredStops ?? raw.required_stops ?? 1),
+      cps_per_window: Boolean(raw.cpsPerWindow ?? raw.cps_per_window ?? false),
+      cps_min_stationary_seconds: Number(
+        raw.cpsMinStationarySeconds ?? raw.cps_min_stationary_seconds ?? 0,
+      ),
+      cps_min_fuel_added: Number(
+        raw.cpsMinFuelAdded ?? raw.cps_min_fuel_added ?? 0,
+      ),
+      cps_min_fuel_added_is_pct: Boolean(
+        raw.cpsMinFuelAddedIsPct ?? raw.cps_min_fuel_added_is_pct ?? false,
+      ),
+      cps_require_window: Boolean(
+        raw.cpsRequireWindow ?? raw.cps_require_window ?? true,
+      ),
+      cps_penalty_type: this.parsePitEnum(
+        raw.cpsPenaltyType ?? raw.cps_penalty_type,
+        this.PIT_PENALTY_MAP,
+        "PIT_PENALTY_",
+        defaults.cps_penalty_type,
+      ),
+      cps_penalty_value: Number(
+        raw.cpsPenaltyValue ?? raw.cps_penalty_value ?? 0,
+      ),
+    };
+  }
+
+  static parsePitOptions(raw: any): PitOptions {
+    const defaults = new PitOptions();
+    if (!raw) return defaults;
+    return new PitOptions({
+      scope: this.parsePitEnum(
+        raw.scope,
+        this.PIT_SCOPE_MAP,
+        "PIT_SCOPE_",
+        defaults.scope,
+      ),
+      stop_refuel_on_race_timer_zero: Boolean(
+        raw.stopRefuelOnRaceTimerZero ??
+        raw.stop_refuel_on_race_timer_zero ??
+        false,
+      ),
+      min_laps_before_refuel: Number(
+        raw.minLapsBeforeRefuel ?? raw.min_laps_before_refuel ?? 0,
+      ),
+      min_elapsed_time_before_refuel: Number(
+        raw.minElapsedTimeBeforeRefuel ??
+          raw.min_elapsed_time_before_refuel ??
+          0,
+      ),
+      recovery_fuel_pct: Number(
+        raw.recoveryFuelPct ?? raw.recovery_fuel_pct ?? 0,
+      ),
+      ...this.parsePitWindowSettings(raw, defaults),
+      ...this.parsePitCpsSettings(raw, defaults),
     });
   }
 

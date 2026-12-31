@@ -649,6 +649,11 @@ export class RacedayLaneColumnComponent
     if (lane >= 0) this.parent()?.resetLane?.(lane, event);
   }
 
+  onResetAllLanes(event: Event): void {
+    event.stopPropagation();
+    this.parent()?.resetAllLanes?.(event);
+  }
+
   onTeammateChange(event: any): void {
     if (this.targetDriver) {
       this.parent()?.onTeammateChange?.(this.targetDriver, event);

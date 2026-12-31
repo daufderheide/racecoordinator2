@@ -39,6 +39,7 @@ import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.servi
 import { NavigationService } from "@app/services/navigation.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { TranslationService } from "@app/services/translation.service";
+import { normalizeWindowsMenuSeparators } from "@app/utils/windows-menu.utils";
 
 @Component({
   standalone: true,
@@ -109,6 +110,10 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     const r = this.race();
     return Boolean(r?.season_id || r?.seasonId || r?.is_season || r?.isSeason);
   });
+  isIrocRace = computed(() => {
+    const r = this.race();
+    return Boolean(r?.cars_stay_in_lanes || r?.carsStayInLanes);
+  });
   participants = input<any[]>([]);
   isSaveDisabled = input<boolean>(false);
   isStartResumeDisabled = input<boolean>(false);
@@ -121,8 +126,9 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   isRaceAgainDisabled = input<boolean>(true);
   isAddLapDisabled = input<boolean>(false);
   isModifyDisabled = input<boolean>(false);
-  /** Race day "Slotcars…" (#1210): shown only when the Slotcar database has cars. */
+  /** Race day "Cars" (#1210): shown for IROC races or when the Slotcar database has cars. */
   hasSlotcars = input<boolean>(false);
+  showCarsMenuItem = computed(() => this.hasSlotcars() || this.isIrocRace());
   isDisallowLapRecordsDisabled = input<boolean>(false);
   isBackDisabled = input<boolean | undefined>(undefined);
 
@@ -244,25 +250,7 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   private normalizeMenuSeparators(
     items: WindowsMenuItemConfig[],
   ): WindowsMenuItemConfig[] {
-    const result: WindowsMenuItemConfig[] = [];
-    for (const item of items) {
-      if (item.kind === "separator") {
-        if (
-          result.length === 0 ||
-          result[result.length - 1].kind === "separator"
-        ) {
-          continue;
-        }
-      }
-      result.push(item);
-    }
-    while (
-      result.length > 0 &&
-      result[result.length - 1].kind === "separator"
-    ) {
-      result.pop();
-    }
-    return result;
+    return normalizeWindowsMenuSeparators(items);
   }
 
   getBuiltinWindowDefaultLabelKey(action?: BuiltinWindowAction): string {

@@ -18,7 +18,7 @@ Race Coordinator 2 propose plusieurs outils d'**Exportation** et d'**Importation
 | **Pilotes** | **Pilotes & voitures → Pilotes** (barre de l'Éditeur de Pilotes) | `.zip`, `.csv`, `.xlsx`, `.json` | Noms, surnoms, étiquettes, avatars et annonces audio personnelles. |
 | **Voitures slot** | **Pilotes & voitures → Voitures slot** (barre de l'Éditeur de Voitures) | `.zip`, `.csv`, `.xlsx`, `.json` | Profils des voitures, réglages, champs personnalisés et photos. |
 | **Mises en page** | **Édition → Éditeur de mises en page** *(Mode Édition requis pour importer)* | `.json` | Une mise en page d'écran (widgets, positions, style, arrière-plan et surcharges audio). |
-| **Ensembles de rotations personnalisées** | **Édition → Assets** → Éditeur de rotations | `.json` (import `.txt` accepté) | Ensembles de rotations de manches ou rotations individuelles. |
+| **Ensembles de rotations personnalisées** | **Configuration de course → Rotations personnalisées** (barre d'outils) | `.json` (import `.txt` accepté) | Ensembles de rotations de manches ou rotations individuelles. |
 | **Résultats & rapports** | **Écran de course → Fichier → Exporter**, Historique ou **Affichage → Explorateur de classement** | `.csv`, `.xlsx`, `.pdf` | Résultats, feuilles de temps et classements ELO. |
 | **Synchro ELO USB du club** | **Affichage → Explorateur de classement** → Synchro Club | `.rcelo.json` | Courses en attente pour synchroniser l'ELO hors ligne entre les PC du club. |
 

@@ -11,7 +11,13 @@ export const AUDIO_PRIORITY_WEIGHT: Record<AudioPriority, number> = {
 };
 
 export interface AudioAssociation {
-  widgetType?: "lane-view" | "timer" | "flag" | "countdown" | string;
+  widgetType?:
+    | "lane-view"
+    | "timer"
+    | "flag"
+    | "countdown"
+    | "pit-window"
+    | string;
   laneIndex?: number;
   driverId?: string;
   eventType?: string;
@@ -54,6 +60,12 @@ export const ANNOUNCEMENT_SLOTS = [
   "audio.race_over",
   "audio.min_lap_time",
   "audio.drift_lap",
+  "audio.pit_window_open",
+  "audio.pit_window_closing",
+  "audio.pit_window_closed",
+  "audio.cps_completed",
+  "audio.pit_refuel_blocked",
+  "audio.cps_penalty",
   "driftLap",
   "drift_lap",
   "penalty",

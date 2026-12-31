@@ -79,7 +79,7 @@ The top menu bar groups everything by what you want to do. The race screen uses 
 - **File**: **Resume Saved Race**, **Import Browser Settings** / **Export Browser Settings** (browser-local preferences as `racecoordinator_settings.json` — not the database), and **Quit**.
 - **Edit**: **Undo**, **Redo**, **Layout Editor**, **Customize UI**, and **Assets**.
 - **View**: **Race History** and **Rankings Explorer** (ELO Explorer).
-- **Race Setup**: **Race** (Race Formats), **Events**, **Seasons**, and **Tracks**. (Demo settings are under the gear icon next to **Demo Race**.)
+- **Race Setup**: **Race** (Race Formats), **Custom Rotations**, **Events**, **Seasons**, and **Tracks**. (Demo settings are under the gear icon next to **Demo Race**.)
 - **Drivers & Cars**: **Drivers**, **Teams**, and **Slot Cars**.
 - **Settings**: **Language**, **Server**, **Databases** (full `.zip` database backup/restore), **Check for Updates**, and **Log Levels** (client and server).
 - **Help**: **Help Center**, **Report a Bug**, **Keyboard Shortcuts** (also the **?** key), and **About**.

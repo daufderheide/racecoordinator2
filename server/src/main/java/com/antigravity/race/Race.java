@@ -25,6 +25,7 @@ import com.antigravity.proto.InterfaceStatusEvent;
 import com.antigravity.proto.ModifyHeatsRequest;
 import com.antigravity.proto.ModifyHeatsResponse;
 import com.antigravity.proto.OverallStandingsUpdate;
+import com.antigravity.proto.PowerState;
 import com.antigravity.proto.RaceData;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.proto.RaceState;
@@ -50,7 +51,6 @@ import com.antigravity.service.DatabaseService;
 import com.antigravity.service.SleepPreventionService;
 import com.google.protobuf.GeneratedMessageV3;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -79,6 +79,7 @@ public class Race implements ProtocolListener {
   private final RaceCrashManager crashManager;
 
   private boolean isDemoMode;
+  private boolean manualDemoMode;
   private DemoConfig demoConfig;
   private DatabaseContext databaseContext;
   private String seasonEntityId;
@@ -100,8 +101,6 @@ public class Race implements ProtocolListener {
   private boolean deferHardwarePowerUpdates = false;
   private volatile boolean stateTransitionInProgress = false;
   private volatile boolean restoringState = false;
-  private Boolean mainPower = null;
-  private Boolean[] lanePower;
   private volatile boolean stopped = false;
   private volatile boolean modifyHeatsOpen = false;
   private boolean sleepLockAcquired = false;
@@ -194,7 +193,7 @@ public class Race implements ProtocolListener {
     initializeHeats(builder);
 
     this.accumulatedRaceTime = builder.accumulatedRaceTime;
-    this.lanePower = new Boolean[this.track.getLanes().size()];
+    this.hardwareManager.initPowerCache(this.track.getLanes().size());
     this.hasRacedInCurrentHeat = builder.hasRacedInCurrentHeat;
     this.autoStartFired = builder.autoStartFired;
     this.autoAdvanceFired = builder.autoAdvanceFired;
@@ -209,6 +208,8 @@ public class Race implements ProtocolListener {
             model.isPractice(),
             model.getStepUp());
     this.demoConfig = builder.demoConfig;
+    this.isDemoMode = builder.isDemoMode;
+    this.manualDemoMode = builder.isDemoMode && builder.manualDemoMode;
     boolean isFinishedRace =
         builder.ephemeral
             || builder.skipHardwareInterface
@@ -221,7 +222,6 @@ public class Race implements ProtocolListener {
       SleepPreventionService.getInstance().acquireSleepLock();
       this.sleepLockAcquired = true;
     }
-    this.isDemoMode = builder.isDemoMode;
 
     this.executionManager = new HeatExecutionManager(this);
     initializeHeatExecutionState();
@@ -339,6 +339,7 @@ public class Race implements ProtocolListener {
     private List<RaceParticipant> drivers;
     private Track track;
     private boolean isDemoMode = false;
+    private boolean manualDemoMode = false;
     private DatabaseContext databaseContext;
     private List<Heat> heats;
     private List<CustomRotation> customRotations;
@@ -462,6 +463,11 @@ public class Race implements ProtocolListener {
 
     public Builder demoConfig(DemoConfig config) {
       this.demoConfig = config;
+      return this;
+    }
+
+    public Builder manualDemoMode(boolean manualDemoMode) {
+      this.manualDemoMode = manualDemoMode;
       return this;
     }
 
@@ -803,50 +809,31 @@ public class Race implements ProtocolListener {
   }
 
   public boolean isMainPower() {
-    return mainPower != null && mainPower.booleanValue();
+    return hardwareManager.isMainPower();
   }
 
   public boolean isLanePower(int lane) {
-    if (lanePower != null && lane >= 0 && lane < lanePower.length && lanePower[lane] != null) {
-      return lanePower[lane].booleanValue();
-    }
-    return false;
+    return hardwareManager.isLanePower(lane);
+  }
+
+  public PowerState buildPowerState() {
+    return hardwareManager.buildPowerState();
+  }
+
+  public void broadcastPowerState() {
+    hardwareManager.broadcastPowerState();
   }
 
   public void setMainPower(boolean on) {
-    boolean mainPowerChanged = (this.mainPower == null || this.mainPower.booleanValue() != on);
-    if (mainPowerChanged) {
-      logger.info("Race.setMainPower called: on={}", on);
-      this.mainPower = on;
-      if (hardwareManager.getProtocols() != null) {
-        hardwareManager.getProtocols().setMainPower(on);
-      }
-    }
-    syncLanePowerWithState(on);
+    hardwareManager.setMainPower(on);
   }
 
   public void restoreTrackPower() {
-    logger.info("Race.restoreTrackPower called");
-    this.mainPower = true;
-    if (hardwareManager.getProtocols() != null) {
-      hardwareManager.getProtocols().setMainPower(true);
-    }
-    setLanePower(true, -1);
+    hardwareManager.restoreTrackPower();
   }
 
   public void forceUserMainPower(boolean on) {
-    logger.info("Race.forceUserMainPower (manual power toggle) called: on={}", on);
-    if (state instanceof RaceOver) {
-      ((RaceOver) state).onManualPowerToggle(on);
-    }
-    this.mainPower = on;
-    if (hardwareManager.getProtocols() != null) {
-      hardwareManager.getProtocols().forceMainPower(on);
-      if (!hardwareManager.getProtocols().hasMainRelay()
-          && hardwareManager.getProtocols().hasPerLaneRelays()) {
-        forceLanePower(on, -1);
-      }
-    }
+    hardwareManager.forceUserMainPower(on);
   }
 
   public com.antigravity.models.Race getRaceModel() { // fqn-collision
@@ -886,6 +873,32 @@ public class Race implements ProtocolListener {
     return isDemoMode;
   }
 
+  public boolean isDemoManualMode() {
+    return manualDemoMode;
+  }
+
+  public synchronized void setDemoManualMode(boolean manualDemoMode) {
+    if (!this.isDemoMode) {
+      return;
+    }
+    this.manualDemoMode = manualDemoMode;
+    hardwareManager.applyDemoManualMode(manualDemoMode);
+  }
+
+  public boolean simulateDemoLap(int laneIndex) {
+    if (!this.isDemoMode || this.stopped) {
+      return false;
+    }
+    return hardwareManager.simulateDemoLap(laneIndex);
+  }
+
+  public boolean simulateDemoRefueling(int laneIndex, boolean beginRefuel) {
+    if (!this.isDemoMode || this.stopped) {
+      return false;
+    }
+    return hardwareManager.simulateDemoRefueling(laneIndex, beginRefuel);
+  }
+
   @Override
   public boolean isFuelRace() {
     FuelOptions analogFuel = getFuelOptions();
@@ -919,10 +932,7 @@ public class Race implements ProtocolListener {
 
   /** Clears cached main/lane power state so the next power update re-syncs with PowerManager. */
   public void resetPowerCache() {
-    this.mainPower = null;
-    if (this.lanePower != null) {
-      Arrays.fill(this.lanePower, null);
-    }
+    hardwareManager.resetPowerCache();
   }
 
   public void initializeHardwareState() {
@@ -949,17 +959,28 @@ public class Race implements ProtocolListener {
                 && !(state instanceof RaceOver))
             ? executionManager.getAllowFinishDnfRemaining()
             : 0.0;
-    return RaceTime.newBuilder()
-        .setTime(getRaceTime())
-        .setAutoStartRemaining(getAutoStartRemaining())
-        .setAutoAdvanceRemaining(getAutoAdvanceRemaining())
-        .setRacingYellowRestartRemaining(RaceStateMapper.restartCountdownRemaining(state))
-        .setStartingRemainingSeconds(getStartingRemainingSeconds())
-        .setCountdownEndEpochMs(getCountdownEndEpochMs())
-        .setGoAtEpochMs(getGoAtEpochMs())
-        .setServerNowMs(System.currentTimeMillis())
-        .setAllowFinishDnfRemaining(allowFinishDnfRemaining)
-        .build();
+    RaceTime.Builder timeBuilder =
+        RaceTime.newBuilder()
+            .setTime(getRaceTime())
+            .setAutoStartRemaining(getAutoStartRemaining())
+            .setAutoAdvanceRemaining(getAutoAdvanceRemaining())
+            .setRacingYellowRestartRemaining(RaceStateMapper.restartCountdownRemaining(state))
+            .setStartingRemainingSeconds(getStartingRemainingSeconds())
+            .setCountdownEndEpochMs(getCountdownEndEpochMs())
+            .setGoAtEpochMs(getGoAtEpochMs())
+            .setServerNowMs(System.currentTimeMillis())
+            .setAllowFinishDnfRemaining(allowFinishDnfRemaining);
+    if (executionManager != null && executionManager.getPitStopManager() != null) {
+      PitStopManager psm = executionManager.getPitStopManager();
+      timeBuilder
+          .setPitWindowStatus(psm.getCurrentWindowStatus())
+          .setPitWindowRemainingSeconds(psm.getWindowRemainingSeconds())
+          .setPitWindowRemainingLaps(psm.getWindowRemainingLaps())
+          .setActivePitWindowIndex(psm.getActiveWindowIndex())
+          .setTotalPitWindows(psm.getTotalPitWindows())
+          .setPitWindowNotificationRemainingSeconds(psm.getNotificationRemainingSeconds());
+    }
+    return timeBuilder.build();
   }
 
   public void broadcastTime() {
@@ -998,6 +1019,10 @@ public class Race implements ProtocolListener {
                 .setFuelLevel(participant.getFuelLevel())
                 .setIsRefueling(driverData.isRefueling())
                 .setCanRefuel(driverData.isCanRefuel())
+                .setPitRefuelBlocked(driverData.isPitRefuelBlocked())
+                .setPitStopElapsed(driverData.getPitStopElapsed())
+                .setCpsCompleted(driverData.getCpsCompleted())
+                .setCpsSatisfied(driverData.isCpsSatisfied())
                 .setFlag(laneFlag);
         if (currentLoc != null) {
           carDataBuilder.setLocation(currentLoc.getValue());
@@ -1040,6 +1065,9 @@ public class Race implements ProtocolListener {
     }
     try {
       this.state.enter(this);
+      if (this.executionManager != null && this.executionManager.getPitStopManager() != null) {
+        this.executionManager.getPitStopManager().evaluatePitWindow();
+      }
       broadcastCurrentState();
     } finally {
       this.stateTransitionInProgress = false;
@@ -1249,83 +1277,15 @@ public class Race implements ProtocolListener {
   }
 
   public void setLanePower(boolean on, int lane) {
-    if (lane < 0) {
-      boolean anyChanged = false;
-      for (int i = 0; i < track.getLanes().size(); i++) {
-        if (lanePower != null && i < lanePower.length) {
-          if (lanePower[i] == null || lanePower[i].booleanValue() != on) {
-            lanePower[i] = on;
-            anyChanged = true;
-            if (hardwareManager.getProtocols() != null) {
-              hardwareManager.getProtocols().setLanePower(on, i);
-            }
-          }
-        }
-      }
-      if (anyChanged) {
-        logger.info("Race.setLanePower called: on={}, lane={}", on, lane);
-      }
-    } else {
-      if (lanePower != null && lane < lanePower.length) {
-        if (lanePower[lane] != null && lanePower[lane].booleanValue() == on) {
-          return;
-        }
-        lanePower[lane] = on;
-      }
-      logger.info("Race.setLanePower called: on={}, lane={}", on, lane);
-      if (hardwareManager.getProtocols() != null) {
-        hardwareManager.getProtocols().setLanePower(on, lane);
-      }
-    }
+    hardwareManager.setLanePower(on, lane);
   }
 
   public void forceLanePower(boolean on, int lane) {
-    if (lane < 0) {
-      if (track != null && track.getLanes() != null) {
-        for (int i = 0; i < track.getLanes().size(); i++) {
-          if (lanePower != null && i < lanePower.length) {
-            lanePower[i] = on;
-          }
-          if (hardwareManager.getProtocols() != null) {
-            hardwareManager.getProtocols().forceLanePower(on, i);
-          }
-        }
-      }
-      logger.info("Race.forceLanePower called: on={}, lane={}", on, lane);
-    } else {
-      if (lanePower != null && lane < lanePower.length) {
-        lanePower[lane] = on;
-      }
-      logger.info("Race.forceLanePower called: on={}, lane={}", on, lane);
-      if (hardwareManager.getProtocols() != null) {
-        hardwareManager.getProtocols().forceLanePower(on, lane);
-      }
-    }
+    hardwareManager.forceLanePower(on, lane);
   }
 
   public void syncLanePowerWithState(boolean on) {
-    if (!on) {
-      setLanePower(false, -1);
-      return;
-    }
-    if (isPowerWarmupActive()
-        || (state instanceof RaceOver && ((RaceOver) state).isPowerOn(this))) {
-      setLanePower(true, -1);
-      return;
-    }
-    Set<Integer> finishedLanes = executionManager.getFinishedLanes();
-    for (int i = 0; i < getTrack().getLanes().size(); i++) {
-      boolean hasPenalty =
-          currentHeat != null
-              && i < currentHeat.getDrivers().size()
-              && currentHeat.getDrivers().get(i).getRemainingFalseStartTimePenalty() > 0;
-      boolean isDq =
-          currentHeat != null
-              && i < currentHeat.getDrivers().size()
-              && currentHeat.getDrivers().get(i).isDisqualified();
-      boolean isOutOfFuelEndHeat = executionManager.isLaneOutOfFuelEndHeat(i);
-      setLanePower(!finishedLanes.contains(i) && !hasPenalty && !isDq && !isOutOfFuelEndHeat, i);
-    }
+    hardwareManager.syncLanePowerWithState(on);
   }
 
   public void updatePower() {
@@ -1425,6 +1385,11 @@ public class Race implements ProtocolListener {
       double startLevel = (fuelOptions.getCapacity() * fuelOptions.getStartLevel()) / 100.0;
 
       if (currentHeat != null && currentHeat.getDrivers() != null) {
+        double recoveryPct =
+            model != null && model.getPitOptions() != null
+                ? model.getPitOptions().getRecoveryFuelPct()
+                : 0.0;
+        double recoveryAmount = (fuelOptions.getCapacity() * recoveryPct) / 100.0;
         for (int i = 0; i < currentHeat.getDrivers().size(); i++) {
           DriverHeatData heatData = currentHeat.getDrivers().get(i);
           RaceParticipant participant = heatData.getDriver();
@@ -1432,6 +1397,9 @@ public class Race implements ProtocolListener {
           if (resetAtStart) {
             participant.setFuelLevel(startLevel);
             setFuelLevel(i, startLevel, fuelOptions.getCapacity());
+          } else if (recoveryAmount > 0 && participant.getFuelLevel() < recoveryAmount) {
+            participant.setFuelLevel(recoveryAmount);
+            setFuelLevel(i, recoveryAmount, fuelOptions.getCapacity());
           }
           heatData.setInitialFuelLevel(participant.getFuelLevel());
         }
@@ -1509,87 +1477,78 @@ public class Race implements ProtocolListener {
   }
 
   public void resetCurrentHeat() {
-    if (currentHeat != null) {
-      this.hasRacedInCurrentHeat = false;
-      statistics.incrementRestartCount();
-      for (DriverHeatData driverData : currentHeat.getDrivers()) driverData.reset();
-      crashManager.resetCurrentHeat(currentHeat);
-      currentHeat.resetTrackCalls();
-      currentHeat.getHeatStandings().reset();
-      currentHeat.setStarted(false);
-      resetRaceTime();
-      initializeHeatExecutionState();
-      FuelOptions fuelOptions = getFuelOptions();
-      if (fuelOptions != null && fuelOptions.isEnabled()) {
-        double capacity = fuelOptions.getCapacity();
-        for (int i = 0; i < currentHeat.getDrivers().size(); i++) {
-          DriverHeatData heatData = currentHeat.getDrivers().get(i);
-          double fuelLevel = heatData.getInitialFuelLevel();
-          heatData.getDriver().setFuelLevel(fuelLevel);
-          setFuelLevel(i, fuelLevel, capacity);
-        }
-      }
-      StandingsUpdate update = currentHeat.getHeatStandings().updateStandings();
-      broadcast(
-          RaceData.newBuilder()
-              .setRace(
-                  com.antigravity.proto.Race.newBuilder() // fqn-collision
-                      .setCurrentHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
-                      .setTotalTrackCalls(getTotalTrackCalls())
-                      .build())
-              .setHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
-              .setStandingsUpdate(update)
-              .build());
-      broadcastFuelLevels();
-      updateAndBroadcastOverallStandings();
-      resetHeatRecords();
-      broadcastRecords();
-      broadcastTime();
-    }
+    resetHeatState(true, true);
+  }
+
+  /**
+   * Resets transient warmup data (laps, fuel, pit stops, standings, heat records) when warmup ends
+   * without clearing pre-existing false-start penalties, crash/DQ state, or manual adjustments.
+   */
+  public void resetHeatForWarmup() {
+    resetHeatState(false, false);
   }
 
   public void restartHeatForFalseStart() {
     if (currentHeat != null) {
-      this.hasRacedInCurrentHeat = false;
-      statistics.incrementRestartCount();
-      for (DriverHeatData driverData : currentHeat.getDrivers()) {
-        driverData.resetForFalseStart();
-      }
-      currentHeat.resetTrackCalls();
-      currentHeat.getHeatStandings().reset();
-      currentHeat.setStarted(false);
-      resetRaceTime();
-      initializeHeatExecutionState();
-      FuelOptions fuelOptions = getFuelOptions();
-      if (fuelOptions != null && fuelOptions.isEnabled()) {
-        double capacity = fuelOptions.getCapacity();
-        for (int i = 0; i < currentHeat.getDrivers().size(); i++) {
-          DriverHeatData heatData = currentHeat.getDrivers().get(i);
-          double fuelLevel = heatData.getInitialFuelLevel();
-          heatData.getDriver().setFuelLevel(fuelLevel);
-          setFuelLevel(i, fuelLevel, capacity);
-        }
-      }
-      StandingsUpdate update = currentHeat.getHeatStandings().updateStandings();
-      broadcast(
-          RaceData.newBuilder()
-              .setRace(
-                  com.antigravity.proto.Race.newBuilder() // fqn-collision
-                      .setCurrentHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
-                      .setTotalTrackCalls(getTotalTrackCalls())
-                      .build())
-              .setHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
-              .setStandingsUpdate(update)
-              .build());
-      broadcastFuelLevels();
-      resetHeatRecords();
-      broadcastRecords();
-      broadcastTime();
-      updateAndBroadcastOverallStandings();
+      resetHeatState(false, true);
       setAutoStartFired(false);
       setAutoAdvanceFired(false);
       changeState(new NotStarted());
     }
+  }
+
+  private void resetHeatState(boolean fullDriverReset, boolean incrementRestartCount) {
+    if (currentHeat == null) {
+      return;
+    }
+    this.hasRacedInCurrentHeat = false;
+    if (incrementRestartCount) {
+      statistics.incrementRestartCount();
+    }
+    for (DriverHeatData driverData : currentHeat.getDrivers()) {
+      if (fullDriverReset) {
+        driverData.reset();
+      } else {
+        driverData.resetForFalseStart();
+      }
+    }
+    if (fullDriverReset) {
+      crashManager.resetCurrentHeat(currentHeat);
+    }
+    currentHeat.resetTrackCalls();
+    currentHeat.getHeatStandings().reset();
+    currentHeat.setStarted(false);
+    resetRaceTime();
+    initializeHeatExecutionState();
+    if (executionManager != null && executionManager.getPitStopManager() != null) {
+      executionManager.getPitStopManager().resetForHeatRestart();
+    }
+    FuelOptions fuelOptions = getFuelOptions();
+    if (fuelOptions != null && fuelOptions.isEnabled()) {
+      double capacity = fuelOptions.getCapacity();
+      for (int i = 0; i < currentHeat.getDrivers().size(); i++) {
+        DriverHeatData heatData = currentHeat.getDrivers().get(i);
+        double fuelLevel = heatData.getInitialFuelLevel();
+        heatData.getDriver().setFuelLevel(fuelLevel);
+        setFuelLevel(i, fuelLevel, capacity);
+      }
+    }
+    StandingsUpdate update = currentHeat.getHeatStandings().updateStandings();
+    broadcast(
+        RaceData.newBuilder()
+            .setRace(
+                com.antigravity.proto.Race.newBuilder() // fqn-collision
+                    .setCurrentHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
+                    .setTotalTrackCalls(getTotalTrackCalls())
+                    .build())
+            .setHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
+            .setStandingsUpdate(update)
+            .build());
+    broadcastFuelLevels();
+    updateAndBroadcastOverallStandings();
+    resetHeatRecords();
+    broadcastRecords();
+    broadcastTime();
   }
 
   public synchronized void recalculateOverallStandings() {
@@ -1909,7 +1868,8 @@ public class Race implements ProtocolListener {
         RaceData.newBuilder()
             .setRace(RaceConverter.toProto(this, sentIds))
             .setRaceTime(buildRaceTime())
-            .setRecordData(getRecordData());
+            .setRecordData(getRecordData())
+            .setPowerState(buildPowerState());
 
     if (state != null) {
       builder.setRaceState(getProtoState(state));
@@ -1952,7 +1912,7 @@ public class Race implements ProtocolListener {
     executionManager.changeLane(from, to);
 
     // Re-sync lane power
-    syncLanePowerWithState(mainPower);
+    syncLanePowerWithState(isMainPower());
     broadcast(HeatConverter.toProto(currentHeat, new HashSet<>()));
   }
 

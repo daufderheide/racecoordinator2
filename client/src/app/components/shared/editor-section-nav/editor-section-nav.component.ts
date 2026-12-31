@@ -20,6 +20,7 @@ export interface EditorTab {
   id: string;
   label: string;
   active?: boolean;
+  badge?: string;
   /**
    * Parts inside the section (such as an interface's Main settings and Wiring), listed under it
    * in the menu. A click opens the section and scrolls to the part, like a found option.

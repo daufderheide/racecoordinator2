@@ -2,7 +2,7 @@
 
 ## Panoramica {: #overview }
 
-La **Gestione Risorse** ti consente di caricare, organizzare e gestire tutti i file multimediali per le tue gare, inclusi file audio, immagini personalizzate, set di immagini e schemi di rotazione in Race Coordinator 2.
+La **Gestione Risorse** ti consente di caricare, organizzare e gestire tutti i file multimediali per le tue gare, inclusi file audio, set audio, immagini personalizzate e set di immagini in Race Coordinator 2.
 
 Le risorse sono elementi personalizzati utilizzati per rendere unica l'esperienza di gara:
 
@@ -10,15 +10,16 @@ Le risorse sono elementi personalizzati utilizzati per rendere unica l'esperienz
 - **Set audio:** Risorse audio unificate le cui voci (clip o frasi TTS) sono parametrizzate tramite variabili di attivazione quali secondi rimanenti/trascorsi, giri o percentuale carburante (`%`).
 - **Immagini:** Grafiche delle auto, avatar dei piloti, bandiere personalizzate, loghi degli sponsor e sfondi. RC2 include bandiere che sventolano e tre set aggiuntivi di luci di partenza (**Neon**, **Panel**, **Dial**). Si scelgono per ogni gara nell'editor gara, nella sezione delle immagini.
 - **Set di immagini:** Risorse visive multi-fotogramma unificate (come gli indicatori di carburante) in cui ciascun fotogramma è parametrizzato da `0%` a `100%`.
-- **Set di rotazioni personalizzate:** Schemi di rotazione parametrizzati per numero di piloti e sequenze di manche/fasi.
+
+*(Per creare schemi di rotazione corsia per corsia, utilizza l'[Editor rotazioni personalizzate](custom-rotations.it.md) in **Impostazioni Gara → Rotazioni personalizzate**.)*
 
 ### Orientarsi {: #section-menu }
 
 La colonna di sinistra contiene, dall'alto verso il basso:
 
-- L'elenco **Libreria**: **Tutti**, **Immagini**, **Set di immagini**, **Audio**, **Set audio** e **Set di rotazioni personalizzate**, ciascuno con il proprio conteggio. Fai clic su una voce per mostrare solo quel tipo. Come gli elenchi dei salvati negli editor, si chiude su una riga.
+- L'elenco **Libreria**: **Tutti**, **Immagini**, **Set di immagini**, **Audio** e **Set audio**, ciascuno con il proprio conteggio. Fai clic su una voce per mostrare solo quel tipo. Come gli elenchi dei salvati negli editor, si chiude su una riga.
 - Lo spazio occupato nel database attivo, per tipo di risorsa.
-- L'area di caricamento e i pulsanti **Nuovo set di immagini**, **Nuovo set audio** e **Nuovo set di rotazioni personalizzate**.
+- L'area di caricamento e i pulsanti **Nuovo set di immagini** e **Nuovo set audio**.
 
 Le risorse del tipo scelto sono mostrate sulla destra, sotto una fascia con il nome del tipo e il numero di risorse che contiene.
 
@@ -26,7 +27,7 @@ Le risorse del tipo scelto sono mostrate sulla destra, sotto una fascia con il n
 
 ## Cos'è un set di risorse (Asset Set)? {: #asset-sets }
 
-Un **set di risorse (Asset Set)** riunisce elementi correlati (clip audio, avvisi TTS, fotogrammi o tabelle di rotazione) in **un'unica risorsa**. Ogni voce è **parametrizzata** da variabili di esecuzione (secondi, giri, `%` carburante, modalità o numero di piloti). Assegni quell'unico set in gara, pilota o layout e RC2 sceglie automaticamente l'elemento giusto durante la gara:
+Un **set di risorse (Asset Set)** riunisce elementi correlati (clip audio, avvisi TTS o fotogrammi) in **un'unica risorsa**. Ogni voce è **parametrizzata** da variabili di esecuzione (secondi, giri, `%` carburante o modalità). Assegni quell'unico set in gara, pilota o layout e RC2 sceglie automaticamente l'elemento giusto durante la gara:
 
 *   **Timer di gara (`Set audio`):**
     *   **Conto alla rovescia (`Default Countdown`):** Parametrizza 6 clip (`5`–`0`s, `Rimanente`) riprodotti in sequenza fino al verde.
@@ -34,20 +35,18 @@ Un **set di risorse (Asset Set)** riunisce elementi correlati (clip audio, avvis
 *   **Carburante (`Set di immagini` e `Set audio`):**
     *   **Indicatore (`Default Fuel Gauge`):** Parametrizza 11 immagini (`100%`–`0%`). Calcola `carburante / capacità × 100` mostrando `0%` o il fotogramma più vicino.
     *   **Avvisi (`Default Fuel Level`):** Parametrizza suoni/TTS a `100%` (Pieno), `10%` (Basso) e `0%` (Vuoto) in un unico slot pilota.
-*   **Rotazioni personalizzate:** Parametrizzate per **numero di piloti** per caricare automaticamente la rotazione adatta.
 
 ---
 
 ## Aggiunta di risorse {: #adding-assets }
 
-La parte inferiore della colonna di sinistra fornisce quattro controlli per aggiungere risorse alla libreria, singolarmente o in blocco:
+La parte inferiore della colonna di sinistra fornisce tre controlli per aggiungere risorse alla libreria, singolarmente o in blocco:
 
 1. **Area di caricamento (Drop Zone):** Trascina uno o più file direttamente nell'area tratteggiata o fai clic per aprire la finestra di selezione dei file. Puoi caricare più file contemporaneamente.
    - Formati immagine supportati: `.png`, `.jpg`, `.jpeg`, `.svg`, `.gif`, `.webp`.
    - Formati audio supportati: `.wav`, `.mp3`, `.ogg`.
 2. **Nuovo set di immagini:** Apre l'Editor set di immagini per creare sequenze grafiche animate e indicatori di stato (come le barre del carburante).
 3. **Nuovo set audio:** Apre l'Editor set audio per creare sequenze sonore attivate in base a timer, giri rimanenti o percentuali di carburante.
-4. **Nuovo set di rotazioni personalizzate:** Apre l'Editor rotazioni per definire schemi personalizzati di scambio corsie.
 
 ---
 
@@ -75,7 +74,6 @@ La Gestione Risorse offre questi strumenti per trovare e organizzare le risorse:
   - **Set di immagini:** Animazioni e indicatori composti da più immagini.
   - **Audio:** Singoli file audio (`.wav`, `.mp3`, `.ogg`).
   - **Set audio:** Raccolte sonore legate a soglie numeriche.
-  - **Set di rotazioni personalizzate:** Schemi di rotazione delle corsie per le manche.
 - **Layout di visualizzazione (in cima alla libreria):** Passa tra **Vista a elenco**, **Miniature piccole**, **Miniature medie** e **Miniature grandi**.
 - **Filtra per nome (in cima alla libreria):** Campo di ricerca in tempo reale che restringe istantaneamente l'elenco durante la digitazione.
 

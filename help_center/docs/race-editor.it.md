@@ -15,46 +15,41 @@ L'Editor di Gara offre un'interfaccia unificata per selezionare, visualizzare, c
 - **Uscita dalla Modalità di Modifica**: Facendo clic sull'icona **Fine** (segno di spunta) vengono convalidate le modifiche e si torna alla modalità di sola lettura.
 - **Annullamento Modifiche**: Facendo clic su Annulla vengono ripristinate tutte le modifiche all'ultima versione salvata e si esce dalla modalità di modifica.
 
-Lo spazio di lavoro è suddiviso in due pannelli sincronizzati:
+Lo spazio di lavoro è organizzato in due colonne sincronizzate:
 
-- **Pannello Sinistro (Configurazione Gara)**: Proprietà generali, formato di gara, metodi di punteggio, tipo di rotazione, opzioni di gruppo e simulazione carburante analogico/digitale.
-- **Pannello Destro (Anteprima Manche dal Vivo)**: Genera dinamicamente l'elenco completo delle manche in base al tipo di rotazione attivo e al numero di piloti.
-
----
+- **Colonna Sinistra (Intestazione e Menu delle Sezioni)**: Seleziona o rinomina la gara attiva e raggiungi direttamente qualsiasi gruppo di impostazioni tramite il **Menu delle sezioni** e **Trova un'opzione**.
+- **Colonna Destra (Schede delle Sezioni)**: Schede espandibili suddivise negli stessi gruppi — Generale, Manche, Gruppi, Squadre, Crash and Learn, Metodo di partenza, Punteggio, Punteggio a punti, Punti stagione, Carburante analogico, Carburante digitale, Opzioni Box, Immagini, Audio, Sostituzioni audio pilota e Verifica tecnica — con l'**Anteprima manche** in fondo alla scheda **Manche**.
 
 ---
 
 ## Configurazione gara {: #race-setup }
 
-Il pannello sinistro configura il formato base e la pista associata per la tua gara:
+Le schede **Generale** e **Manche** configurano la pista associata e la rotazione delle manche per la tua gara:
 
 - **Nome gara**: Nome univoco che identifica il formato della gara nel giorno della corsa e nelle statistiche.
 - **Pista**: La pista fisica associata a questa gara. Determina la disponibilità della simulazione di carburante analogico o digitale.
 - **Layout**: Il layout dell'interfaccia visualizzato durante questa gara.
-- **Formato rotazione manche**: Scegli tra rotazioni standard (**Round Robin**, **Scala**, **Torneo**) o sequenze personalizzate.
-- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche (`1` o più).
-- **Passaggi infiniti**: Disattivato per impostazione predefinita nelle gare normali e attivato nella gara Practice predefinita. Quando abilitato, le manche si ripetono ciclo dopo ciclo per qualsiasi configurazione finché non termini la gara.
+- **Formato rotazione manche**: Scegli tra rotazioni integrate (**Round Robin**, **Friendly Round Robin**, **Round Robin Europeo**, **Round Robin Personalizzato**, **Manche Singola**, **Manche Singola (Solo)**, **Manche Singola (Solo Tutte Corsie)**, **Manche Singola (Solo Accumulo)**) o un **Set di rotazioni personalizzate**.
+- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche (**Passaggi infiniti** ripete all'infinito finché non fermi la gara).
 - **Manche invertite**: Inverte l'ordine delle manche per far gareggiare i piloti in sequenza inversa.
-- **Anteprima numero piloti**: Mostra in tempo reale l'elenco delle manche generate in base al numero di piloti.
-
-Il pannello destro mostra l'**Anteprima manche in tempo reale**, aggiornando l'elenco completo delle manche, le rotazioni dei piloti e le corsie mentre modifichi le impostazioni.
+- **Anteprima numero piloti**: Mostra dinamicamente nella scheda **Manche** l'elenco delle manche generate in base al numero di piloti.
 
 ---
 
 ## Menu delle sezioni {: #navigation-tabs }
 
-Il menu nella colonna di sinistra, sotto il nome della gara, elenca le impostazioni della gara in gruppi: **Gara** (Generale, Manche, Gruppi, Squadre, Crash and Learn), **Partenza e punteggio** (Metodo di partenza, Punteggio), **Punti** (Punteggio a punti, Punti stagione), **Carburante** (Carburante analogico, Carburante digitale) ed **Extra** (Ispezione tecnica). Le impostazioni seguono lo stesso ordine, con gli stessi nomi dei gruppi.
+Il menu nella colonna di sinistra, sotto il nome della gara, elenca le impostazioni in sei gruppi: **Gara** (Generale, Manche, Gruppi, Squadre, Crash and Learn), **Partenza e punteggio** (Metodo di partenza, Punteggio), **Punti** (Punteggio a punti, Punti stagione), **Carburante** (Carburante analogico, Carburante digitale, Opzioni Box), **Immagini e Audio** (Immagini, Audio, Sostituzioni audio pilota) ed **Extra** (Verifica tecnica). Le schede seguono lo stesso ordine sotto gli stessi titoli di gruppo.
 
-- Fai clic su una sezione per aprirla e andarci. La sezione che stai guardando è evidenziata, e la casella **Trova un'opzione** cerca tutte le opzioni di configurazione in ogni sezione per passare direttamente a qualsiasi impostazione corrispondente.
-- **Sì** o **No** accanto a Gruppi, Crash and Learn, alle sezioni del carburante e all'Ispezione tecnica indica se la funzione è attiva.
-- Il menu si chiude in un'unica barra **Sezioni** con la freccia a destra. La barra continua a indicare la sezione che stai guardando.
-- Il pulsante **«** in cima alla colonna di sinistra chiude l'intera colonna in una barra sottile, così le schede occupano tutta la larghezza; **»** la riapre. La scelta viene ricordata per ogni editor con un menu delle sezioni.
+- Fai clic su una sezione per aprirla e scorrervi. La sezione attiva è evidenziata e **Trova un'opzione** cerca tutte le impostazioni in ogni scheda.
+- **Sì** o **No** accanto a Gruppi, Crash and Learn, Carburante analogico/digitale e Verifica tecnica mostra se la funzione è attiva. **Opzioni Box** mostra un badge **Anteprima** (**Preview**) sia nel menu sia nell'intestazione della scheda.
+- Il menu si chiude in un'unica barra **Sezioni** con la freccia a destra.
+- Il pulsante **«** in alto chiude la colonna sinistra in una barra sottile; **»** la riapre.
 
 ## Schede delle sezioni {: #section-cards }
 
-Ogni sezione è una scheda. La sua intestazione riassume le impostazioni principali in una riga, come la rotazione, il numero di manche e il tempo di avvio automatico, così vedi cosa è impostato senza aprirla. All'interno, le impostazioni sono raggruppate sotto piccoli titoli, gli interruttori sono a destra con una breve spiegazione, e giri e secondi mostrano la loro unità.
+Ogni sezione è una scheda. La sua intestazione riassume le impostazioni principali su una riga per vedere cosa è configurato senza aprirla. All'interno, le impostazioni sono sotto piccoli titoli, gli interruttori a destra e giri e secondi mostrano la rispettiva unità.
 
-Gruppi, Crash and Learn, Carburante analogico, Carburante digitale e Ispezione tecnica hanno un interruttore nell'intestazione della scheda. Finché una funzione è spenta, la sua scheda resta chiusa; accenderla la apre. Un interruttore del carburante si può usare solo se la pista ha l'hardware del carburante corrispondente.
+Gruppi, Crash and Learn, Carburante analogico, Carburante digitale e Verifica tecnica hanno un interruttore nell'intestazione. **Opzioni Box** porta un badge **Anteprima** nell'intestazione e si apre con un clic.
 
 ## Anteprima manche {: #heat-preview }
 
@@ -64,18 +59,16 @@ L'**Anteprima manche** in fondo alla scheda **Manche** mostra le manche della ga
 
 ## Impostazioni generali {: #general-settings }
 
-La sezione Impostazioni generali gestisce presentazione, filtri di cronometraggio e comportamento del direttore di gara:
+La scheda **Generale** controlla pista associata, layout, filtri cronometrici e regole di partecipazione:
 
-- **Selezione layout**: Seleziona il layout dell'interfaccia usato in gara.
-- **Annunci vocali**: Avvisi vocali automatici per cambi al vertice, giri veloci, pit stop e arrivi.
+- **Pista**: Seleziona la pista fisica usata in questa gara (determina numero di corsie e supporto carburante analogico o digitale).
+- **Layout**: Seleziona il layout dell'interfaccia usato in gara.
 - **Tempo minimo sul giro (s)**: Tempo minimo consentito per filtrare disturbi elettrici o letture errate.
-- **Gialla automatica su giro minimo**: Disattivata per impostazione predefinita. Quando abilitata, un passaggio sotto il tempo minimo sul giro agisce come un pulsante di chiamata su quella corsia, entrando in Racing Yellow (se abilitato) o mettendo in pausa la manche.
-- **Tempo di scivolamento (s)**: Finestra di rilevamento per gestire le auto in derapata sul traguardo.
+- **Gialla automatica su giro minimo**: Disattivata per impostazione predefinita. Quando abilitata, un passaggio sotto il tempo minimo agisce come chiamata di pista su quella corsia (Racing Yellow o pausa).
+- **Tempo di scivolamento (s)**: Finestra dopo lo stacco corrente per le auto che tagliano il traguardo per inerzia.
+- **Usa per la classifica piloti**: Attivo per impostazione predefinita. Disattivalo per qualifiche o gare amichevoli che non devono modificare la classifica ELO. Attivando **Practice** si disattiva per impostazione predefinita. Vedi [Classifica ELO Piloti](elo-rankings.it.md).
 - **Escludi giri con derapata dai record**: Quando abilitato, i giri completati con derapata sono esclusi dai record di gara, manche e pilota.
-- **Practice**: Disattivato per impostazione predefinita. Abilita la modalità prove: consente di avviare senza piloti preselezionati (con segnaposto `Lane N`), cambiare pilota e azzerare singole corsie in gara, mantenere classifiche di manche/generali non valide e impostare il **Tempo** a `0` secondi per una sessione aperta. Attivando **Practice**, **Usa per la classifica piloti** viene disattivato per impostazione predefinita.
-- **Usa per la classifica piloti**: attivo per impostazione predefinita. Disattivalo per le gare che non devono cambiare la classifica piloti, come qualifiche o gare per divertimento. Attivando **Practice** si disattiva per impostazione predefinita, quindi le gare di prova contano solo se lo riattivi. Cambiarlo in seguito cambia anche le gare già corse con questa gara. Vedi [Classifica ELO Piloti](elo-rankings.it.md) per i dettagli sul calcolo.
-- **Regole bandiera gialla**: Sospensioni automatiche o manuali con interruzione della corrente in pista.
-- **Opzioni interfaccia personalizzata**: Classifiche e widget di telemetria dedicati.
+- **Practice**: Disattivato per impostazione predefinita. Abilita la modalità prove: consente di avviare senza piloti preselezionati (`Lane N`), cambiare pilota e azzerare singole corsie in gara, mantenere classifiche non valide e impostare il **Tempo** a `0` secondi per una sessione aperta.
 
 ### Meccanica di Deriva e Cronometraggio del Drift {: #drifting-and-drift-timing }
 
@@ -442,13 +435,13 @@ La sezione Metodi di partenza imposta l'avvio delle manche, il posizionamento in
 
 ## Opzioni gara a squadre {: #team-racing }
 
-La sezione Opzioni gara a squadre abilita formati endurance con più piloti per squadra:
+La scheda **Squadre** configura i limiti di stint e le regole di cambio pilota per le gare a squadre (crea le squadre nell'[Editor squadre](team-editor.it.md)):
 
-- **Modalità gara a squadre**: Abilita il punteggio a squadre in cui i piloti condividono le manche.
-- **Strategia di rotazione piloti**: Alterna automaticamente i piloti a rotazione nel corso delle manche.
-- **Cambi pilota a metà manche**: Consente ai piloti di darsi il cambio durante i pit stop o a determinati giri.
-- **Limiti di turno (stint)**: Durata minima e massima di guida per pilota.
-- **Cambi obbligatori**: Numero minimo di soste e cambi pilota per manche o gara.
+- **Limite giri manche**: Numero massimo di giri per pilota in una manche (`0` = illimitato).
+- **Limite tempo manche (s)**: Durata massima di guida per pilota in una manche in secondi (`0` = illimitato).
+- **Limite totale giri**: Numero massimo complessivo di giri per pilota nell'intera gara (`0` = illimitato).
+- **Limite totale tempo (s)**: Durata massima complessiva di guida per pilota nell'intera gara in secondi (`0` = illimitato).
+- **Sosta ai box richiesta per cambiare pilota**: Se attivo, i piloti possono scambiarsi durante la gara solo quando l'auto è ferma nella corsia box.
 
 ---
 
@@ -510,21 +503,50 @@ Il carburante digitale simula il consumo **continuamente in tempo reale** in bas
 
 #### Consumo continuo guidato dall'acceleratore
 
-A differen
+A differenza del carburante analogico (calcolato al passaggio sul traguardo), il carburante digitale ricalcola il consumo su ogni pacchetto di telemetria ricevuto:
+
+$$\text{Carburante consumato} = \text{Consumo al secondo} \times \Delta t$$
+
+I piloti che guidano in modo fluido o parzializzano in curva consumano molto meno rispetto a chi tiene tutto aperto nei rettilinei.
+
+#### Opzioni di configurazione
+
+- **Abilita carburante digitale**: Interruttore principale per il tracciamento digitale.
+- **Tipo di consumo carburante**: Modello applicato all'acceleratore ($0\,\%$ a $100\,\%$): **Lineare**, **Quadratico**, **Cubico** o **Curva personalizzata**.
+- **Tasso di consumo**: Consumo massimo al secondo al **100 % di accelerazione**.
+- **Capacità**, **Livello iniziale (%)**, **Velocità rifornimento (%/s)** e **Ritardo box (s)**: Volume del serbatoio, livello iniziale, portata ai box e pausa prima dell'erogazione.
+- **Ripristina carburante a inizio manche**: Riporta al **Livello iniziale** in ogni manche oppure conserva il carburante residuo tra le manche.
+- **Azione a serbatoio vuoto**: **Non contare i giri** o **Termina manche**.
+- **Grafici e Curva personalizzata**: Mostra **Consumo carburante digitale** e **Tempo residuo** per tutti i modelli con legenda interattiva, tooltip comparativi e punti trascinabili in **Curva personalizzata**.
+
+---
+
+## Opzioni Box {: #pit-options-and-cps }
+
+La scheda **Opzioni Box** (con badge **Anteprima**) offre una configurazione unificata per carburante analogico e digitale (utilizzabile anche senza carburante per le sole soste obbligatorie). Per impostazione predefinita tutte le funzioni sono disattivate per preservare il rifornimento standard RC2.
+
+### Regole Generali e Limiti Iniziali
+
+- **Ambito di Monitoraggio**: Scegli tra conteggio **Per Manche** o su **Intera Gara**.
+- **Interrompi Rifornimento in Fase Conclusiva**: Blocca il rifornimento nella fase **Allow Finish** (allo scadere del tempo o al traguardo del leader nelle manche a giri).
+- **Giri / Tempo Min. Prima del Rifornimento** e **Carburante Min. di Ripresa (%)**: Impone soglie iniziali o garantisce un livello minimo alla ripartenza tra le manche.
+
+### Finestre Pit, Soste Obbligatorie (CPS) e Widget
+
+- **Finestre Pit**: Configura una o più finestre (Tempo Trascorso, Tempo Rimanente o Giri del Leader) con blocco fuori finestra, completamento della sosta attiva, avviso di chiusura, durata lampeggio e penalità (Avviso, Tempo, Giri, Taglio Corrente o DQ).
+- **Visualizzazione Giornata di Gara**: Aggiungi il widget **Finestra Box** (`pit-window`) nell'[Editor di layout](layout-editor.it.md) per mostrare stato (`In attesa`, `Aperta`, `In chiusura`, `Chiusa`), indice e conto alla rovescia in gara; senza widget non appare alcun banner automatico.
+- **Avvio Automatico, Riscaldamento e Avanzamento Automatico**: Durante **Avvio automatico / Riscaldamento** pre-manche e **Avanzamento automatico** tra le manche le finestre non scendono (**Aperta** se il rifornimento nel riscaldamento è attivo e consentito, altrimenti **Chiusa**), e il carburante guadagnato nel riscaldamento viene azzerato all'inizio della manche.
+- **Soste Obbligatorie (CPS)**: Imposta soste richieste (totali o per finestra), tempo minimo da fermo, carburante minimo aggiunto (unità o % serbatoio) e penalità a fine manche/gara, modificabili o annullabili tramite **Aggiungi Giri/Sezioni** con colonne opzionali **CPS** e **Penalità Box** nella vista corsia.
 
 ---
 
 ## Punteggio di stagione {: #season-scoring }
 
-La sezione Punteggio di stagione stabilisce la distribuzione dei punti per i campionati:
+La scheda **Punti stagione** stabilisce la distribuzione dei punti quando la gara fa parte di una stagione nell'[Editor stagioni](season-editor.it.md):
 
-- **Tabella punti per posizione**: Punti assegnati per ciascuna posizione di arrivo (es. 25 al 1°, 18 al 2°, ecc.).
-- **Punti manche**: Punti opzionali assegnati per i singoli risultati di manche oltre alla classifica generale.
-- **Punti bonus**:
-    - *Giro più veloce*: Punti extra al pilota con il giro più veloce della gara.
-    - *Pole position*: Punti bonus per il miglior tempo in qualifica.
-    - *Più giri in testa*: Punti bonus per chi ha condotto il maggior numero di giri.
-    - **Classifica campionato**: Somma automatica dei punti stagionali con supporto per le gare scartate.
+- **Punti posizione generale** e **Punti posizione manche**: Punti per piazzamento (usa **Aggiungi posizione** per ulteriori posizioni).
+- **Bonus generali e di manche**: *% di riporto*, *Giro più veloce*, *Giro più veloce per corsia* (generale), *Più giri in testa*, *Giro in testa* e *Limite di un solo bonus per pilota*.
+- **Classifica campionato**: Somma automatica dei punti stagionali con supporto per le gare scartate configurate sulla stagione.
 
 ---
 
@@ -578,13 +600,14 @@ La barra degli strumenti dell'Editor gare consente di esportare e importare conf
 
 La sezione **Immagini** configura tutte le grafiche della gara (bandiere, luci di partenza e indicatore carburante), ereditate automaticamente dalle finestre secondarie aperte durante la gara:
 
+- **Immagini bandiere**: Configura le bandiere per in gara, manche in pausa, bandiera gialla in movimento, fine manche/gara, riscaldamento, raffreddamento (usa in modo predefinito la stessa immagine del riscaldamento se non configurato separatamente), non iniziato, partenza, ripartenza, ultimo giro, penalità, pilota arrivato e squalificato.
 - **Copia e incolla immagini e audio**: Trasferisci immagini e impostazioni audio tra configurazioni di gara diverse.
 
 ---
 
 ## Audio {: #media-audio }
 
-La sezione **Audio** configura gli effetti sonori di sistema, gli annunci vocali (TTS) e i set audio della gara. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio della gara in una sola volta.
+La sezione **Audio** configura gli effetti sonori di sistema, gli annunci vocali (TTS) e i set audio della gara (conto alla rovescia, GO, gialla, avvio/avanzamento automatico, tempo residuo, metà gara, giri rimanenti, fine manche/gara, tempo minimo sul giro e i sei segnali box **Finestra aperta / in chiusura / chiusa**, **Rifornimento bloccato**, **CPS completato** e **Penalità box**). In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio della gara in una sola volta.
 
 ---
 

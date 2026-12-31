@@ -28,7 +28,6 @@ describe("asset-manager-library.helper", () => {
       "image_set",
       "audio",
       "audio_set",
-      "custom_rotation",
     ]);
   });
 
@@ -55,7 +54,6 @@ describe("asset-manager-library.helper", () => {
       { id: "image_set", name: "AM_LIB_IMAGE_SETS (0)" },
       { id: "audio", name: "AM_LIB_SOUNDS (2)" },
       { id: "audio_set", name: "AM_LIB_AUDIO_SETS (1)" },
-      { id: "custom_rotation", name: "AM_LIB_CUSTOM_ROTATIONS (0)" },
     ]);
   });
 
@@ -92,7 +90,7 @@ describe("asset-manager-library.helper", () => {
     const list = new AssetLibraryList(t);
     expect(list.label("image")).toBe("AM_LIB_IMAGES");
     expect(list.label("sound")).toBe("AM_LIB_SOUNDS");
-    expect(list.label("custom_rotation")).toBe("AM_LIB_CUSTOM_ROTATIONS");
+    expect(list.label("audio_set")).toBe("AM_LIB_AUDIO_SETS");
   });
 
   it("falls back to all for a filter without a list entry", () => {

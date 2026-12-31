@@ -60,6 +60,7 @@ import { TranslationService } from "@app/services/translation.service";
 import { deepCopy } from "@app/utils/clone.utils";
 import { getNextSelectionAfterDelete } from "@app/utils/editor-utils";
 import { migrateLegacyResultsLayout } from "@app/utils/legacy-layout-migration.utils";
+import { removeDeletedLayoutFromCustomUIs } from "@app/utils/windows-menu.utils";
 
 import {
   buildDuplicateLayoutTemplate,
@@ -867,11 +868,12 @@ export async function handleDeleteCurrentLayout(comp: any): Promise<void> {
       delete comp.countdownPreviewState[idToDelete];
       comp.savePanelVisibilitySettings?.();
     }
-    comp.customUiService?.initialize();
+    await comp.customUiService?.initialize?.();
     const next = getNextSelectionAfterDelete(comp.allLayouts, idToDelete);
     comp.allLayouts = comp.allLayouts.filter(
       (u: any) => u.entity_id !== idToDelete,
     );
+    removeDeletedLayoutFromCustomUIs(comp.allLayouts, idToDelete);
     comp.isEditMode = false;
     if (next) {
       comp.selectLayoutById(next.entity_id);

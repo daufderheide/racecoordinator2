@@ -44,6 +44,7 @@ export function createDefaultRaceEditorSections(): RaceEditorSections {
     heats: true,
     fuel_analog: true,
     fuel_digital: true,
+    pit_options: true,
     team: true,
     groups: true,
     crash_and_learn: true,

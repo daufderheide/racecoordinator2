@@ -66,6 +66,32 @@ export class HeatConverter {
       dProto.lastMinLapTime ?? (dProto as any).last_min_lap_time ?? 0,
     );
     hd.isFalseStart = !!(dProto.isFalseStart ?? (dProto as any).is_false_start);
+    hd.cpsCompleted = Number(
+      dProto.cpsCompleted ?? (dProto as any).cps_completed ?? 0,
+    );
+    hd.cpsRequired = Number(
+      dProto.cpsRequired ?? (dProto as any).cps_required ?? 0,
+    );
+    hd.cpsSatisfied = Boolean(
+      dProto.cpsSatisfied ?? (dProto as any).cps_satisfied ?? true,
+    );
+    hd.pitRefuelBlocked = Boolean(
+      dProto.pitRefuelBlocked ?? (dProto as any).pit_refuel_blocked ?? false,
+    );
+    hd.pitStopElapsed = Number(
+      dProto.pitStopElapsed ?? (dProto as any).pit_stop_elapsed ?? 0,
+    );
+    hd.pitPenaltyStatus = String(
+      dProto.pitPenaltyStatus ?? (dProto as any).pit_penalty_status ?? "NONE",
+    );
+    hd.cpsCompletedByWindow = Array.isArray(
+      dProto.cpsCompletedByWindow ?? (dProto as any).cps_completed_by_window,
+    )
+      ? [
+          ...(dProto.cpsCompletedByWindow ??
+            (dProto as any).cps_completed_by_window),
+        ]
+      : [];
 
     return hd;
   }

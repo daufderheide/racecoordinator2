@@ -18,9 +18,9 @@ import { forkJoin, Subscription } from "rxjs";
 import { AssetLayoutSwitcherComponent } from "@app/components/shared/asset-layout-switcher/asset-layout-switcher.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
 import {
-  EditorSavedItem,
-  EditorSavedListComponent,
-} from "@app/components/shared/editor-saved-list/editor-saved-list.component";
+  CustomOptionComponent,
+  CustomSelectComponent,
+} from "@app/components/shared/custom-select/custom-select.component";
 import { ManagerHeaderComponent } from "@app/components/shared/manager-header/manager-header.component";
 import { DataService } from "@app/data.service";
 import {
@@ -45,41 +45,63 @@ import { LoggerService } from "@app/services/logger.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
-import {
-  interpolate,
-  mockTTSContext,
-  releaseUtterance,
-  resolveAudioUrl,
-  retainUtterance,
-} from "@app/utils/audio";
+import { resolveAudioUrl } from "@app/utils/audio";
 
+import { AssetTtsPlayer } from "./asset-audio-playback.helper";
 import {
+  buildFolderTreeNodes,
+  collectAllFolderPaths,
+  FolderTreeNode,
+  getBreadcrumbSegments,
+  getDirectSubfolders,
+  getFolderName,
+  isAssetInFolder,
+  normalizeFolderPath,
+  SubfolderCard,
+} from "./asset-folder.helper";
+import {
+  AssetFolderModalsComponent,
+  FolderModalMode,
+} from "./asset-folder-modals/asset-folder-modals.component";
+import {
+  advanceImageSetPreviews,
+  areSupportedUploadFiles,
   AssetView,
   calculateAssetUsagePercent,
-  calculateListGridDimensions,
   calculateTotalAssetBytes,
   formatAssetTooltip,
   formatTotalAssetSize,
   getAssetBytesByType,
   getAssetCountByType,
   isCsvAsset,
+  ListGridCache,
   mapServerAssetsToViews,
   readAssetFile,
-  sortAudioSetEntries,
+  resolveUploadedAudioAsset,
+  scrollHorizontalOnWheel,
+  syncListGridDimensions,
   toAudioSetEditorEntries,
   toImageSetEditorEntries,
 } from "./asset-manager.utils";
+import { AssetManagerFolderController } from "./asset-manager-folder.helper";
 import { getAssetManagerHelpSteps } from "./asset-manager-help";
 import {
   AssetLibraryList,
+  LIBRARY_FILTERS,
   libraryFilterId,
 } from "./asset-manager-library.helper";
 import {
   AssetFilterType,
   loadSavedAssetFilterType,
+  loadSavedAssetFolder,
   loadSavedAssetLayoutMode,
+  loadSavedFlattenFolders,
+  loadSavedStatsCollapsed,
   saveAssetFilterType,
+  saveAssetFolder,
   saveAssetLayoutMode,
+  saveFlattenFolders,
+  saveStatsCollapsed,
 } from "./asset-manager-storage.helper";
 import { AudioSetEditorComponent } from "./audio-set-editor/audio-set-editor.component";
 import { ImageSetEditorComponent } from "./image-set-editor/image-set-editor.component";
@@ -89,6 +111,7 @@ export {
   ASSET_MANAGER_FILTER_FALLBACK_STORAGE_KEY,
   ASSET_MANAGER_FILTER_STORAGE_KEY,
   ASSET_MANAGER_LAYOUT_STORAGE_KEY,
+  ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY,
   AssetFilterType,
 } from "./asset-manager-storage.helper";
 
@@ -104,7 +127,9 @@ export {
     AudioSetEditorComponent,
     ConfirmationModalComponent,
     AssetLayoutSwitcherComponent,
-    EditorSavedListComponent,
+    CustomSelectComponent,
+    CustomOptionComponent,
+    AssetFolderModalsComponent,
     TranslatePipe,
   ],
 })
@@ -113,23 +138,29 @@ export class AssetManagerComponent
 {
   @ViewChild(ManagerHeaderComponent) header!: ManagerHeaderComponent;
   @ViewChild("assetGrid") assetGridRef?: ElementRef<HTMLDivElement>;
-  private lastGridWidth = 0;
-  private lastGridHeight = 0;
-  private lastAssetCount = -1;
+  private listGridCache: ListGridCache = { width: 0, height: 0, count: -1 };
   private gridResizeObserver?: ResizeObserver;
   // Data
   assets: AssetView[] = [];
   layoutMode: AssetLayoutMode = "medium";
   currentlyPlayingAsset: AssetView | null = null;
   private currentAudio: HTMLAudioElement | null = null;
-  private activeUtterance: SpeechSynthesisUtterance | null = null;
-  private ttsSafetyTimeout: any = null;
+  private readonly ttsPlayer = new AssetTtsPlayer();
 
-  // Filtering
+  // Filtering & Folders
   filterType: AssetFilterType = "all";
 
   filterName: string = "";
-  libraryCollapsed = false;
+  folders: string[] = [];
+  currentFolder: string = "";
+  flattenFolders: boolean = false;
+  foldersCollapsed: boolean = false;
+  statsCollapsed: boolean = false;
+  expandedFolders = new Set<string>();
+  private foldersSubscription: Subscription | null = null;
+  private readonly folderCtrl: AssetManagerFolderController =
+    new AssetManagerFolderController(this, this.dataService, this.logger);
+
   isUploading: boolean = false;
   isLoading: boolean = true;
   isDragOver: boolean = false;
@@ -189,24 +220,69 @@ export class AssetManagerComponent
 
   activeDatabaseName: string = "";
   private readonly library = new AssetLibraryList(this.translationService);
-
-  /** The "Library" list: each asset type with its count. */
-  get libraryItems(): EditorSavedItem[] {
-    return this.library.items(this.assets);
-  }
+  readonly typeFilterOptions = LIBRARY_FILTERS;
 
   get libraryFilterId(): string {
     return libraryFilterId(this.filterType);
   }
 
-  /** The name of the current filter, for the band above the grid. */
+  /** The name of the current filter or folder, for the band above the grid. */
   get filterLabel(): string {
+    if (this.isSearchingByName) {
+      return this.translationService.translate("AM_SEARCH_RESULTS_TITLE");
+    }
+    if (this.currentFolder) {
+      return getFolderName(this.currentFolder);
+    }
     return this.library.label(this.filterType);
+  }
+
+  get isSearchingByName(): boolean {
+    return Boolean(this.filterName && this.filterName.trim());
+  }
+
+  get allKnownFolders(): string[] {
+    return collectAllFolderPaths(this.folders, this.assets);
+  }
+
+  get folderTreeNodes(): FolderTreeNode[] {
+    return buildFolderTreeNodes(
+      this.folders,
+      this.assets,
+      this.expandedFolders,
+    );
+  }
+
+  get breadcrumbs(): { label: string; path: string }[] {
+    return getBreadcrumbSegments(this.currentFolder);
+  }
+
+  get visibleSubfolders(): SubfolderCard[] {
+    if (this.isSearchingByName || this.flattenFolders) {
+      return [];
+    }
+    return getDirectSubfolders(this.currentFolder, this.folders, this.assets);
+  }
+
+  get gridItemCount(): number {
+    return this.visibleSubfolders.length + this.filteredAssets.length;
   }
 
   ngOnInit() {
     this.layoutMode = loadSavedAssetLayoutMode(this.layoutMode);
     this.filterType = loadSavedAssetFilterType(this.filterType);
+    this.currentFolder = normalizeFolderPath(loadSavedAssetFolder(""));
+    this.flattenFolders = loadSavedFlattenFolders(false);
+    this.statsCollapsed = loadSavedStatsCollapsed(false);
+    this.expandAncestors(this.currentFolder);
+    if (this.dataService?.folders$) {
+      this.foldersSubscription = this.dataService.folders$.subscribe(
+        (folders) => {
+          this.folders = folders || [];
+          this.cdr.markForCheck();
+        },
+      );
+    }
     this.updateScale();
     this.connectionMonitor.startMonitoring();
     this.monitorConnection();
@@ -277,6 +353,9 @@ export class AssetManagerComponent
     if (this.connectionSubscription) {
       this.connectionSubscription.unsubscribe();
     }
+    if (this.foldersSubscription) {
+      this.foldersSubscription.unsubscribe();
+    }
     if (this.previewInterval) {
       clearInterval(this.previewInterval);
     }
@@ -341,7 +420,18 @@ export class AssetManagerComponent
       next: (serverAssets) => {
         this.assets = mapServerAssetsToViews(serverAssets, (a) =>
           this.getAssetUrl(a),
-        );
+        ).filter((a) => a.type !== "custom_rotation");
+        if (this.dataService.loadedFolders?.length) {
+          this.folders = this.dataService.loadedFolders;
+        }
+        if (
+          this.currentFolder &&
+          !this.allKnownFolders.some(
+            (f) => f.toLowerCase() === this.currentFolder.toLowerCase(),
+          )
+        ) {
+          this.selectFolder("");
+        }
         if (this.assets.length > 0) {
           this.startPreviewCycling();
         }
@@ -377,6 +467,8 @@ export class AssetManagerComponent
   }
 
   get filteredAssets(): AssetView[] {
+    const searching = this.isSearchingByName;
+    const term = searching ? this.filterName.trim().toLowerCase() : "";
     return this.assets
       .filter((asset) => {
         const normalizedFilter = normalizeAssetType(this.filterType);
@@ -386,11 +478,16 @@ export class AssetManagerComponent
           this.filterType === "all" ||
           asset.type === this.filterType ||
           normalizedAsset === normalizedFilter;
-        const nameMatch =
-          !this.filterName ||
-          asset.name.toLowerCase().includes(this.filterName.toLowerCase());
+        const nameMatch = !searching || asset.name.toLowerCase().includes(term);
+        const folderMatch =
+          searching ||
+          isAssetInFolder(
+            asset.folder,
+            this.currentFolder,
+            this.flattenFolders,
+          );
 
-        return typeMatch && nameMatch;
+        return typeMatch && nameMatch && folderMatch;
       })
       .sort(compareAssetsByTypeThenName);
   }
@@ -431,9 +528,6 @@ export class AssetManagerComponent
   get audioSetBytes(): number {
     return getAssetBytesByType(this.assets, "audio_set");
   }
-  get customRotationBytes(): number {
-    return getAssetBytesByType(this.assets, "custom_rotation");
-  }
 
   get imageUsagePercent(): number {
     return calculateAssetUsagePercent(this.imageBytes, this.totalBytes);
@@ -446,12 +540,6 @@ export class AssetManagerComponent
   }
   get audioSetUsagePercent(): number {
     return calculateAssetUsagePercent(this.audioSetBytes, this.totalBytes);
-  }
-  get customRotationUsagePercent(): number {
-    return calculateAssetUsagePercent(
-      this.customRotationBytes,
-      this.totalBytes,
-    );
   }
 
   formatAssetTooltip(bytes: number): string {
@@ -470,14 +558,117 @@ export class AssetManagerComponent
   get audioSetCount(): number {
     return getAssetCountByType(this.assets, "audio_set");
   }
-  get customRotationCount(): number {
-    return getAssetCountByType(this.assets, "custom_rotation");
-  }
 
   setFilterType(type: AssetFilterType) {
     this.filterType = type;
     saveAssetFilterType(type);
     this.updateListGridDimensions();
+  }
+
+  selectFolder(folder: string) {
+    const normalized = normalizeFolderPath(folder);
+    this.currentFolder = normalized;
+    saveAssetFolder(normalized);
+    this.expandAncestors(normalized);
+    if (normalized) {
+      this.expandedFolders.add(normalized);
+    }
+    this.assets.forEach((a) => (a.selected = false));
+    this.lastSelectedIndex = -1;
+    this.updateListGridDimensions();
+    this.cdr.markForCheck();
+  }
+
+  toggleFolderExpanded(folder: string, event?: MouseEvent) {
+    event?.stopPropagation();
+    const normalized = normalizeFolderPath(folder);
+    if (this.expandedFolders.has(normalized)) {
+      this.expandedFolders.delete(normalized);
+    } else {
+      this.expandedFolders.add(normalized);
+    }
+    this.cdr.markForCheck();
+  }
+
+  toggleFlattenFolders() {
+    this.flattenFolders = !this.flattenFolders;
+    saveFlattenFolders(this.flattenFolders);
+    this.updateListGridDimensions();
+    this.cdr.markForCheck();
+  }
+
+  toggleStatsCollapsed() {
+    this.statsCollapsed = !this.statsCollapsed;
+    saveStatsCollapsed(this.statsCollapsed);
+    this.cdr.markForCheck();
+  }
+
+  private expandAncestors(folder: string) {
+    for (const seg of getBreadcrumbSegments(folder)) {
+      if (seg.path !== folder) {
+        this.expandedFolders.add(seg.path);
+      }
+    }
+  }
+
+  get dragOverFolder(): string | null {
+    return this.folderCtrl.dragOverFolder;
+  }
+  get folderModalMode(): FolderModalMode {
+    return this.folderCtrl.folderModalMode;
+  }
+  get folderModalTarget(): string {
+    return this.folderCtrl.folderModalTarget;
+  }
+  get folderModalError(): string | null {
+    return this.folderCtrl.folderModalError;
+  }
+  markForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
+  openCreateFolderModal(parentFolder: string = this.currentFolder) {
+    this.folderCtrl.openCreate(parentFolder);
+  }
+  openRenameFolderModal(folder: string, event?: MouseEvent) {
+    event?.stopPropagation();
+    this.folderCtrl.openRename(folder);
+  }
+  openDeleteFolderModal(folder: string, event?: MouseEvent) {
+    event?.stopPropagation();
+    this.folderCtrl.openDelete(folder);
+  }
+  openMoveAssetsModal() {
+    this.folderCtrl.openMove();
+  }
+  closeFolderModal() {
+    this.folderCtrl.closeModal();
+  }
+  onConfirmCreateFolder(folderName: string) {
+    this.folderCtrl.confirmCreate(folderName);
+  }
+  onConfirmRenameFolder(newName: string) {
+    this.folderCtrl.confirmRename(newName);
+  }
+  onConfirmDeleteFolder(deleteAssets: boolean) {
+    this.folderCtrl.confirmDelete(deleteAssets);
+  }
+  onConfirmMoveAssets(targetFolder: string) {
+    const ids = this.selectedAssets.map((a) => a.id);
+    if (ids.length === 0) {
+      this.closeFolderModal();
+      return;
+    }
+    this.folderCtrl.moveAssets(ids, targetFolder, () =>
+      this.closeFolderModal(),
+    );
+  }
+  moveAssetsToFolder(
+    assetIds: string[],
+    targetFolder: string,
+    onDone?: () => void,
+  ) {
+    this.folderCtrl.moveAssets(assetIds, targetFolder, onDone);
   }
 
   onLayoutModeChange(mode: AssetLayoutMode) {
@@ -497,22 +688,7 @@ export class AssetManagerComponent
       return;
     }
     this.previewInterval = setInterval(() => {
-      let hasImageSets = false;
-      this.assets.forEach((asset) => {
-        if (
-          asset.type === "image_set" &&
-          asset.images &&
-          asset.images.length > 1
-        ) {
-          hasImageSets = true;
-          // Cycle from 100% to 0%.
-          // Assuming images are already sorted or we sort them now.
-          // Let's assume they are sorted by percentage descending (100 to 0).
-          const index = asset.currentPreviewIndex ?? 0;
-          asset.currentPreviewIndex = (index + 1) % asset.images.length;
-        }
-      });
-      if (hasImageSets) {
+      if (advanceImageSetPreviews(this.assets)) {
         this.cdr.detectChanges();
       }
     }, 1000); // 1 second per image
@@ -538,12 +714,19 @@ export class AssetManagerComponent
   }
 
   onAssetDragStart(event: DragEvent, asset: AssetView) {
-    if (asset.type === "image" && !this.isCsvAsset(asset) && !asset.editMode) {
-      event.dataTransfer?.setData("text/plain", asset.url);
-      // Optional: hide the drag image or customize it
-    } else {
-      event.preventDefault();
-    }
+    this.folderCtrl.onAssetDragStart(event, asset);
+  }
+  onAssetDragEnd() {
+    this.folderCtrl.onAssetDragEnd();
+  }
+  onFolderDragOver(event: DragEvent, folderPath: string) {
+    this.folderCtrl.onFolderDragOver(event, folderPath);
+  }
+  onFolderDragLeave(event: DragEvent, folderPath: string) {
+    this.folderCtrl.onFolderDragLeave(event, folderPath);
+  }
+  onFolderDrop(event: DragEvent, targetFolder: string) {
+    this.folderCtrl.onFolderDrop(event, targetFolder);
   }
 
   private getFullUrl(url: string): string {
@@ -596,17 +779,7 @@ export class AssetManagerComponent
         this.errorTimeout = null;
       }
 
-      const allowedExtensions =
-        /\.(png|jpe?g|gif|webp|svg|mp3|wav|ogg|m4a|aac|flac)$/i;
-      const hasInvalidFiles = Array.from(files).some((file: any) => {
-        const isMimeValid =
-          file.type &&
-          (file.type.startsWith("image/") || file.type.startsWith("audio/"));
-        const isExtValid = allowedExtensions.test(file.name);
-        return !isMimeValid && !isExtValid;
-      });
-
-      if (hasInvalidFiles) {
+      if (!areSupportedUploadFiles(files)) {
         this.errorMessage = "AM_ERR_ONLY_IMAGE_AUDIO_SUPPORTED";
         this.errorTimeout = setTimeout(() => {
           this.errorMessage = null;
@@ -629,6 +802,7 @@ export class AssetManagerComponent
             fileData.name,
             fileData.type,
             fileData.data,
+            this.currentFolder,
           ),
         );
 
@@ -666,30 +840,12 @@ export class AssetManagerComponent
     if (this.isDestroyed) {
       return;
     }
-
-    const uploadedId =
-      uploadedResult?.model?.entityId ||
-      uploadedResult?.entity_id ||
-      uploadedResult?.id;
-
-    let targetAsset = this.assets.find(
-      (a) =>
-        (uploadedId && a.id === uploadedId) ||
-        (uploadedResult?.name && a.name === uploadedResult.name) ||
-        a.name === fileData.name,
+    const targetAsset = resolveUploadedAudioAsset(
+      this.assets,
+      fileData,
+      uploadedResult,
+      (a) => this.getAssetUrl(a),
     );
-
-    if (!targetAsset) {
-      const url = uploadedResult?.url ? this.getAssetUrl(uploadedResult) : "";
-      targetAsset = {
-        id: uploadedId || "",
-        name: uploadedResult?.name || fileData.name,
-        type: "audio",
-        size: uploadedResult?.size || "0 B",
-        url,
-      };
-    }
-
     this.playAsset(targetAsset);
   }
 
@@ -753,8 +909,6 @@ export class AssetManagerComponent
         this.openEditImageSetEditor(asset);
       } else if (asset.type === "audio_set") {
         this.openEditAudioSetEditor(asset);
-      } else if (asset.type === "custom_rotation") {
-        this.openEditCustomRotationEditor(asset);
       } else {
         this.startEditing(asset.id);
       }
@@ -794,26 +948,7 @@ export class AssetManagerComponent
       this.currentAudio.pause();
       this.currentAudio = null;
     }
-    if (this.ttsSafetyTimeout) {
-      clearTimeout(this.ttsSafetyTimeout);
-      this.ttsSafetyTimeout = null;
-    }
-    if (this.activeUtterance) {
-      this.activeUtterance.onend = null;
-      this.activeUtterance.onerror = null;
-      releaseUtterance(this.activeUtterance);
-      this.activeUtterance = null;
-    }
-    if (typeof window !== "undefined" && window.speechSynthesis) {
-      try {
-        window.speechSynthesis.cancel();
-        if (window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
-        }
-      } catch {
-        // ignore
-      }
-    }
+    this.ttsPlayer.stop();
     this.cdr.detectChanges();
   }
 
@@ -837,91 +972,19 @@ export class AssetManagerComponent
     });
   }
 
-  private playTTSPromise(
-    text: string | undefined,
-    skipCancel = false,
-  ): Promise<void> {
-    return new Promise((resolve) => {
-      if (!text || typeof window === "undefined" || !window.speechSynthesis) {
-        resolve();
-        return;
-      }
-      if (
-        !skipCancel &&
-        (window.speechSynthesis.speaking || window.speechSynthesis.pending)
-      ) {
-        try {
-          window.speechSynthesis.cancel();
-        } catch {
-          // ignore
-        }
-      }
-      const playContext = mockTTSContext();
-      const interpolatedText = interpolate(text, playContext);
-      if (!interpolatedText || !interpolatedText.trim()) {
-        resolve();
-        return;
-      }
-      const utterance = new SpeechSynthesisUtterance(interpolatedText);
-      this.activeUtterance = utterance;
-      retainUtterance(utterance);
-      if (this.audioService) {
-        this.audioService.applyTtsSettingsToUtterance(utterance);
-      }
-
-      let finished = false;
-      const done = () => {
-        if (finished) return;
-        finished = true;
-        releaseUtterance(utterance);
-        if (this.ttsSafetyTimeout) {
-          clearTimeout(this.ttsSafetyTimeout);
-          this.ttsSafetyTimeout = null;
-        }
-        if (this.activeUtterance === utterance) {
-          this.activeUtterance = null;
-        }
-        resolve();
-      };
-
-      utterance.onend = () => done();
-      utterance.onerror = () => done();
-
-      const wordCount = interpolatedText.trim().split(/\s+/).length;
-      const dynamicTimeout = Math.max(3000, wordCount * 500 + 2000);
-      this.ttsSafetyTimeout = setTimeout(() => done(), dynamicTimeout);
-
-      if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-      }
-      window.speechSynthesis.speak(utterance);
-    });
-  }
-
   private async playAudioSet(asset: AssetView) {
-    if (!asset || !asset.audioEntries || asset.audioEntries.length === 0) {
+    if (!asset?.audioEntries || asset.audioEntries.length === 0) {
       return;
     }
-
     this.currentlyPlayingAsset = asset;
     this.cdr.detectChanges();
-
-    const sortedEntries = sortAudioSetEntries(asset.audioEntries || []);
-
-    for (const entry of sortedEntries) {
-      if (this.currentlyPlayingAsset !== asset) break;
-      try {
-        const entryType = entry.type || "preset";
-        if (entryType === "preset") {
-          await this.playUrl(entry.url || undefined);
-        } else if (entryType === "tts") {
-          await this.playTTSPromise(entry.text || undefined, true);
-        }
-      } catch (e) {
-        this.logger.error("Error playing audio set entry", e);
-      }
-    }
-
+    await this.ttsPlayer.playAudioSet(
+      asset,
+      () => this.currentlyPlayingAsset === asset,
+      (url) => this.playUrl(url),
+      this.audioService,
+      this.logger,
+    );
     if (this.currentlyPlayingAsset === asset) {
       this.currentlyPlayingAsset = null;
       this.cdr.detectChanges();
@@ -1029,89 +1092,45 @@ export class AssetManagerComponent
     this.loadAssets();
   }
 
-  openNewCustomRotationEditor() {
-    this.router.navigate(["/custom-rotation-editor"], {
-      queryParams: {
-        id: "new",
-        isNew: "true",
-        from: this.route.snapshot.queryParamMap.get("from"),
-        returnUrl: this.route.snapshot.queryParamMap.get("returnUrl"),
-      },
-    });
-  }
-
-  openEditCustomRotationEditor(asset: AssetView) {
-    this.router.navigate(["/custom-rotation-editor"], {
-      queryParams: {
-        id: asset.id,
-        from: this.route.snapshot.queryParamMap.get("from"),
-        returnUrl: this.route.snapshot.queryParamMap.get("returnUrl"),
-      },
-    });
-  }
-
-  onCustomRotationSaved(_asset: IAssetMessage) {
-    this.loadAssets();
-  }
-
   updateListGridDimensions(): void {
-    if (this.layoutMode !== "list") {
-      return;
+    if (this.layoutMode === "list") {
+      syncListGridDimensions(
+        this.assetGridRef?.nativeElement,
+        this.gridItemCount,
+        this.listGridCache,
+      );
     }
-    const grid = this.assetGridRef?.nativeElement;
-    if (!grid) {
-      return;
-    }
-
-    const availableWidth = grid.clientWidth || 1200;
-    const availableHeight = grid.clientHeight || 600;
-    const count = this.filteredAssets.length;
-
-    if (
-      availableWidth === this.lastGridWidth &&
-      availableHeight === this.lastGridHeight &&
-      count === this.lastAssetCount
-    ) {
-      return;
-    }
-
-    this.lastGridWidth = availableWidth;
-    this.lastGridHeight = availableHeight;
-    this.lastAssetCount = count;
-
-    const { rows } = calculateListGridDimensions(
-      availableWidth,
-      availableHeight,
-      count,
-    );
-
-    grid.style.setProperty("--list-row-count", rows.toString());
   }
 
   onAssetGridWheel(event: WheelEvent): void {
-    if (this.layoutMode !== "list") {
-      return;
+    if (this.layoutMode === "list") {
+      scrollHorizontalOnWheel(event, this.assetGridRef?.nativeElement);
     }
-    const grid = this.assetGridRef?.nativeElement;
-    if (!grid || grid.scrollWidth <= grid.clientWidth) {
-      return;
-    }
-    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
-      return;
-    }
-
-    event.preventDefault();
-    const deltaMultiplier =
-      event.deltaMode === WheelEvent.DOM_DELTA_LINE
-        ? 40
-        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
-          ? grid.clientWidth
-          : 1;
-    grid.scrollLeft += event.deltaY * deltaMultiplier;
   }
 
+  private readonly expandStatsForHelp = () => {
+    if (this.statsCollapsed) {
+      this.statsCollapsed = false;
+      if (!this.isDestroyed) {
+        this.cdr.detectChanges();
+      }
+    }
+  };
+
+  private readonly expandFoldersForHelp = () => {
+    if (this.foldersCollapsed) {
+      this.foldersCollapsed = false;
+      if (!this.isDestroyed) {
+        this.cdr.detectChanges();
+      }
+    }
+  };
+
   getHelpSteps(): GuideStep[] {
-    return getAssetManagerHelpSteps(this.translationService);
+    return getAssetManagerHelpSteps(this.translationService, {
+      onEnterStats: this.expandStatsForHelp,
+      onEnterFolders: this.expandFoldersForHelp,
+    });
   }
 
   startHelp(): void {

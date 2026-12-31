@@ -1,4 +1,5 @@
 import { ComponentHarness } from "@angular/cdk/testing";
+import { CustomSelectHarness } from "@app/components/shared/custom-select/testing/custom-select.harness";
 
 import { AssetManagerHarnessBase } from "./asset-manager.harness.base";
 
@@ -20,8 +21,10 @@ export class AssetManagerHarness
   protected getAssetCardNames = this.locatorForAll(
     `${AssetManagerHarnessBase.selectors.assetCard} ${AssetManagerHarnessBase.selectors.assetName}`,
   );
-  protected getFilterTabs = this.locatorForAll(
-    AssetManagerHarnessBase.selectors.filterTab,
+  protected getTypeFilterSelect = this.locatorFor(
+    CustomSelectHarness.with({
+      selector: AssetManagerHarnessBase.selectors.typeFilterSelect,
+    }),
   );
   protected getFilterInput = this.locatorFor(
     AssetManagerHarnessBase.selectors.filterInput,
@@ -31,9 +34,6 @@ export class AssetManagerHarness
   );
   protected getBtnNewAudioSet = this.locatorFor(
     AssetManagerHarnessBase.selectors.btnNewAudioSet,
-  );
-  protected getBtnNewCustomRotation = this.locatorFor(
-    AssetManagerHarnessBase.selectors.btnNewCustomRotation,
   );
   protected getBackButton = this.locatorFor(
     AssetManagerHarnessBase.selectors.backBtn,
@@ -62,46 +62,16 @@ export class AssetManagerHarness
   }
 
   async setFilterType(
-    type:
-      | "all"
-      | "image"
-      | "image_set"
-      | "sound"
-      | "audio"
-      | "audio_set"
-      | "custom_rotation",
+    type: "all" | "image" | "image_set" | "sound" | "audio" | "audio_set",
   ): Promise<void> {
-    const tabs = await this.getFilterTabs();
-    const indexMap = {
-      all: 0,
-      image: 1,
-      image_set: 2,
-      sound: 3,
-      audio: 3,
-      audio_set: 4,
-      custom_rotation: 5,
-    };
-    const tab = tabs[indexMap[type]];
-    await tab.click();
+    const normalized = type === "sound" ? "audio" : type;
+    const select = await this.getTypeFilterSelect();
+    await select.selectOptionByValue(normalized);
   }
 
   async getActiveFilterType(): Promise<string> {
-    const tabs = await this.getFilterTabs();
-    const typeMap = [
-      "all",
-      "image",
-      "image_set",
-      "sound",
-      "audio_set",
-      "custom_rotation",
-    ];
-    for (let i = 0; i < tabs.length; i++) {
-      const tab = tabs[i];
-      if (await tab.hasClass("active")) {
-        return typeMap[i] || "";
-      }
-    }
-    return "";
+    const select = await this.getTypeFilterSelect();
+    return await select.getValue();
   }
 
   async setSearchText(text: string): Promise<void> {
@@ -119,11 +89,6 @@ export class AssetManagerHarness
 
   async clickNewAudioSet(): Promise<void> {
     const btn = await this.getBtnNewAudioSet();
-    await btn.click();
-  }
-
-  async clickNewCustomRotation(): Promise<void> {
-    const btn = await this.getBtnNewCustomRotation();
     await btn.click();
   }
 

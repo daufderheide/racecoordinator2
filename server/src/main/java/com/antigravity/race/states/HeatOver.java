@@ -29,7 +29,7 @@ public class HeatOver implements IRaceState {
     if (race == null) return RaceFlag.RED;
 
     if (isWarmupActive(race)) {
-      return IRaceState.resolveRaceFlag(race, "flag.warmup", RaceFlag.GREEN_YELLOW);
+      return IRaceState.resolveRaceFlag(race, "flag.cooldown", RaceFlag.GREEN_YELLOW);
     }
 
     return IRaceState.resolveRaceFlag(race, "flag.heat_over", RaceFlag.RED);
@@ -67,6 +67,12 @@ public class HeatOver implements IRaceState {
       race.setAutoAdvanceRemaining(autoAdvanceTime);
     } else {
       race.setAutoAdvanceRemaining(0);
+    }
+
+    if (!isRestoring
+        && race.getHeatExecutionManager() != null
+        && race.getHeatExecutionManager().getPitStopManager() != null) {
+      race.getHeatExecutionManager().getPitStopManager().evaluateHeatEndPenalties();
     }
 
     if (race.getCurrentHeat() != null) {

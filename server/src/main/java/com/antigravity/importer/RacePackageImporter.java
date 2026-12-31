@@ -644,10 +644,10 @@ public class RacePackageImporter {
       return new ResolvedRaceConfig(null, null, "NONE", incomingConfig);
     }
 
-    if (incomingRotation != null && assetService != null) {
+    if (incomingRotation != null && (databaseContext != null || assetService != null)) {
       candidate =
           CustomRotationExportImportHelper.reconcileCustomRotation(
-              candidate, incomingRotation, assetService);
+              candidate, incomingRotation, assetService, databaseContext);
     }
 
     String candName = candidate.getName().trim();

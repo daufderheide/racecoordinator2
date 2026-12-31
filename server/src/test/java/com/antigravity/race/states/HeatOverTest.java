@@ -69,9 +69,13 @@ public class HeatOverTest {
                 com.antigravity.models.RaceMediaDefaults.resolveFlag(
                     slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
-    // Warmup -> resolved to yellow
+    // Warmup fallback when flag.cooldown is unset -> resolved to yellow
     when(race.getAutoAdvanceRemaining()).thenReturn(2.0);
     assertEquals(RaceFlag.YELLOW, heatOver.getFlagType(race));
+
+    // Explicit flag.cooldown overrides flag.warmup
+    slots.put("flag.cooldown", "default_flag_white");
+    assertEquals(RaceFlag.WHITE, heatOver.getFlagType(race));
 
     // Not warmup -> resolved to checkered
     when(race.getAutoAdvanceRemaining()).thenReturn(0.0);

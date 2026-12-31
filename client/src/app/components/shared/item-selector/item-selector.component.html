@@ -36,6 +36,31 @@
               <span>{{ "IS_BTN_BROWSE_FILE" | translate }}</span>
             </button>
           }
+          @if (availableFolders().length > 0) {
+            <app-custom-select
+              id="item-selector-folder-filter"
+              class="folder-filter-select"
+              [value]="selectedFolder()"
+              (change)="selectedFolder.set($event)"
+              [searchable]="true"
+              [searchPlaceholder]="'IS_PLACEHOLDER_SEARCH' | translate"
+              [searchNoMatch]="'EDITOR_NAV_NO_MATCH' | translate"
+            >
+              <app-custom-option [value]="'__ALL__'">
+                {{ "IS_ALL_FOLDERS" | translate }}
+              </app-custom-option>
+              @if (hasRootItems()) {
+                <app-custom-option [value]="'__ROOT__'">
+                  {{ "AM_FOLDER_ROOT_OPTION" | translate }}
+                </app-custom-option>
+              }
+              @for (folder of availableFolders(); track folder) {
+                <app-custom-option [value]="folder">
+                  {{ folder }}
+                </app-custom-option>
+              }
+            </app-custom-select>
+          }
           <div class="search-container">
             <input
               type="text"

@@ -1,25 +1,22 @@
 <div class="season-summary-container elo-summary" [class.compact]="compact()">
   <div class="detail-header">
-    <div class="header-title-row">
-      <h2 id="elo-summary-title">{{ "RDS_ELO_TITLE" | translate }}</h2>
-      <button
-        type="button"
-        class="action-btn edit-season-btn"
-        id="elo-summary-explore-btn"
-        (click)="onExplore($event)"
-        (mousedown)="$event.preventDefault()"
-        [title]="'RDS_MENU_ELO_EXPLORER' | translate"
-        [attr.aria-label]="'RDS_MENU_ELO_EXPLORER' | translate"
-        data-testid="elo-summary-explore-btn"
-      >
-        <span class="material-icons" aria-hidden="true">explore</span>
-      </button>
-    </div>
     <div class="season-meta">
       <span id="elo-summary-scope" class="meta-pill">{{
         "RDS_ELO_SCOPE" | translate
       }}</span>
     </div>
+    <button
+      type="button"
+      class="action-btn edit-season-btn"
+      id="elo-summary-explore-btn"
+      (click)="onExplore($event)"
+      (mousedown)="$event.preventDefault()"
+      [title]="'RDS_MENU_ELO_EXPLORER' | translate"
+      [attr.aria-label]="'RDS_MENU_ELO_EXPLORER' | translate"
+      data-testid="elo-summary-explore-btn"
+    >
+      <span class="material-icons" aria-hidden="true">explore</span>
+    </button>
   </div>
   <div id="elo-summary-standings" class="detail-content">
     @if (rankings() === null) {

@@ -157,6 +157,118 @@ test.describe("Race Editor Visuals", () => {
     );
   });
 
+  test("should display custom rotation selector and pencil button when a matching set exists", async ({
+    page,
+  }) => {
+    await page.route(
+      (url) =>
+        url.pathname.endsWith("/api/custom-rotations") ||
+        url.pathname.includes("/api/custom-rotations"),
+      async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify([
+            {
+              entity_id: "rot-2",
+              name: "2-Lane Club",
+              num_lanes: 2,
+              custom_rotations: [
+                {
+                  num_drivers: 4,
+                  heats: [{ driver_indices: [1, 2] }],
+                },
+              ],
+            },
+          ]),
+        });
+      },
+    );
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/race-editor?id=r1&driverCount=4"),
+    );
+
+    await enterRaceEditorEditMode(page);
+
+    await page.locator("#heat-rotation-select").click();
+    await page.locator(".custom-select-option[data-value='Custom']").click();
+
+    await page.locator("#custom-rotation-asset-select").waitFor({
+      state: "visible",
+    });
+    await page
+      .locator("#edit-custom-rotation-btn .material-icons:has-text('edit')")
+      .waitFor({ state: "visible" });
+
+    const rotationGroup = page.locator("#heats-section .card-group").first();
+    await rotationGroup.scrollIntoViewIfNeeded();
+    await settleRaceEditor(page);
+
+    await expect(rotationGroup).toHaveScreenshot(
+      "race-editor-custom-rotation-edit.png",
+      { timeout: 15000, animations: "disabled" },
+    );
+  });
+
+  test("should display + create button and lane mismatch error when no custom rotation set matches track", async ({
+    page,
+  }) => {
+    await page.route(
+      (url) =>
+        url.pathname.endsWith("/api/custom-rotations") ||
+        url.pathname.includes("/api/custom-rotations"),
+      async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify([
+            {
+              entity_id: "rot-4",
+              name: "4-Lane Only",
+              num_lanes: 4,
+              custom_rotations: [
+                {
+                  num_drivers: 4,
+                  heats: [{ driver_indices: [1, 2, 3, 4] }],
+                },
+              ],
+            },
+          ]),
+        });
+      },
+    );
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/race-editor?id=r1&driverCount=4"),
+    );
+
+    await enterRaceEditorEditMode(page);
+
+    await page.locator("#heat-rotation-select").click();
+    await page.locator(".custom-select-option[data-value='Custom']").click();
+
+    await page
+      .locator("#edit-custom-rotation-btn .material-icons:has-text('add')")
+      .waitFor({ state: "visible" });
+    await page
+      .locator("#heats-section .error-message")
+      .waitFor({ state: "visible" });
+
+    const rotationGroup = page.locator("#heats-section .card-group").first();
+    await rotationGroup.scrollIntoViewIfNeeded();
+    await settleRaceEditor(page);
+
+    await expect(rotationGroup).toHaveScreenshot(
+      "race-editor-custom-rotation-create.png",
+      { timeout: 15000, animations: "disabled" },
+    );
+  });
+
   test("should show error modal on duplication failure", async ({ page }) => {
     await TestSetupHelper.waitForLocalization(
       page,

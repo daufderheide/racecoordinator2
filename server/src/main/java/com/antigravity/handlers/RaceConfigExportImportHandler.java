@@ -231,7 +231,8 @@ public class RaceConfigExportImportHandler {
       }
 
       CustomRotationExportImportHelper.CustomRotationPackage rotationPkg =
-          CustomRotationExportImportHelper.resolveCustomRotationPackage(race, assetService);
+          CustomRotationExportImportHelper.resolveCustomRotationPackage(
+              race, assetService, databaseContext);
 
       CustomUI referencedLayout = null;
       String layoutName = null;
@@ -403,10 +404,10 @@ public class RaceConfigExportImportHandler {
 
     CustomRotationExportImportHelper.CustomRotationPackage rotationPkg =
         parseIncomingRotation(rootNode);
-    if (rotationPkg != null && assetService != null) {
+    if (rotationPkg != null && (databaseContext != null || assetService != null)) {
       incomingRace =
           CustomRotationExportImportHelper.reconcileCustomRotation(
-              incomingRace, rotationPkg, assetService);
+              incomingRace, rotationPkg, assetService, databaseContext);
     }
     return incomingRace;
   }

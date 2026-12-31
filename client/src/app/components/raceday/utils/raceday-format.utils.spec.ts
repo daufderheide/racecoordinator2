@@ -1620,7 +1620,7 @@ describe("RacedayFormatUtils", () => {
       expect(result).toBe("url-for-flag.race_over");
     });
 
-    it("should return warmup flag when all drivers finished and cooldown is active", () => {
+    it("should return cooldown flag when all drivers finished and cooldown is active", () => {
       ctx.getRace = () => ({ heat_scoring: { allow_finish: "Allow" } }) as any;
       ctx.areAllDriversFinished = () => true;
       ctx.isRaceOver = () => false;
@@ -1633,7 +1633,7 @@ describe("RacedayFormatUtils", () => {
         undefined,
         ctx,
       );
-      expect(result).toBe("url-for-flag.warmup");
+      expect(result).toBe("url-for-flag.cooldown");
     });
 
     it("should return warmup flag when all drivers finished and warmup flag is active via getFlagType", () => {
@@ -1667,7 +1667,7 @@ describe("RacedayFormatUtils", () => {
       expect(result).toBe("url-for-flag.warmup");
     });
 
-    it("should return warmup flag when driver is finished in allow-finish during cooldown", () => {
+    it("should return cooldown flag when driver is finished in allow-finish during cooldown", () => {
       ctx.getRace = () => ({ heat_scoring: { allow_finish: "Allow" } }) as any;
       ctx.areAllDriversFinished = () => false;
       ctx.isCooldown = () => true;
@@ -1679,7 +1679,7 @@ describe("RacedayFormatUtils", () => {
         undefined,
         ctx,
       );
-      expect(result).toBe("url-for-flag.warmup");
+      expect(result).toBe("url-for-flag.cooldown");
     });
 
     it("should return driver_finished even if hd.flag is RaceFlag.BLACK when finished in allow finish", () => {

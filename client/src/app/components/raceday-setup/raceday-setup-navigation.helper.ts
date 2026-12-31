@@ -347,6 +347,16 @@ export class RacedaySetupNavigationHelper {
     host.router.navigate(["/race-editor"], { queryParams });
   }
 
+  static openCustomRotationEditor(host: any): void {
+    host.closeConfigDropdown();
+    const race = host.selectedRace;
+    const queryParams: any =
+      race?.heat_rotation_type === "Custom" && race?.custom_rotation_asset_id
+        ? { id: race.custom_rotation_asset_id }
+        : {};
+    host.router.navigate(["/custom-rotation-editor"], { queryParams });
+  }
+
   /** Home > Race History: opens the Race History page. */
   static openRaceHistory(host: any): void {
     host.isFileDropdownOpen = false;

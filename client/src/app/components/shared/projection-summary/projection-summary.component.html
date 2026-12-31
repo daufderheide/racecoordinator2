@@ -2,24 +2,7 @@
   class="season-summary-container projection-summary"
   [class.compact]="compact()"
 >
-  <div class="detail-header">
-    <div class="header-title-row">
-      <h2 id="projection-summary-title">
-        {{ "RDL_PROJECTIONS_TITLE" | translate }}
-      </h2>
-      <button
-        type="button"
-        class="action-btn edit-season-btn"
-        id="rdl-projections-help"
-        (click)="onHelp($event)"
-        (mousedown)="$event.preventDefault()"
-        [title]="'RDL_PROJ_HELP_TITLE' | translate"
-        [attr.aria-label]="'RDL_PROJ_HELP_TITLE' | translate"
-        data-testid="rdl-projections-help"
-      >
-        <span class="material-icons" aria-hidden="true">help_outline</span>
-      </button>
-    </div>
+  <div id="projection-summary-header" class="detail-header">
     <div class="season-meta">
       @if (raceName()) {
         <span id="projection-summary-race" class="meta-pill">{{
@@ -30,6 +13,18 @@
         "RDL_PROJECTIONS_SCOPE" | translate
       }}</span>
     </div>
+    <button
+      type="button"
+      class="action-btn edit-season-btn"
+      id="rdl-projections-help"
+      (click)="onHelp($event)"
+      (mousedown)="$event.preventDefault()"
+      [title]="'RDL_PROJ_HELP_TITLE' | translate"
+      [attr.aria-label]="'RDL_PROJ_HELP_TITLE' | translate"
+      data-testid="rdl-projections-help"
+    >
+      <span class="material-icons" aria-hidden="true">help_outline</span>
+    </button>
   </div>
 
   <div id="projection-summary-standings" class="detail-content">

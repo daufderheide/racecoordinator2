@@ -10,7 +10,6 @@ import com.antigravity.models.HeatScoring;
 import com.antigravity.models.HeatScoring.AllowFinish;
 import com.antigravity.models.HeatScoring.FinishMethod;
 import com.antigravity.models.TeamOptions;
-import com.antigravity.proto.CarData;
 import com.antigravity.proto.Lap;
 import com.antigravity.proto.RaceData;
 import com.antigravity.proto.Segment;
@@ -49,13 +48,20 @@ public class HeatExecutionManager {
   private double[] partialLapTimes;
   private boolean partialLapTimesCaptured = false;
   private final AllowFinishDnfTracker allowFinishDnfTracker = new AllowFinishDnfTracker();
+  private final PitStopManager pitStopManager;
 
   public HeatExecutionManager(Race race) {
     this.race = race;
+    this.pitStopManager = new PitStopManager(race);
   }
 
   public void setRace(Race race) {
     this.race = race;
+    this.pitStopManager.setRace(race);
+  }
+
+  public PitStopManager getPitStopManager() {
+    return pitStopManager;
   }
 
   public boolean isAllowFinishEnabled() {
@@ -113,6 +119,7 @@ public class HeatExecutionManager {
     this.partialLapTimes = new double[laneCount];
     this.partialLapTimesCaptured = false;
     this.allowFinishDnfTracker.clear();
+    this.pitStopManager.initializeHeat(laneCount);
     for (int i = 0; i < laneCount; i++) {
       this.refuelDelayRemaining[i] = -1.0;
       this.isRefueling[i] = false;
@@ -159,6 +166,7 @@ public class HeatExecutionManager {
   }
 
   public void processTicker(float delta) {
+    pitStopManager.tick(delta);
     handleRefueling(delta);
     handlePowerStutter(delta);
     if (timeSinceLastLap != null) {
@@ -591,6 +599,10 @@ public class HeatExecutionManager {
     return null;
   }
 
+  public boolean isFuelEnabled() {
+    return getEnabledFuelOptions() != null;
+  }
+
   public void handleRefueling(float delta) {
     FuelOptions fuelOptions = getEnabledFuelOptions();
 
@@ -623,6 +635,20 @@ public class HeatExecutionManager {
         continue;
       }
 
+      boolean refuelAllowed =
+          pitStopManager.isRefuelAllowed(
+              i, driverData, isRefueling[i], refuelDelayRemaining[i] >= 0);
+      if (!refuelAllowed && (isRefueling[i] || refuelDelayRemaining[i] >= 0)) {
+        isRefueling[i] = false;
+        refuelDelayRemaining[i] = -1.0;
+        driverData.setRefueling(false);
+        driverData.setCanRefuel(false);
+        pitStopManager.onRefuelAttemptBlocked(i, driverData);
+        pitStopManager.broadcastLaneFuelCarData(
+            i, driverData, participant.getFuelLevel(), false, false, true);
+        continue;
+      }
+
       if (refuelDelayRemaining[i] >= 0) {
         accumulatedRefuelTime[i] += delta;
         if (refuelDelayRemaining[i] > 0) {
@@ -630,12 +656,11 @@ public class HeatExecutionManager {
           if (refuelDelayRemaining[i] <= 0) {
             refuelDelayRemaining[i] = 0;
             isRefueling[i] = true;
+            pitStopManager.markRefuelStarted(i);
           }
-        } else if (!isRefueling[i]) {
-          // Already waited the delay. Restart if fuel dropped below capacity.
-          if (participant.getFuelLevel() < fuelOptions.getCapacity()) {
-            isRefueling[i] = true;
-          }
+        } else if (!isRefueling[i] && participant.getFuelLevel() < fuelOptions.getCapacity()) {
+          isRefueling[i] = true;
+          pitStopManager.markRefuelStarted(i);
         }
       }
 
@@ -643,31 +668,11 @@ public class HeatExecutionManager {
       if (isRefueling[i]) {
         double currentFuel = participant.getFuelLevel();
         double capacity = fuelOptions.getCapacity();
-
         if (currentFuel < capacity) {
           double newFuel = Math.min(capacity, currentFuel + fuelOptions.getRefuelRate() * delta);
           participant.setFuelLevel(newFuel);
           race.setFuelLevel(i, newFuel, capacity);
-
-          // Broadcast fuel update using CarData instead of Lap
-          CarLocation currentLoc = driverData.getCurrentLocation();
-          CarData.Builder fuelMsgBuilder =
-              CarData.newBuilder()
-                  .setLane(i)
-                  .setFuelLevel(newFuel)
-                  .setIsRefueling(true)
-                  .setCanRefuel(true)
-                  .setFlag(race.getState().getLaneFlagType(race, i));
-          if (currentLoc != null) {
-            fuelMsgBuilder.setLocation(currentLoc.getValue());
-          }
-          CarData fuelMsg = fuelMsgBuilder.build();
-          driverData.setFlag(fuelMsg.getFlag());
-
-          RaceData fuelDataMsg = RaceData.newBuilder().setCarData(fuelMsg).build();
-
-          race.broadcast(fuelDataMsg);
-
+          pitStopManager.broadcastLaneFuelCarData(i, driverData, newFuel, true, true, false);
           if (newFuel >= capacity) {
             isRefueling[i] = false;
           }
@@ -733,6 +738,8 @@ public class HeatExecutionManager {
       partialLapTimes[to] = tempPartial;
     }
 
+    pitStopManager.changeLane(from, to);
+
     logger.info("Swapped transient lane state for lanes {} and {}", from, to);
   }
 
@@ -767,6 +774,7 @@ public class HeatExecutionManager {
       }
       finishedLanes.remove(lane);
       outOfFuelEndHeatLanes.remove(lane);
+      pitStopManager.resetLane(lane);
       logger.info("Reset transient lane execution state for lane {}", lane);
     }
   }
@@ -798,6 +806,7 @@ public class HeatExecutionManager {
     for (int i = 0; i < laneCount; i++) {
       clearLaneRefuelingState(i);
     }
+    pitStopManager.clearTransientPitState();
   }
 
   private void clearLaneRefuelingState(int lane) {
@@ -840,8 +849,7 @@ public class HeatExecutionManager {
     }
 
     FuelOptions fuelOptions = getEnabledFuelOptions();
-
-    if (fuelOptions == null) {
+    if (fuelOptions == null && !pitStopManager.getPitOptions().isCpsEnabled()) {
       return;
     }
 
@@ -850,22 +858,20 @@ public class HeatExecutionManager {
         || isRefueling == null
         || lane >= isRefueling.length
         || lane >= race.getCurrentHeat().getDrivers().size()) {
-      // Invalid lane
       return;
     }
 
     DriverHeatData driverData = race.getCurrentHeat().getDrivers().get(lane);
-    if (driverData == null
-        || driverData.getDriver() == null
-        || driverData.getDriver().getDriver() == null
-        || driverData.getDriver().getDriver().isEmpty()) {
+    if (driverData == null || driverData.isEmptyParticipant()) {
       return;
     }
 
     CarLocation loc = carData.getLocation();
     driverData.setCurrentLocation(loc);
+    double currentFuel = driverData.getDriver().getFuelLevel();
     if (outOfFuelEndHeatLanes.contains(lane)) {
       clearLaneRefuelingState(lane);
+      pitStopManager.onPitDetection(lane, false, currentFuel);
       return;
     }
     boolean inPit =
@@ -874,17 +880,34 @@ public class HeatExecutionManager {
                 && loc.getValue()
                     < CarLocation.PitBayBase.getValue() + race.getTrack().getLanes().size());
     boolean canRefuel = carData.getCanRefuel();
-    driverData.setCanRefuel(inPit && canRefuel);
+    pitStopManager.onPitDetection(lane, inPit && (canRefuel || fuelOptions == null), currentFuel);
 
+    if (fuelOptions == null) {
+      driverData.setCanRefuel(false);
+      return;
+    }
+
+    boolean refuelAllowed =
+        pitStopManager.isRefuelAllowed(
+            lane, driverData, isRefueling[lane], refuelDelayRemaining[lane] >= 0);
+    if (inPit && canRefuel && !refuelAllowed) {
+      driverData.setCanRefuel(false);
+      if (currentFuel < fuelOptions.getCapacity()) {
+        pitStopManager.onRefuelAttemptBlocked(lane, driverData);
+      }
+      clearLaneRefuelingState(lane);
+      return;
+    }
+
+    pitStopManager.clearRefuelBlocked(driverData);
+    driverData.setCanRefuel(inPit && canRefuel);
     if (inPit && canRefuel) {
-      if (!isRefueling[lane] && refuelDelayRemaining[lane] < 0) {
-        // Check if already at full fuel
-        if (driverData.getDriver().getFuelLevel() < fuelOptions.getCapacity()) {
-          refuelDelayRemaining[lane] = fuelOptions.getPitStopDelay();
-        }
+      if (!isRefueling[lane]
+          && refuelDelayRemaining[lane] < 0
+          && currentFuel < fuelOptions.getCapacity()) {
+        refuelDelayRemaining[lane] = fuelOptions.getPitStopDelay();
       }
     } else {
-      // Left pit or cannot refuel
       driverData.setCanRefuel(false);
       if (isRefueling[lane] || refuelDelayRemaining[lane] >= 0) {
         isRefueling[lane] = false;

@@ -18,7 +18,7 @@ Race Coordinator 2 biedt verschillende **Export-** en **Importfuncties** voor ba
 | **Coureurs** | **Coureurs & auto's → Coureurs** (werkbalk Coureur Editor) | `.zip`, `.csv`, `.xlsx`, `.json` | Namen, bijnamen, labels, avatars en persoonlijke audio-oproepen. |
 | **Slotcars** | **Coureurs & auto's → Slotcars** (werkbalk Slotcar Editor) | `.zip`, `.csv`, `.xlsx`, `.json` | Slotcarprofielen, afstelling, eigen velden en foto's. |
 | **Scherm-lay-outs** | **Bewerken → Lay-outeditor** *(Bewerkingsmodus vereist voor import)* | `.json` | Eén scherm-lay-out (widgets, posities, stijl, achtergrond en audio-overschrijvingen). |
-| **Aangepaste rotatiesets** | **Bewerken → Assets** → Rotatie-editor | `.json` (import ook `.txt`) | Aangepaste heatrotatiesets of losse rotaties. |
+| **Aangepaste rotatiesets** | **Race-instellingen → Aangepaste rotaties** (werkbalk) | `.json` (import ook `.txt`) | Aangepaste heatrotatiesets of losse rotaties. |
 | **Race-uitslagen & rapporten** | **Racedag → Bestand → Exporteren**, Racehistorie of **Weergave → Ranglijstverkenner** | `.csv`, `.xlsx`, `.pdf` | Race-uitslagen, rondelijsten en ELO-standen. |
 | **Club ELO USB-sync** | **Weergave → Ranglijstverkenner** → Club-sync | `.rcelo.json` | Openstaande clubraces voor offline ELO-synchronisatie via USB. |
 

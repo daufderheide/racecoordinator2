@@ -24,6 +24,7 @@ export type BehavioralFlagKey =
   | "flag.one_lap_to_go"
   | "flag.heat_finishing"
   | "flag.warmup"
+  | "flag.cooldown"
   | "flag.racing_yellow"
   | "flag.driver_finished"
   | "flag.penalty"
@@ -166,7 +167,6 @@ export class RaceFlagService implements OnDestroy {
         : this.currentFlag;
 
     if (f === RaceFlag.BLACK) return RACE_SLOT_KEYS.FLAG_PENALTY;
-    if (f === RaceFlag.GREEN_YELLOW) return RACE_SLOT_KEYS.FLAG_WARMUP;
     if (f === RaceFlag.WHITE) return RACE_SLOT_KEYS.FLAG_ONE_LAP_TO_GO;
     if (f === RaceFlag.CAUTION) return RACE_SLOT_KEYS.FLAG_RACING_YELLOW;
 
@@ -182,25 +182,27 @@ export class RaceFlagService implements OnDestroy {
     }
 
     if (this.currentState === RaceState.NOT_STARTED) {
-      if (this.raceTimeService?.isWarmup) {
+      if (this.raceTimeService?.isWarmup || f === RaceFlag.GREEN_YELLOW) {
         return RACE_SLOT_KEYS.FLAG_WARMUP;
       }
       return RACE_SLOT_KEYS.FLAG_NOT_STARTED;
     }
 
     if (this.currentState === RaceState.HEAT_OVER) {
-      if (this.raceTimeService?.isCooldown) {
-        return RACE_SLOT_KEYS.FLAG_WARMUP;
+      if (this.raceTimeService?.isCooldown || f === RaceFlag.GREEN_YELLOW) {
+        return RACE_SLOT_KEYS.FLAG_COOLDOWN;
       }
       return RACE_SLOT_KEYS.FLAG_HEAT_OVER;
     }
 
     if (this.currentState === RaceState.RACE_OVER) {
-      if (this.raceTimeService?.isCooldown) {
-        return RACE_SLOT_KEYS.FLAG_WARMUP;
+      if (this.raceTimeService?.isCooldown || f === RaceFlag.GREEN_YELLOW) {
+        return RACE_SLOT_KEYS.FLAG_COOLDOWN;
       }
       return RACE_SLOT_KEYS.FLAG_RACE_OVER;
     }
+
+    if (f === RaceFlag.GREEN_YELLOW) return RACE_SLOT_KEYS.FLAG_WARMUP;
 
     if (isRacingState(this.currentState)) {
       if (f === RaceFlag.CHECKERED) {
@@ -285,7 +287,11 @@ export class RaceFlagService implements OnDestroy {
     // 1. Active race slot resolution (with built-in default fallback)
     const activeRace = this.raceService?.getRace?.();
     let assetId = resolveRaceSlotAssetId(activeRace, slotKey);
-    if (!assetId && slotKey === RACE_SLOT_KEYS.FLAG_RACING_YELLOW) {
+    if (
+      !assetId &&
+      (slotKey === RACE_SLOT_KEYS.FLAG_RACING_YELLOW ||
+        slotKey === RACE_SLOT_KEYS.FLAG_COOLDOWN)
+    ) {
       slotKey = RACE_SLOT_KEYS.FLAG_WARMUP;
       assetId = resolveRaceSlotAssetId(activeRace, slotKey);
     }
@@ -314,6 +320,8 @@ export class RaceFlagService implements OnDestroy {
           url = settings.flagHeatFinishing;
         else if (slotKey === RACE_SLOT_KEYS.FLAG_WARMUP)
           url = settings.flagWarmup;
+        else if (slotKey === RACE_SLOT_KEYS.FLAG_COOLDOWN)
+          url = settings.flagCooldown || settings.flagWarmup;
         else if (slotKey === RACE_SLOT_KEYS.FLAG_DRIVER_FINISHED)
           url = settings.flagDriverFinished;
         else if (slotKey === RACE_SLOT_KEYS.FLAG_PENALTY)

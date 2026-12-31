@@ -2,9 +2,17 @@ package com.antigravity.handlers;
 
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.proto.AssetMessage;
+import com.antigravity.proto.CreateAssetFolderRequest;
+import com.antigravity.proto.CreateAssetFolderResponse;
+import com.antigravity.proto.DeleteAssetFolderRequest;
+import com.antigravity.proto.DeleteAssetFolderResponse;
 import com.antigravity.proto.DeleteAssetRequest;
 import com.antigravity.proto.DeleteAssetResponse;
 import com.antigravity.proto.ListAssetsResponse;
+import com.antigravity.proto.MoveAssetsRequest;
+import com.antigravity.proto.MoveAssetsResponse;
+import com.antigravity.proto.RenameAssetFolderRequest;
+import com.antigravity.proto.RenameAssetFolderResponse;
 import com.antigravity.proto.RenameAssetRequest;
 import com.antigravity.proto.RenameAssetResponse;
 import com.antigravity.proto.SaveAudioSetRequest;
@@ -44,6 +52,10 @@ public class AssetTaskHandler {
     app.post("/api/assets/save-image-set", this::saveImageSet);
     app.post("/api/assets/save-audio-set", this::saveAudioSet);
     app.post("/api/assets/save-custom-rotation", this::saveCustomRotation);
+    app.post("/api/assets/folders/create", this::createAssetFolder);
+    app.post("/api/assets/folders/rename", this::renameAssetFolder);
+    app.post("/api/assets/folders/delete", this::deleteAssetFolder);
+    app.post("/api/assets/move", this::moveAssets);
     app.get("/api/assets/download/{id}", this::downloadAsset);
     app.get("/assets/{filename}", this::serveAsset);
   }
@@ -390,8 +402,11 @@ public class AssetTaskHandler {
   private void listAssets(Context ctx) {
     try {
       AssetService service = getAssetService();
+      service.ensureDefaultFoldersInitialized();
       List<AssetMessage> assets = service.getAllAssets();
-      ListAssetsResponse response = ListAssetsResponse.newBuilder().addAllAssets(assets).build();
+      List<String> folders = service.getAllFolders();
+      ListAssetsResponse response =
+          ListAssetsResponse.newBuilder().addAllAssets(assets).addAllFolders(folders).build();
       setContentType(ctx, "application/octet-stream");
       setResult(ctx, response.toByteArray());
     } catch (Exception e) {
@@ -405,8 +420,17 @@ public class AssetTaskHandler {
     try {
       UploadAssetRequest request = UploadAssetRequest.parseFrom(getBodyBytes(ctx));
       AssetService service = getAssetService();
+      String folder = request.getFolder();
       AssetMessage asset =
-          service.saveAsset(request.getName(), request.getType(), request.getData().toByteArray());
+          (folder != null && !folder.trim().isEmpty())
+              ? service.saveAsset(
+                  null,
+                  request.getName(),
+                  request.getType(),
+                  request.getData().toByteArray(),
+                  folder)
+              : service.saveAsset(
+                  request.getName(), request.getType(), request.getData().toByteArray());
 
       UploadAssetResponse response =
           UploadAssetResponse.newBuilder()
@@ -482,8 +506,12 @@ public class AssetTaskHandler {
     try {
       SaveImageSetRequest request = SaveImageSetRequest.parseFrom(getBodyBytes(ctx));
       AssetService service = getAssetService();
+      String folder = request.getFolder();
       AssetMessage asset =
-          service.saveImageSet(request.getId(), request.getName(), request.getEntriesList());
+          (folder != null && !folder.trim().isEmpty())
+              ? service.saveImageSet(
+                  request.getId(), request.getName(), request.getEntriesList(), folder)
+              : service.saveImageSet(request.getId(), request.getName(), request.getEntriesList());
 
       SaveImageSetResponse response =
           SaveImageSetResponse.newBuilder()
@@ -509,8 +537,12 @@ public class AssetTaskHandler {
     try {
       SaveAudioSetRequest request = SaveAudioSetRequest.parseFrom(getBodyBytes(ctx));
       AssetService service = getAssetService();
+      String folder = request.getFolder();
       AssetMessage asset =
-          service.saveAudioSet(request.getId(), request.getName(), request.getEntriesList());
+          (folder != null && !folder.trim().isEmpty())
+              ? service.saveAudioSet(
+                  request.getId(), request.getName(), request.getEntriesList(), folder)
+              : service.saveAudioSet(request.getId(), request.getName(), request.getEntriesList());
 
       SaveAudioSetResponse response =
           SaveAudioSetResponse.newBuilder()
@@ -557,6 +589,101 @@ public class AssetTaskHandler {
           SaveCustomRotationResponse.newBuilder()
               .setSuccess(false)
               .setMessage("Error saving custom rotation: " + e.getMessage())
+              .build();
+      setContentType(ctx, "application/octet-stream");
+      setResult(ctx, response.toByteArray());
+    }
+  }
+
+  public void createAssetFolder(Context ctx) {
+    try {
+      CreateAssetFolderRequest request = CreateAssetFolderRequest.parseFrom(getBodyBytes(ctx));
+      List<String> folders = getAssetService().createFolder(request.getFolder());
+      CreateAssetFolderResponse response =
+          CreateAssetFolderResponse.newBuilder()
+              .setSuccess(true)
+              .setMessage("Folder created")
+              .addAllFolders(folders)
+              .build();
+      setContentType(ctx, "application/octet-stream");
+      setResult(ctx, response.toByteArray());
+    } catch (Exception e) {
+      CreateAssetFolderResponse response =
+          CreateAssetFolderResponse.newBuilder()
+              .setSuccess(false)
+              .setMessage("Error creating folder: " + e.getMessage())
+              .build();
+      setContentType(ctx, "application/octet-stream");
+      setResult(ctx, response.toByteArray());
+    }
+  }
+
+  public void renameAssetFolder(Context ctx) {
+    try {
+      RenameAssetFolderRequest request = RenameAssetFolderRequest.parseFrom(getBodyBytes(ctx));
+      List<String> folders =
+          getAssetService().renameFolder(request.getOldFolder(), request.getNewFolder());
+      RenameAssetFolderResponse response =
+          RenameAssetFolderResponse.newBuilder()
+              .setSuccess(true)
+              .setMessage("Folder renamed")
+              .addAllFolders(folders)
+              .build();
+      setContentType(ctx, "application/octet-stream");
+      setResult(ctx, response.toByteArray());
+    } catch (Exception e) {
+      RenameAssetFolderResponse response =
+          RenameAssetFolderResponse.newBuilder()
+              .setSuccess(false)
+              .setMessage("Error renaming folder: " + e.getMessage())
+              .build();
+      setContentType(ctx, "application/octet-stream");
+      setResult(ctx, response.toByteArray());
+    }
+  }
+
+  public void deleteAssetFolder(Context ctx) {
+    try {
+      DeleteAssetFolderRequest request = DeleteAssetFolderRequest.parseFrom(getBodyBytes(ctx));
+      List<String> folders =
+          getAssetService().deleteFolder(request.getFolder(), request.getDeleteAssets());
+      DeleteAssetFolderResponse response =
+          DeleteAssetFolderResponse.newBuilder()
+              .setSuccess(true)
+              .setMessage("Folder deleted")
+              .addAllFolders(folders)
+              .build();
+      setContentType(ctx, "application/octet-stream");
+      setResult(ctx, response.toByteArray());
+    } catch (Exception e) {
+      DeleteAssetFolderResponse response =
+          DeleteAssetFolderResponse.newBuilder()
+              .setSuccess(false)
+              .setMessage("Error deleting folder: " + e.getMessage())
+              .build();
+      setContentType(ctx, "application/octet-stream");
+      setResult(ctx, response.toByteArray());
+    }
+  }
+
+  public void moveAssets(Context ctx) {
+    try {
+      MoveAssetsRequest request = MoveAssetsRequest.parseFrom(getBodyBytes(ctx));
+      List<String> folders =
+          getAssetService().moveAssets(request.getAssetIdsList(), request.getFolder());
+      MoveAssetsResponse response =
+          MoveAssetsResponse.newBuilder()
+              .setSuccess(true)
+              .setMessage("Assets moved")
+              .addAllFolders(folders)
+              .build();
+      setContentType(ctx, "application/octet-stream");
+      setResult(ctx, response.toByteArray());
+    } catch (Exception e) {
+      MoveAssetsResponse response =
+          MoveAssetsResponse.newBuilder()
+              .setSuccess(false)
+              .setMessage("Error moving assets: " + e.getMessage())
               .build();
       setContentType(ctx, "application/octet-stream");
       setResult(ctx, response.toByteArray());

@@ -49,6 +49,10 @@ public class Race extends Model {
   @JsonProperty("digital_fuel_options")
   private final DigitalFuelOptions digitalFuelOptions;
 
+  @JsonProperty("pit_options")
+  @JsonAlias("pitOptions")
+  private final PitOptions pitOptions;
+
   @JsonProperty("team_options")
   private final TeamOptions teamOptions;
 
@@ -229,6 +233,7 @@ public class Race extends Model {
       @JsonProperty("fuel_options") @JsonAlias("fuelOptions") AnalogFuelOptions fuelOptions,
       @JsonProperty("digital_fuel_options") @JsonAlias("digitalFuelOptions")
           DigitalFuelOptions digitalFuelOptions,
+      @JsonProperty("pit_options") @JsonAlias("pitOptions") PitOptions pitOptions,
       @JsonProperty("team_options") @JsonAlias("teamOptions") TeamOptions teamOptions,
       @JsonProperty("crash_and_learn_options")
           @JsonAlias({"crashAndLearnOptions", "cnl_options", "cnlOptions"})
@@ -320,6 +325,7 @@ public class Race extends Model {
     this.fuelOptions = fuelOptions != null ? fuelOptions : new AnalogFuelOptions();
     this.digitalFuelOptions =
         digitalFuelOptions != null ? digitalFuelOptions : new DigitalFuelOptions();
+    this.pitOptions = pitOptions != null ? pitOptions : new PitOptions();
     this.teamOptions = teamOptions != null ? teamOptions : new TeamOptions();
     this.crashAndLearnOptions =
         crashAndLearnOptions != null ? crashAndLearnOptions : new CrashAndLearnOptions();
@@ -418,6 +424,7 @@ public class Race extends Model {
     private double minLapTime = 1.5;
     private AnalogFuelOptions fuelOptions = new AnalogFuelOptions();
     private DigitalFuelOptions digitalFuelOptions = new DigitalFuelOptions();
+    private PitOptions pitOptions = new PitOptions();
     private TeamOptions teamOptions = new TeamOptions();
     private CrashAndLearnOptions crashAndLearnOptions = new CrashAndLearnOptions();
     private double autoAdvanceTime = 0.0;
@@ -474,6 +481,7 @@ public class Race extends Model {
       this.minLapTime = other.getMinLapTime();
       this.fuelOptions = other.getFuelOptions();
       this.digitalFuelOptions = other.getDigitalFuelOptions();
+      this.pitOptions = other.getPitOptions();
       this.teamOptions = other.getTeamOptions();
       this.crashAndLearnOptions = other.getCrashAndLearnOptions();
       this.autoAdvanceTime = other.getAutoAdvanceTime();
@@ -577,6 +585,11 @@ public class Race extends Model {
 
     public Builder withDigitalFuelOptions(DigitalFuelOptions digitalFuelOptions) {
       this.digitalFuelOptions = digitalFuelOptions;
+      return this;
+    }
+
+    public Builder withPitOptions(PitOptions pitOptions) {
+      this.pitOptions = pitOptions != null ? pitOptions : new PitOptions();
       return this;
     }
 
@@ -824,6 +837,7 @@ public class Race extends Model {
           minLapTime,
           fuelOptions,
           digitalFuelOptions,
+          pitOptions,
           teamOptions,
           crashAndLearnOptions,
           autoAdvanceTime,
@@ -974,6 +988,11 @@ public class Race extends Model {
 
   public DigitalFuelOptions getDigitalFuelOptions() {
     return digitalFuelOptions;
+  }
+
+  @JsonProperty("pit_options")
+  public PitOptions getPitOptions() {
+    return pitOptions;
   }
 
   public TeamOptions getTeamOptions() {

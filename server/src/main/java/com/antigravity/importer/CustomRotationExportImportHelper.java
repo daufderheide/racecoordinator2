@@ -1,10 +1,15 @@
 package com.antigravity.importer;
 
+import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.CustomHeat;
 import com.antigravity.models.CustomRotation;
+import com.antigravity.models.CustomRotationSet;
 import com.antigravity.models.Race;
 import com.antigravity.proto.AssetMessage;
+import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetService;
+import com.antigravity.service.CustomRotationService;
+import com.antigravity.util.GlobalIds;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -75,12 +80,33 @@ public final class CustomRotationExportImportHelper {
 
   public static CustomRotationPackage resolveCustomRotationPackage(
       Race race, AssetService assetService) {
+    return resolveCustomRotationPackage(race, assetService, null);
+  }
+
+  public static CustomRotationPackage resolveCustomRotationPackage(
+      Race race, AssetService assetService, DatabaseContext databaseContext) {
     if (race == null) {
       return null;
     }
 
     String assetId = race.getCustomRotationAssetId();
     String assetName = race.getCustomRotationAssetName();
+
+    if (databaseContext != null) {
+      String lookup = (assetId != null && !assetId.trim().isEmpty()) ? assetId : assetName;
+      CustomRotationSet set =
+          CustomRotationService.findByIdOrName(databaseContext, assetService, lookup);
+      if (set == null
+          && assetName != null
+          && !assetName.trim().isEmpty()
+          && !assetName.equals(lookup)) {
+        set = CustomRotationService.findByIdOrName(databaseContext, assetService, assetName);
+      }
+      if (set != null && set.getCustomRotations() != null && !set.getCustomRotations().isEmpty()) {
+        return new CustomRotationPackage(
+            set.getName(), set.getNumLanes(), new ArrayList<>(set.getCustomRotations()));
+      }
+    }
 
     AssetMessage asset = null;
     if (assetService != null) {
@@ -119,7 +145,15 @@ public final class CustomRotationExportImportHelper {
 
   public static Race reconcileCustomRotation(
       Race incomingRace, CustomRotationPackage incomingRotation, AssetService assetService) {
-    if (incomingRace == null || incomingRotation == null || assetService == null) {
+    return reconcileCustomRotation(incomingRace, incomingRotation, assetService, null);
+  }
+
+  public static Race reconcileCustomRotation(
+      Race incomingRace,
+      CustomRotationPackage incomingRotation,
+      AssetService assetService,
+      DatabaseContext databaseContext) {
+    if (incomingRace == null || incomingRotation == null) {
       return incomingRace;
     }
 
@@ -134,6 +168,15 @@ public final class CustomRotationExportImportHelper {
             : (incomingRace.getName() != null
                 ? incomingRace.getName() + " Rotation"
                 : "Custom Rotation");
+
+    if (databaseContext != null && databaseContext.getConnection() != null) {
+      return reconcileIntoCustomRotationsTable(
+          incomingRace, incomingRotation, incomingRotations, candidateName, databaseContext);
+    }
+
+    if (assetService == null) {
+      return incomingRace;
+    }
 
     AssetMessage existing = assetService.getAssetByNameAndType(candidateName, "custom_rotation");
     if (existing == null) {
@@ -311,6 +354,66 @@ public final class CustomRotationExportImportHelper {
       list.add(new CustomRotation(pr.getNumDrivers(), heats, pr.getDescription()));
     }
     return list;
+  }
+
+  private static Race reconcileIntoCustomRotationsTable(
+      Race incomingRace,
+      CustomRotationPackage incomingRotation,
+      List<CustomRotation> incomingRotations,
+      String candidateName,
+      DatabaseContext databaseContext) {
+    SqliteRepository<CustomRotationSet> repo = CustomRotationService.repository(databaseContext);
+    List<CustomRotationSet> allSets = repo.findAll();
+    CustomRotationSet existing = null;
+    Set<String> existingNames = new HashSet<>();
+    for (CustomRotationSet set : allSets) {
+      if (set.getName() != null && !set.getName().trim().isEmpty()) {
+        existingNames.add(set.getName().trim());
+        if (set.getName().trim().equalsIgnoreCase(candidateName)) {
+          existing = set;
+        }
+      }
+    }
+
+    int lanes = incomingRotation.getNumLanes() > 0 ? incomingRotation.getNumLanes() : 4;
+    if (existing == null) {
+      CustomRotationSet saved =
+          new CustomRotationSet.Builder()
+              .withName(candidateName)
+              .withNumLanes(lanes)
+              .withCustomRotations(incomingRotations)
+              .withEntityId(GlobalIds.newUid())
+              .build();
+      repo.insert(saved);
+      return new Race.Builder()
+          .from(incomingRace)
+          .withCustomRotationAssetId(saved.getEntityId())
+          .withCustomRotationAssetName(saved.getName())
+          .build();
+    }
+
+    if (areRotationsIdentical(existing.getCustomRotations(), incomingRotations)) {
+      return new Race.Builder()
+          .from(incomingRace)
+          .withCustomRotationAssetId(existing.getEntityId())
+          .withCustomRotationAssetName(existing.getName())
+          .build();
+    }
+
+    String uniqueName = DriverImporter.generateUniqueName(candidateName, existingNames);
+    CustomRotationSet saved =
+        new CustomRotationSet.Builder()
+            .withName(uniqueName)
+            .withNumLanes(lanes)
+            .withCustomRotations(incomingRotations)
+            .withEntityId(GlobalIds.newUid())
+            .build();
+    repo.insert(saved);
+    return new Race.Builder()
+        .from(incomingRace)
+        .withCustomRotationAssetId(saved.getEntityId())
+        .withCustomRotationAssetName(saved.getName())
+        .build();
   }
 
   private static Set<String> extractAllAssetNames(AssetService assetService) {

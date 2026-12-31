@@ -435,7 +435,7 @@
   },
   {
     "id": "faq-rotation-set-vs-rotation",
-    "page": "asset-manager",
+    "page": "custom-rotation-editor",
     "locale": "en",
     "question": "What's the difference between a custom rotation set and a custom rotation?",
     "topKbChunksInclude": ["custom rotation set"]
@@ -639,6 +639,42 @@
     "question": "Should I update right before race night, and how do I check my version?",
     "topKbChunksInclude": ["Help > About", "Export Database"],
     "answerMustContainAny": ["Help > About", "test", "Export Database", "Demo Race"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "custom-rotation-fill-and-assign-lanes",
+    "page": "custom-rotation-editor",
+    "locale": "en",
+    "question": "How do I assign drivers to lanes or auto-fill a custom rotation?",
+    "topKbChunksInclude": ["Fill", "Lane Picker"],
+    "answerMustContainAny": ["Fill", "Lane Picker", "drag", "Round Robin"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "custom-rotation-export-single-vs-set",
+    "page": "custom-rotation-editor",
+    "locale": "en",
+    "question": "What is the difference between Export Rotation and the Export button at the top?",
+    "topKbChunksInclude": ["Export Rotation", "Export Full Asset"],
+    "answerMustContainAny": ["Export Rotation", "toolbar", "set", "single"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "race-explain-pit-windows-and-cps",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "How do Pit Windows and Compulsory Pit Stops work in the Race Editor, and how do I show the pit window on Race Day?",
+    "topKbChunksInclude": ["Pit Options", "Pit Window"],
+    "answerMustContainAny": ["Pit Options", "Pit Window", "CPS", "Allow Finish", "Layout Editor"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "race-explain-tech-inspection-flags",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "What are Tech Inspection Flags and do they affect race standings?",
+    "topKbChunksInclude": ["Tech Inspection Flags"],
+    "answerMustContainAny": ["Tech Inspection", "standings", "Best lap", "meatball"],
     "expectedNavigateTo": null
   }
 ]

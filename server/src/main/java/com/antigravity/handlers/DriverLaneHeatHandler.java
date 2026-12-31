@@ -445,6 +445,9 @@ public class DriverLaneHeatHandler {
           resp.put("penaltyLaps", dhd.getPenaltyLaps());
           resp.put("penaltyTime", dhd.getPenaltyTime());
           resp.put("autoCalculatedLaps", dhd.getAutoCalculatedLaps());
+          resp.put("cpsCompleted", dhd.getCpsCompleted());
+          resp.put("cpsSatisfied", dhd.isCpsSatisfied());
+          resp.put("pitPenaltyStatus", dhd.getPitPenaltyStatus());
           ctx.status(200).json(resp);
         } else {
           ctx.status(400).result("Missing userLaps, userTime, or crashes in body");
@@ -503,6 +506,9 @@ public class DriverLaneHeatHandler {
           resp.put("penaltyLaps", dhd.getPenaltyLaps());
           resp.put("penaltyTime", dhd.getPenaltyTime());
           resp.put("autoCalculatedLaps", dhd.getAutoCalculatedLaps());
+          resp.put("cpsCompleted", dhd.getCpsCompleted());
+          resp.put("cpsSatisfied", dhd.isCpsSatisfied());
+          resp.put("pitPenaltyStatus", dhd.getPitPenaltyStatus());
           ctx.status(200).json(resp);
         } else {
           ctx.status(400).result("Missing userLaps, userTime, or crashes in body");
@@ -621,6 +627,17 @@ public class DriverLaneHeatHandler {
     if (body.containsKey("crashes")) {
       int value = ((Number) body.get("crashes")).intValue();
       race.updateDriverCrashes(heat, dhd, value);
+      updated = true;
+    }
+    if ((body.containsKey("cpsCompleted") || body.containsKey("waivePitPenalty"))
+        && race.getHeatExecutionManager() != null) {
+      Integer cpsOverride =
+          body.containsKey("cpsCompleted") ? ((Number) body.get("cpsCompleted")).intValue() : null;
+      Boolean waive =
+          body.containsKey("waivePitPenalty") ? (Boolean) body.get("waivePitPenalty") : null;
+      race.getHeatExecutionManager()
+          .getPitStopManager()
+          .applyDirectorOverride(dhd, cpsOverride, waive);
       updated = true;
     }
     return updated;

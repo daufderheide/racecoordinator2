@@ -65,6 +65,7 @@ public final class GlobalIds {
                   "car_fields",
                   "themes",
                   "custom_uis",
+                  "custom_rotations",
                   "assets")));
 
   private static final Pattern UUID_PATTERN =

@@ -2,7 +2,7 @@
 
 ## Overzicht {: #overview }
 
-Met **Assetbeheer** kunt u al uw digitale racemedia uploaden, organiseren en beheren, waaronder audiobestanden, afbeeldingen, afbeeldingenseries en rotatieschema's in Race Coordinator 2.
+Met **Assetbeheer** kunt u al uw digitale racemedia uploaden, organiseren en beheren, waaronder audiobestanden, audiosets, afbeeldingen en afbeeldingenseries in Race Coordinator 2.
 
 Assets zijn aanpasbare bestanden om de race-ervaring persoonlijk te maken:
 
@@ -10,15 +10,16 @@ Assets zijn aanpasbare bestanden om de race-ervaring persoonlijk te maken:
 - **Audiosets:** Gecombineerde audiobronnen waarvan de items (geluidsclips of TTS-meldingen) geparametriseerd zijn met triggervariabelen zoals resterende/verstreken seconden, ronden of brandstofpercentage (`%`).
 - **Afbeeldingen:** Auto-afbeeldingen, coureursavatars, aangepaste vlaggen, sponsorlogo's en achtergronden. RC2 heeft wapperende vlaggen en drie extra sets startlichten (**Neon**, **Panel**, **Dial**). U kiest ze per race in de race-editor, bij de afbeeldingen.
 - **Afbeeldingensets:** Gecombineerde grafische bronnen uit meerdere frames (zoals brandstofmeters) die van `0%` tot `100%` zijn geparametriseerd.
-- **Aangepaste rotatiesets:** Gebruikersgedefinieerde rotatieschema's geparametriseerd per aantal coureurs en heat-reeksen.
+
+*(Voor baan-voor-baan heatrotaties gebruikt u de [Aangepaste rotatie-editor](custom-rotations.nl.md) onder **Race-instellingen → Aangepaste rotaties**.)*
 
 ### De weg vinden {: #section-menu }
 
 De linkerkolom bevat, van boven naar beneden:
 
-- De lijst **Bibliotheek**: **Alle**, **Afbeeldingen**, **Beeldsets**, **Audio**, **Audiosets** en **Aangepaste rotatiesets**, elk met het aantal. Klik op een type om alleen dat type te tonen. Net als de opgeslagen lijsten in de editors klapt de lijst in tot één regel.
+- De lijst **Bibliotheek**: **Alle**, **Afbeeldingen**, **Beeldsets**, **Audio** en **Audiosets**, elk met het aantal. Klik op een type om alleen dat type te tonen. Net als de opgeslagen lijsten in de editors klapt de lijst in tot één regel.
 - Het opslaggebruik van de actieve database, per assettype.
-- De uploadzone en de knoppen **Nieuwe afbeeldingenset**, **Nieuwe audioset** en **Nieuwe aangepaste rotatieset**.
+- De uploadzone en de knoppen **Nieuwe afbeeldingenset** en **Nieuwe audioset**.
 
 De assets van het gekozen type staan aan de rechterkant, onder een balk met de naam van het type en het aantal assets.
 
@@ -26,7 +27,7 @@ De assets van het gekozen type staan aan de rechterkant, onder een balk met de n
 
 ## Wat is een assetset? {: #asset-sets }
 
-Een **assetset** bundelt gerelateerde items (audioclips, TTS-meldingen, beelden of rotatieschema's) tot **één enkele bron**. Elk item is **geparametriseerd** door runtime-variabelen (seconden, ronden, brandstof-`%`, triggermodus of aantal coureurs). U wijst die ene set toe in Race-, Coureur- of Lay-outinstellingen, en RC2 kiest tijdens de race automatisch het passende element:
+Een **assetset** bundelt gerelateerde items (audioclips, TTS-meldingen of beelden) tot **één enkele bron**. Elk item is **geparametriseerd** door runtime-variabelen (seconden, ronden, brandstof-`%` of triggermodus). U wijst die ene set toe in Race-, Coureur- of Lay-outinstellingen, en RC2 kiest tijdens de race automatisch het passende element:
 
 *   **Racetimer (`Audioset`):**
     *   **Aftelling (`Default Countdown`):** Parametriseert 6 clips (`5`–`0`s, `Resterend`) en speelt elke cue op volgorde af.
@@ -34,20 +35,18 @@ Een **assetset** bundelt gerelateerde items (audioclips, TTS-meldingen, beelden 
 *   **Brandstof (`Afbeeldingenset` & `Audioset`):**
     *   **Meter (`Default Fuel Gauge`):** Parametriseert 11 beelden (`100%`–`0%`). Berekent `brandstof / capaciteit × 100` en toont `0%` of het dichtstbijzijnde frame.
     *   **Meldingen (`Default Fuel Level`):** Parametriseert cues op `100%` (Vol), `10%` (Laag) en `0%` (Leeg) vanuit één coureursveld.
-*   **Aangepaste rotaties:** Geparametriseerd op **aantal coureurs** om direct het juiste schema te laden.
 
 ---
 
 ## Assets toevoegen {: #adding-assets }
 
-Onderaan de linkerkolom van Assetbeheer vindt u vier knoppen om nieuwe assets toe te voegen aan uw bibliotheek, afzonderlijk of in bulk:
+Onderaan de linkerkolom van Assetbeheer vindt u drie knoppen om nieuwe assets toe te voegen aan uw bibliotheek, afzonderlijk of in bulk:
 
 1. **Uploadzone (Drop Zone):** Sleep bestanden rechtstreeks naar het gestreepte vak of klik erop om de bestandsverkenner te openen. U kunt meerdere bestanden tegelijk uploaden.
    - Ondersteunde afbeeldingsformaten: `.png`, `.jpg`, `.jpeg`, `.svg`, `.gif`, `.webp`.
    - Ondersteunde audioformaten: `.wav`, `.mp3`, `.ogg`.
 2. **Nieuwe afbeeldingenset:** Opent de Afbeeldingenset-editor om meerdere opeenvolgende afbeeldingen te combineren tot animaties en statusmeters.
 3. **Nieuwe audioset:** Opent de Audioset-editor om sequenties van geluiden te programmeren op basis van tijd, resterende ronden of brandstof.
-4. **Nieuwe aangepaste rotatieset:** Opent de Rotatie-editor om gespecialiseerde baanwisselschema's te ontwerpen.
 
 ---
 
@@ -75,7 +74,6 @@ Assetbeheer biedt deze functies om snel het juiste bestand te vinden:
   - **Beeldsets:** Animaties en brandstofmeters bestaande uit meerdere afbeeldingen.
   - **Audio:** Losse audiobestanden (`.wav`, `.mp3`, `.ogg`).
   - **Audiosets:** Geluidsverzamelingen gekoppeld aan numerieke drempelwaarden.
-  - **Aangepaste rotatiesets:** Baanrotatieschema's voor heats.
 - **Weergave-indeling (bovenaan de bibliotheek):** Schakel tussen **Lijstweergave**, **Kleine miniaturen**, **Middelgrote miniaturen** en **Grote miniaturen**.
 - **Filteren op naam (bovenaan de bibliotheek):** Zoekveld dat de lijst in realtime filtert terwijl u typt.
 

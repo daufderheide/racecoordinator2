@@ -131,4 +131,27 @@ describe("ManagerHeaderComponent", () => {
     component.ngOnDestroy();
     expect(helpServiceSpy.endGuide).toHaveBeenCalled();
   });
+
+  it("should render and forward new image set and new audio set toolbar actions", () => {
+    fixture.componentRef.setInput("showNewImageSet", true);
+    fixture.componentRef.setInput("showNewAudioSet", true);
+    fixture.detectChanges();
+
+    const imgBtn = fixture.nativeElement.querySelector(
+      "#btn-new-image-set",
+    ) as HTMLButtonElement;
+    const audioBtn = fixture.nativeElement.querySelector(
+      "#btn-new-audio-set",
+    ) as HTMLButtonElement;
+    expect(imgBtn).toBeTruthy();
+    expect(audioBtn).toBeTruthy();
+
+    spyOn(component.newImageSet, "emit");
+    spyOn(component.newAudioSet, "emit");
+
+    imgBtn.click();
+    audioBtn.click();
+    expect(component.newImageSet.emit).toHaveBeenCalledTimes(1);
+    expect(component.newAudioSet.emit).toHaveBeenCalledTimes(1);
+  });
 });

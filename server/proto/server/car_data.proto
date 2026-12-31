@@ -17,4 +17,8 @@ message CarData {
   bool is_refueling = 7;
   optional RaceFlag flag = 8;
   optional bool can_refuel = 9;
+  optional bool pit_refuel_blocked = 10;
+  optional double pit_stop_elapsed = 11;
+  optional int32 cps_completed = 12;
+  optional bool cps_satisfied = 13;
 }

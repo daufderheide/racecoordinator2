@@ -525,4 +525,100 @@ test.describe("Race Editor Sections Visuals", () => {
       animations: "disabled",
     });
   });
+
+  test("should display Images section expanded", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1100 });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/race-editor?id=r1&driverCount=4"),
+    );
+    await expect(page.locator(".editor-panel")).toBeAttached({
+      timeout: 10000,
+    });
+
+    await enterRaceEditorEditMode(page);
+    await ensureRaceEditorSectionState(page, "General", false);
+    await ensureRaceEditorSectionState(page, "Scoring", false);
+    await ensureRaceEditorSectionState(page, "Analog Fuel", false);
+    await ensureRaceEditorSectionState(page, "Digital Fuel", false);
+    await ensureRaceEditorSectionState(page, "Teams", false);
+    await ensureRaceEditorSectionState(page, "Heats", false);
+    await ensureRaceEditorSectionState(page, "Groups", false);
+    await ensureRaceEditorSectionState(page, "Season Points", false);
+    await ensureRaceEditorSectionState(page, "Images", true);
+
+    const flagsGroup = page
+      .locator("#media-images-section .card-group")
+      .first();
+    await flagsGroup.scrollIntoViewIfNeeded();
+    await flagsGroup
+      .locator("#help-race-flag-cooldown")
+      .waitFor({ state: "visible", timeout: 10000 });
+    await TestSetupHelper.waitForImagesLoaded(flagsGroup);
+    await settleRaceEditor(page);
+
+    await expect(flagsGroup).toHaveScreenshot(
+      "race-editor-images-expanded.png",
+      {
+        timeout: 15000,
+        animations: "disabled",
+      },
+    );
+  });
+
+  test("should display updated Cooldown flag image after selection in Images section", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 1100 });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/race-editor?id=r1&driverCount=4"),
+    );
+    await expect(page.locator(".editor-panel")).toBeAttached({
+      timeout: 10000,
+    });
+
+    await enterRaceEditorEditMode(page);
+    await ensureRaceEditorSectionState(page, "Images", true);
+
+    const cooldownSelector = page.locator("#help-race-flag-cooldown");
+    await cooldownSelector.scrollIntoViewIfNeeded();
+    await cooldownSelector.locator(".image-preview").click();
+
+    const modal = cooldownSelector.locator("app-item-selector .modal-content");
+    await modal.waitFor({ state: "visible", timeout: 10000 });
+
+    const savePromise = page.waitForResponse(
+      (res) =>
+        res.url().includes("/api/races/r1") &&
+        res.request().method() === "PUT" &&
+        res.status() === 200,
+    );
+    await modal
+      .locator(".item-card", { hasText: /^Yellow Flag$/ })
+      .first()
+      .click();
+    await savePromise;
+
+    await cooldownSelector
+      .locator("img[src*='flag_yellow']")
+      .waitFor({ state: "attached", timeout: 10000 });
+
+    const flagsGroup = page
+      .locator("#media-images-section .card-group")
+      .first();
+    await flagsGroup.scrollIntoViewIfNeeded();
+    await TestSetupHelper.waitForImagesLoaded(flagsGroup);
+    await settleRaceEditor(page);
+
+    await expect(flagsGroup).toHaveScreenshot(
+      "race-editor-images-cooldown-updated.png",
+      {
+        timeout: 15000,
+        animations: "disabled",
+      },
+    );
+  });
 });

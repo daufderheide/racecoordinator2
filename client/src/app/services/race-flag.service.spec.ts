@@ -130,7 +130,7 @@ describe("RaceFlagService", () => {
     expect(service.getFlagColor()).toBe("checkered");
 
     raceFlagSubject.next(RaceFlag.GREEN_YELLOW);
-    expect(service.getFlagType()).toBe("flag.warmup");
+    expect(service.getFlagType()).toBe("flag.cooldown");
     expect(service.getFlagColor()).toBe("green");
 
     raceFlagSubject.next(RaceFlag.BLACK);
@@ -427,11 +427,12 @@ describe("RaceFlagService", () => {
       );
     });
 
-    it("should return flag.warmup when in HEAT_OVER during cooldown", () => {
+    it("should return flag.cooldown when in HEAT_OVER during cooldown", () => {
       raceStateSubject.next(RaceState.HEAT_OVER);
       raceFlagSubject.next(RaceFlag.RED);
       mockRaceTimeService.isCooldown = true;
-      expect(serviceWithTime.getFlagType()).toBe("flag.warmup");
+      expect(serviceWithTime.getFlagType()).toBe("flag.cooldown");
+      expect(serviceWithTime.getFlagNameKey()).toBe("UE_LABEL_FLAG_COOLDOWN");
       expect(serviceWithTime.getFlagColor()).toBe("green");
     });
 
@@ -443,17 +444,47 @@ describe("RaceFlagService", () => {
       expect(serviceWithTime.getFlagColor()).toBe("red");
     });
 
-    it("should return flag.warmup when in RACE_OVER during cooldown and flag.race_over after cooldown", () => {
+    it("should return flag.cooldown when in RACE_OVER during cooldown and flag.race_over after cooldown", () => {
       raceStateSubject.next(RaceState.RACE_OVER);
       raceFlagSubject.next(RaceFlag.GREEN_YELLOW);
       mockRaceTimeService.isCooldown = true;
-      expect(serviceWithTime.getFlagType()).toBe("flag.warmup");
+      expect(serviceWithTime.getFlagType()).toBe("flag.cooldown");
       expect(serviceWithTime.getFlagColor()).toBe("green");
 
       raceFlagSubject.next(RaceFlag.CHECKERED);
       mockRaceTimeService.isCooldown = false;
       expect(serviceWithTime.getFlagType()).toBe("flag.race_over");
       expect(serviceWithTime.getFlagColor()).toBe("checkered");
+    });
+
+    it("falls back to the warmup flag when flag.cooldown is unset on the race, and uses flag.cooldown when set", () => {
+      const raceSvc = TestBed.inject(
+        RaceService,
+      ) as jasmine.SpyObj<RaceService>;
+      raceSvc.getRace.and.returnValue({
+        slots: { "flag.warmup": "asset-warmup-id" },
+      } as any);
+      (serviceWithTime as any).assets = [
+        { entity_id: "asset-warmup-id", url: "/assets/warmup.png" },
+        { entity_id: "asset-cooldown-id", url: "/assets/cooldown.png" },
+      ];
+      raceStateSubject.next(RaceState.HEAT_OVER);
+      raceFlagSubject.next(RaceFlag.GREEN_YELLOW);
+      mockRaceTimeService.isCooldown = true;
+
+      expect(serviceWithTime.getFlagUrl()).toBe(
+        "http://localhost:7070/assets/warmup.png",
+      );
+
+      raceSvc.getRace.and.returnValue({
+        slots: {
+          "flag.warmup": "asset-warmup-id",
+          "flag.cooldown": "asset-cooldown-id",
+        },
+      } as any);
+      expect(serviceWithTime.getFlagUrl()).toBe(
+        "http://localhost:7070/assets/cooldown.png",
+      );
     });
 
     it("should return flag.warmup when in NOT_STARTED during warmup", () => {

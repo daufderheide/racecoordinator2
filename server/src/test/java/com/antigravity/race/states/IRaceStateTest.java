@@ -644,4 +644,35 @@ public class IRaceStateTest {
     }
     assertTrue(racing.isDriverFinished(race, 0, dhdBen));
   }
+
+  @Test
+  public void testGetLaneFlagType_HeatOverDuringThemedCooldown_ReturnsCooldownFlag() {
+    com.antigravity.models.Race model =
+        new com.antigravity.models.Race.Builder()
+            .withAutoAdvanceTime(10.0)
+            .withAutoAdvanceWarmupTime(5.0)
+            .withHeatScoring(new HeatScoring(FinishMethod.Lap, 10, null, null, AllowFinish.Allow))
+            .build();
+    when(race.getRaceModel()).thenReturn(model);
+    when(race.getAutoAdvanceRemaining()).thenReturn(3.0);
+    when(race.isAutoAdvanceFired()).thenReturn(false);
+
+    DriverHeatData dhd = createDriver("d1", "Driver 1", 100, 0);
+    when(heat.getDrivers()).thenReturn(Collections.singletonList(dhd));
+
+    Map<String, String> slots = new HashMap<>();
+    slots.put("flag.warmup", "default_flag_green");
+    slots.put("flag.cooldown", "default_flag_yellow");
+    slots.put("flag.heat_over", "default_flag_red");
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
+
+    HeatOver heatOver = new HeatOver();
+    when(race.getState()).thenReturn(heatOver);
+
+    assertEquals(RaceFlag.YELLOW, heatOver.getLaneFlagType(race, 0));
+  }
 }

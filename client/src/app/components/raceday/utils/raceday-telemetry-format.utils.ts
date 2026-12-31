@@ -33,6 +33,33 @@ export class RacedayTelemetryFormatUtils {
       }
       return "--%";
     }
+    if (baseKey === "cpsStatus") {
+      const req = Number(hd.cpsRequired ?? 0);
+      const done = Number(hd.cpsCompleted ?? 0);
+      if (req <= 0 && !hd.pitPenaltyStatus) return "--";
+      const status = hd.pitPenaltyStatus || "NONE";
+      const suffix =
+        status === "PENALIZED"
+          ? " !"
+          : status === "WARNING"
+            ? " ?"
+            : hd.cpsSatisfied
+              ? " ✓"
+              : "";
+      return `${done}/${req}${suffix}`;
+    }
+    if (baseKey === "pitTimer") {
+      const elapsed = Number(hd.pitStopElapsed ?? 0);
+      return elapsed > 0 ? `${elapsed.toFixed(1)}s` : "--";
+    }
+    if (baseKey === "pitWarning") {
+      if (hd.pitRefuelBlocked) {
+        return ctx.translate
+          ? ctx.translate("RD_PIT_REFUEL_BLOCKED")
+          : "PIT CLOSED";
+      }
+      return "";
+    }
     return "--.-";
   }
 
@@ -137,5 +164,39 @@ export class RacedayTelemetryFormatUtils {
       if (baseKey === "kph") return kph.toFixed(2);
     }
     return "--.--";
+  }
+
+  static tryFormatTelemetryValue(
+    baseKey: string,
+    propertyName: string,
+    value: any,
+    hd: DriverHeatData,
+    column: ColumnDefinition | undefined,
+    ctx: FormatContext,
+    timeDecimals: number,
+    timePlaceholder: string,
+  ): string | undefined {
+    if (
+      baseKey.startsWith("fuel") ||
+      baseKey === "participant.fuelLevel" ||
+      baseKey === "cpsStatus" ||
+      baseKey === "pitTimer" ||
+      baseKey === "pitWarning"
+    ) {
+      return this.formatFuelLevels(baseKey, value, hd, ctx);
+    }
+    if (baseKey === "segmentTime") {
+      return this.formatSegmentTime(
+        propertyName,
+        hd,
+        column,
+        timeDecimals,
+        timePlaceholder,
+      );
+    }
+    if (baseKey === "mph" || baseKey === "kph" || baseKey === "fph") {
+      return this.formatSpeed(baseKey, hd, ctx);
+    }
+    return undefined;
   }
 }

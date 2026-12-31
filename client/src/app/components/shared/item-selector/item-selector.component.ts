@@ -9,8 +9,17 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
+import {
+  collectAllFolderPaths,
+  isSameOrDescendantFolder,
+  normalizeFolderPath,
+} from "@app/components/asset-manager/asset-folder.helper";
 import { AssetLayoutSwitcherComponent } from "@app/components/shared/asset-layout-switcher/asset-layout-switcher.component";
 import { AssetPreviewComponent } from "@app/components/shared/asset-preview/asset-preview.component";
+import {
+  CustomOptionComponent,
+  CustomSelectComponent,
+} from "@app/components/shared/custom-select/custom-select.component";
 import {
   AssetLayoutMode,
   compareAssetsByTypeThenName,
@@ -27,16 +36,22 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
     FormsModule,
     AssetPreviewComponent,
     AssetLayoutSwitcherComponent,
+    CustomSelectComponent,
+    CustomOptionComponent,
     TranslatePipe,
   ],
 })
 export class ItemSelectorComponent {
+  static readonly ALL_FOLDERS = "__ALL__";
+  static readonly ROOT_FOLDER = "__ROOT__";
+
   @ViewChild("filePicker") filePicker?: ElementRef<HTMLInputElement>;
 
   visible = input(false);
   title = input<string>();
   items = input<any[]>([]);
   searchTerm = signal("");
+  selectedFolder = signal<string>(ItemSelectorComponent.ALL_FOLDERS);
   layoutMode = signal<AssetLayoutMode>("medium");
 
   itemType = input<"image" | "image_set" | "audio" | "audio_set" | string>(
@@ -46,7 +61,7 @@ export class ItemSelectorComponent {
   isDragging = false;
   dragCounter = 0;
 
-  filteredItems = computed(() => {
+  typeFilteredItems = computed(() => {
     let results = this.items();
     const type = this.itemType();
 
@@ -58,12 +73,35 @@ export class ItemSelectorComponent {
       );
     }
 
-    const term = this.searchTerm();
+    return results;
+  });
+
+  availableFolders = computed(() =>
+    collectAllFolderPaths([], this.typeFilteredItems()),
+  );
+
+  hasRootItems = computed(() =>
+    this.typeFilteredItems().some((item) => !normalizeFolderPath(item.folder)),
+  );
+
+  filteredItems = computed(() => {
+    let results = this.typeFilteredItems();
+
+    const term = this.searchTerm().trim();
     if (term) {
       const lowerTerm = term.toLowerCase();
       results = results.filter(
         (item) => item.name && item.name.toLowerCase().includes(lowerTerm),
       );
+    } else {
+      const folder = this.selectedFolder();
+      if (folder === ItemSelectorComponent.ROOT_FOLDER) {
+        results = results.filter((item) => !normalizeFolderPath(item.folder));
+      } else if (folder && folder !== ItemSelectorComponent.ALL_FOLDERS) {
+        results = results.filter((item) =>
+          isSameOrDescendantFolder(item.folder, folder),
+        );
+      }
     }
 
     return results

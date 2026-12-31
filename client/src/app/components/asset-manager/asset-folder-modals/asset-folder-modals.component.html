@@ -1,0 +1,128 @@
+@if (mode() !== "none") {
+  <div class="folder-modal-backdrop" (click)="onCancel()">
+    <div class="folder-modal-card" (click)="$event.stopPropagation()">
+      @if (mode() === "create" || mode() === "rename") {
+        <h3 class="folder-modal-title">
+          <span class="material-icons" aria-hidden="true">{{
+            mode() === "create"
+              ? "create_new_folder"
+              : "drive_file_rename_outline"
+          }}</span>
+          <span>{{
+            (mode() === "create"
+              ? "AM_FOLDER_CREATE_TITLE"
+              : "AM_FOLDER_RENAME_TITLE"
+            ) | translate
+          }}</span>
+        </h3>
+        @if (mode() === "create" && targetFolder()) {
+          <div class="folder-modal-subtitle">
+            {{ "AM_FOLDER_CREATE_IN" | translate: { folder: targetFolder() } }}
+          </div>
+        }
+        <input
+          id="folder-name-input"
+          type="text"
+          class="folder-modal-input"
+          [(ngModel)]="folderNameInput"
+          [placeholder]="'AM_FOLDER_NAME_PLACEHOLDER' | translate"
+          (keyup.enter)="onSubmitName()"
+          (keydown.escape)="onCancel()"
+          autocomplete="off"
+        />
+        @if (errorMessage()) {
+          <div class="folder-modal-error">
+            {{ errorMessage()! | translate }}
+          </div>
+        }
+        <div class="folder-modal-actions">
+          <button type="button" class="btn-folder-cancel" (click)="onCancel()">
+            {{ "AM_BTN_CANCEL" | translate }}
+          </button>
+          <button
+            type="button"
+            id="btn-confirm-folder-name"
+            class="btn-folder-confirm"
+            [disabled]="!folderNameInput.trim()"
+            (click)="onSubmitName()"
+          >
+            {{
+              (mode() === "create" ? "AM_FOLDER_BTN_CREATE" : "AM_BTN_SAVE")
+                | translate
+            }}
+          </button>
+        </div>
+      }
+
+      @if (mode() === "delete") {
+        <h3 class="folder-modal-title danger">
+          <span class="material-icons" aria-hidden="true">delete</span>
+          <span>{{ "AM_FOLDER_DELETE_TITLE" | translate }}</span>
+        </h3>
+        <p class="folder-modal-message">
+          {{
+            "AM_FOLDER_DELETE_CONFIRM"
+              | translate: { folder: folderDisplayName }
+          }}
+        </p>
+        <label class="folder-delete-option">
+          <input type="checkbox" [(ngModel)]="deleteContents" />
+          <span>{{ "AM_FOLDER_DELETE_WITH_ASSETS" | translate }}</span>
+        </label>
+        <div class="folder-modal-actions">
+          <button type="button" class="btn-folder-cancel" (click)="onCancel()">
+            {{ "AM_BTN_CANCEL" | translate }}
+          </button>
+          <button
+            type="button"
+            id="btn-confirm-delete-folder"
+            class="btn-folder-danger"
+            (click)="onConfirmDelete()"
+          >
+            {{ "AM_BTN_DELETE" | translate }}
+          </button>
+        </div>
+      }
+
+      @if (mode() === "move") {
+        <h3 class="folder-modal-title">
+          <span class="material-icons" aria-hidden="true">drive_file_move</span>
+          <span>{{ "AM_FOLDER_MOVE_TITLE" | translate }}</span>
+        </h3>
+        <p class="folder-modal-message">
+          {{ "AM_FOLDER_MOVE_DESC" | translate: { count: moveCount() } }}
+        </p>
+        <app-custom-select
+          id="move-target-folder-select"
+          [value]="moveTargetFolder"
+          (change)="moveTargetFolder = $event"
+          [searchable]="true"
+          [searchPlaceholder]="'IS_PLACEHOLDER_SEARCH' | translate"
+          [searchNoMatch]="'EDITOR_NAV_NO_MATCH' | translate"
+        >
+          <app-custom-option [value]="''">
+            {{ "AM_FOLDER_ROOT_OPTION" | translate }}
+          </app-custom-option>
+          @for (folder of allFolders(); track folder) {
+            <app-custom-option [value]="folder">
+              {{ folder }}
+            </app-custom-option>
+          }
+        </app-custom-select>
+        <div class="folder-modal-actions">
+          <button type="button" class="btn-folder-cancel" (click)="onCancel()">
+            {{ "AM_BTN_CANCEL" | translate }}
+          </button>
+          <button
+            type="button"
+            id="btn-confirm-move-assets"
+            class="btn-folder-confirm"
+            (click)="onConfirmMove()"
+          >
+            {{ "AM_FOLDER_BTN_MOVE" | translate }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}

@@ -1290,4 +1290,55 @@ public class RaceHardwareManagerTest {
     assertFalse("Out-of-fuel lane 0 must be OFF", testRace.isLanePower(0));
     assertTrue("Fueled lane 1 must stay ON", testRace.isLanePower(1));
   }
+
+  @Test
+  public void testBuildPowerStateAndSnapshotReflectMainAndLanePower() {
+    IProtocol mockProtocol = mock(IProtocol.class);
+    com.antigravity.race.Race testRace =
+        createRaceWithRealPowerManager(mockProtocol, true, true, false, 0.0, 5.0);
+
+    testRace.setMainPower(true);
+    testRace.setLanePower(false, 1);
+
+    com.antigravity.proto.PowerState ps = testRace.buildPowerState();
+    assertTrue(ps.getMainPower());
+    assertEquals(2, ps.getLanePowerCount());
+    assertTrue(ps.getLanePower(0));
+    assertFalse(ps.getLanePower(1));
+
+    com.antigravity.proto.RaceData snapshot = testRace.createSnapshot();
+    assertTrue(snapshot.hasPowerState());
+    assertTrue(snapshot.getPowerState().getMainPower());
+    assertTrue(snapshot.getPowerState().getLanePower(0));
+    assertFalse(snapshot.getPowerState().getLanePower(1));
+
+    testRace.forceUserMainPower(false);
+    assertFalse(testRace.buildPowerState().getMainPower());
+  }
+
+  @Test
+  public void testDemoControlsRejectedInNonDemoModeAndWorkInDemoMode() {
+    IProtocol mockProtocol = mock(IProtocol.class);
+    com.antigravity.race.Race realRace =
+        createRaceWithRealPowerManager(mockProtocol, false, false, false, 0.0, 0.0);
+    assertFalse(realRace.simulateDemoLap(0));
+    assertFalse(realRace.simulateDemoRefueling(0, true));
+
+    com.antigravity.race.Race demoRace =
+        new com.antigravity.race.Race.Builder()
+            .model(realRace.getRaceModel())
+            .drivers(realRace.getDrivers())
+            .track(realRace.getTrack())
+            .isDemoMode(true)
+            .manualDemoMode(true)
+            .build();
+    assertTrue(demoRace.isDemoMode());
+    assertTrue(demoRace.isDemoManualMode());
+    assertTrue(demoRace.simulateDemoLap(0));
+    assertTrue(demoRace.simulateDemoRefueling(0, true));
+    assertTrue(demoRace.simulateDemoRefueling(0, false));
+    demoRace.setDemoManualMode(false);
+    assertFalse(demoRace.isDemoManualMode());
+    demoRace.stop();
+  }
 }

@@ -88,12 +88,29 @@ describe("EloSummaryComponent", () => {
     expect(driverStyle.fontSize).toBe(ratingStyle.fontSize);
   });
 
-  it("asks to open ELO Explorer", () => {
-    const spy = jasmine.createSpy("explore");
-    component.explore.subscribe(spy);
+  it("omits the redundant Driver Rankings title and keeps scope beside ELO Explorer in compact mode", () => {
+    fixture.componentRef.setInput("compact", true);
     fixture.componentRef.setInput("rankings", []);
     fixture.detectChanges();
-    fixture.nativeElement.querySelector("#elo-summary-explore-btn").click();
+
+    expect(
+      fixture.nativeElement.querySelector("#elo-summary-title"),
+    ).toBeNull();
+    const scope = fixture.nativeElement.querySelector(
+      "#elo-summary-scope",
+    ) as HTMLElement;
+    const exploreBtn = fixture.nativeElement.querySelector(
+      "#elo-summary-explore-btn",
+    ) as HTMLElement;
+    expect(scope).not.toBeNull();
+    expect(exploreBtn).not.toBeNull();
+    const scopeRect = scope.getBoundingClientRect();
+    const btnRect = exploreBtn.getBoundingClientRect();
+    expect(btnRect.left).toBeGreaterThanOrEqual(scopeRect.right);
+
+    const spy = jasmine.createSpy("explore");
+    component.explore.subscribe(spy);
+    exploreBtn.click();
     expect(spy).toHaveBeenCalled();
   });
 });

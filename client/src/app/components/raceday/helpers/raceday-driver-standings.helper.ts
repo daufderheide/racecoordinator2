@@ -17,6 +17,7 @@ import {
 import { isRacingState } from "@app/utils/race-state.utils";
 import { TeammateUtils } from "@app/utils/teammate.utils";
 
+import { RacedayLapAdjustmentsHelper } from "./raceday-lap-adjustments.helper";
 import { RacedayLapAudioHelper } from "./raceday-lap-audio.helper";
 
 export class RacedayDriverStandingsHelper {
@@ -793,193 +794,23 @@ export class RacedayDriverStandingsHelper {
   }
 
   static handleNumberLapSections(host: any, event: number): void {
-    if (!host.selectedHeatDriver) return;
-    const hd = host.selectedHeatDriver;
-    host.dataService?.updateUserLaps(hd.laneIndex, event).subscribe({
-      next: (response: any) => {
-        if (response && response.adjustedLapCount !== undefined) {
-          hd.adjustedLapCount = response.adjustedLapCount;
-          hd.userLaps = event;
-          if (response.totalTime !== undefined) {
-            hd.totalTime = response.totalTime;
-          }
-          if (
-            isRacingState(host.raceState) ||
-            host.raceState === RaceState.PAUSED
-          ) {
-            RacedayLapAudioHelper.syncLeaderLapsFromHeat(host);
-          }
-          host.cdr?.markForCheck();
-        }
-      },
-      error: (error: any) => {
-        host.logger?.error("Error updating user laps from dialog:", error);
-      },
-    });
+    RacedayLapAdjustmentsHelper.handleNumberLapSections(host, event);
   }
 
   static handleBatchLapSections(host: any, updates: any[]): void {
-    host.dataService?.updateBatchUserLaps(updates).subscribe({
-      next: () => {
-        for (const u of updates) {
-          const targetHeat = host.heats?.find(
-            (h: any) => h.heatNumber === u.heatNumber,
-          );
-          if (targetHeat && targetHeat.heatDrivers) {
-            const hd =
-              targetHeat.heatDrivers.find(
-                (d: any) => d?.laneIndex === u.laneIndex,
-              ) || targetHeat.heatDrivers[u.laneIndex];
-            if (hd) {
-              hd.userLaps = u.userLaps;
-              if (u.userTime !== undefined) {
-                hd.userTime = u.userTime;
-              }
-              if (u.crashes !== undefined) {
-                hd.crashes = u.crashes;
-              }
-              host.cdr?.markForCheck();
-            }
-          }
-        }
-      },
-      error: (error: any) => {
-        host.logger?.error(
-          "Error updating batch user laps from dialog:",
-          error,
-        );
-      },
-    });
+    RacedayLapAdjustmentsHelper.handleBatchLapSections(host, updates);
   }
 
   static handleCurrentHeatDriverLapSections(host: any, event: any): void {
-    if (!host.selectedHeatDriver) return;
-    const hd = host.selectedHeatDriver;
-    const userLaps = event.userLaps;
-    const userTime = event.userTime ?? 0;
-    const crashes = event.crashes;
-    const request$ =
-      crashes !== undefined
-        ? host.dataService?.updateUserLaps(
-            hd.laneIndex,
-            userLaps,
-            userTime,
-            crashes,
-          )
-        : host.dataService?.updateUserLaps(hd.laneIndex, userLaps, userTime);
-    request$?.subscribe({
-      next: (response: any) => {
-        if (response && response.adjustedLapCount !== undefined) {
-          hd.adjustedLapCount = response.adjustedLapCount;
-          hd.userLaps = userLaps;
-          hd.userTime = userTime;
-          if (response.totalTime !== undefined) {
-            hd.totalTime = response.totalTime;
-          }
-          if (response.crashes !== undefined) {
-            hd.crashes = response.crashes;
-          }
-          if (response.disqualified !== undefined) {
-            hd.isDisqualified = response.disqualified;
-          }
-          if (response.penaltyTime !== undefined) {
-            hd.penaltyTime = response.penaltyTime;
-          }
-          if (
-            isRacingState(host.raceState) ||
-            host.raceState === RaceState.PAUSED
-          ) {
-            RacedayLapAudioHelper.syncLeaderLapsFromHeat(host);
-          }
-          host.cdr?.markForCheck();
-        }
-      },
-      error: (error: any) => {
-        host.logger?.error("Error updating user laps from dialog:", error);
-      },
-    });
+    RacedayLapAdjustmentsHelper.handleCurrentHeatDriverLapSections(host, event);
   }
 
   static handleHeatDriverLapSections(host: any, event: any): void {
-    const { heatNumber, laneIndex, userLaps, userTime, crashes } = event;
-    const request$ =
-      crashes !== undefined
-        ? host.dataService?.updateHeatUserLaps(
-            heatNumber,
-            laneIndex,
-            userLaps,
-            userTime ?? 0,
-            crashes,
-          )
-        : host.dataService?.updateHeatUserLaps(
-            heatNumber,
-            laneIndex,
-            userLaps,
-            userTime ?? 0,
-          );
-    request$?.subscribe({
-      next: (response: any) => {
-        const targetHeat = host.heats?.find(
-          (h: any) => h.heatNumber === heatNumber,
-        );
-        if (targetHeat && targetHeat.heatDrivers) {
-          const hd = targetHeat.heatDrivers[laneIndex];
-          if (hd && response && response.adjustedLapCount !== undefined) {
-            hd.adjustedLapCount = response.adjustedLapCount;
-            hd.userLaps = userLaps;
-            if (userTime !== undefined) {
-              hd.userTime = userTime;
-            }
-            if (response.totalTime !== undefined) {
-              hd.totalTime = response.totalTime;
-            }
-            if (response.crashes !== undefined) {
-              hd.crashes = response.crashes;
-            }
-            if (response.disqualified !== undefined) {
-              hd.isDisqualified = response.disqualified;
-            }
-            if (response.penaltyTime !== undefined) {
-              hd.penaltyTime = response.penaltyTime;
-            }
-            const currentHeat =
-              host.raceService?.getCurrentHeat?.() || host.heat;
-            if (
-              targetHeat === currentHeat &&
-              (isRacingState(host.raceState) ||
-                host.raceState === RaceState.PAUSED)
-            ) {
-              RacedayLapAudioHelper.syncLeaderLapsFromHeat(host);
-            }
-            host.cdr?.markForCheck();
-          }
-        }
-      },
-      error: (error: any) => {
-        host.logger?.error("Error updating heat user laps from dialog:", error);
-      },
-    });
+    RacedayLapAdjustmentsHelper.handleHeatDriverLapSections(host, event);
   }
 
   static onAddLapSectionsConfirm(host: any, event: any): void {
-    host.showAddLapSectionsDialog = false;
-    if (typeof event === "number") {
-      RacedayDriverStandingsHelper.handleNumberLapSections(host, event);
-    } else if (event && event.isBatch) {
-      RacedayDriverStandingsHelper.handleBatchLapSections(host, event.updates);
-    } else if (
-      event &&
-      typeof event === "object" &&
-      "userLaps" in event &&
-      !("heatNumber" in event)
-    ) {
-      RacedayDriverStandingsHelper.handleCurrentHeatDriverLapSections(
-        host,
-        event,
-      );
-    } else {
-      RacedayDriverStandingsHelper.handleHeatDriverLapSections(host, event);
-    }
+    RacedayLapAdjustmentsHelper.onAddLapSectionsConfirm(host, event);
   }
 
   static resetLane(host: any, lane: number, event: Event): void {

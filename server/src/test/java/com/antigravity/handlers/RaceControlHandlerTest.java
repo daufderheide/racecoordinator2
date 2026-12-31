@@ -792,4 +792,81 @@ public class RaceControlHandlerTest {
     org.mockito.Mockito.verify(ctxOk)
         .json(org.mockito.ArgumentMatchers.any(com.antigravity.handlers.dto.RaceGraphData.class));
   }
+
+  @Test
+  public void testDemoWidgetEndpointsAndLayoutDetection() throws Exception {
+    // 1. Insert race + CustomUI containing a debug widget
+    InitializeRaceRequest baseReq =
+        InitializeRaceRequest.newBuilder(insertRaceAgainFixture())
+            .setIsDemoMode(true)
+            .setRaceAgain(false)
+            .build();
+
+    CustomUI debugUi =
+        new CustomUI(
+            "Debug Layout",
+            false,
+            "{\"widgets\":[{\"id\":\"dbg1\",\"widgetType\":\"debug\"}]}",
+            null,
+            null,
+            null,
+            null,
+            null,
+            "debug_ui_1",
+            null);
+    new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class).insert(debugUi);
+
+    Race storedRace =
+        com.antigravity.service.DatabaseService.getInstance()
+            .getRace(databaseContext, baseReq.getRaceId());
+    Race updatedRace = new Race.Builder().from(storedRace).withLayoutId("debug_ui_1").build();
+    new SqliteRepository<>(databaseContext, "races", Race.class)
+        .replace(updatedRace.getEntityId(), updatedRace);
+
+    assertEquals(200, handler.handleInitializeRace(baseReq).status);
+    com.antigravity.race.Race activeRace = ClientSubscriptionManager.getInstance().getRace();
+    assertNotNull(activeRace);
+    assertTrue(activeRace.isDemoMode());
+    assertFalse(
+        "Demo race must keep random generation enabled until an open layout activates manual mode",
+        activeRace.isDemoManualMode());
+
+    // 2. Activate manual mode (simulates open layout mounting RacedayDebugComponent)
+    io.javalin.http.Context enableCtx = org.mockito.Mockito.mock(io.javalin.http.Context.class);
+    when(enableCtx.queryParam("enabled")).thenReturn("true");
+    when(enableCtx.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(enableCtx);
+    handler.setDemoManualMode(enableCtx);
+    org.mockito.Mockito.verify(enableCtx).status(200);
+    assertTrue(activeRace.isDemoManualMode());
+
+    // 3. Test simulateDemoLap endpoint
+    io.javalin.http.Context lapCtx = org.mockito.Mockito.mock(io.javalin.http.Context.class);
+    when(lapCtx.pathParam("lane")).thenReturn("0");
+    when(lapCtx.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(lapCtx);
+    handler.simulateDemoLap(lapCtx);
+    org.mockito.Mockito.verify(lapCtx).status(200);
+
+    // 4. Test simulateDemoRefueling endpoint
+    io.javalin.http.Context refuelCtx = org.mockito.Mockito.mock(io.javalin.http.Context.class);
+    when(refuelCtx.pathParam("lane")).thenReturn("0");
+    when(refuelCtx.queryParam("active")).thenReturn("true");
+    when(refuelCtx.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(refuelCtx);
+    handler.simulateDemoRefueling(refuelCtx);
+    org.mockito.Mockito.verify(refuelCtx).status(200);
+
+    // 5. Test invalid lane returns 400
+    io.javalin.http.Context badLaneCtx = org.mockito.Mockito.mock(io.javalin.http.Context.class);
+    when(badLaneCtx.pathParam("lane")).thenReturn("99");
+    when(badLaneCtx.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(badLaneCtx);
+    handler.simulateDemoLap(badLaneCtx);
+    org.mockito.Mockito.verify(badLaneCtx).status(400);
+
+    // 6. Test setDemoManualMode endpoint disables manual mode when widget closes
+    io.javalin.http.Context modeCtx = org.mockito.Mockito.mock(io.javalin.http.Context.class);
+    when(modeCtx.queryParam("enabled")).thenReturn("false");
+    when(modeCtx.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(modeCtx);
+    handler.setDemoManualMode(modeCtx);
+    org.mockito.Mockito.verify(modeCtx).status(200);
+    assertFalse(activeRace.isDemoManualMode());
+  }
 }

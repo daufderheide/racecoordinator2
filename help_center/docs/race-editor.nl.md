@@ -15,45 +15,41 @@ De Race-editor biedt een geïntegreerde interface voor het selecteren, bekijken,
 - **Bewerkingsmodus verlaten**: Door op het **Klaar**-icoon (vinkje) te klikken worden wijzigingen gevalideerd en keert u terug naar de alleen-lezenmodus.
 - **Wijzigingen verwerpen**: Door op Verwerpen te klikken worden alle wijzigingen hersteld naar de laatst opgeslagen versie en verlaat u de bewerkingsmodus.
 
-De werkruimte is verdeeld in twee gesynchroniseerde panelen:
+De werkruimte is verdeeld in twee gesynchroniseerde kolommen:
 
-- **Linkerpaneel (Raceconfiguratie)**: Algemene race-eigenschappen, formaat, scoremethoden, rotatietype, groepsopties en analoge/digitale brandstofsimulatie.
-- **Rechterpaneel (Live heat-voorbeeld)**: Genereert dynamisch de volledige lijst met heats op basis van het actieve rotatietype en het aantal rijders.
-
----
+- **Linkerkolom (Racekop & Onderdelenmenu)**: Selecteer of hernoem de actieve race en spring direct naar elke instellingengroep via het **Onderdelenmenu** en de zoekbalk **Optie zoeken**.
+- **Rechterkolom (Gestapelde Onderdeelkaarten)**: Uitklapbare kaarten per groep — Algemeen, Heats, Groepen, Teams, Crash and Learn, Startmethode, Scoring, Puntentelling, Seizoenspunten, Analoge brandstof, Digitale brandstof, Pitopties, Afbeeldingen, Audio, Coureuraudio-overschrijvingen en Technische keuring — plus het **Heatvoorbeeld** onderaan de kaart **Heats**.
 
 ---
 
 ## Race-instellingen {: #race-setup }
 
-Het linkerpaneel configureert het basisformaat en de bijbehorende baan voor uw race:
+De kaarten **Algemeen** en **Heats** configureren de gekoppelde baan en het rotatieschema voor uw race:
 
 - **Racenaam**: Unieke naam om het raceformaat te identificeren op de racedag en in statistieken.
 - **Baan**: De fysieke baan die aan deze race is gekoppeld. Bepaalt of analoge of digitale brandstofsimulatie beschikbaar is.
 - **Lay-out**: De UI-lay-out die tijdens deze race wordt getoond.
-- **Heat-rotatieformaat**: Kies tussen standaard rotaties (**Round Robin**, **Ladder**, **Toernooi**) of aangepaste reeksen.
-- **Aantal heat-doorgangen**: Geeft aan hoe vaak elke coureur de complete heat-rotatie doorloopt.
+- **Heat-rotatieformaat**: Kies uit ingebouwde rotaties (**Round Robin**, **Friendly Round Robin**, **Europees Round Robin**, **Aangepaste Round Robin**, **Enkele Heat**, **Enkele Heat (Solo)**, **Enkele Heat (Solo Alle Banen)**, **Enkele Heat (Solo Alle Banen Optellen)**) of een **Aangepaste rotatieset**.
+- **Aantal heat-doorgangen**: Geeft aan hoe vaak elke coureur de complete heat-rotatie doorloopt (**Oneindig aantal keren** herhaalt eindeloos tot u stopt).
 - **Omgekeerde heats**: Draait de volgorde van de heats om zodat coureurs in omgekeerde volgorde rijden.
-- **Voorbeeld coureursaantal**: Toont een dynamisch voorbeeld van de gegenereerde heatlijst op basis van het ingestelde coureursaantal.
-
-Het rechterpaneel toont het **Live heat-voorbeeld**, dat de volledige lijst met heats, coureursrotaties en baantoewijzingen in realtime bijwerkt terwijl u instellingen aanpast.
+- **Voorbeeld coureursaantal**: Toont dynamisch de gegenereerde heatlijst binnen de kaart **Heats** op basis van het gekozen coureursaantal.
 
 ---
 
 ## Onderdelenmenu {: #navigation-tabs }
 
-Het menu in de linkerkolom, onder de racenaam, toont de race-instellingen in groepen: **Race** (Algemeen, Heats, Groepen, Teams, Crash and Learn), **Start en scoring** (Startmethode, Scoring), **Punten** (Puntentelling, Seizoenspunten), **Brandstof** (Analoge brandstof, Digitale brandstof) en **Extra's** (Technische keuring). De instellingen volgen dezelfde volgorde, onder dezelfde groepsnamen.
+Het menu in de linkerkolom onder de racenaam toont de instellingen in zes groepen: **Race** (Algemeen, Heats, Groepen, Teams, Crash and Learn), **Start en scoring** (Startmethode, Scoring), **Punten** (Puntentelling, Seizoenspunten), **Brandstof** (Analoge brandstof, Digitale brandstof, Pitopties), **Afbeeldingen & Audio** (Afbeeldingen, Audio, Coureuraudio-overschrijvingen) en **Extra's** (Technische keuring). De kaarten volgen dezelfde volgorde onder dezelfde groepsnamen.
 
-- Klik op een onderdeel om het te openen en ernaartoe te scrollen. Het onderdeel dat je bekijkt is gemarkeerd, en het vak **Optie zoeken** doorzoekt alle configuratie-opties in alle onderdelen zodat je direct naar elke overeenkomende instelling kunt springen.
-- **Aan** of **Uit** naast Groepen, Crash and Learn, de brandstofonderdelen en de Technische keuring laat zien of die functie aan staat.
-- Het menu klapt in tot één balk **Onderdelen** met de pijl rechts. De balk noemt nog steeds het onderdeel dat je bekijkt.
-- De knop **«** bovenaan de linkerkolom klapt de hele kolom in tot een smalle strook, zodat de kaarten de volle breedte krijgen; **»** haalt hem terug. Deze keuze wordt onthouden voor elke editor met een onderdelenmenu.
+- Klik op een onderdeel om het te openen en ernaartoe te scrollen. Het huidige onderdeel wordt gemarkeerd en **Optie zoeken** doorzoekt alle opties in alle kaarten.
+- **Aan** of **Uit** naast Groepen, Crash and Learn, Analoge/Digitale brandstof en Technische keuring toont de status. **Pitopties** toont zowel in het menu als in de kaartkop het label **Voorbeeld** (**Preview**).
+- Het menu klapt in tot één balk **Onderdelen** met de pijl rechts.
+- De knop **«** bovenaan klapt de linkerkolom in tot een smalle strook; **»** haalt hem terug.
 
 ## Onderdeelkaarten {: #section-cards }
 
-Elk onderdeel is een kaart. De kop vat de belangrijkste instellingen samen op één regel, zoals de rotatie, het aantal heats en de autostarttijd, zodat je ziet wat er is ingesteld zonder hem te openen. Binnenin staan de instellingen onder kleine kopjes, schakelaars staan rechts met een korte uitleg, en ronden en seconden tonen hun eenheid.
+Elk onderdeel is een kaart. De kop vat de belangrijkste instellingen samen op één regel, zodat u zonder openen ziet wat is ingesteld. Binnenin staan instellingen onder kleine kopjes, schakelaars rechts en ronden en seconden met hun eenheid.
 
-Groepen, Crash and Learn, Analoge brandstof, Digitale brandstof en de Technische keuring hebben een schakelaar in hun kaartkop. Zolang een functie uit staat, blijft de kaart dicht; aanzetten opent hem. Een brandstofschakelaar werkt alleen als de baan de bijpassende brandstofhardware heeft.
+Groepen, Crash and Learn, Analoge brandstof, Digitale brandstof en Technische keuring hebben een schakelaar in hun kaartkop. **Pitopties** draagt een **Voorbeeld**-badge in de kaartkop en opent direct bij een klik.
 
 ## Heatvoorbeeld {: #heat-preview }
 
@@ -63,18 +59,16 @@ Het **Heatvoorbeeld** onderaan de kaart **Heats** toont de heats van de race: ee
 
 ## Algemene instellingen {: #general-settings }
 
-Het uitklapgedeelte Algemene instellingen regelt de presentatie, tijdfilters en het gedrag van de wedstrijdleider:
+De kaart **Algemeen** regelt de baankoppeling, UI-lay-out, tijdfilters en deelnameregels:
 
-- **Lay-outselectie**: Selecteer welke racedag-lay-out bij deze race hoort.
-- **Spraakmeldingen**: Automatische gesproken meldingen voor positiewisselingen, snelste rondes, pitstops en finishes.
+- **Baan**: Kiest de fysieke baan voor deze race (bepaalt het aantal sporen en analoge of digitale brandstofondersteuning).
+- **Lay-out**: Selecteer welke racedag-lay-out bij deze race hoort.
 - **Minimale rondetijd (s)**: Minimale toegestane rondetijd om sensorstoringen of valse triggers weg te filteren.
-- **Automatisch geel bij min. rondetijd**: Standaard uitgeschakeld. Indien ingeschakeld gedraagt een detectie onder de minimale rondetijd zich als een callbutton-druk op dat spoor: naar Racing Yellow (indien ingeschakeld) of naar de gepauzeerde status.
-- **Drifttijd (s)**: Detectievenster voor driftende of glijdende auto's over de finishlijn.
-- **Rondes met drift uitsluiten van records**: Indien ingeschakeld, worden rondes met drift uitgesloten van race-, heat- en coureurrecords.
-- **Practice**: Standaard uit. Schakelt trainingsgedrag in: starten zonder vooraf gekozen coureurs (met `Lane N`-aanduidingen), coureurs wisselen en losse banen resetten op racedag, ongeklasseerde heat-/totaalstanden, en **Tijd** op `0` seconden zetten voor een open sessie. Bij inschakelen van **Practice** gaat **Gebruiken voor de coureursranglijst** standaard uit.
-- **Gebruiken voor de coureursranglijst**: standaard aan. Zet het uit voor races die de coureursranglijst niet mogen veranderen, zoals kwalificaties of funraces. Met **Practice** gaat het standaard uit, dus oefenraces tellen alleen mee als je het weer aanzet. Pas je het later aan, dan geldt dat ook voor de races die al met deze race gereden zijn. Zie [Coureur ELO-ranglijst](elo-rankings.nl.md) voor meer uitleg over de berekening.
-- **Gele-vlagregels**: Automatische of handmatige onderbrekingen met stroomonderbreking op de baan.
-- **Aangepaste UI-opties**: Selecteer gespecialiseerde ranglijsten en telemetrie-widgets.
+- **Automatisch geel bij min. rondetijd**: Standaard uitgeschakeld. Indien ingeschakeld gedraagt een detectie onder de minimale rondetijd zich als een callbutton-druk op dat spoor: naar Racing Yellow of naar gepauzeerd.
+- **Drifttijd (s)**: Detectievenster na stroomonderbreking voor uitrollende auto's over de finishlijn.
+- **Gebruiken voor de coureursranglijst**: Standaard aan. Zet uit voor kwalificaties of funraces om de ELO-ranglijst ongemoeid te laten. **Practice** schakelt dit standaard uit. Zie [Coureur ELO-ranglijst](elo-rankings.nl.md).
+- **Rondes met drift uitsluiten van records**: Indien ingeschakeld worden rondes met drift uitgesloten van race-, heat- en coureurrecords.
+- **Practice**: Standaard uit. Schakelt trainingsgedrag in: starten zonder vooraf gekozen coureurs (`Lane N`), coureurs wisselen en losse banen resetten op racedag, ongeklasseerde standen en **Tijd** op `0` seconden zetten voor een open sessie.
 
 ### Driftmechanica & Timing van Uitrollen {: #drifting-and-drift-timing }
 
@@ -441,13 +435,13 @@ Het uitklapgedeelte Startmethoden regelt de start van heats, autoposities op de 
 
 ## Teamrace-opties {: #team-racing }
 
-Het uitklapgedeelte Teamrace-opties maakt duurzaamheidsraces met meerdere coureurs per team mogelijk:
+De kaart **Teams** stelt stintlimieten en wisselregels in voor teamraces (maak teams in de [Team-editor](team-editor.nl.md)):
 
-- **Teamracemodus**: Schakelt teamscoring in waarbij teamleden gezamenlijk heats rijden.
-- **Wisselstrategie coureurs**: Wisselt coureurs automatisch in een round-robinvolgorde over opeenvolgende heats.
-- **Wissels tijdens de heat**: Laat coureurs wisselen tijdens pitstops of bij bepaalde rondenaantallen.
-- **Stintlimieten**: Minimale en maximale rijtijd per coureur om evenredige deelname te waarborgen.
-- **Verplichte wissels**: Verplicht een minimumaantal pitstops en coureurswissels per heat of race.
+- **Heat rondelimiet**: Maximumaantal ronden per coureur in één heat (`0` = geen limiet).
+- **Heat tijdlimiet (s)**: Maximale rijtijd per coureur in één heat in seconden (`0` = geen limiet).
+- **Totaal rondelimiet**: Maximumaantal ronden per coureur over de gehele race (`0` = geen limiet).
+- **Totaal tijdlimiet (s)**: Maximale totale rijtijd per coureur over de gehele race in seconden (`0` = geen limiet).
+- **Pitstop vereist om coureur te wisselen**: Indien ingeschakeld kunnen coureurs op racedag alleen worden gewisseld terwijl de teamauto in de pitstraat staat.
 
 ---
 
@@ -505,21 +499,54 @@ $$\text{Racetijd} = \text{Rondetijd} - \text{Opgebouwde tanktijd}$$
 
 ## Race-editor - Digitale brandstofsimulatie {: #digital-fuel-simulation }
 
-Digitale brandstof simuleert het verbruik **continu in realtime** op basis van gastelemetrie die door digitale controllers en decoders wordt ver
+Digitale brandstof simuleert het verbruik **continu in realtime** op basis van gastelemetrie die door digitale controllers en decoders wordt verzonden.
+
+### Continu verbruik op basis van gasstand
+
+Anders dan bij analoge brandstof (aftrek bij elke doorkomst) rekent digitale brandstof het verbruik continu bij elk telemetriepakket opnieuw uit:
+
+$$\text{Verbruikte brandstof} = \text{Verbruik per seconde} \times \Delta t$$
+
+Coureurs die soepel rijden of in bochten gas terugnemen verbruiken aanzienlijk minder brandstof dan coureurs die vol gas doorrijden.
+
+### Configuratieopties
+
+- **Digitale brandstof inschakelen**: Hoofdschakelaar voor digitale brandstofsimulatie.
+- **Type brandstofverbruik**: Wiskundig model op basis van gasstand ($0\,\%$ tot $100\,\%$): **Lineair**, **Kwadratisch**, **Kubisch** of **Aangepaste curve**.
+- **Verbruikssnelheid**: Maximumverbruik per seconde bij **100 % vol gas**.
+- **Capaciteit**, **Startniveau (%)**, **Bijtanksnelheid (%/s)** en **Pitstopvertraging (s)**: Tankinhoud, beginstand, bijtanksnelheid in de pits en wachttijd voor bijtanken begint.
+- **Brandstof resetten bij start heat**: Zet bij elke heat de tank terug naar **Startniveau** of neem resterende brandstof mee naar de volgende heat.
+- **Actie bij lege tank**: **Ronden niet tellen** of **Heat beëindigen**.
+- **Grafieken & Aangepaste curve**: Toont **Digitaal brandstofverbruik** en **Tijd tot leeg** voor alle modellen met interactieve legenda, hover-kaarten en versleepbare punten in **Aangepaste curve**.
+
+---
+
+## Pitopties {: #pit-options-and-cps }
+
+De kaart **Pitopties** (met **Voorbeeld**-badge) biedt één gedeelde configuratie voor analoge en digitale brandstofsimulatie (en werkt ook zonder brandstof voor verplichte pitstops). Standaard staan alle opties uit zodat het bekende RC2-tankgedrag behouden blijft.
+
+### Algemene Pitregels & Vroege Limieten
+
+- **Bereik**: Volg stops en tellers **Per Heat** of over de **Gehele Race**.
+- **Stop Bijtanken tijdens Uitloopfase**: Voorkomt bijtanken tijdens de **Allow Finish**-fase (wanneer de tijd op `0:00` staat of de leider in rondenheats finisht).
+- **Min. Ronden / Tijd voor Bijtanken** en **Min. Herstelbrandstof (%)**: Blokkeert te vroeg tanken of garandeert een minimaal startniveau bij meegenomen brandstof tussen heats.
+
+### Pitvensters, Verplichte Pitstops (CPS) & Racedag-widget
+
+- **Pitvensters**: Stel een of meer tijd- of rondevensters in (Verstreken Tijd, Resterende Tijd of Leider-ronden) met optionele blokkade buiten het venster, afronding van actieve stops, sluitingswaarschuwing, knipperduur en straffen (Waarschuwing, Tijd, Ronden, Baanstroom onderbreken of DQ).
+- **Racedag-weergave**: Voeg de widget **Pitvenster** (`pit-window`) toe in de [Lay-outeditor](layout-editor.nl.md) om de status (`In afwachting`, `Open`, `Sluit bijna`, `Gesloten`), vensterindex en afteller op racedag te tonen; zonder widget verschijnt geen automatische melding.
+- **Autostart, Warmup & Auto-verder**: Tijdens **Autostart / Warmup** vooraf en **Auto-verder** tussen heats telt een pitvenster niet af (**Open** wanneer warm-up tanken actief en toegestaan is, anders **Gesloten**), en tijdens warmup bijgetankte brandstof wordt bij start van de heat gereset.
+- **Verplichte Pitstops (CPS)**: Stel vereiste stops (totaal of per venster), minimale stilstandtijd, minimum bijgetankte brandstof (eenheden of tank-%) en straffen aan het eind van de heat/race in. De wedstrijdleiding kan via **Ronden/Secties Toevoegen** CPS-aantallen aanpassen of straffen kwijtschelden en kolommen **CPS** en **Pitstraf** tonen in de spoorweergave.
 
 ---
 
 ## Seizoensscore {: #season-scoring }
 
-Het uitklapgedeelte Seizoensscore definieert de toekenning van kampioenschapspunten:
+De kaart **Seizoenspunten** definieert de verdeling van kampioenschapspunten wanneer de race deel uitmaakt van een seizoen in de [Seizoenseditor](season-editor.nl.md):
 
-- **Punten per positie**: Wijs kampioenschapspunten toe voor elke finishpositie (bijv. 25 voor 1e, 18 voor 2e, etc.).
-- **Heat-punten**: Optioneel punten toekennen voor individuele heat-resultaten naast de eindstand.
-- **Bonuspunten**:
-    - *Snelste ronde*: Extra punten voor de coureur met de snelste ronde van de race.
-    - *Pole position*: Bonuspunten voor de beste kwalificatiepositie.
-    - *Meeste ronden aan de leiding*: Bonuspunten voor de coureur die de meeste ronden aan kop lag.
-- **Kampioenschapsaggregatie**: Automatische puntentelling over het hele seizoen met ondersteuning voor schrapresultaten.
+- **Algemeen klassementspunten** & **Heat-positiepunten**: Punten per finishplaats (gebruik **Positie toevoegen** voor meer plaatsen).
+- **Algemene & Heat-bonussen**: *Overdracht %*, *Snelste ronde*, *Snelste ronde per spoor* (algemeen), *Meeste ronden aan de leiding*, *Ronde aan de leiding* en *Max. één bonus per coureur*.
+- **Kampioenschapsaggregatie**: Automatische optelling van punten over races heen met ondersteuning voor vervallen resultaten op het seizoen.
 
 ---
 
@@ -573,13 +600,14 @@ De werkbalk van de Race Editor biedt mogelijkheden om configuraties te exportere
 
 De sectie **Afbeeldingen** configureert alle visuele race-items (vlaggen, startlampen, brandstofmeter), die automatisch worden overgenomen door geopende nevenvensters:
 
+- **Vlagafbeeldingen**: Configureer vlaggen voor racen, gepauzeerd, racing yellow, heat/race afgelopen, opwarmen, afkoelen (gebruikt standaard dezelfde afbeelding als opwarmen indien niet apart ingesteld), niet gestart, starten, herstarten, laatste ronde, straf, rijder gefinisht en gediskwalificeerd.
 - **Afbeeldingen & Audio kopiëren / plakken**: Kopieer afbeeldingen en audio-instellingen eenvoudig tussen verschillende raceconfiguraties.
 
 ---
 
 ## Audio {: #media-audio }
 
-De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en audiosets voor deze race. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle race-audio-slots in één keer te dempen.
+De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en audiosets voor deze race (startaftelling, GO, gele vlag, autostart/auto-verder, resterende tijd, halverwege, resterende ronden, heat-/race-einde, minimale rondetijd en de zes pitsignalen **Pitvenster open / sluit bijna / gesloten**, **Bijtanken geblokkeerd**, **CPS voltooid** en **Pitstraf**). Kies in de bewerkingsmodus **Alles op Geen zetten** om alle race-audio-slots in één keer te dempen.
 
 ---
 

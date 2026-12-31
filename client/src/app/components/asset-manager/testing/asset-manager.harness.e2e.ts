@@ -1,4 +1,5 @@
 import { Locator } from "@playwright/test";
+import { CustomSelectHarnessE2e } from "@app/components/shared/custom-select/testing/custom-select.harness.e2e";
 
 import { AssetManagerHarnessBase } from "./asset-manager.harness.base";
 
@@ -18,8 +19,8 @@ export class AssetManagerHarnessE2e implements AssetManagerHarnessBase {
   private get assetCards() {
     return this.locator.locator(this.base.selectors.assetCard);
   }
-  private get filterTabs() {
-    return this.locator.locator(this.base.selectors.filterTab);
+  private get typeFilterSelect() {
+    return this.locator.locator(this.base.selectors.typeFilterSelect);
   }
   private get filterInput() {
     return this.locator.locator(this.base.selectors.filterInput);
@@ -29,9 +30,6 @@ export class AssetManagerHarnessE2e implements AssetManagerHarnessBase {
   }
   private get btnNewAudioSet() {
     return this.locator.locator(this.base.selectors.btnNewAudioSet);
-  }
-  private get btnNewCustomRotation() {
-    return this.locator.locator(this.base.selectors.btnNewCustomRotation);
   }
   private get backButton() {
     return this.locator.locator(this.base.selectors.backBtn);
@@ -55,45 +53,16 @@ export class AssetManagerHarnessE2e implements AssetManagerHarnessBase {
   }
 
   async setFilterType(
-    type:
-      | "all"
-      | "image"
-      | "image_set"
-      | "sound"
-      | "audio"
-      | "audio_set"
-      | "custom_rotation",
+    type: "all" | "image" | "image_set" | "sound" | "audio" | "audio_set",
   ): Promise<void> {
-    const indexMap = {
-      all: 0,
-      image: 1,
-      image_set: 2,
-      sound: 3,
-      audio: 3,
-      audio_set: 4,
-      custom_rotation: 5,
-    };
-    await this.filterTabs.nth(indexMap[type]).click();
+    const normalized = type === "sound" ? "audio" : type;
+    const select = new CustomSelectHarnessE2e(this.typeFilterSelect);
+    await select.toggle();
+    await select.selectOptionByValue(normalized);
   }
 
   async getActiveFilterType(): Promise<string> {
-    const count = await this.filterTabs.count();
-    const typeMap = [
-      "all",
-      "image",
-      "image_set",
-      "sound",
-      "audio_set",
-      "custom_rotation",
-    ];
-    for (let i = 0; i < count; i++) {
-      const tab = this.filterTabs.nth(i);
-      const classes = await tab.getAttribute("class");
-      if (classes && classes.includes("active")) {
-        return typeMap[i] || "";
-      }
-    }
-    return "";
+    return (await this.typeFilterSelect.getAttribute("data-value")) || "";
   }
 
   async setSearchText(text: string): Promise<void> {
@@ -106,10 +75,6 @@ export class AssetManagerHarnessE2e implements AssetManagerHarnessBase {
 
   async clickNewAudioSet(): Promise<void> {
     await this.btnNewAudioSet.click();
-  }
-
-  async clickNewCustomRotation(): Promise<void> {
-    await this.btnNewCustomRotation.click();
   }
 
   async clickBack(): Promise<void> {

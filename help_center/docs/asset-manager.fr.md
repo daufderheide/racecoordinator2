@@ -2,7 +2,7 @@
 
 ## Présentation {: #overview }
 
-Le **Gestionnaire de Ressources** vous permet de téléverser, d'organiser et de gérer l'ensemble de vos fichiers multimédias de course, notamment les fichiers audio, les images personnalisées, les ensembles d'images et les schémas de rotation dans Race Coordinator 2.
+Le **Gestionnaire de Ressources** vous permet de téléverser, d'organiser et de gérer l'ensemble de vos fichiers multimédias de course, notamment les fichiers audio, les ensembles audio, les images personnalisées et les ensembles d'images dans Race Coordinator 2.
 
 Les ressources sont des fichiers personnalisés utilisés pour enrichir l'expérience de course :
 
@@ -10,15 +10,16 @@ Les ressources sont des fichiers personnalisés utilisés pour enrichir l'expér
 - **Ensembles audio :** Ressources audio unifiées dont les entrées (sons ou phrases TTS) sont paramétrées par des variables de déclenchement (secondes restantes/écoulées, tours ou pourcentage de carburant `%`).
 - **Images :** Graphismes de véhicules, avatars de pilotes, drapeaux, logos de sponsors et arrière-plans. RC2 contient des drapeaux qui flottent et trois jeux supplémentaires de feux de départ (**Neon**, **Panel**, **Dial**). Choisissez-les pour chaque course dans l'éditeur de course, dans la section des images.
 - **Ensembles d'images :** Ressources visuelles multi-images unifiées (telles que les jauges de carburant) dont chaque image est paramétrée de `0%` à `100%`.
-- **Ensembles de rotations personnalisées :** Schémas de rotation paramétrés par nombre de pilotes et séquences de manches.
+
+*(Pour créer des rotations de manches voie par voie, utilisez l'[Éditeur de rotations personnalisées](custom-rotations.fr.md) dans **Configuration de course → Rotations personnalisées**.)*
 
 ### S'y retrouver {: #section-menu }
 
 La colonne de gauche contient, de haut en bas :
 
-- La liste **Bibliothèque** : **Tous**, **Images**, **Ensembles d'images**, **Audio**, **Ensembles audio** et **Ensembles de rotations personnalisées**, chacun avec son nombre. Cliquez sur l'un d'eux pour n'afficher que ce type. Comme les listes d'éléments enregistrés des éditeurs, elle se replie sur une ligne.
+- La liste **Bibliothèque** : **Tous**, **Images**, **Ensembles d'images**, **Audio** et **Ensembles audio**, chacun avec son nombre. Cliquez sur l'un d'eux pour n'afficher que ce type. Comme les listes d'éléments enregistrés des éditeurs, elle se replie sur une ligne.
 - L'espace utilisé par la base de données active, par type de ressource.
-- La zone de téléversement et les boutons **Nouvel ensemble d'images**, **Nouvel ensemble audio** et **Nouvel ensemble de rotations personnalisées**.
+- La zone de téléversement et les boutons **Nouvel ensemble d'images** et **Nouvel ensemble audio**.
 
 Les ressources du type choisi s'affichent à droite, sous un bandeau indiquant le nom du type et le nombre de ressources qu'il contient.
 
@@ -26,7 +27,7 @@ Les ressources du type choisi s'affichent à droite, sous un bandeau indiquant l
 
 ## Qu'est-ce qu'un ensemble de ressources (Asset Set) ? {: #asset-sets }
 
-Un **ensemble de ressources (Asset Set)** regroupe des éléments liés (clips audio, annonces TTS, images ou schémas de rotation) en **une ressource unique**. Chaque entrée est **paramétrée** par des variables d'exécution (secondes, tours, `%` carburant, mode ou nombre de pilotes). Vous assignez cet ensemble unique dans la course, le pilote ou la mise en page, et RC2 sélectionne automatiquement le son, l'image ou le planning adapté en course :
+Un **ensemble de ressources (Asset Set)** regroupe des éléments liés (clips audio, annonces TTS ou images) en **une ressource unique**. Chaque entrée est **paramétrée** par des variables d'exécution (secondes, tours, `%` carburant ou mode). Vous assignez cet ensemble unique dans la course, le pilote ou la mise en page, et RC2 sélectionne automatiquement le son ou l'image adapté en course :
 
 *   **Chronomètre (`Ensemble audio`) :**
     *   **Compte à rebours (`Default Countdown`) :** Paramètre 6 clips (`5`–`0`s, `Restant`) joués dans l'ordre pendant le décompte.
@@ -34,20 +35,18 @@ Un **ensemble de ressources (Asset Set)** regroupe des éléments liés (clips a
 *   **Carburant (`Ensemble d'images` & `Ensemble audio`) :**
     *   **Jauge (`Default Fuel Gauge`) :** Paramètre 11 images (`100%`–`0%`). RC2 calcule `carburant / capacité × 100` et affiche `0%` ou l'image la plus proche.
     *   **Alertes (`Default Fuel Level`) :** Paramètre des annonces à `100%` (Plein), `10%` (Bas) et `0%` (Vide) depuis un seul champ pilote.
-*   **Rotations personnalisées :** Paramétrées par **nombre de pilotes** pour charger automatiquement la bonne grille.
 
 ---
 
 ## Ajouter des ressources {: #adding-assets }
 
-Le bas de la colonne de gauche propose quatre commandes pour enrichir votre bibliothèque, individuellement ou par lot :
+Le bas de la colonne de gauche propose trois commandes pour enrichir votre bibliothèque, individuellement ou par lot :
 
 1. **Zone de téléversement :** Glissez-déposez des fichiers dans la zone en pointillés ou cliquez dessus pour ouvrir l'explorateur de fichiers. Vous pouvez téléverser plusieurs fichiers en une seule opération.
    - Formats d'image acceptés : `.png`, `.jpg`, `.jpeg`, `.svg`, `.gif`, `.webp`.
    - Formats audio acceptés : `.wav`, `.mp3`, `.ogg`.
 2. **Nouvel ensemble d'images :** Ouvre l'éditeur d'ensembles d'images pour regrouper plusieurs images séquentielles en animations ou jauges d'état.
 3. **Nouvel ensemble audio :** Ouvre l'éditeur d'ensembles audio pour programmer des séquences sonores selon le temps, les tours restants ou le carburant.
-4. **Nouvel ensemble de rotations personnalisées :** Ouvre l'éditeur de rotation pour concevoir des alternances de voies personnalisées.
 
 ---
 
@@ -75,7 +74,6 @@ Le Gestionnaire de Ressources met à disposition des outils pour retrouver vos �
   - **Ensembles d'images :** Animations et jauges composées de plusieurs images.
   - **Audio :** Fichiers audio individuels (`.wav`, `.mp3`, `.ogg`).
   - **Ensembles audio :** Collections sonores liées à des seuils numériques.
-  - **Ensembles de rotations personnalisées :** Schémas de rotation de voies des manches.
 - **Disposition d'affichage (en haut de la bibliothèque) :** Basculez entre **Vue en liste**, **Petites miniatures**, **Miniatures moyennes** et **Grandes miniatures**.
 - **Filtrer par nom (en haut de la bibliothèque) :** Champ de recherche en temps réel filtrant instantanément la liste à la saisie.
 

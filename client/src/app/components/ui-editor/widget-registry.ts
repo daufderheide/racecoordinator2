@@ -150,6 +150,21 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       ...getDefaultBorderConfigForWidget("role-badge"),
     }),
   },
+  debug: {
+    defaultSettings: () => ({
+      showDriverNames: true,
+      showDemoControls: true,
+      hideInRealRaces: false,
+      headerFontFamily: "",
+      headerFontSize: 13,
+      headerTextColor: "",
+      fontFamily: "",
+      fontSize: 13,
+      textColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("debug"),
+    }),
+  },
   timer: {
     defaultSettings: () => ({
       timeFontFamily: "",
@@ -764,6 +779,13 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       customText: "",
       backgroundColor: "",
       ...getDefaultBorderConfigForWidget("status-banner"),
+    }),
+  },
+  "pit-window": {
+    defaultSettings: () => ({
+      showCountdown: true,
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("pit-window"),
     }),
   },
   "season-race-breakdown": {

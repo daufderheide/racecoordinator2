@@ -78,6 +78,7 @@ export class DataRaceControlHelper {
     practice: boolean = false,
     openPractice: boolean = false,
     infiniteTimesThrough: boolean = false,
+    numLanes?: number,
   ): Observable<any> {
     return this.http.post<any>(`${this.getBaseUrl()}/api/heats/preview`, {
       trackId,
@@ -94,6 +95,7 @@ export class DataRaceControlHelper {
       practice,
       openPractice,
       infiniteTimesThrough,
+      ...(numLanes && numLanes > 0 ? { numLanes } : {}),
     });
   }
 
@@ -107,6 +109,7 @@ export class DataRaceControlHelper {
     raceAgain?: boolean,
     carChoices?: IParticipantCarChoice[],
     laneCarIds?: string[],
+    manualDemoMode?: boolean,
   ): Observable<InitializeRaceResponse> {
     const request = InitializeRaceRequest.create({
       raceId,
@@ -118,6 +121,7 @@ export class DataRaceControlHelper {
       raceAgain: raceAgain || undefined,
       carChoices: carChoices && carChoices.length ? carChoices : undefined,
       laneCarIds: laneCarIds && laneCarIds.length ? laneCarIds : undefined,
+      manualDemoMode: manualDemoMode ? true : undefined,
     });
     const buffer = InitializeRaceRequest.encode(request).finish();
 
@@ -280,6 +284,33 @@ export class DataRaceControlHelper {
   setLanePower(lane: number, on: boolean): Observable<any> {
     return this.http.post(
       `${this.getBaseUrl()}/api/track/power/lane/${lane}?on=${on}`,
+      {},
+      { responseType: "text" },
+    );
+  }
+
+  setDemoManualMode(enabled: boolean): Observable<string> {
+    return this.http.post(
+      `${this.getBaseUrl()}/api/races/demo/manual-mode?enabled=${enabled}`,
+      {},
+      { responseType: "text" },
+    );
+  }
+
+  simulateDemoLap(laneIndex: number): Observable<string> {
+    return this.http.post(
+      `${this.getBaseUrl()}/api/races/demo/lanes/${laneIndex}/lap`,
+      {},
+      { responseType: "text" },
+    );
+  }
+
+  simulateDemoRefueling(
+    laneIndex: number,
+    active: boolean,
+  ): Observable<string> {
+    return this.http.post(
+      `${this.getBaseUrl()}/api/races/demo/lanes/${laneIndex}/refueling?active=${active}`,
       {},
       { responseType: "text" },
     );
@@ -546,8 +577,9 @@ export class DataRaceControlHelper {
     userLaps?: number,
     userTime?: number,
     crashes?: number,
+    extra?: { cpsCompleted?: number; waivePitPenalty?: boolean },
   ): Observable<any> {
-    const body: Record<string, number> = {};
+    const body: Record<string, any> = {};
     if (userLaps !== undefined) {
       body["userLaps"] = userLaps;
     }
@@ -556,6 +588,12 @@ export class DataRaceControlHelper {
     }
     if (crashes !== undefined) {
       body["crashes"] = crashes;
+    }
+    if (extra?.cpsCompleted !== undefined) {
+      body["cpsCompleted"] = extra.cpsCompleted;
+    }
+    if (extra?.waivePitPenalty !== undefined) {
+      body["waivePitPenalty"] = extra.waivePitPenalty;
     }
     return this.http.post<any>(
       `${this.getBaseUrl()}/api/races/current-heat/drivers/${lane}/user-laps`,
@@ -569,8 +607,9 @@ export class DataRaceControlHelper {
     userLaps?: number,
     userTime?: number,
     crashes?: number,
+    extra?: { cpsCompleted?: number; waivePitPenalty?: boolean },
   ): Observable<any> {
-    const body: Record<string, number> = {};
+    const body: Record<string, any> = {};
     if (userLaps !== undefined) {
       body["userLaps"] = userLaps;
     }
@@ -579,6 +618,12 @@ export class DataRaceControlHelper {
     }
     if (crashes !== undefined) {
       body["crashes"] = crashes;
+    }
+    if (extra?.cpsCompleted !== undefined) {
+      body["cpsCompleted"] = extra.cpsCompleted;
+    }
+    if (extra?.waivePitPenalty !== undefined) {
+      body["waivePitPenalty"] = extra.waivePitPenalty;
     }
     return this.http.post<any>(
       `${this.getBaseUrl()}/api/races/heats/${heatNumber}/drivers/${lane}/user-laps`,
@@ -593,6 +638,8 @@ export class DataRaceControlHelper {
       userLaps?: number;
       userTime?: number;
       crashes?: number;
+      cpsCompleted?: number;
+      waivePitPenalty?: boolean;
     }[],
   ): Observable<any> {
     return this.http.post<any>(

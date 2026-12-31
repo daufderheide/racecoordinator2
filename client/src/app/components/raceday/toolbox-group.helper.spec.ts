@@ -41,16 +41,18 @@ describe("ToolboxGroupHelper", () => {
     expect(standingsSg?.widgets.map((w) => w.type)).toContain("step-up-status");
 
     const titlesSg = rc2Group.subgroups.find((sg) => sg.id === "titles-info");
-    expect(titlesSg?.widgets.length).toBe(10);
+    expect(titlesSg?.widgets.length).toBe(11);
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("timer");
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("clock");
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("flag");
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("heat-info");
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("label");
+    expect(titlesSg?.widgets.map((w) => w.type)).toContain("pit-window");
 
     const mediaSg = rc2Group.subgroups.find((sg) => sg.id === "media-chrome");
-    expect(mediaSg?.widgets.length).toBe(5);
+    expect(mediaSg?.widgets.length).toBe(6);
     expect(mediaSg?.widgets.map((w) => w.type)).toContain("role-badge");
+    expect(mediaSg?.widgets.map((w) => w.type)).toContain("debug");
 
     const heatDataSg = rc2Group.subgroups.find((sg) => sg.id === "heat-data");
     const lapsStandingsSg = heatDataSg?.subgroups?.find(
@@ -94,7 +96,7 @@ describe("ToolboxGroupHelper", () => {
       ),
     ).toBeDefined();
 
-    expect(rc2Group.totalCount).toBe(168);
+    expect(rc2Group.totalCount).toBe(170);
   });
 
   it("should keep used widgets in root and subgroups so they can be placed multiple times", () => {
@@ -127,13 +129,13 @@ describe("ToolboxGroupHelper", () => {
     expect(
       titlesSg?.widgets.find((w) => w.type === "event-name"),
     ).toBeDefined();
-    expect(titlesSg?.widgets.length).toBe(10);
+    expect(titlesSg?.widgets.length).toBe(11);
 
     const mediaSg = rc2Group.subgroups.find((sg) => sg.id === "media-chrome");
     expect(mediaSg?.widgets.find((w) => w.type === "branding")).toBeDefined();
-    expect(mediaSg?.widgets.length).toBe(5);
+    expect(mediaSg?.widgets.length).toBe(6);
 
-    expect(rc2Group.totalCount).toBe(168);
+    expect(rc2Group.totalCount).toBe(170);
   });
 
   it("should exclude used widgets if explicitly configured as singleton in SINGLETON_WIDGET_TYPES", () => {
@@ -430,9 +432,11 @@ describe("ToolboxGroupHelper", () => {
       UE_WIDGET_TYPE_CLOCK: "Clock",
       UE_WIDGET_TYPE_ROLE_BADGE: "Role Badge",
       UE_WIDGET_TYPE_FLAG: "Race State",
+      UE_WIDGET_TYPE_DEBUG: "Debug",
       UE_WIDGET_TYPE_EVENT_NAME: "Event Name",
       UE_WIDGET_TYPE_DRIVER_PROFILE: "Driver Profile Header",
       UE_WIDGET_TYPE_HEAT_INFO: "Heat Info",
+      UE_WIDGET_TYPE_PIT_WINDOW: "Pit Window Banner",
       UE_WIDGET_TYPE_RACE_NAME: "Race Name",
       UE_WIDGET_TYPE_SEASON_NAME: "Season Name",
       UE_WIDGET_TYPE_TRACK_NAME: "Track Name",
@@ -466,6 +470,7 @@ describe("ToolboxGroupHelper", () => {
       "Driver Profile Header",
       "Event Name",
       "Heat Info",
+      "Pit Window Banner",
       "Race Name",
       "Race State",
       "Season Name",

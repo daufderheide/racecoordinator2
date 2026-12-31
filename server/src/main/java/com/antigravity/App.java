@@ -10,6 +10,7 @@ import com.antigravity.handlers.AuthTaskHandler;
 import com.antigravity.handlers.BugReportTaskHandler;
 import com.antigravity.handlers.ClientCommandTaskHandler;
 import com.antigravity.handlers.CustomDirectoryTaskHandler;
+import com.antigravity.handlers.CustomRotationTaskHandler;
 import com.antigravity.handlers.CustomUITaskHandler;
 import com.antigravity.handlers.DatabaseTaskHandler;
 import com.antigravity.handlers.RaceExportSaveHandler;
@@ -876,6 +877,7 @@ public class App {
     new DatabaseTaskHandler(databaseContext, app);
     new AssetTaskHandler(databaseContext, app);
     new CustomUITaskHandler(databaseContext, app);
+    new CustomRotationTaskHandler(databaseContext, app);
     new SettingsTaskHandler(app, configService);
     new BugReportTaskHandler(app);
     new CustomDirectoryTaskHandler(app, configService, databaseContext);

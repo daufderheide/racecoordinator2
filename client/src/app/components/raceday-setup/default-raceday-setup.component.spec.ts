@@ -2107,7 +2107,7 @@ describe("DefaultRacedaySetupComponent", () => {
       ).toBeTrue();
     });
 
-    it("should correctly evaluate hasWarmup", () => {
+    it("should correctly evaluate hasWarmup and hasCooldown", () => {
       expect(component.hasWarmup(undefined)).toBeFalse();
       expect(component.hasWarmup(null)).toBeFalse();
       expect(component.hasWarmup({} as any)).toBeFalse();
@@ -2122,7 +2122,7 @@ describe("DefaultRacedaySetupComponent", () => {
           auto_advance_warmup_time: 3,
           auto_start_warmup_time: 0,
         } as any),
-      ).toBeTrue();
+      ).toBeFalse();
       expect(
         component.hasWarmup({
           auto_advance_warmup_time: 0,
@@ -2133,6 +2133,22 @@ describe("DefaultRacedaySetupComponent", () => {
         component.hasWarmup({
           auto_advance_warmup_time: 2,
           auto_start_warmup_time: 3,
+        } as any),
+      ).toBeTrue();
+
+      expect(component.hasCooldown(undefined)).toBeFalse();
+      expect(component.hasCooldown(null)).toBeFalse();
+      expect(component.hasCooldown({} as any)).toBeFalse();
+      expect(
+        component.hasCooldown({
+          auto_advance_warmup_time: 0,
+          auto_start_warmup_time: 4,
+        } as any),
+      ).toBeFalse();
+      expect(
+        component.hasCooldown({
+          auto_advance_warmup_time: 3,
+          auto_start_warmup_time: 0,
         } as any),
       ).toBeTrue();
     });

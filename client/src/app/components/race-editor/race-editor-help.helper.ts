@@ -80,6 +80,12 @@ const EXPANDER_HELP_DEFS: ExpanderHelpDef[] = [
     sectionKey: "fuel_digital",
   },
   {
+    targetId: "pit-options-section",
+    titleKey: "RE_HELP_EXPANDER_PIT_OPTIONS_TITLE",
+    contentKey: "RE_HELP_EXPANDER_PIT_OPTIONS_CONTENT",
+    sectionKey: "pit_options",
+  },
+  {
     targetId: "media-images-section",
     titleKey: "RE_HELP_EXPANDER_MEDIA_IMAGES_TITLE",
     contentKey: "RE_HELP_EXPANDER_MEDIA_IMAGES_CONTENT",
@@ -109,7 +115,7 @@ export class RaceEditorHelpHelper {
   static getHelpSteps(
     translationService: TranslationService,
     sectionsExpanded: any,
-    onSectionExpanded?: () => void,
+    onSectionExpanded?: (sectionId?: string) => void,
   ): GuideStep[] {
     const t = translationService;
     return [
@@ -149,7 +155,7 @@ export class RaceEditorHelpHelper {
             sectionsExpanded[def.sectionKey] = true;
           }
           if (onSectionExpanded) {
-            onSectionExpanded();
+            onSectionExpanded(def.targetId);
           }
         },
       })),

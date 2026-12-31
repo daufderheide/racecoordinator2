@@ -10,6 +10,7 @@ import {
   chunkMarkdown,
   detectDocLocale,
   guidePriority,
+  inferPageFromSlug,
   pageFromSectionFooter,
   quantizeVectorToInt8Base64,
   SUPPORTED_LOCALES,
@@ -107,6 +108,13 @@ test("FAQ entries rank above other guides and raw docs", () => {
   assert.equal(guidePriority("faq"), 1.25);
   assert.equal(guidePriority("walkthroughs"), 0.95);
   assert.equal(guidePriority("track-hardware-guide"), 0.95);
+});
+
+test("inferPageFromSlug maps custom-rotations and known editors to app pages", () => {
+  assert.equal(inferPageFromSlug("custom-rotations"), "custom-rotation-editor");
+  assert.equal(inferPageFromSlug("custom-rotation-editor"), "custom-rotation-editor");
+  assert.equal(inferPageFromSlug("race-editor"), "race-editor");
+  assert.equal(inferPageFromSlug("unknown-page"), null);
 });
 
 test("quantizeVectorToInt8Base64 normalizes and encodes signed int8 vectors", () => {

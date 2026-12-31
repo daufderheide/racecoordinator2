@@ -446,4 +446,56 @@ describe("ItemSelectorComponent", () => {
       }
     });
   });
+
+  describe("Folder filtering and global search", () => {
+    const folderItems = [
+      {
+        id: "1",
+        name: "Green Flag",
+        type: "image",
+        url: "/a/1",
+        folder: "Defaults/Images/Flags/Classic",
+      },
+      {
+        id: "2",
+        name: "Helmet Red",
+        type: "image",
+        url: "/a/2",
+        folder: "Defaults/Images/Helmets",
+      },
+      {
+        id: "3",
+        name: "Custom Car",
+        type: "image",
+        url: "/a/3",
+        folder: "",
+      },
+    ];
+
+    it("should filter items by selected folder and allow searching across all folders", () => {
+      fixture.componentRef.setInput("visible", true);
+      fixture.componentRef.setInput("itemType", "image");
+      fixture.componentRef.setInput("items", folderItems);
+      fixture.detectChanges();
+
+      expect(component.availableFolders()).toEqual([
+        "Defaults",
+        "Defaults/Images",
+        "Defaults/Images/Flags",
+        "Defaults/Images/Flags/Classic",
+        "Defaults/Images/Helmets",
+      ]);
+      expect(component.filteredItems().length).toBe(3);
+
+      component.selectedFolder.set("Defaults/Images/Flags");
+      expect(component.filteredItems().map((i) => i.id)).toEqual(["1"]);
+
+      component.selectedFolder.set(ItemSelectorComponent.ROOT_FOLDER);
+      expect(component.filteredItems().map((i) => i.id)).toEqual(["3"]);
+
+      // Non-empty search overrides selectedFolder and searches all folders
+      component.searchTerm.set("Helmet");
+      expect(component.filteredItems().map((i) => i.id)).toEqual(["2"]);
+    });
+  });
 });

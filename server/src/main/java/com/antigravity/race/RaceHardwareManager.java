@@ -4,6 +4,8 @@ import com.antigravity.models.FuelOptions;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.models.HeatScoring.FinishMethod;
 import com.antigravity.proto.DemoConfig;
+import com.antigravity.proto.PowerState;
+import com.antigravity.proto.RaceData;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.protocols.HardwareProtocolFactory;
 import com.antigravity.protocols.IProtocol;
@@ -16,7 +18,9 @@ import com.antigravity.race.states.RaceOver;
 import com.antigravity.race.states.Racing;
 import com.antigravity.race.states.Starting;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,6 +30,8 @@ public class RaceHardwareManager {
 
   private final Race race;
   private ProtocolDelegate protocols;
+  private Boolean mainPower = null;
+  private Boolean[] lanePower;
 
   public RaceHardwareManager(Race race) {
     this.race = race;
@@ -48,6 +54,7 @@ public class RaceHardwareManager {
       boolean startBehindSensor = race.getRaceModel().isStartBehindSensor();
       Demo protocol =
           new Demo(race.getTrack().getLanes().size(), isFuelRace, demoConfig, startBehindSensor);
+      protocol.setManualMode(race.isDemoManualMode());
       protocol.setInterfaceIndex(0);
       protocols_list.add(protocol);
     } else {
@@ -290,5 +297,240 @@ public class RaceHardwareManager {
 
   public boolean canManualRestart() {
     return protocols == null || protocols.canManualRestart();
+  }
+
+  public void initPowerCache(int numLanes) {
+    this.lanePower = new Boolean[Math.max(0, numLanes)];
+  }
+
+  public void resetPowerCache() {
+    this.mainPower = null;
+    if (this.lanePower != null) {
+      Arrays.fill(this.lanePower, null);
+    }
+  }
+
+  public boolean isMainPower() {
+    return mainPower != null && mainPower.booleanValue();
+  }
+
+  public boolean isLanePower(int lane) {
+    if (lanePower != null && lane >= 0 && lane < lanePower.length && lanePower[lane] != null) {
+      return lanePower[lane].booleanValue();
+    }
+    return false;
+  }
+
+  public PowerState buildPowerState() {
+    PowerState.Builder builder = PowerState.newBuilder().setMainPower(isMainPower());
+    int numLanes =
+        (race.getTrack() != null && race.getTrack().getLanes() != null)
+            ? race.getTrack().getLanes().size()
+            : 0;
+    for (int i = 0; i < numLanes; i++) {
+      builder.addLanePower(isLanePower(i));
+    }
+    return builder.build();
+  }
+
+  public void broadcastPowerState() {
+    race.broadcast(RaceData.newBuilder().setPowerState(buildPowerState()).build());
+  }
+
+  public void setMainPower(boolean on) {
+    boolean mainPowerChanged = (this.mainPower == null || this.mainPower.booleanValue() != on);
+    if (mainPowerChanged) {
+      logger.info("Race.setMainPower called: on={}", on);
+      this.mainPower = on;
+      if (protocols != null) {
+        protocols.setMainPower(on);
+      }
+    }
+    boolean lanesChanged = syncLanePowerWithStateInternal(on);
+    if (mainPowerChanged || lanesChanged) {
+      broadcastPowerState();
+    }
+  }
+
+  public void restoreTrackPower() {
+    logger.info("Race.restoreTrackPower called");
+    boolean mainChanged = (this.mainPower == null || !this.mainPower.booleanValue());
+    this.mainPower = true;
+    if (protocols != null) {
+      protocols.setMainPower(true);
+    }
+    boolean lanesChanged = setLanePowerInternal(true, -1);
+    if (mainChanged || lanesChanged) {
+      broadcastPowerState();
+    }
+  }
+
+  public void forceUserMainPower(boolean on) {
+    logger.info("Race.forceUserMainPower (manual power toggle) called: on={}", on);
+    if (race.getState() instanceof RaceOver) {
+      ((RaceOver) race.getState()).onManualPowerToggle(on);
+    }
+    this.mainPower = on;
+    if (protocols != null) {
+      protocols.forceMainPower(on);
+      if (!protocols.hasMainRelay() && protocols.hasPerLaneRelays()) {
+        forceLanePowerInternal(on, -1);
+      }
+    }
+    broadcastPowerState();
+  }
+
+  public void setLanePower(boolean on, int lane) {
+    if (setLanePowerInternal(on, lane)) {
+      broadcastPowerState();
+    }
+  }
+
+  private boolean setLanePowerInternal(boolean on, int lane) {
+    int numLanes =
+        (race.getTrack() != null && race.getTrack().getLanes() != null)
+            ? race.getTrack().getLanes().size()
+            : 0;
+    if (lane < 0) {
+      boolean anyChanged = false;
+      for (int i = 0; i < numLanes; i++) {
+        if (lanePower != null && i < lanePower.length) {
+          if (lanePower[i] == null || lanePower[i].booleanValue() != on) {
+            lanePower[i] = on;
+            anyChanged = true;
+            if (protocols != null) {
+              protocols.setLanePower(on, i);
+            }
+          }
+        }
+      }
+      if (anyChanged) {
+        logger.info("Race.setLanePower called: on={}, lane={}", on, lane);
+      }
+      return anyChanged;
+    } else {
+      if (lanePower != null && lane < lanePower.length) {
+        if (lanePower[lane] != null && lanePower[lane].booleanValue() == on) {
+          return false;
+        }
+        lanePower[lane] = on;
+      }
+      logger.info("Race.setLanePower called: on={}, lane={}", on, lane);
+      if (protocols != null) {
+        protocols.setLanePower(on, lane);
+      }
+      return true;
+    }
+  }
+
+  public void forceLanePower(boolean on, int lane) {
+    forceLanePowerInternal(on, lane);
+    broadcastPowerState();
+  }
+
+  private void forceLanePowerInternal(boolean on, int lane) {
+    int numLanes =
+        (race.getTrack() != null && race.getTrack().getLanes() != null)
+            ? race.getTrack().getLanes().size()
+            : 0;
+    if (lane < 0) {
+      for (int i = 0; i < numLanes; i++) {
+        if (lanePower != null && i < lanePower.length) {
+          lanePower[i] = on;
+        }
+        if (protocols != null) {
+          protocols.forceLanePower(on, i);
+        }
+      }
+      logger.info("Race.forceLanePower called: on={}, lane={}", on, lane);
+    } else {
+      if (lanePower != null && lane < lanePower.length) {
+        lanePower[lane] = on;
+      }
+      logger.info("Race.forceLanePower called: on={}, lane={}", on, lane);
+      if (protocols != null) {
+        protocols.forceLanePower(on, lane);
+      }
+    }
+  }
+
+  public void syncLanePowerWithState(boolean on) {
+    if (syncLanePowerWithStateInternal(on)) {
+      broadcastPowerState();
+    }
+  }
+
+  private boolean syncLanePowerWithStateInternal(boolean on) {
+    if (!on) {
+      return setLanePowerInternal(false, -1);
+    }
+    if (race.isPowerWarmupActive()
+        || (race.getState() instanceof RaceOver && ((RaceOver) race.getState()).isPowerOn(race))) {
+      return setLanePowerInternal(true, -1);
+    }
+    boolean anyChanged = false;
+    HeatExecutionManager executionManager = race.getHeatExecutionManager();
+    Heat currentHeat = race.getCurrentHeat();
+    Set<Integer> finishedLanes = executionManager.getFinishedLanes();
+    int numLanes =
+        (race.getTrack() != null && race.getTrack().getLanes() != null)
+            ? race.getTrack().getLanes().size()
+            : 0;
+    for (int i = 0; i < numLanes; i++) {
+      boolean hasPenalty =
+          currentHeat != null
+              && i < currentHeat.getDrivers().size()
+              && (currentHeat.getDrivers().get(i).getRemainingFalseStartTimePenalty() > 0
+                  || currentHeat.getDrivers().get(i).getRemainingPitPowerPenalty() > 0);
+      boolean isDq =
+          currentHeat != null
+              && i < currentHeat.getDrivers().size()
+              && currentHeat.getDrivers().get(i).isDisqualified();
+      boolean isOutOfFuelEndHeat = executionManager.isLaneOutOfFuelEndHeat(i);
+      if (setLanePowerInternal(
+          !finishedLanes.contains(i) && !hasPenalty && !isDq && !isOutOfFuelEndHeat, i)) {
+        anyChanged = true;
+      }
+    }
+    return anyChanged;
+  }
+
+  public void applyDemoManualMode(boolean manualMode) {
+    if (protocols == null) {
+      return;
+    }
+    for (IProtocol protocol : protocols.getProtocols()) {
+      if (protocol instanceof Demo) {
+        ((Demo) protocol).setManualMode(manualMode);
+      }
+    }
+  }
+
+  public boolean simulateDemoLap(int laneIndex) {
+    if (protocols == null) {
+      return false;
+    }
+    boolean triggered = false;
+    for (IProtocol protocol : protocols.getProtocols()) {
+      if (protocol instanceof Demo) {
+        ((Demo) protocol).simulateLap(laneIndex);
+        triggered = true;
+      }
+    }
+    return triggered;
+  }
+
+  public boolean simulateDemoRefueling(int laneIndex, boolean beginRefuel) {
+    if (protocols == null) {
+      return false;
+    }
+    boolean triggered = false;
+    for (IProtocol protocol : protocols.getProtocols()) {
+      if (protocol instanceof Demo) {
+        ((Demo) protocol).simulateRefueling(laneIndex, beginRefuel);
+        triggered = true;
+      }
+    }
+    return triggered;
   }
 }

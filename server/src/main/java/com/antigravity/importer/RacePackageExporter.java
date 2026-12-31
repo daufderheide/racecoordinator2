@@ -177,7 +177,8 @@ public class RacePackageExporter {
     }
 
     CustomRotationExportImportHelper.CustomRotationPackage customRotation =
-        CustomRotationExportImportHelper.resolveCustomRotationPackage(raceConfig, assetService);
+        CustomRotationExportImportHelper.resolveCustomRotationPackage(
+            raceConfig, assetService, databaseContext);
 
     // 7. Assemble complete package ZIP
     return assemblePackageZip(

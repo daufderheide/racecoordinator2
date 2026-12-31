@@ -35,6 +35,8 @@ export class ManagerHeaderComponent implements OnDestroy {
   title = input("");
   showActions = input(true);
   showAdd = input(true);
+  showNewImageSet = input(false);
+  showNewAudioSet = input(false);
   showEdit = input(true);
   showHelp = input(true);
   showDelete = input(true);
@@ -49,12 +51,16 @@ export class ManagerHeaderComponent implements OnDestroy {
   disabledReset = input(false);
   disabledCopy = input(false);
   disabledDelete = input(false);
+  disabledNewImageSet = input(false);
+  disabledNewAudioSet = input(false);
   isSaving = input(false);
   helpSteps = input<GuideStep[]>([]);
   helpTitle = input("");
   helpRecordName = input<keyof Settings>();
 
   add = output<void>();
+  newImageSet = output<void>();
+  newAudioSet = output<void>();
   edit = output<void>();
   copy = output<void>();
   help = output<void>();
@@ -65,6 +71,14 @@ export class ManagerHeaderComponent implements OnDestroy {
 
   onAdd() {
     this.add.emit();
+  }
+
+  onNewImageSet() {
+    this.newImageSet.emit();
+  }
+
+  onNewAudioSet() {
+    this.newAudioSet.emit();
   }
 
   onEdit() {

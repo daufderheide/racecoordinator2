@@ -16,6 +16,7 @@ message UploadAssetRequest {
   string name = 1;
   string type = 2; // "image" or "audio"
   bytes data = 3;
+  string folder = 4;
 }
 
 message DeleteAssetRequest {
@@ -31,6 +32,7 @@ message SaveImageSetRequest {
   string id = 1; // Optional, for editing existing sets
   string name = 2;
   repeated SaveImageSetEntry entries = 3;
+  string folder = 4;
 }
 
 message SaveImageSetEntry {
@@ -44,6 +46,7 @@ message SaveAudioSetRequest {
   string id = 1; // Optional, for editing existing sets
   string name = 2;
   repeated SaveAudioSetEntry entries = 3;
+  string folder = 4;
 }
 
 message SaveAudioSetEntry {
@@ -69,4 +72,23 @@ message SaveCustomRotationResponse {
   bool success = 1;
   string message = 2;
   AssetMessage asset = 3;
+}
+
+message CreateAssetFolderRequest {
+  string folder = 1;
+}
+
+message RenameAssetFolderRequest {
+  string old_folder = 1;
+  string new_folder = 2;
+}
+
+message DeleteAssetFolderRequest {
+  string folder = 1;
+  bool delete_assets = 2;
+}
+
+message MoveAssetsRequest {
+  repeated string asset_ids = 1;
+  string folder = 2;
 }

@@ -11,7 +11,6 @@ export const LIBRARY_FILTERS: { id: AssetFilterType; labelKey: string }[] = [
   { id: "image_set", labelKey: "AM_LIB_IMAGE_SETS" },
   { id: "audio", labelKey: "AM_LIB_SOUNDS" },
   { id: "audio_set", labelKey: "AM_LIB_AUDIO_SETS" },
-  { id: "custom_rotation", labelKey: "AM_LIB_CUSTOM_ROTATIONS" },
 ];
 
 /** The list entry of a filter: "sound" and "audio" are the same entry. */

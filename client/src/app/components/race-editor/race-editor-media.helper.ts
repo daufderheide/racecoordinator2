@@ -10,6 +10,7 @@ import {
   createDefaultRaceAudioSlots,
   createDefaultRaceSlots,
   DEFAULT_RACE_AUDIO_SLOTS,
+  DEFAULT_RACE_SLOTS,
   findRaceMediaAsset,
   RACE_SLOT_KEYS,
   resolveRaceAudioConfig,
@@ -98,6 +99,11 @@ export const RACE_FLAG_SLOT_DEFS: readonly RaceImageSlotDef[] = [
     slot: RACE_SLOT_KEYS.FLAG_WARMUP,
     labelKey: "UE_LABEL_FLAG_WARMUP",
     elementId: "help-race-flag-warmup",
+  },
+  {
+    slot: RACE_SLOT_KEYS.FLAG_COOLDOWN,
+    labelKey: "UE_LABEL_FLAG_COOLDOWN",
+    elementId: "help-race-flag-cooldown",
   },
   {
     slot: RACE_SLOT_KEYS.FLAG_PENALTY,
@@ -197,6 +203,42 @@ export const RACE_AUDIO_SLOT_DEFS: readonly RaceAudioSlotDef[] = [
     elementId: "help-race-audio-min-lap-time",
     mode: "single",
   },
+  {
+    slot: RACE_SLOT_KEYS.AUDIO_PIT_WINDOW_OPEN,
+    labelKey: "UE_LABEL_PIT_WINDOW_OPEN_AUDIO",
+    elementId: "help-race-audio-pit-window-open",
+    mode: "single",
+  },
+  {
+    slot: RACE_SLOT_KEYS.AUDIO_PIT_WINDOW_CLOSING,
+    labelKey: "UE_LABEL_PIT_WINDOW_CLOSING_AUDIO",
+    elementId: "help-race-audio-pit-window-closing",
+    mode: "single",
+  },
+  {
+    slot: RACE_SLOT_KEYS.AUDIO_PIT_WINDOW_CLOSED,
+    labelKey: "UE_LABEL_PIT_WINDOW_CLOSED_AUDIO",
+    elementId: "help-race-audio-pit-window-closed",
+    mode: "single",
+  },
+  {
+    slot: RACE_SLOT_KEYS.AUDIO_CPS_COMPLETED,
+    labelKey: "UE_LABEL_CPS_COMPLETED_AUDIO",
+    elementId: "help-race-audio-cps-completed",
+    mode: "single",
+  },
+  {
+    slot: RACE_SLOT_KEYS.AUDIO_PIT_REFUEL_BLOCKED,
+    labelKey: "UE_LABEL_PIT_REFUEL_BLOCKED_AUDIO",
+    elementId: "help-race-audio-pit-refuel-blocked",
+    mode: "single",
+  },
+  {
+    slot: RACE_SLOT_KEYS.AUDIO_CPS_PENALTY,
+    labelKey: "UE_LABEL_CPS_PENALTY_AUDIO",
+    elementId: "help-race-audio-cps-penalty",
+    mode: "single",
+  },
 ];
 
 export function normalizeRaceSlots(
@@ -206,6 +248,12 @@ export function normalizeRaceSlots(
     ...createDefaultRaceSlots(),
     ...(rawSlots || {}),
   };
+  const rawCooldown = rawSlots?.[RACE_SLOT_KEYS.FLAG_COOLDOWN];
+  if (typeof rawCooldown !== "string" || !rawCooldown.trim()) {
+    slots[RACE_SLOT_KEYS.FLAG_COOLDOWN] =
+      slots[RACE_SLOT_KEYS.FLAG_WARMUP] ||
+      DEFAULT_RACE_SLOTS[RACE_SLOT_KEYS.FLAG_COOLDOWN];
+  }
   return slots;
 }
 

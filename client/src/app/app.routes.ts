@@ -99,7 +99,7 @@ export const routes: Routes = [
   {
     path: "custom-rotation-editor",
     loadComponent: () =>
-      import("@app/components/asset-manager/custom-rotation-editor/custom-rotation-editor.component").then(
+      import("@app/components/custom-rotation-editor/custom-rotation-editor.component").then(
         (m) => m.CustomRotationEditorComponent,
       ),
     canActivate: [AuthGuard],

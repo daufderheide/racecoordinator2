@@ -26,15 +26,15 @@ Page: `race-editor`
 
 ### What is a custom rotation set?
 
-A custom rotation set is your own heat schedule, saved as an asset. You decide which driver is on which lane in every heat. Use it when the built-in rotations (Round Robin and so on) don't match your club's rules.
+A custom rotation set is your own heat schedule created in the Custom Rotation Editor. You decide which driver is on which lane in every heat. Use it when the built-in rotations (Round Robin and so on) don't match your club's rules.
 
 Drivers are numbered by seed: Driver 1, Driver 2 and so on, in the order of the Racing list on Race Day Setup.
 
-Make one: Race Day Setup: Manage > Assets, click New Custom Rotation Set, then build the heats.
+Make one: Race Day Setup: **Race Setup > Custom Rotations** (or click the **pencil** or **+** icon next to Custom Rotation Set in Race Editor > Heats). Click **+** on the toolbar (or **+ Rotation** at the bottom of Rotations), choose the track, assign lanes via the lane picker or drag-and-drop swap between lanes, and click **+ Heat** at the bottom of Heat List to add heats.
 
-Use it: Race Day Setup: Manage > Races, open your race, go to Heats and set Heat Rotation Type to Custom Rotation Set. Then pick it under Select Custom Rotation Set Asset.
+Use it: Race Day Setup: **Race Setup > Race**, open your race, go to Heats and set Heat Rotation Type to Custom Rotation Set. Then pick it under Custom Rotation Set Asset (only sets matching your track's lane count are listed).
 
-Page: `asset-manager`
+Page: `custom-rotation-editor`
 
 ### What's the difference between a custom rotation set and a custom rotation?
 
@@ -265,7 +265,7 @@ Set it in Race Editor > Heats > Heat Rotation Type:
 - Single Heat (Solo): one driver per heat, on one lane.
 - Single Heat (Solo All Lanes): one driver at a time, running on every lane.
 - Single Heat (Solo All Lanes Accumulate): the same, but laps on all lanes are added together.
-- Custom Rotation Set: your own schedule from the Asset Manager.
+- Custom Rotation Set: your own lane-by-lane schedule created in **Race Setup > Custom Rotations**.
 
 Heat Times Through repeats the rotation. Reverse Heats runs the heats in reverse order.
 
@@ -342,10 +342,29 @@ Page: `team-editor`
 
 Open the race in the Race Editor (Manage > Races, Edit). The factory Fuel Race is a ready example.
 
-- Analog track: switch on Enable Analog Fuel. Set Usage Type (Linear, Quadratic, Cubic or Custom Curve), the fastest and slowest lap times, Capacity, Start Level (%), Refuel Rate (%/s), Pit Stop Delay (s) and Out of Fuel Action (Do not count laps, End heat or Power Stutter).
+- Analog track: switch on Enable Analog Fuel. Set Usage Type (Linear, Quadratic, Cubic or Custom Curve), the fastest and slowest lap times, Capacity, Start Level (%), Refuel Rate (%/s), Pit Stop Delay (s) and Out of Fuel Action (Do not count laps, End heat, Power Stutter, or Power Stutter & Do Not Count Laps).
 - Digital track: switch on Enable Digital Fuel. This only works if the track has digital fuel hardware (voltage sensors) set up in the Track Editor. Analog fuel is locked on such a track.
 
-Cars refuel by stopping in the pit lane, so the track needs pit sensors (Pit In / Pit Out) on its interface.
+Cars refuel by stopping in the pit lane, so the track needs pit sensors (Pit In / Pit Out) on its interface. For scheduled pit windows, blocking refuel during Allow Finish, or Compulsory Pit Stops, expand Pit Options right below Digital Fuel.
+
+Page: `race-editor`
+
+### How do Pit Windows and Compulsory Pit Stops (CPS) work?
+
+Open **Race Editor > Pit Options** (marked with the **Preview** badge). It shares one set of pit rules for both Analog and Digital fuel, and also works without fuel enabled when you only want compulsory pit stops. By default all options are off/zero so standard RC2 refueling stays unchanged.
+
+- **General & Carryover Limits**: Set Tracking Scope (**Per Heat** or **Entire Race**), **Stop Refuel During Allow Finish** (stops refueling at 0:00 in timed heats or after the leader finishes in lap heats), **Min Laps/Time Before Refuel**, and **Carryover Min Recovery Fuel (%)**.
+- **Pit Windows**: Enable Pit Windows and add one or more windows (`Elapsed Time`, `Remaining Time`, or `Leader Completed Laps`) for multi-stint endurance races. You can block refueling outside open windows, let active stops finish, and apply penalties (`Warning`, `Time`, `Lap`, `Lane Power Cut`, or `DQ`).
+- **Compulsory Pit Stops (CPS)**: Set required stops (overall or per window), minimum stationary time, minimum fuel added (units or tank %), whether stops must happen inside an open window, and missed CPS penalties evaluated at heat or race end. Race Directors can adjust CPS or waive penalties in Race Day via **Add Laps/Sections**.
+- **Race Day Display**: Add the **Pit Window** widget (`pit-window`) in **Manage > Layouts** to see window status and countdowns on Race Day (no automatic banner appears unless the widget is placed in the layout). During Auto-Start Warmup and Auto-Advance, windows never count down (**Open** if warmup refueling is allowed, otherwise **Closed**) and warmup fuel gains reset before the heat starts.
+
+Page: `race-editor`
+
+### What are Tech Inspection Flags?
+
+Tech Inspection Flags (Race Editor > **Tech Inspection Flags**) flag standout racers on Race Results with a motorsport black-and-orange meatball icon when they trip configurable pace or gap thresholds (such as leader far ahead of 2nd, fastest lap far ahead of the rest, top group separation, or being much faster than their own 10-race median pace).
+
+It is off by default, never alters lap counts or standings, and optionally displays on the **Tech Inspection Flag** lane column badge in Race Day after a heat or race finishes.
 
 Page: `race-editor`
 
@@ -378,7 +397,7 @@ Remember that **every Export and Import in RC2 is paired and page-specific**—y
 - **Completed race package (`.rcpack`)**: `View > Race History` or `Race Setup > Seasons`
 - **Drivers / Slot cars (`.zip`, `.csv`, `.xlsx`, `.json`)**: `Drivers & Cars > Drivers` or `Drivers & Cars > Slot Cars`
 - **Screen layouts (`.json`)**: `Edit > Layout Editor` (enter Edit Mode to import)
-- **Custom rotations (`.json`, `.txt`)**: `Edit > Assets` > Custom Rotation Editor
+- **Custom rotations (`.json`, `.txt`)**: `Race Setup > Custom Rotations` (Custom Rotation Editor toolbar)
 
 Page: `raceday-setup`
 

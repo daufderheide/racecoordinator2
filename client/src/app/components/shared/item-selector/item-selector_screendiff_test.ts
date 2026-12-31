@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ListAssetsResponse } from "@app/proto/antigravity";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 import { ItemSelectorHarnessE2e } from "./testing/item-selector.harness.e2e";
@@ -143,6 +144,65 @@ test.describe("Item Selector Visuals", () => {
 
     await expect(selector.locator(".modal-content")).toHaveScreenshot(
       "item-selector-layout-large.png",
+    );
+  });
+
+  test("should display item selector with folder filter", async ({ page }) => {
+    await page.route("**/api/assets/list", async (route) => {
+      const response = ListAssetsResponse.create({
+        folders: [
+          "Defaults",
+          "Defaults/Images",
+          "Defaults/Images/Flags",
+          "Defaults/Images/Helmets",
+        ],
+        assets: [
+          {
+            model: { entityId: "default_flag_green" },
+            name: "Green Flag",
+            type: "image",
+            size: "28 KB",
+            url: "/api/assets/download?filename=flag_green.png",
+            folder: "Defaults/Images/Flags",
+          },
+          {
+            model: { entityId: "default_start_green" },
+            name: "Start Lamp Green",
+            type: "image",
+            size: "28 KB",
+            url: "assets/images/start_green.png",
+            folder: "Defaults/Images/Helmets",
+          },
+        ],
+      });
+      const buffer = ListAssetsResponse.encode(response).finish();
+      await route.fulfill({
+        status: 200,
+        contentType: "application/octet-stream",
+        body: Buffer.from(buffer),
+      });
+    });
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/driver-editor?id=d1"),
+    );
+    await page.locator(".page-container").waitFor();
+
+    await enterEditMode(page);
+
+    const avatarPreview = page.locator("app-image-selector .image-preview");
+    await avatarPreview.waitFor({ state: "visible" });
+    await avatarPreview.click();
+
+    const selector = page.locator("app-item-selector");
+    await selector
+      .locator("#item-selector-folder-filter")
+      .waitFor({ state: "visible" });
+
+    await expect(selector.locator(".modal-content")).toHaveScreenshot(
+      "item-selector-folder-filter.png",
     );
   });
 });

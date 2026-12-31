@@ -1,0 +1,23 @@
+@if (isVisible) {
+  <div
+    class="pit-window-widget"
+    [ngClass]="statusClass"
+    [style.background-color]="effectiveBackgroundColor() || null"
+    data-testid="raceday-pit-window"
+  >
+    <span class="material-icons pit-window-icon" aria-hidden="true"
+      >local_gas_station</span
+    >
+    <div class="pit-window-text">
+      <span class="pit-window-title">{{ statusLabelKey | translate }}</span>
+      @if (totalWindows > 1 && activeWindowIndex > 0) {
+        <span class="pit-window-index"
+          >({{ activeWindowIndex }}/{{ totalWindows }})</span
+        >
+      }
+    </div>
+    @if (countdownText) {
+      <span class="pit-window-countdown">{{ countdownText }}</span>
+    }
+  </div>
+}

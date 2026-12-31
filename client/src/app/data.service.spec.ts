@@ -11,7 +11,9 @@ import {
   TrackmateConfig,
 } from "@app/models/track";
 import {
+  CreateAssetFolderResponse,
   DeferHeatResponse,
+  DeleteAssetFolderResponse,
   DeleteAssetResponse,
   EndRaceResponse,
   GetPhidgetDevicesResponse,
@@ -21,12 +23,14 @@ import {
   InterfaceEvent,
   ListAssetsResponse,
   ModifyHeatsResponse,
+  MoveAssetsResponse,
   NextHeatResponse,
   PauseRaceResponse,
   RaceData,
   RaceFlag,
   RaceState,
   RegenerateHeatsResponse,
+  RenameAssetFolderResponse,
   RenameAssetResponse,
   RestartHeatResponse,
   SaveAudioSetResponse,
@@ -945,6 +949,89 @@ describe("DataService", () => {
       expect(emptyHash).toBe("");
     });
 
+    it("should handle asset folder create, rename, delete, and moveAssets", (done) => {
+      const listProto = ListAssetsResponse.encode({
+        assets: [
+          {
+            model: { entityId: "a1" },
+            name: "car.png",
+            type: "image",
+            folder: "Cars",
+          },
+        ],
+        folders: ["Cars", "Defaults"],
+      }).finish();
+
+      service.listAssets().subscribe(() => {
+        expect(service.loadedFolders).toEqual(["Cars", "Defaults"]);
+
+        service.createAssetFolder("Custom").subscribe((folders) => {
+          expect(folders).toEqual(["Cars", "Custom", "Defaults"]);
+          service
+            .renameAssetFolder("Custom", "Custom2")
+            .subscribe((rFolders) => {
+              expect(rFolders).toEqual(["Cars", "Custom2", "Defaults"]);
+              service.moveAssets(["a1"], "Custom2").subscribe((mFolders) => {
+                expect(mFolders).toEqual(["Cars", "Custom2", "Defaults"]);
+                expect(service.loadedAssets[0].folder).toBe("Custom2");
+                service
+                  .deleteAssetFolder("Cars", false)
+                  .subscribe((dFolders) => {
+                    expect(dFolders).toEqual(["Custom2", "Defaults"]);
+                    done();
+                  });
+                httpMock
+                  .expectOne((r) =>
+                    r.url.endsWith("/api/assets/folders/delete"),
+                  )
+                  .flush(
+                    DeleteAssetFolderResponse.encode({
+                      success: true,
+                      folders: ["Custom2", "Defaults"],
+                    })
+                      .finish()
+                      .slice().buffer,
+                  );
+              });
+              httpMock
+                .expectOne((r) => r.url.endsWith("/api/assets/move"))
+                .flush(
+                  MoveAssetsResponse.encode({
+                    success: true,
+                    folders: ["Cars", "Custom2", "Defaults"],
+                  })
+                    .finish()
+                    .slice().buffer,
+                );
+            });
+          httpMock
+            .expectOne((r) => r.url.endsWith("/api/assets/folders/rename"))
+            .flush(
+              RenameAssetFolderResponse.encode({
+                success: true,
+                folders: ["Cars", "Custom2", "Defaults"],
+              })
+                .finish()
+                .slice().buffer,
+            );
+        });
+        httpMock
+          .expectOne((r) => r.url.endsWith("/api/assets/folders/create"))
+          .flush(
+            CreateAssetFolderResponse.encode({
+              success: true,
+              folders: ["Cars", "Custom", "Defaults"],
+            })
+              .finish()
+              .slice().buffer,
+          );
+      });
+
+      httpMock
+        .expectOne((r) => r.url.endsWith("/api/assets/list"))
+        .flush(listProto.slice().buffer);
+    });
+
     it("should register, update, and find assets by hash and type", () => {
       const asset1 = {
         model: { entityId: "asset-1" },
@@ -1787,7 +1874,82 @@ describe("DataService", () => {
       );
       const body = new Uint8Array(await req.request.body.arrayBuffer());
       expect(InitializeRaceRequest.decode(body).laneCarIds).toEqual([]);
+      expect(InitializeRaceRequest.decode(body).manualDemoMode).toBeFalse();
       req.flush(new ArrayBuffer(0));
+    });
+
+    it("sends manualDemoMode when explicitly enabled (#1492)", async () => {
+      const respBuffer = InitializeRaceResponse.encode(
+        InitializeRaceResponse.create({ success: true }),
+      ).finish();
+      service
+        .initializeRace(
+          "race-1",
+          ["d1"],
+          true,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          true,
+        )
+        .subscribe();
+      const req = httpMock.expectOne((r) =>
+        r.url.endsWith("/api/initialize-race"),
+      );
+      const body = new Uint8Array(await req.request.body.arrayBuffer());
+      const sent = InitializeRaceRequest.decode(body);
+      expect(sent.isDemoMode).toBeTrue();
+      expect(sent.manualDemoMode).toBeTrue();
+      req.flush(respBuffer.slice().buffer);
+    });
+
+    it("should toggle demo manual mode via POST", (done) => {
+      service.setDemoManualMode(true).subscribe((res) => {
+        expect(res).toBe("OK");
+        done();
+      });
+
+      const req = httpMock.expectOne(
+        (r) =>
+          r.urlWithParams.endsWith(
+            "/api/races/demo/manual-mode?enabled=true",
+          ) && r.method === "POST",
+      );
+      expect(req.request.body).toEqual({});
+      req.flush("OK");
+    });
+
+    it("should trigger simulated demo lap via POST", (done) => {
+      service.simulateDemoLap(1).subscribe((res) => {
+        expect(res).toBe("OK");
+        done();
+      });
+
+      const req = httpMock.expectOne(
+        (r) =>
+          r.url.endsWith("/api/races/demo/lanes/1/lap") && r.method === "POST",
+      );
+      expect(req.request.body).toEqual({});
+      req.flush("OK");
+    });
+
+    it("should trigger simulated demo refueling via POST", (done) => {
+      service.simulateDemoRefueling(2, true).subscribe((res) => {
+        expect(res).toBe("OK");
+        done();
+      });
+
+      const req = httpMock.expectOne(
+        (r) =>
+          r.urlWithParams.endsWith(
+            "/api/races/demo/lanes/2/refueling?active=true",
+          ) && r.method === "POST",
+      );
+      expect(req.request.body).toEqual({});
+      req.flush("OK");
     });
 
     it("should update live lap record status", (done) => {

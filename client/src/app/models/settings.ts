@@ -23,6 +23,7 @@ export enum ColumnVisibility {
 export type WidgetType =
   | "menu-bar"
   | "role-badge"
+  | "debug"
   | "race-name"
   | "event-name"
   | "season-name"
@@ -96,6 +97,7 @@ export type WidgetType =
   | "heat-selector"
   | "elo-filter-bar"
   | "status-banner"
+  | "pit-window"
   | "season-race-breakdown"
   | "season-summary-header"
   | "elo-matchups"
@@ -568,6 +570,8 @@ export class Settings {
   /** Cars stay in their lanes (#1210): the car id per lane, keyed by track id. */
   selectedLaneCars: Record<string, string[]> = {};
   demoConfig?: IDemoConfig;
+  /** Whether Auto Demo mode is enabled in the Raceday Debug widget. */
+  debugAutoDemoEnabled: boolean = false;
   /** Whether the last race started from Race Day Setup was a demo race (used by "Race Again"). */
   lastStartIsDemo: boolean = false;
   /** Saved window & page layout per race or event, keyed by "race:<id>" or "event:<id>" (DB-scoped). */
@@ -606,6 +610,7 @@ export class Settings {
   uiEditorHelpShown: boolean = false;
   layoutEditorHelpShown: boolean = false;
   themeEditorHelpShown: boolean = false;
+  customRotationEditorHelpShown: boolean = false;
   layoutEditorMinimized: boolean = false;
   layoutEditorPositionX: number = 0;
   layoutEditorPositionY: number = 0;
@@ -626,6 +631,7 @@ export class Settings {
   flagOneLapToGo?: string;
   flagHeatFinishing?: string;
   flagWarmup?: string;
+  flagCooldown?: string;
   flagDriverFinished?: string;
   flagPenalty?: string;
   flagDisqualified?: string;

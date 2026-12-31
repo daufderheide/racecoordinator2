@@ -162,7 +162,7 @@ describe("MainMenuComponent", () => {
     }
     expect(menus["racers"]).toContain("RDS_MENU_CAR_MANAGER");
     expect(menus["setup"]).toBe(
-      "MENU_RACE_FORMATS RDS_MENU_EVENT | RDS_MENU_SEASON | RDS_MENU_TRACK",
+      "MENU_RACE_FORMATS MENU_CUSTOM_ROTATIONS RDS_MENU_EVENT | RDS_MENU_SEASON | RDS_MENU_TRACK",
     );
     expect(enJson.MENU_RACE_FORMATS).toBe("Race");
     expect(deJson.MENU_RACE_FORMATS).toBe("Rennen");

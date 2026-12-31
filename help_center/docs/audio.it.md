@@ -189,6 +189,12 @@ Le seguenti tabelle descrivono in dettaglio tutti gli eventi audio in Race Coord
 | **Secondi Rimanenti Avanzamento Automatico** | `audio.auto_advance` | **Annuncio Vocale** / Set Audio (Predefinito: TTS) | `normal` (Peso 2) | `timer`: Ripreso su Schermata Principale (se presente widget timer) e su tutte le Postazioni Pilota. |
 | **Gara Conclusa** | `audio.race_over` | **Annuncio Vocale** | `urgent` (Peso 4) | `flag`: Ripreso su Schermata Principale (se presente widget bandiera) e su tutte le Postazioni Pilota. |
 | **Tempo Minimo sul Giro** | `audio.min_lap_time` | **Annuncio Vocale** | `critical` (Peso 5) | `lane-view`: Ripreso su Schermata Principale e su Postazione Pilota di quella corsia/pilota. Prevale su `audio.yellowflag` e lo sopprime quando **Pausa su tempo minimo giro** sospende automaticamente la gara. |
+| **Finestra Pit Aperta** | `audio.pit_window_open` | **Annuncio Vocale** / SFX | `urgent` (Peso 4) | `pit-window`: Riprodotto su Schermata Principale e Postazioni Pilota all'apertura della finestra pit. |
+| **Finestra Pit in Chiusura** | `audio.pit_window_closing` | **Annuncio Vocale** / SFX | `high` (Peso 3) | `pit-window`: Riprodotto all'inizio dell'avviso anticipato di chiusura. |
+| **Finestra Pit Chiusa** | `audio.pit_window_closed` | **Annuncio Vocale** / SFX | `urgent` (Peso 4) | `pit-window`: Riprodotto alla chiusura della finestra pit attiva. |
+| **Sosta CPS Completata** | `audio.cps_completed` | **Annuncio Vocale** / SFX | `high` (Peso 3) | `lane-view`: Riprodotto per la corsia/pilota quando viene convalidata una sosta obbligatoria. |
+| **Rifornimento Bloccato** | `audio.pit_refuel_blocked` | **Annuncio Vocale** / SFX | `urgent` (Peso 4) | `lane-view`: Riprodotto per la corsia/pilota se il rifornimento è bloccato fuori finestra. |
+| **Penalità CPS / Box** | `audio.cps_penalty` | **Annuncio Vocale** / SFX | `urgent` (Peso 4) | `lane-view`: Riprodotto quando scatta una penalità pit o CPS. |
 
 ---
 

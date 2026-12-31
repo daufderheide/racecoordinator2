@@ -1903,4 +1903,76 @@ describe("ArduinoEditorComponent", () => {
       expect(cfg.voltageConfigs[5]).toBeUndefined();
     });
   });
+
+  describe("Board Outline Preview", () => {
+    it("should render the Uno outline for hardwareType 0 and Mega outline for hardwareType 1", () => {
+      const cfg = component.config()!;
+      cfg.hardwareType = 0;
+      fixture.detectChanges();
+      const brandText = () =>
+        fixture.nativeElement
+          .querySelector("app-hw-art .brand")
+          ?.textContent?.trim();
+      expect(brandText()).toBe("UNO");
+
+      component.onHardwareTypeChange(1);
+      fixture.detectChanges();
+      expect(brandText()).toBe("MEGA 2560");
+    });
+
+    it("should display all assigned Mega pins (>12) including lap, pit, relay, call, and RGB LED string", () => {
+      const cfg = component.config()!;
+      cfg.hardwareType = 1;
+      cfg.digitalIds = new Array(60).fill(PinBehavior.BEHAVIOR_UNUSED);
+      cfg.analogIds = new Array(16).fill(PinBehavior.BEHAVIOR_UNUSED);
+
+      // Assign 15 pins across digital and analog headers:
+      // 4 pit sensors (D2-D5), 5 call buttons (D6-D10), 2 lap sensors (D11, D24),
+      // 3 relays (D12, D13, D26), and 1 RGB LED string (D22) + 1 analog voltage (A0) = 16 pins
+      cfg.digitalIds[2] = PinBehavior.BEHAVIOR_PIT_IN_BASE;
+      cfg.digitalIds[3] = PinBehavior.BEHAVIOR_PIT_IN_BASE + 1;
+      cfg.digitalIds[4] = PinBehavior.BEHAVIOR_PIT_OUT_BASE;
+      cfg.digitalIds[5] = PinBehavior.BEHAVIOR_PIT_OUT_BASE + 1;
+      cfg.digitalIds[6] = PinBehavior.BEHAVIOR_CALL_BUTTON;
+      cfg.digitalIds[7] = PinBehavior.BEHAVIOR_CALL_BUTTON_BASE;
+      cfg.digitalIds[8] = PinBehavior.BEHAVIOR_CALL_BUTTON_BASE + 1;
+      cfg.digitalIds[9] = PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE;
+      cfg.digitalIds[10] = PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE + 1;
+      cfg.digitalIds[11] = PinBehavior.BEHAVIOR_LAP_BASE;
+      cfg.digitalIds[12] = PinBehavior.BEHAVIOR_RELAY;
+      cfg.digitalIds[13] = PinBehavior.BEHAVIOR_RELAY_BASE;
+      cfg.digitalIds[22] = (PinBehavior as any).BEHAVIOR_LED_RGB_STRING;
+      cfg.digitalIds[24] = PinBehavior.BEHAVIOR_LAP_BASE + 1;
+      cfg.digitalIds[26] = PinBehavior.BEHAVIOR_RELAY_BASE + 1;
+      cfg.analogIds[0] = PinBehavior.BEHAVIOR_VOLTAGE_LEVEL_BASE;
+
+      fixture.detectChanges();
+
+      const labels = Array.from(
+        fixture.nativeElement.querySelectorAll("app-hw-art .arduino-pin-label"),
+      ).map((el: any) => el.textContent?.trim());
+      expect(labels).toEqual([
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D22",
+        "D24",
+        "D26",
+        "A0",
+      ]);
+      expect(
+        fixture.nativeElement.querySelectorAll("app-hw-art circle.pin-lit")
+          .length,
+      ).toBe(16);
+    });
+  });
 });

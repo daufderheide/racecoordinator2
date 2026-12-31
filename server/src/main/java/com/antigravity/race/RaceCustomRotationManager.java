@@ -1,12 +1,10 @@
 package com.antigravity.race;
 
 import com.antigravity.context.DatabaseContext;
-import com.antigravity.importer.CustomRotationExportImportHelper;
 import com.antigravity.models.CustomRotation;
+import com.antigravity.models.CustomRotationSet;
 import com.antigravity.models.HeatRotationType;
-import com.antigravity.proto.AssetMessage;
-import com.antigravity.service.AssetService;
-import java.nio.file.Paths;
+import com.antigravity.service.CustomRotationService;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -77,37 +75,18 @@ public class RaceCustomRotationManager {
       return null;
     }
     try {
-      AssetService assetService =
-          new AssetService(
-              databaseContext,
-              Paths.get(
-                      databaseContext.getDataRoot(),
-                      databaseContext.getCurrentDatabaseName(),
-                      "assets")
-                  .toString());
-      AssetMessage asset = null;
-      if (assetId != null && !assetId.isEmpty()) {
-        asset = assetService.getAssetById(assetId);
-        if (asset == null) {
-          asset = assetService.getAssetByNameAndType(assetId, "custom_rotation");
-        }
-        if (asset == null) {
-          asset = assetService.getAssetByName(assetId);
-        }
-      }
-      if (asset == null && model != null && model.getCustomRotationAssetName() != null) {
-        asset =
-            assetService.getAssetByNameAndType(
-                model.getCustomRotationAssetName(), "custom_rotation");
-        if (asset == null) {
-          asset = assetService.getAssetByName(model.getCustomRotationAssetName());
-        }
-      }
-      if (asset == null && race.getTrack() != null && race.getTrack().getLanes() != null) {
-        asset = assetService.getCustomRotationAssetForLanes(race.getTrack().getLanes().size());
-      }
-      if (asset != null && asset.getName() != null && !asset.getName().isEmpty()) {
-        this.customRotationAssetName = asset.getName();
+      String lookupId =
+          (assetId != null && !assetId.isEmpty())
+              ? assetId
+              : (model != null ? model.getCustomRotationAssetName() : null);
+      int numLanes =
+          race.getTrack() != null && race.getTrack().getLanes() != null
+              ? race.getTrack().getLanes().size()
+              : 0;
+      CustomRotationSet resolved =
+          CustomRotationService.resolve(databaseContext, null, lookupId, numLanes);
+      if (resolved != null && resolved.getName() != null && !resolved.getName().isEmpty()) {
+        this.customRotationAssetName = resolved.getName();
         return this.customRotationAssetName;
       }
     } catch (Exception e) {
@@ -143,36 +122,17 @@ public class RaceCustomRotationManager {
     if (databaseContext == null) {
       return null;
     }
-    AssetService assetService =
-        new AssetService(
-            databaseContext,
-            Paths.get(
-                    databaseContext.getDataRoot(),
-                    databaseContext.getCurrentDatabaseName(),
-                    "assets")
-                .toString());
-    AssetMessage asset = null;
-    if (assetId != null && !assetId.isEmpty()) {
-      asset = assetService.getAssetById(assetId);
-      if (asset == null) {
-        asset = assetService.getAssetByNameAndType(assetId, "custom_rotation");
-      }
-      if (asset == null) {
-        asset = assetService.getAssetByName(assetId);
-      }
-    }
-    if (asset == null && numLanes > 0) {
-      asset = assetService.getCustomRotationAssetForLanes(numLanes);
-    }
-    if (asset == null) {
+    CustomRotationSet resolved =
+        CustomRotationService.resolve(databaseContext, null, assetId, numLanes);
+    if (resolved == null) {
       return null;
     }
-    if (asset.getName() != null && !asset.getName().isEmpty()) {
-      this.customRotationAssetName = asset.getName();
+    if (resolved.getName() != null && !resolved.getName().isEmpty()) {
+      this.customRotationAssetName = resolved.getName();
     }
-    if (asset.getCustomRotationsCount() == 0) {
+    if (resolved.getCustomRotations() == null || resolved.getCustomRotations().isEmpty()) {
       return null;
     }
-    return CustomRotationExportImportHelper.toModelRotations(asset.getCustomRotationsList());
+    return new ArrayList<>(resolved.getCustomRotations());
   }
 }

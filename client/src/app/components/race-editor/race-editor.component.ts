@@ -58,6 +58,7 @@ import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import { mapToSelectItems, showEmptyEditor } from "@app/utils/editor-utils";
 
 import { FuelGraphHoverPoint, FuelGraphPlot } from "./fuel-graph.helper";
+import { RaceEditorPitOptionsComponent } from "./pit-options/race-editor-pit-options.component";
 import {
   cancelRaceDiffReview,
   finishRaceDiffReview,
@@ -154,6 +155,7 @@ import {
     CustomSelectComponent,
     CustomOptionComponent,
     DriverAudioOverridesComponent,
+    RaceEditorPitOptionsComponent,
   ],
 })
 export class RaceEditorComponent
@@ -560,6 +562,14 @@ export class RaceEditorComponent
 
   onCustomRotationAssetChange() {
     RaceEditorHeatHelper.onCustomRotationAssetChange(this);
+  }
+
+  editCustomRotation() {
+    RaceEditorHeatHelper.openCustomRotationEditor(
+      this.router,
+      this.selectedCustomRotationAssetId,
+      this.editingRace?.track_entity_id,
+    );
   }
 
   getDefaultLayoutId(): string {
@@ -1107,7 +1117,13 @@ export class RaceEditorComponent
     return RaceEditorHelpHelper.getHelpSteps(
       this.translationService,
       this.sectionsExpanded,
-      () => this.cdr.detectChanges(),
+      (sectionId) => {
+        if (sectionId) {
+          this.nav.highlightSection(sectionId);
+        } else {
+          this.cdr.detectChanges();
+        }
+      },
     );
   }
 

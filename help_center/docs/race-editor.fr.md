@@ -15,46 +15,41 @@ L'Éditeur de Course propose une interface unifiée pour sélectionner, afficher
 - **Quitter le Mode Édition** : Cliquer sur l'icône **Terminé** (coche) valide vos modifications et revient en mode lecture seule.
 - **Abandonner les Modifications** : Cliquer sur Abandonner rétablit la dernière version enregistrée et quitte le mode édition.
 
-L'espace de travail est divisé en deux panneaux synchronisés :
+L'espace de travail est organisé en deux colonnes synchronisées :
 
-- **Panneau Gauche (Configuration de la Course)** : Propriétés générales, format de course, méthodes de score, type de rotation, options de groupe et simulation de carburant analogique/numérique.
-- **Panneau Droit (Aperçu des Manches en Direct)** : Génère dynamiquement la liste complète des manches selon le type de rotation actif et le nombre de pilotes.
-
----
+- **Colonne de Gauche (En-tête & Menu des Sections)** : Sélectionnez ou renommez la course active et accédez directement à chaque groupe de réglages via le **Menu des sections** et le champ **Trouver une option**.
+- **Colonne de Droite (Cartes de Section)** : Cartes pliables regroupées par thème — Général, Manches, Groupes, Équipes, Crash and Learn, Méthode de départ, Classement, Points de course, Points de saison, Carburant analogique, Carburant numérique, Options des Stands, Images, Audio, Remplacements audio du pilote et Contrôle technique — avec l'**Aperçu des manches** dans la carte **Manches**.
 
 ---
 
 ## Configuration de la course {: #race-setup }
 
-Le panneau gauche configure le format de base et la piste associée pour votre course :
+Les cartes **Général** et **Manches** configurent le circuit associé et la rotation des manches pour votre course :
 
 - **Nom de la course** : Nom unique identifiant le format lors du jour de course et dans les statistiques.
 - **Piste** : La piste physique associée à cette course. Détermine si la simulation analogique ou numérique est disponible.
 - **Disposition** : La disposition d'interface affichée pendant cette course.
-- **Format de rotation des manches** : Choisissez entre rotations standard (**Round Robin**, **Échelle**, **Tournoi**) ou séquences personnalisées.
-- **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches (`1` ou plus).
-- **Passages infinis** : Désactivé par défaut pour les courses normales et activé pour la course Practice d'usine. Lorsqu'il est activé, les manches se répètent cycle après cycle pour toute configuration de course jusqu'à ce que vous arrêtiez la course.
-- **Manches inversées** : Inverse l'ordre des manches pour que les pilotes concourent dans l'ordre inverse.
-- **Aperçu du nombre de pilotes** : Prévisualise dynamiquement la liste des manches selon le nombre de pilotes configuré.
-
-Le panneau droit affiche l'**Aperçu des manches en direct**, générant dynamiquement la liste complète des manches, rotations de pilotes et attributions de voies en temps réel.
+- **Format de rotation des manches** : Choisissez parmi les rotations intégrées (**Round Robin**, **Round Robin Amical**, **Round Robin Européen**, **Round Robin Personnalisé**, **Manche Unique**, **Manche Unique (Solo)**, **Manche Unique (Solo Toutes Voies)**, **Manche Unique (Solo Cumul Toutes Voies)**) ou un **Ensemble de rotations personnalisé**.
+- **Passages de manche** : Nombre de cycles complets effectués par chaque pilote (**Passages infinis** répète indéfiniment jusqu'à la fin de course).
+- **Manches inversées** : Inverse l'ordre des manches pour concourir en sens inverse.
+- **Aperçu du nombre de pilotes** : Prévisualise dynamiquement la liste des manches dans la carte **Manches** selon le nombre de pilotes configuré.
 
 ---
 
 ## Menu des sections {: #navigation-tabs }
 
-Le menu de la colonne de gauche, sous le nom de la course, présente les réglages de la course par groupes : **Course** (Général, Manches, Groupes, Équipes, Crash and Learn), **Départ et classement** (Méthode de départ, Classement), **Points** (Points de course, Points de saison), **Carburant** (Carburant analogique, Carburant numérique) et **Extras** (Contrôle technique). Les réglages suivent le même ordre, sous les mêmes noms de groupe.
+Le menu de la colonne de gauche, sous le nom de la course, présente les réglages en six groupes : **Course** (Général, Manches, Groupes, Équipes, Crash and Learn), **Départ et classement** (Méthode de départ, Classement), **Points** (Points de course, Points de saison), **Carburant** (Carburant analogique, Carburant numérique, Options des Stands), **Images & Audio** (Images, Audio, Remplacements audio du pilote) et **Extras** (Contrôle technique). Les cartes suivent le même ordre sous les mêmes intitulés.
 
-- Cliquez sur une section pour l'ouvrir et y aller. La section affichée est mise en évidence, et la case **Trouver une option** recherche toutes les options de configuration dans toutes les sections afin d'accéder directement à n'importe quel paramètre correspondant.
-- **Oui** ou **Non** à côté de Groupes, Crash and Learn, des sections carburant et du Contrôle technique indique si la fonction est activée.
-- Le menu se replie en une seule barre **Sections** avec la flèche à droite. La barre indique toujours la section affichée.
-- Le bouton **«** en haut de la colonne de gauche replie toute la colonne en un rail étroit, pour que les cartes occupent toute la largeur ; **»** la fait réapparaître. Ce choix est mémorisé pour chaque éditeur doté d'un menu des sections.
+- Cliquez sur une section pour l'ouvrir et y défiler. La section affichée est mise en évidence et **Trouver une option** recherche toutes les options dans chaque carte.
+- **Oui** ou **Non** à côté de Groupes, Crash and Learn, Carburant analogique/numérique et Contrôle technique indique si la fonction est activée. **Options des Stands** affiche un badge **Aperçu** (**Preview**) dans le menu et dans l'en-tête de sa carte.
+- Le menu se replie en une seule barre **Sections** avec la flèche à droite.
+- Le bouton **«** en haut replie toute la colonne gauche en un rail étroit ; **»** la fait réapparaître.
 
 ## Cartes de section {: #section-cards }
 
-Chaque section est une carte. Son en-tête résume les réglages principaux sur une ligne, comme la rotation, le nombre de manches et le délai de départ automatique, pour voir ce qui est réglé sans l'ouvrir. À l'intérieur, les réglages sont regroupés sous de petits titres, les interrupteurs sont à droite avec une courte explication, et les tours et les secondes affichent leur unité.
+Chaque section est une carte. Son en-tête résume les réglages principaux sur une ligne pour voir ce qui est configuré sans l'ouvrir. À l'intérieur, les réglages sont regroupés sous de petits titres, les interrupteurs sont à droite et les tours et secondes affichent leur unité.
 
-Groupes, Crash and Learn, Carburant analogique, Carburant numérique et Contrôle technique ont un interrupteur dans l'en-tête de leur carte. Tant qu'une fonction est désactivée, sa carte reste fermée ; l'activer l'ouvre. Un interrupteur de carburant n'est utilisable que si la piste a le matériel de carburant correspondant.
+Groupes, Crash and Learn, Carburant analogique, Carburant numérique et Contrôle technique ont un interrupteur dans l'en-tête de leur carte. **Options des Stands** porte un badge **Aperçu** dans son en-tête et s'ouvre directement au clic.
 
 ## Aperçu des manches {: #heat-preview }
 
@@ -64,18 +59,16 @@ L'**Aperçu des manches** en bas de la carte **Manches** montre les manches de l
 
 ## Paramètres généraux {: #general-settings }
 
-L'accordéon Paramètres généraux contrôle la présentation, les filtres de temps et le comportement de direction de course :
+La carte **Général** configure la piste, la disposition d'écran, les filtres de temps et les règles de participation :
 
-- **Sélection de disposition** : Choisissez la disposition affichée en course.
-- **Annonces vocales** : Annonces audio pour changements de meneur, tours rapides, arrêts aux stands et arrivées.
+- **Piste** : Sélectionne la piste physique associée (détermine le nombre de voies et le support carburant analogique ou numérique).
+- **Disposition** : Choisissez la disposition d'interface affichée en course.
 - **Temps au tour minimum (s)** : Temps au tour minimum pour éliminer les déclenchements parasites du capteur.
-- **Drapeau jaune auto sur tour minimum** : Désactivé par défaut. Lorsqu'activé, un passage déclenchant le filtre de temps au tour minimum agit comme un appel de piste sur cette voie : il passe en Racing Yellow (si activé) ou met la manche en pause.
-- **Temps de glisse (s)** : Fenêtre de détection pour gérer les voitures en dérapage sur la ligne d'arrivée.
+- **Drapeau jaune auto sur tour minimum** : Désactivé par défaut. Lorsqu'activé, un passage sous le temps minimum agit comme un appel de piste sur cette voie : il passe en Racing Yellow (si activé) ou met la manche en pause.
+- **Temps de glisse (s)** : Fenêtre de détection après coupure de courant pour gérer les voitures glissant sur la ligne d'arrivée.
+- **Utiliser pour le classement des pilotes** : Activé par défaut. Désactivez-le pour les qualifications ou courses libres afin de ne pas modifier le classement ELO. Activer **Practice** le désactive par défaut. Voir [Classement ELO des Pilotes](elo-rankings.fr.md).
 - **Exclure les tours avec dérive des records** : Lorsqu'activé, les tours effectués avec dérive sont exclus des records de course, de manche et de pilote.
-- **Practice** : Désactivé par défaut. Active le mode entraînement : permet de démarrer sans pilotes présélectionnés (avec des emplacements `Lane N`), de changer de pilote et de réinitialiser une voie individuellement en course, de ne pas classer les manches/le général et de régler le **Temps** sur `0` seconde pour une manche libre. L'activation de **Practice** désactive par défaut **Utiliser pour le classement des pilotes**.
-- **Utiliser pour le classement des pilotes** : activé par défaut. Désactivez-le pour les courses qui ne doivent pas changer le classement des pilotes, comme les qualifications ou les courses pour le plaisir. Activer **Practice** le désactive par défaut : les courses d'entraînement ne comptent donc que si vous le réactivez. Le changer plus tard change aussi les courses déjà disputées avec cette course. Consultez [Classement ELO des Pilotes](elo-rankings.fr.md) pour les détails du calcul.
-- **Règles de drapeau jaune** : Pauses automatiques ou manuelles sous drapeau jaune avec coupure d'alimentation.
-- **Options d'interface personnalisée** : Classements spécialisés et widgets de télémétrie.
+- **Practice** : Désactivé par défaut. Active le mode entraînement : démarrage sans pilotes présélectionnés (`Lane N`), changement de pilote et réinitialisation par voie en course, classements non comptabilisés et possibilité de fixer le **Temps** sur `0` seconde pour une manche illimitée.
 
 ### Mécanique de Dérive et Chronométrage du Drift {: #drifting-and-drift-timing }
 
@@ -442,13 +435,13 @@ L'accordéon Méthodes de départ configure le début des manches, le positionne
 
 ## Options de course en équipe {: #team-racing }
 
-L'accordéon Options de course en équipe active les formats d'endurance avec plusieurs pilotes par équipe :
+La carte **Équipes** configure les limites de relais et les règles de changement de pilote pour les courses par équipes (créez les équipes dans l'[Éditeur d'équipes](team-editor.fr.md)) :
 
-- **Mode course en équipe** : Active le classement par équipes où les pilotes partagent les manches.
-- **Stratégie de relais** : Rotation automatique des pilotes en round-robin au fil des manches.
-- **Relais en cours de manche** : Permet aux pilotes de se relayer aux stands ou à des tours clés.
-- **Limites de relais** : Temps de conduite minimum et maximum par pilote.
-- **Changements obligatoires** : Nombre minimum d'arrêts et de changements de pilote par manche ou course.
+- **Limite de tours par manche** : Nombre maximal de tours par pilote dans une manche (`0` = illimité).
+- **Limite de temps par manche (s)** : Durée maximale de conduite par pilote dans une manche en secondes (`0` = illimité).
+- **Limite totale de tours** : Nombre maximal de tours cumulés par pilote sur toute la course (`0` = illimité).
+- **Limite totale de temps (s)** : Durée totale maximale de conduite par pilote sur toute la course en secondes (`0` = illimité).
+- **Arrêt aux stands requis pour changer de pilote** : Lorsqu'activé, les changements de pilote le jour de course ne sont autorisés que lorsque la voiture est arrêtée dans la voie des stands.
 
 ---
 
@@ -514,21 +507,46 @@ Contrairement à l'analogique (qui déduit le carburant sur la ligne d'arrivée)
 
 $$\text{Carburant consommé} = \text{Consommation par seconde} \times \Delta t$$
 
-Les pilotes souples qui relâchent l'accélérateur en virage consomment nettement moins que ceux qui restent plein ga
+Les pilotes souples qui relâchent l'accélérateur en virage consomment nettement moins que ceux qui restent plein gaz dans les lignes droites.
+
+### Options de configuration
+
+- **Activer le carburant numérique** : Interrupteur principal du suivi numérique.
+- **Type d'utilisation du carburant** : Modèle mathématique appliqué à l'accélération ($0\,\%$ à $100\,\%$) : **Linéaire**, **Quadratique**, **Cubique** ou **Courbe personnalisée**.
+- **Taux d'utilisation** : Consommation maximale par seconde à **100 % d'accélération**.
+- **Capacité**, **Niveau de départ (%)**, **Vitesse de ravitaillement (%/s)** et **Délai d'arrêt aux stands (s)** : Taille du réservoir, niveau initial, débit aux stands et attente avant ravitaillement.
+- **Réinitialiser le carburant au départ** : Réinitialise au **Niveau de départ** à chaque manche ou reporte le carburant entre les manches.
+- **Action si réservoir vide** : **Ne pas compter les tours** ou **Terminer la manche**.
+- **Graphiques et courbe personnalisée** : Affiche **Utilisation du carburant numérique** et **Temps avant panne** pour tous les modèles avec légende interactive, info-bulles comparatives et points déplaçables en mode **Courbe personnalisée**.
+
+---
+
+## Options des Stands {: #pit-options-and-cps }
+
+La carte **Options des Stands** (avec badge **Aperçu**) unifie les réglages pour le carburant analogique et numérique (et fonctionne aussi sans carburant pour les arrêts obligatoires seuls). Par défaut, toutes les options sont désactivées afin de conserver le comportement standard RC2.
+
+### Règles Générales et Limites Initiales
+
+- **Portée du Suivi**: Choisissez un suivi **Par Manche** ou sur **Toute la Course**.
+- **Arrêter le Ravitaillement pendant la Fin de Manche**: Interdit le ravitaillement pendant la phase **Allow Finish** (chrono à `0:00` ou arrivée du leader en courses aux tours).
+- **Tours / Temps Min. Avant Ravitaillement** et **Carburant Min. de Reprise (%)**: Diffère le ravitaillement en début de manche ou garantit un niveau minimal lors du report inter-manches.
+
+### Fenêtres aux Stands, Arrêts Obligatoires (CPS) et Widget
+
+- **Fenêtres aux Stands**: Ajoutez une ou plusieurs fenêtres (Temps Écoulé, Temps Restant ou Tours du Leader) avec blocage hors fenêtre, achèvement de l'arrêt en cours, alerte de fermeture, durée de clignotement et pénalités (Avertissement, Temps, Tours, Coupure Voie ou DQ).
+- **Widget Jour de Course**: Pour afficher l'état de la fenêtre (`En attente`, `Ouverte`, `Fermeture`, `Fermée`), l'indice et le compte à rebours en course, ajoutez le widget **Fenêtre des stands** (`pit-window`) dans l'[Éditeur de disposition](layout-editor.fr.md) ; aucune bannière automatique n'apparaît sans ce widget.
+- **Départ auto, Échauffement et Avance auto**: Pendant l'**Échauffement / Départ auto** avant manche et l'**Avance auto** entre manches, les fenêtres ne décomptent pas (**Ouverte** si le ravitaillement en échauffement est actif et autorisé, sinon **Fermée**), et tout carburant gagné en échauffement est réinitialisé au départ de la manche.
+- **Arrêts Obligatoires (CPS)**: Définissez le nombre d'arrêts requis (global ou par fenêtre), le temps d'immobilisation minimum, le carburant minimum ajouté (unités ou % du réservoir) et les pénalités de fin de manche/course, ajustables ou annulables dans **Ajouter Tours/Sections** (et affichables via les colonnes **CPS** et **Pénalité stands**).
 
 ---
 
 ## Pointage de la saison {: #season-scoring }
 
-L'accordéon Pointage de la saison définit l'attribution des points pour les championnats :
+La carte **Points de saison** définit l'attribution des points de championnat lorsque la course fait partie d'une saison dans l'[Éditeur de saison](season-editor.fr.md) :
 
-- **Tableau des points par position** : Points attribués à chaque place (ex. : 25 pour le 1er, 18 pour le 2e, etc.).
-- **Points par manche** : Points supplémentaires accordés pour les résultats des manches individuelles.
-- **Points bonus** :
-    - *Meilleur tour* : Points additionnels accordés au pilote ayant réalisé le meilleur tour.
-    - *Pole position* : Points bonus pour la première place aux qualifications.
-    - *Plus de tours en tête* : Points bonus pour le pilote ayant mené le plus grand nombre de tours.
-- **Cumul du championnat** : Cumul automatique des points de la saison avec prise en compte des manches décomptées.
+- **Points par position globale** et **Points par position de manche** : Attribue les points par place (utilisez **Ajouter une position** pour plus de places).
+- **Bonus globaux et par manche** : *% de report*, *Meilleur tour*, *Meilleur tour par voie* (global), *Plus de tours en tête*, *A mené un tour* et *Limite d'un bonus par pilote*.
+- **Cumul du championnat** : Cumul automatique des points avec gestion des manches décomptées de la saison.
 
 ---
 
@@ -582,13 +600,14 @@ La barre d'outils de l'éditeur de course permet d'exporter et d'importer des co
 
 La section **Images** configure tous les visuels de la course (drapeaux, feux de départ et jauge de carburant), hérités automatiquement par les fenêtres secondaires ouvertes depuis le jour de course :
 
+- **Images de drapeaux** : Configurez les drapeaux pour en course, manche en pause, neutralisation en piste, fin de manche/course, échauffement, refroidissement (utilise par défaut l'image d'échauffement s'il n'est pas configuré séparément), non démarré, départ, redémarrage, dernier tour, pénalité, pilote arrivé et disqualifié.
 - **Copier / coller images et audio** : Transférez les visuels et réglages audio entre deux courses directement depuis cette section.
 
 ---
 
 ## Audio {: #media-audio }
 
-La section **Audio** configure les effets sonores système, annonces vocales (TTS) et ensembles audio de la course. En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements audio de la course en une seule fois.
+La section **Audio** configure les effets sonores système, annonces vocales (TTS) et ensembles audio de la course (compte à rebours, GO, drapeau jaune, départ/avance automatique, temps restant, mi-course, tours restants, fin de manche/course, temps au tour minimum ainsi que les six signaux de stands **Fenêtre ouverte / en fermeture / fermée**, **Ravitaillement bloqué**, **CPS terminé** et **Pénalité aux stands**). En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements audio de la course en une seule fois.
 
 ---
 

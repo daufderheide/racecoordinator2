@@ -187,6 +187,9 @@
                         <app-hw-art
                           kind="arduino"
                           size="card"
+                          [variant]="
+                            config()?.hardwareType === 1 ? 'mega' : 'uno'
+                          "
                           [lights]="wiring.lights()"
                         ></app-hw-art>
                         <div class="hw-art-legend">

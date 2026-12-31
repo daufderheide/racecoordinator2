@@ -75,5 +75,12 @@ message DriverHeatData {
   double dnf_time = 49;
   // Lap time recorded on the most recent min lap time event while is_min_lap_time is true (#1420).
   double last_min_lap_time = 50;
+  int32 cps_completed = 51;
+  int32 cps_required = 52;
+  bool cps_satisfied = 53;
+  bool pit_refuel_blocked = 54;
+  double pit_stop_elapsed = 55;
+  string pit_penalty_status = 56;
+  repeated int32 cps_completed_by_window = 57;
 }
 

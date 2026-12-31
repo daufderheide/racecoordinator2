@@ -104,6 +104,7 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     "cars",
     "track",
     "race-formats",
+    "custom-rotations",
     "events",
     "seasons",
     "assets",

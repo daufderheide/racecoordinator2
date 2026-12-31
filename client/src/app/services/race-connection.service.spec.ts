@@ -60,6 +60,7 @@ describe("RaceConnectionService", () => {
       "getRecordData",
       "getHeats",
       "getSystemState",
+      "getPowerState",
     ]);
     mockDataService.socketConnected$ = of(true);
 
@@ -87,6 +88,7 @@ describe("RaceConnectionService", () => {
     mockDataService.getRecordData.and.returnValue(of(null));
     mockDataService.getHeats.and.returnValue(of({}));
     mockDataService.getSystemState.and.returnValue(of(null));
+    mockDataService.getPowerState.and.returnValue(of(null));
 
     mockRaceService = jasmine.createSpyObj("RaceService", [
       "getRace",
@@ -1371,5 +1373,65 @@ describe("RaceConnectionService", () => {
       });
       expect(driverData.isFalseStart).toBeFalse();
     });
+  });
+
+  describe("powerState$ and isDemoMode$", () => {
+    it("should forward powerState$ updates and reset on disconnect", fakeAsync(() => {
+      const powerSubject = new Subject<any>();
+      mockDataService.getPowerState.and.returnValue(
+        powerSubject.asObservable(),
+      );
+
+      let latestPower: any = "unset";
+      const sub = service.powerState$.subscribe((p) => (latestPower = p));
+
+      service.connect();
+      powerSubject.next({ mainPower: true, lanePower: [true, false] });
+      expect(latestPower).toEqual({
+        mainPower: true,
+        lanePower: [true, false],
+      });
+
+      service.disconnect();
+      tick(2000);
+      expect(latestPower).toBeNull();
+
+      sub.unsubscribe();
+      flush();
+    }));
+
+    it("should track isDemoMode$ from systemState and raceUpdate and reset on disconnect", fakeAsync(() => {
+      const systemStateSubject = new Subject<any>();
+      mockDataService.getSystemState.and.returnValue(
+        systemStateSubject.asObservable(),
+      );
+      mockRaceService.getRace.and.returnValue({} as any);
+
+      let latestDemo = false;
+      const sub = service.isDemoMode$.subscribe((d) => (latestDemo = d));
+
+      service.connect();
+      systemStateSubject.next({
+        resourceLockState: "RACE_RUNNING",
+        isDemoMode: true,
+      });
+      expect(latestDemo).toBeTrue();
+
+      systemStateSubject.next({
+        resourceLockState: "IDLE",
+        isDemoMode: true,
+      });
+      expect(latestDemo).toBeFalse();
+
+      raceUpdateSubject.next({ isDemoMode: true, heats: [] });
+      expect(latestDemo).toBeTrue();
+
+      service.disconnect();
+      tick(2000);
+      expect(latestDemo).toBeFalse();
+
+      sub.unsubscribe();
+      flush();
+    }));
   });
 });

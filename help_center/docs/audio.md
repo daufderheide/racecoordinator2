@@ -223,6 +223,12 @@ The following reference tables detail all audio events in Race Coordinator 2, th
 | **Auto-Advance Seconds Left** | `audio.auto_advance` | **Voice Callout** / Audio Set (Default: TTS) | `normal` (Weight 2) | `timer`: Plays on Main Raceday (if Timer widget is present) and on all Driver Stations. |
 | **Race Finished** | `audio.race_over` | **Voice Callout** | `urgent` (Weight 4) | `flag`: Plays on Main Raceday (if Flag widget is present) and on all Driver Stations. |
 | **Minimum Lap Time** | `audio.min_lap_time` | **Voice Callout** | `critical` (Weight 5) | `lane-view`: Plays on Main Raceday and Driver Station for that specific lane/driver. Supersedes `audio.yellowflag` and suppresses it when **Pause on Min Lap Time** automatically pauses the race. |
+| **Pit Window Open** | `audio.pit_window_open` | **Voice Callout** / SFX | `urgent` (Weight 4) | `pit-window`: Plays on Main Raceday (when Pit Window Banner widget is placed) and on all Driver Stations. |
+| **Pit Window Closing** | `audio.pit_window_closing` | **Voice Callout** / SFX | `high` (Weight 3) | `pit-window`: Plays on Main Raceday and all Driver Stations when entering the advance closing warning period. |
+| **Pit Window Closed** | `audio.pit_window_closed` | **Voice Callout** / SFX | `urgent` (Weight 4) | `pit-window`: Plays on Main Raceday and all Driver Stations when the active pit window closes. |
+| **Compulsory Stop Completed** | `audio.cps_completed` | **Voice Callout** / SFX | `high` (Weight 3) | `lane-view`: Plays on Main Raceday and that driver's Driver Station when a valid CPS stop is credited. |
+| **Pit Refuel Blocked** | `audio.pit_refuel_blocked` | **Voice Callout** / SFX | `urgent` (Weight 4) | `lane-view`: Plays on Main Raceday and that driver's Driver Station when refueling is blocked outside an open pit window or during Allow Finish. |
+| **CPS / Pit Penalty** | `audio.cps_penalty` | **Voice Callout** / SFX | `urgent` (Weight 4) | `lane-view`: Plays on Main Raceday and that driver's Driver Station when an outside-window or missed-CPS penalty is triggered. |
 
 ---
 

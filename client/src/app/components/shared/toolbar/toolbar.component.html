@@ -130,7 +130,12 @@
       }
     </div>
 
-    <div class="toolbar-group toolbar-group-record">
+    <div
+      class="toolbar-group toolbar-group-record"
+      [attr.id]="
+        showNewImageSet() || showNewAudioSet() ? 'asset-new-set-zone' : null
+      "
+    >
       <!-- Copy -->
       @if (showCopy()) {
         <button
@@ -154,6 +159,38 @@
           [title]="'TM_CREATE_NEW' | translate"
         >
           <span class="material-icons">add</span>
+        </button>
+      }
+
+      <!-- New Image Set -->
+      @if (showNewImageSet()) {
+        <button
+          type="button"
+          id="btn-new-image-set"
+          class="toolbar-btn info"
+          (click)="onNewImageSet()"
+          [disabled]="isSaving() || disabledNewImageSet()"
+          [title]="'AM_BTN_NEW_IMAGE_SET' | translate"
+          [attr.aria-label]="'AM_BTN_NEW_IMAGE_SET' | translate"
+        >
+          <span class="material-icons" aria-hidden="true"
+            >add_photo_alternate</span
+          >
+        </button>
+      }
+
+      <!-- New Audio Set -->
+      @if (showNewAudioSet()) {
+        <button
+          type="button"
+          id="btn-new-audio-set"
+          class="toolbar-btn info"
+          (click)="onNewAudioSet()"
+          [disabled]="isSaving() || disabledNewAudioSet()"
+          [title]="'AM_BTN_NEW_AUDIO_SET' | translate"
+          [attr.aria-label]="'AM_BTN_NEW_AUDIO_SET' | translate"
+        >
+          <span class="material-icons" aria-hidden="true">library_music</span>
         </button>
       }
     </div>

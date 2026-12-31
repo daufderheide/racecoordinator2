@@ -15,45 +15,41 @@ O Editor de Corridas oferece uma interface unificada para selecionar, visualizar
 - **Sair do Modo de Edição**: Clicar no ícone **Concluído** (marca de seleção) valida as alterações e retorna ao modo somente leitura.
 - **Descartar Alterações**: Clicar em Descartar restaura todas as alterações para a última versão salva e sai do modo de edição.
 
-O espaço de trabalho é dividido em dois painéis sincronizados:
+O espaço de trabalho é organizado em duas colunas sincronizadas:
 
-- **Painel Esquerdo (Configuração da Corrida)**: Propriedades gerais, formato da corrida, métodos de pontuação, tipo de rotação, opções de grupo e simulação de combustível analógico/digital.
-- **Painel Direito (Pré-visualização de Baterias ao Vivo)**: Gera dinamicamente a lista completa de baterias com base na rotação ativa e no número de pilotos.
-
----
+- **Coluna Esquerda (Cabeçalho & Menu de Secções)**: Selecione ou renomeie a corrida ativa e navegue diretamente para qualquer grupo de configurações através do **Menu de secções** e do campo **Encontrar uma opção**.
+- **Coluna Direita (Cartões de Secção)**: Cartões expansíveis organizados por grupo — Geral, Mangas, Grupos, Equipas, Crash and Learn, Método de partida, Pontuação, Pontuação por pontos, Pontos da temporada, Combustível analógico, Combustível digital, Opções de Box, Imagens, Áudio, Substituições de áudio do piloto e Inspeção técnica — além da **Pré-visualização das mangas** no fundo do cartão **Mangas**.
 
 ---
 
 ## Configuração da corrida {: #race-setup }
 
-O painel esquerdo configura o formato principal e a pista associada para sua corrida:
+Os cartões **Geral** e **Mangas** configuram a pista associada e o cronograma de rotação de baterias da corrida:
 
 - **Nome da corrida**: Nome exclusivo para identificar o formato no dia da corrida e em estatísticas.
 - **Pista**: A pista física vinculada a esta corrida. Determina se a simulação analógica ou digital de combustível estará disponível.
 - **Layout**: O layout de interface exibido durante esta corrida.
-- **Formato de rotação de baterias**: Escolha entre rotações padrão (**Round Robin**, **Escada**, **Torneio**) ou sequências personalizadas.
-- **Passagens por bateria**: Especifica quantas vezes cada piloto completa a rotação inteira de baterias.
+- **Formato de rotação de baterias**: Escolha entre rotações integradas (**Round Robin**, **Round Robin Amigável**, **Round Robin Europeu**, **Round Robin Personalizado**, **Bateria Única**, **Bateria Única (Solo)**, **Bateria Única (Solo Todas Pistas)**, **Bateria Única (Solo Acumulado)**) ou um **Conjunto de rotações personalizado**.
+- **Passagens por bateria**: Especifica quantas vezes cada piloto completa a rotação inteira (**Passagens infinitas** repete indefinidamente até você encerrar a corrida).
 - **Baterias invertidas**: Inverte a ordem das baterias para que os pilotos corram em sequência contrária.
-- **Prévia da contagem de pilotos**: Exibe uma prévia dinâmica da lista de baterias gerada com base no número de pilotos.
-
-O painel direito exibe a **Prévia ao vivo de baterias**, gerando a lista completa de baterias, rotações de pilotos e pistas em tempo real conforme você altera as configurações.
+- **Prévia da contagem de pilotos**: Exibe dinamicamente a lista de baterias dentro do cartão **Mangas** com base no número de pilotos configurado.
 
 ---
 
 ## Menu de secções {: #navigation-tabs }
 
-O menu na coluna da esquerda, sob o nome da corrida, mostra as definições da corrida em grupos: **Corrida** (Geral, Mangas, Grupos, Equipas, Crash and Learn), **Partida e pontuação** (Método de partida, Pontuação), **Pontos** (Pontuação por pontos, Pontos da temporada), **Combustível** (Combustível analógico, Combustível digital) e **Extras** (Inspeção técnica). As definições seguem a mesma ordem, com os mesmos nomes de grupo.
+O menu na coluna da esquerda, sob o nome da corrida, mostra as definições em seis grupos: **Corrida** (Geral, Mangas, Grupos, Equipas, Crash and Learn), **Partida e pontuação** (Método de partida, Pontuação), **Pontos** (Pontuação por pontos, Pontos da temporada), **Combustível** (Combustível analógico, Combustível digital, Opções de Box), **Imagens e Áudio** (Imagens, Áudio, Substituições de áudio do piloto) e **Extras** (Inspeção técnica). Os cartões seguem a mesma ordem sob os mesmos cabeçalhos.
 
-- Clique numa secção para a abrir e ir até ela. A secção que está a ver fica realçada, e a caixa **Encontrar uma opção** pesquisa todas as opções de configuração em todas as secções para saltar diretamente para qualquer definição correspondente.
-- **Sim** ou **Não** junto a Grupos, Crash and Learn, às secções de combustível e à Inspeção técnica mostra se essa função está ligada.
-- O menu recolhe-se numa única barra **Secções** com a seta à direita. A barra continua a indicar a secção que está a ver.
-- O botão **«** no topo da coluna da esquerda recolhe toda a coluna numa barra estreita, para que os cartões ocupem toda a largura; **»** volta a mostrá-la. A escolha é memorizada para todos os editores com menu de secções.
+- Clique numa secção para a abrir e ir até ela. A secção visível fica realçada e **Encontrar uma opção** pesquisa todas as opções de cada cartão.
+- **Sim** ou **Não** junto a Grupos, Crash and Learn, Combustível analógico/digital e Inspeção técnica mostra se a função está ligada. **Opções de Box** exibe o selo **Pré-visualização** (**Preview**) tanto no menu como no cabeçalho do cartão.
+- O menu recolhe-se numa barra **Secções** com a seta à direita.
+- O botão **«** no topo recolhe toda a coluna esquerda numa barra estreita; **»** volta a exibi-la.
 
 ## Cartões de secção {: #section-cards }
 
-Cada secção é um cartão. O seu cabeçalho resume as definições principais numa linha, como a rotação, o número de mangas e o tempo de início automático, para ver o que está definido sem o abrir. Dentro, as definições estão agrupadas sob pequenos títulos, os interruptores ficam à direita com uma breve explicação, e voltas e segundos mostram a sua unidade.
+Cada secção é um cartão. O seu cabeçalho resume as definições principais numa linha para ver o que está configurado sem o abrir. Dentro, as definições ficam sob pequenos títulos, os interruptores à direita e voltas e segundos exibem a respetiva unidade.
 
-Grupos, Crash and Learn, Combustível analógico, Combustível digital e Inspeção técnica têm um interruptor no cabeçalho do cartão. Enquanto uma função está desligada, o cartão fica fechado; ao ligá-la, abre-se. Um interruptor de combustível só pode ser usado se a pista tiver o hardware de combustível correspondente.
+Grupos, Crash and Learn, Combustível analógico, Combustível digital e Inspeção técnica têm um interruptor no cabeçalho do cartão. **Opções de Box** apresenta o selo **Pré-visualização** no cabeçalho e expande diretamente ao clicar.
 
 ## Pré-visualização das mangas {: #heat-preview }
 
@@ -63,18 +59,16 @@ A **Pré-visualização das mangas** no fundo do cartão **Mangas** mostra as ma
 
 ## Configurações gerais {: #general-settings }
 
-O acordeão de Configurações gerais controla a apresentação, filtros de tempo e o comportamento do diretor de prova:
+O cartão **Geral** configura a pista, o layout de ecrã, filtros de tempo e regras de participação:
 
-- **Seleção de layout**: Selecione o layout de exibição usado na corrida.
-- **Alertas de voz**: Avisos sonoros automatizados para mudanças de liderança, voltas mais rápidas, pit stops e chegadas.
+- **Pista**: Seleciona a pista física utilizada na corrida (define o número de pistas e o suporte a combustível analógico ou digital).
+- **Layout**: Selecione o layout de exibição usado na corrida.
 - **Tempo mínimo de volta (s)**: Tempo mínimo permitido para filtrar falhas elétricas ou acionamentos falsos de sensores.
-- **Amarela automática em volta mínima**: Desativado por padrão. Quando ativado, uma passagem abaixo do tempo mínimo de volta age como um botão de chamada nessa pista — entrando em Racing Yellow (se habilitado) ou pausando a bateria.
-- **Tempo de derrapagem (s)**: Janela de detecção para gerenciar carros derrapando sobre a linha de chegada.
+- **Amarela automática em volta mínima**: Desativado por padrão. Quando ativado, uma passagem abaixo do tempo mínimo de volta age como botão de chamada nessa pista — entrando em Racing Yellow ou pausando a bateria.
+- **Tempo de derrapagem (s)**: Janela após corte de energia para carros que deslizam sobre a linha de chegada.
+- **Usar para o ranking de pilotos**: Ligado por predefinição. Desligue para classificações ou corridas de treino que não devam alterar o ranking ELO. Ativar **Practice** desliga esta opção por padrão. Consulte [Classificação ELO de Pilotos](elo-rankings.pt.md).
 - **Excluir voltas com drift dos recordes**: Quando ativado, as voltas concluídas com drift são excluídas dos recordes de corrida, bateria e piloto.
-- **Practice**: Desativado por padrão. Ativa o comportamento de treino: permite iniciar sem pilotos selecionados (usando marcadores `Lane N`), trocar pilotos e reiniciar pistas individuais na tela de corrida, manter classificações sem ranking e definir **Tempo** como `0` segundo para uma sessão livre. Ao ativar **Practice**, **Usar para o ranking de pilotos** é desativado por padrão.
-- **Usar para o ranking de pilotos**: ligado por predefinição. Desligue para corridas que não devem alterar o ranking de pilotos, como qualificações ou corridas por diversão. Ativar **Practice** desliga a opção por padrão, então as corridas de treino só contam se você a ligar de novo. Alterá-lo mais tarde também altera as corridas já disputadas com esta corrida. Consulte [Classificação ELO de Pilotos](elo-rankings.pt.md) para saber como os pontos são calculados.
-- **Regras de bandeira amarela**: Pausas automáticas ou manuais sob bandeira amarela com corte de energia na pista.
-- **Opções de interface personalizada**: Tabelas de classificação e widgets de telemetria dedicados.
+- **Practice**: Desativado por padrão. Ativa o modo de treino: permite iniciar sem pilotos selecionados (`Lane N`), trocar pilotos e reiniciar pistas individuais na corrida, manter classificações sem ranking e definir **Tempo** como `0` para sessão aberta.
 
 ### Mecânica de Deriva e Cronometragem de Drift {: #drifting-and-drift-timing }
 
@@ -449,13 +443,13 @@ O acordeão de Métodos de largada configura o início das baterias, posicioname
 
 ## Opções de corrida em equipe {: #team-racing }
 
-O acordeão de Opções de corrida em equipe habilita formatos de endurance com múltiplos pilotos por equipe:
+O cartão **Equipas** configura limites de turno (stints) e regras de troca de piloto para corridas em equipa (crie equipas no [Editor de equipas](team-editor.pt.md)):
 
-- **Modo corrida em equipe**: Ativa pontuação por equipe na qual os pilotos compartilham as baterias.
-- **Estratégia de revezamento de pilotos**: Alterna automaticamente os pilotos em round-robin ao longo das baterias.
-- **Trocas de piloto durante a bateria**: Permite a troca de pilotos durante paradas nos boxes ou em voltas pré-definidas.
-- **Limites de turno (stints)**: Tempos mínimos e máximos de condução por piloto para garantir participação equilibrada.
-- **Trocas obrigatórias**: Exige um número mínimo de pit stops e trocas de piloto por bateria ou corrida.
+- **Limite de voltas na bateria**: Máximo de voltas por piloto numa bateria (`0` = ilimitado).
+- **Limite de tempo na bateria (s)**: Tempo máximo de condução por piloto numa bateria em segundos (`0` = ilimitado).
+- **Limite total de voltas**: Máximo acumulado de voltas por piloto em toda a corrida (`0` = ilimitado).
+- **Limite total de tempo (s)**: Tempo total máximo de condução por piloto na corrida em segundos (`0` = ilimitado).
+- **Exigir parada no box para trocar piloto**: Quando ativado, os pilotos só podem alternar no Dia de Corrida enquanto o carro estiver parado no box.
 
 ---
 
@@ -525,21 +519,42 @@ Pilotos com condução suave que desaceleram nas curvas consomem consideravelmen
 
 #### Opções de configuração
 
-- **Ativar combustível digital**: Interruptor principal da monitori
+- **Ativar combustível digital**: Interruptor principal da monitorização digital.
+- **Tipo de consumo de combustível**: Modelo matemático aplicado à aceleração ($0\,\%$ a $100\,\%$): **Linear**, **Quadrático**, **Cúbico** ou **Curva personalizada**.
+- **Taxa de consumo**: Consumo máximo por segundo com aceleração em **100 %**.
+- **Capacidade**, **Nível inicial (%)**, **Taxa de reabastecimento (%/s)** e **Atraso no box (s)**: Tamanho do tanque, nível inicial, taxa de abastecimento no box e pausa antes do fluxo.
+- **Redefinir combustível no início**: Restaura o **Nível inicial** em cada bateria ou mantém o combustível restante entre baterias.
+- **Ação ao ficar sem combustível**: **Não contar voltas** ou **Finalizar bateria**.
+- **Gráficos e Curva personalizada**: Mostra **Consumo de combustível digital** e **Tempo até esvaziar** com legenda interativa, dicas comparativas e edição de pontos na **Curva personalizada**.
+
+---
+
+## Opções de Box {: #pit-options-and-cps }
+
+O cartão **Opções de Box** (com selo **Pré-visualização**) reúne a configuração para combustível analógico e digital (e também funciona sem combustível apenas para paradas obrigatórias). Todas as opções iniciam desativadas para preservar o reabastecimento padrão do RC2.
+
+### Regras Gerais e Limites Iniciais
+
+- **Escopo de Rastreamento**: Defina se as paradas e limites são avaliados **Por Bateria** ou na **Corrida Inteira**.
+- **Parar Reabastecimento na Conclusão**: Impede reabastecer durante a fase **Allow Finish** (ao zerar o cronômetro ou após o líder completar as voltas da bateria).
+- **Voltas / Tempo Mín. Antes de Reabastecer** e **Combustível Mín. de Recuperação (%)**: Controla limites iniciais ou garante um nível mínimo ao retomar entre baterias.
+
+### Janelas de Box, Paradas Obrigatórias (CPS) e Widget
+
+- **Janelas de Box**: Adicione uma ou mais janelas (Tempo Decorrido, Tempo Restante ou Voltas do Líder) com bloqueio fora da janela, conclusão da parada ativa, aviso de fechamento, duração do destaque e penalidades (Aviso, Tempo, Voltas, Corte de Energia ou DQ).
+- **Exibição no Dia de Corrida**: Para ver o estado da janela (`Pendente`, `Aberta`, `A fechar`, `Fechada`), índice da janela e contagem regressiva, adicione o widget **Janela de Box** (`pit-window`) no [Editor de layouts](layout-editor.pt.md); nenhum banner automático aparece sem o widget no layout.
+- **Início Automático, Aquecimento e Avanço Automático**: Durante **Início automático / Aquecimento** antes da bateria e **Avanço automático** entre baterias, as janelas não fazem contagem regressiva (**Aberta** se o reabastecimento no aquecimento estiver ativo e permitido, senão **Fechada**), e qualquer combustível ganho no aquecimento é zerado ao iniciar a bateria.
+- **Paradas Obrigatórias (CPS)**: Defina paradas exigidas (totais ou por janela), tempo mínimo parado, combustível mínimo adicionado (unidades ou % do tanque) e penalidades ao final da bateria/corrida, com ajuste manual ou abono em **Adicionar Voltas/Seções** e colunas **CPS** / **Penalidade de Box** opcionais na pista.
 
 ---
 
 ## Pontuação da temporada {: #season-scoring }
 
-O acordeão de Pontuação da temporada define a distribuição de pontos para campeonatos:
+O cartão **Pontos da temporada** define a pontuação de campeonato quando a corrida integra uma temporada no [Editor de temporadas](season-editor.pt.md):
 
-- **Tabela de pontos por posição**: Atribua pontos para cada posição final (por exemplo, 25 para 1º, 18 para 2º, etc.).
-- **Pontos por bateria**: Conceda opcionalmente pontos para resultados de baterias individuais além da classificação geral.
-- **Pontos de bônus**:
-    - *Volta mais rápida*: Pontos adicionais concedidos ao piloto com a melhor volta da corrida.
-    - *Pole position*: Pontos de bônus pela melhor posição na qualificação.
-    - *Mais voltas na liderança*: Pontos de bônus por liderar o maior número de voltas.
-- **Totalização do campeonato**: Totalização automática de pontos da temporada com suporte ao descarte de piores resultados.
+- **Pontos de posição geral** e **Pontos de posição da bateria**: Pontos por posição (use **Adicionar posição** para mais lugares).
+- **Bónus gerais e por bateria**: *% de transferência*, *Volta mais rápida*, *Volta mais rápida por pista* (geral), *Mais voltas na liderança*, *Liderou uma volta* e *Limite de um bónus por piloto*.
+- **Totalização do campeonato**: Soma automática de pontos da temporada com suporte a descartes definidos na temporada.
 
 ---
 
@@ -593,13 +608,14 @@ A barra de ferramentas do Editor de corridas oferece recursos para exportar e im
 
 A seção **Imagens** configura todas as imagens da corrida (bandeiras, luzes de largada e medidor de combustível), herdadas automaticamente por quaisquer janelas abertas na tela de corrida:
 
+- **Imagens de bandeiras**: Configure bandeiras para em corrida, bateria pausada, bandeira amarela em movimento, fim de bateria/corrida, aquecimento, resfriamento (usa por padrão a mesma imagem do aquecimento se não configurado separadamente), não iniciado, largada, relargada, última volta, penalidade, piloto terminado e desqualificado.
 - **Copiar e colar imagens e áudio**: Copie configurações de imagens e áudio entre corridas diretamente desta seção.
 
 ---
 
 ## Áudio {: #media-audio }
 
-A seção **Áudio** configura os efeitos sonoros globais, avisos de voz (TTS) e conjuntos de áudio desta corrida. No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio da corrida de uma só vez.
+A seção **Áudio** configura os efeitos sonoros globais, avisos de voz (TTS) e conjuntos de áudio desta corrida (contagem de largada, GO, bandeira amarela, início/avanço automático, segundos restantes, metade, voltas restantes, fim de bateria/corrida, tempo mínimo de volta e os seis avisos de box **Janela aberta / fechando / fechada**, **Reabastecimento bloqueado**, **CPS concluída** e **Penalidade de box**). No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio da corrida de uma só vez.
 
 ---
 

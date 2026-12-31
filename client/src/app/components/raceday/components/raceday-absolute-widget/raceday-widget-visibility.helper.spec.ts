@@ -63,6 +63,52 @@ describe("RacedayWidgetVisibilityHelper", () => {
     });
   });
 
+  describe("isDebugWidgetHidden", () => {
+    it("defaults hideInRealRaces to visible and hides debug widget only in real races when enabled", () => {
+      const defaultWidget = createWidget("debug");
+      expect(
+        RacedayWidgetVisibilityHelper.isDebugWidgetHidden(
+          false,
+          defaultWidget,
+          false,
+        ),
+      ).toBeFalse();
+
+      const hideWidget = createWidget("debug", { hideInRealRaces: true });
+      expect(
+        RacedayWidgetVisibilityHelper.isDebugWidgetHidden(
+          false,
+          hideWidget,
+          false,
+        ),
+      ).toBeTrue();
+      expect(
+        RacedayWidgetVisibilityHelper.isDebugWidgetHidden(
+          false,
+          hideWidget,
+          true,
+        ),
+      ).toBeFalse();
+      expect(
+        RacedayWidgetVisibilityHelper.isDebugWidgetHidden(
+          true,
+          hideWidget,
+          false,
+        ),
+      ).toBeFalse();
+      expect(
+        RacedayWidgetVisibilityHelper.isDebugWidgetHidden(
+          false,
+          hideWidget,
+          false,
+          {
+            race: { is_demo_mode: true },
+          },
+        ),
+      ).toBeFalse();
+    });
+  });
+
   describe("isFuelWidgetHidden", () => {
     it("returns false when in editor mode", () => {
       const widget = createWidget("progress-gauge", { gaugeType: "fuel" });

@@ -3,6 +3,7 @@ import { Injectable, NgZone } from "@angular/core";
 import { Observable } from "rxjs";
 import { CarImportCommitRequest } from "@app/models/car-import.model";
 import { CarStatsQuery } from "@app/models/car-stats";
+import { CustomRotationSet } from "@app/models/custom-rotation-set";
 import {
   DriverImportCommitRequest,
   DriverImportPreview,
@@ -35,6 +36,7 @@ import {
   InitializeRaceResponse,
   IOverallStandingsUpdate,
   IPhidgetDeviceInfo,
+  IPowerState,
   IRace,
   IRaceParticipant,
   IRaceTime,
@@ -110,6 +112,7 @@ export class DataService {
   private socketHelper: DataSocketHelper;
 
   public assets$: Observable<IAssetMessage[]>;
+  public folders$: Observable<string[]>;
   public socketConnected$: Observable<boolean>;
 
   constructor(
@@ -129,6 +132,7 @@ export class DataService {
       this.logger,
     );
     this.assets$ = this.assetHelper.assets$;
+    this.folders$ = this.assetHelper.folders$;
 
     this.interfaceHelper = new DataInterfaceHelper(
       this.http,
@@ -560,6 +564,27 @@ export class DataService {
   duplicateCustomUI(id: string, name?: string): Observable<any> {
     return this.crudHelper.duplicateCustomUI(id, name);
   }
+  getCustomRotations(): Observable<CustomRotationSet[]> {
+    return this.crudHelper.getCustomRotations();
+  }
+  getCustomRotation(id: string): Observable<CustomRotationSet> {
+    return this.crudHelper.getCustomRotation(id);
+  }
+  createCustomRotation(set: any): Observable<CustomRotationSet> {
+    return this.crudHelper.createCustomRotation(set);
+  }
+  updateCustomRotation(id: string, set: any): Observable<CustomRotationSet> {
+    return this.crudHelper.updateCustomRotation(id, set);
+  }
+  deleteCustomRotation(id: string): Observable<any> {
+    return this.crudHelper.deleteCustomRotation(id);
+  }
+  duplicateCustomRotation(
+    id: string,
+    name?: string,
+  ): Observable<CustomRotationSet> {
+    return this.crudHelper.duplicateCustomRotation(id, name);
+  }
 
   getDatabases(): Observable<any[]> {
     return this.historyStatsHelper.getDatabases();
@@ -595,62 +620,42 @@ export class DataService {
   get loadedAssets(): IAssetMessage[] {
     return this.assetHelper.loadedAssets;
   }
-  setLoadedAssets(assets: IAssetMessage[]): void {
+  get loadedFolders(): string[] {
+    return this.assetHelper.loadedFolders;
+  }
+  setLoadedAssets = (assets: IAssetMessage[]) =>
     this.assetHelper.setLoadedAssets(assets);
-  }
-  registerAsset(asset: IAssetMessage): void {
+  registerAsset = (asset: IAssetMessage) =>
     this.assetHelper.registerAsset(asset);
-  }
-  async computeFileHash(file: File): Promise<string> {
-    return this.assetHelper.computeFileHash(file);
-  }
-  findAssetByHash(hash: string, type?: string): IAssetMessage | undefined {
-    return this.assetHelper.findAssetByHash(hash, type);
-  }
-  listAssets(): Observable<IAssetMessage[]> {
-    return this.assetHelper.listAssets();
-  }
-  getAssetUrl(id: string): string {
-    return this.assetHelper.getAssetUrl(id);
-  }
-  resolveAssetUrl(url?: string): string {
-    return this.assetHelper.resolveAssetUrl(url);
-  }
-  uploadAsset(
-    name: string,
-    type: string,
-    data: Uint8Array,
-  ): Observable<IAssetMessage> {
-    return this.assetHelper.uploadAsset(name, type, data);
-  }
-  saveImageSet(
-    name: string,
-    entries: ISaveImageSetEntry[],
+  computeFileHash = (file: File) => this.assetHelper.computeFileHash(file);
+  findAssetByHash = (hash: string, type?: string) =>
+    this.assetHelper.findAssetByHash(hash, type);
+  listAssets = () => this.assetHelper.listAssets();
+  getAssetUrl = (id: string) => this.assetHelper.getAssetUrl(id);
+  resolveAssetUrl = (url?: string) => this.assetHelper.resolveAssetUrl(url);
+  uploadAsset = (n: string, t: string, d: Uint8Array, f = "") =>
+    this.assetHelper.uploadAsset(n, t, d, f);
+  saveImageSet = (n: string, e: ISaveImageSetEntry[], id?: string, f = "") =>
+    this.assetHelper.saveImageSet(n, e, id, f);
+  saveAudioSet = (n: string, e: ISaveAudioSetEntry[], id?: string, f = "") =>
+    this.assetHelper.saveAudioSet(n, e, id, f);
+  saveCustomRotation = (
+    n: string,
+    lanes: number,
+    rot: ICustomRotation[],
     id?: string,
-  ): Observable<IAssetMessage> {
-    return this.assetHelper.saveImageSet(name, entries, id);
-  }
-  saveAudioSet(
-    name: string,
-    entries: ISaveAudioSetEntry[],
-    id?: string,
-  ): Observable<IAssetMessage> {
-    return this.assetHelper.saveAudioSet(name, entries, id);
-  }
-  saveCustomRotation(
-    name: string,
-    numLanes: number,
-    rotations: ICustomRotation[],
-    id?: string,
-  ): Observable<IAssetMessage> {
-    return this.assetHelper.saveCustomRotation(name, numLanes, rotations, id);
-  }
-  deleteAsset(id: string): Observable<boolean> {
-    return this.assetHelper.deleteAsset(id);
-  }
-  renameAsset(id: string, newName: string): Observable<boolean> {
-    return this.assetHelper.renameAsset(id, newName);
-  }
+  ) => this.assetHelper.saveCustomRotation(n, lanes, rot, id);
+  deleteAsset = (id: string) => this.assetHelper.deleteAsset(id);
+  renameAsset = (id: string, newName: string) =>
+    this.assetHelper.renameAsset(id, newName);
+  createAssetFolder = (folder: string) =>
+    this.assetHelper.createAssetFolder(folder);
+  renameAssetFolder = (oldFolder: string, newFolder: string) =>
+    this.assetHelper.renameAssetFolder(oldFolder, newFolder);
+  deleteAssetFolder = (folder: string, deleteAssets: boolean) =>
+    this.assetHelper.deleteAssetFolder(folder, deleteAssets);
+  moveAssets = (assetIds: string[], folder: string) =>
+    this.assetHelper.moveAssets(assetIds, folder);
 
   public get raceDataSocket(): WebSocket | undefined {
     return this.socketHelper.raceDataSocket;
@@ -737,6 +742,9 @@ export class DataService {
   public get systemStateSubject() {
     return this.socketHelper.systemStateSubject;
   }
+  public get powerStateSubject() {
+    return this.socketHelper.powerStateSubject;
+  }
   public get socketConnectedSubject() {
     return this.socketHelper.socketConnectedSubject;
   }
@@ -795,6 +803,9 @@ export class DataService {
   }
   public getRaceState(): Observable<RaceState> {
     return this.socketHelper.getRaceState();
+  }
+  public getPowerState(): Observable<IPowerState | null> {
+    return this.socketHelper.getPowerState();
   }
   public getRaceFlag(): Observable<RaceFlag> {
     return this.socketHelper.getRaceFlag();
@@ -867,12 +878,14 @@ export class DataService {
     userLaps?: number,
     userTime?: number,
     crashes?: number,
+    extra?: { cpsCompleted?: number; waivePitPenalty?: boolean },
   ): Observable<any> {
     return this.raceControlHelper.updateUserLaps(
       lane,
       userLaps,
       userTime,
       crashes,
+      extra,
     );
   }
   updateHeatUserLaps(
@@ -881,6 +894,7 @@ export class DataService {
     userLaps?: number,
     userTime?: number,
     crashes?: number,
+    extra?: { cpsCompleted?: number; waivePitPenalty?: boolean },
   ): Observable<any> {
     return this.raceControlHelper.updateHeatUserLaps(
       heatNumber,
@@ -888,6 +902,7 @@ export class DataService {
       userLaps,
       userTime,
       crashes,
+      extra,
     );
   }
   updateBatchUserLaps(
@@ -897,6 +912,8 @@ export class DataService {
       userLaps?: number;
       userTime?: number;
       crashes?: number;
+      cpsCompleted?: number;
+      waivePitPenalty?: boolean;
     }[],
   ): Observable<any> {
     return this.raceControlHelper.updateBatchUserLaps(updates);
@@ -982,6 +999,18 @@ export class DataService {
   }
   getCarStatistics = (query: CarStatsQuery) =>
     this.historyStatsHelper.getCarStatistics(query);
+  setDemoManualMode(enabled: boolean): Observable<string> {
+    return this.raceControlHelper.setDemoManualMode(enabled);
+  }
+  simulateDemoLap(laneIndex: number): Observable<string> {
+    return this.raceControlHelper.simulateDemoLap(laneIndex);
+  }
+  simulateDemoRefueling(
+    laneIndex: number,
+    active: boolean,
+  ): Observable<string> {
+    return this.raceControlHelper.simulateDemoRefueling(laneIndex, active);
+  }
   resetRaceRecords(raceId: string): Observable<void> {
     return this.historyStatsHelper.resetRaceRecords(raceId);
   }

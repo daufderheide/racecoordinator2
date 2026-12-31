@@ -2306,6 +2306,70 @@ describe("RaceEditorComponent", () => {
       expect(component.selectedCustomRotationAssetId).toBe("asset-4lanes-1");
     });
 
+    it("should navigate to custom-rotation-editor when editCustomRotation is called", () => {
+      component.selectedCustomRotationAssetId = "rot-123";
+      component.editCustomRotation();
+      expect(_router.navigate).toHaveBeenCalledWith(
+        ["/custom-rotation-editor"],
+        {
+          queryParams: {
+            id: "rot-123",
+            edit: "true",
+            from: "race-editor",
+            returnUrl: jasmine.any(String),
+          },
+        },
+      );
+    });
+
+    it("should show + and navigate to create a new custom rotation set when none match or exist", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+      component.isEditMode = true;
+      component.tracks = [{ entity_id: "t1", lanes: [{}, {}, {}, {}] } as any];
+      component.customRotationAssets = [
+        { model: { entityId: "asset-2lanes" }, numLanes: 2 },
+      ] as any;
+      component.editingRace = {
+        ...component.editingRace,
+        track_entity_id: "t1",
+        heat_rotation_type: "Custom",
+        custom_rotation_asset_id: "",
+      } as any;
+      component.syncSelectedCustomRotationAsset();
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      expect(component.selectedCustomRotationAssetId).toBe("");
+      const btn = fixture.nativeElement.querySelector(
+        "#edit-custom-rotation-btn",
+      ) as HTMLButtonElement;
+      expect(btn).toBeTruthy();
+      expect(btn.disabled).toBeFalse();
+      expect(btn.querySelector(".material-icons")?.textContent?.trim()).toBe(
+        "add",
+      );
+      expect(fixture.nativeElement.textContent).toContain(
+        "RE_ERROR_NO_MATCHING_CUSTOM_ROTATION",
+      );
+
+      btn.click();
+      expect(_router.navigate).toHaveBeenCalledWith(
+        ["/custom-rotation-editor"],
+        {
+          queryParams: {
+            id: "new",
+            isNew: "true",
+            edit: "true",
+            trackId: "t1",
+            from: "race-editor",
+            returnUrl: jasmine.any(String),
+          },
+        },
+      );
+    }));
+
     it("should preserve the saved custom rotation asset ID when race is loaded", () => {
       component.tracks = [{ entity_id: "t1", lanes: [{}, {}, {}, {}] } as any];
       component.customRotationAssets = [
@@ -2342,6 +2406,58 @@ describe("RaceEditorComponent", () => {
       );
       expect(component.selectedCustomRotationAssetId).toBe("asset-4lanes-1");
     });
+
+    it("should remain clean (hasChanges() === false) after loading a Custom rotation race and resolving custom rotation assets before clicking edit-custom-rotation-btn", fakeAsync(() => {
+      const customRace = {
+        ...deepCopy(MOCK_RACES[0]),
+        entity_id: "race-custom-1",
+        track_entity_id: MOCK_TRACKS[0].entity_id,
+        heat_rotation_type: "Custom",
+        custom_rotation_asset_id: "asset-4lanes-1",
+      };
+      delete (customRace as any).custom_rotation_asset_name;
+      delete (customRace as any).customRotationAssetName;
+
+      dataService.getRaces.and.returnValue(of([customRace]));
+      dataService.getTracks.and.returnValue(of(deepCopy(MOCK_TRACKS)));
+      dataService.getCustomRotations = jasmine
+        .createSpy("getCustomRotations")
+        .and.returnValue(
+          of([
+            {
+              entity_id: "asset-4lanes-1",
+              name: "Club 4 Lane",
+              num_lanes: MOCK_TRACKS[0].lanes.length,
+              custom_rotations: [],
+            },
+          ]),
+        );
+      dataService.previewHeats.and.returnValue(of({ heats: [] }));
+
+      component.loadRace("race-custom-1");
+      component.loadCustomRotationAssets();
+      tick();
+
+      expect(component.isEditMode).toBeFalse();
+      expect(component.selectedCustomRotationAssetId).toBe("asset-4lanes-1");
+      expect(
+        (component.editingRace as any).customRotationAssetName,
+      ).toBeUndefined();
+      expect(component.hasChanges()).toBeFalse();
+
+      component.editCustomRotation();
+      expect(_router.navigate).toHaveBeenCalledWith(
+        ["/custom-rotation-editor"],
+        {
+          queryParams: {
+            id: "asset-4lanes-1",
+            edit: "true",
+            from: "race-editor",
+            returnUrl: jasmine.any(String),
+          },
+        },
+      );
+    }));
   });
 
   describe("Heat Times Through and Reverse Heats", () => {
@@ -2859,7 +2975,7 @@ describe("RaceEditorComponent", () => {
   describe("Guided Help", () => {
     it("should return complete guided help steps in expected order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(19);
+      expect(steps.length).toBe(20);
       expect(steps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(steps[1].selector).toBe("#editor-object-nav");
       expect(steps[2].selector).toBe("#edit-track-btn");
@@ -2874,10 +2990,11 @@ describe("RaceEditorComponent", () => {
       expect(steps[9].selector).toBe("#start-method-section");
       expect(steps[7].selector).toBe("#team-options-section");
       expect(steps[8].selector).toBe("#crash-and-learn-section");
-      expect(steps[15].selector).toBe("#media-images-section");
-      expect(steps[16].selector).toBe("#media-audio-section");
-      expect(steps[17].selector).toBe("#media-driver-audio-section");
-      expect(steps[18].selector).toBe("#tech-flags-section");
+      expect(steps[15].selector).toBe("#pit-options-section");
+      expect(steps[16].selector).toBe("#media-images-section");
+      expect(steps[17].selector).toBe("#media-audio-section");
+      expect(steps[18].selector).toBe("#media-driver-audio-section");
+      expect(steps[19].selector).toBe("#tech-flags-section");
       expect(steps[13].selector).toBe("#analog-fuel-section");
       expect(steps[14].selector).toBe("#digital-fuel-outer-section");
       expect(steps[12].selector).toBe("#season-points-section");
@@ -2893,6 +3010,7 @@ describe("RaceEditorComponent", () => {
       component.sectionsExpanded.groups = false;
       component.sectionsExpanded.fuel_analog = false;
       component.sectionsExpanded.fuel_digital = false;
+      component.sectionsExpanded.pit_options = false;
       component.sectionsExpanded.team = false;
       component.sectionsExpanded.crash_and_learn = false;
       component.sectionsExpanded.tech_flags = false;
@@ -2926,15 +3044,18 @@ describe("RaceEditorComponent", () => {
       expect(component.sectionsExpanded.crash_and_learn).toBeTrue();
 
       steps[15].onEnter!();
-      expect(component.sectionsExpanded.media_images).toBeTrue();
+      expect(component.sectionsExpanded.pit_options).toBeTrue();
 
       steps[16].onEnter!();
-      expect(component.sectionsExpanded.media_audio).toBeTrue();
+      expect(component.sectionsExpanded.media_images).toBeTrue();
 
       steps[17].onEnter!();
-      expect(component.sectionsExpanded.media_driver_audio).toBeTrue();
+      expect(component.sectionsExpanded.media_audio).toBeTrue();
 
       steps[18].onEnter!();
+      expect(component.sectionsExpanded.media_driver_audio).toBeTrue();
+
+      steps[19].onEnter!();
       expect(component.sectionsExpanded.tech_flags).toBeTrue();
 
       steps[13].onEnter!();
@@ -2954,7 +3075,7 @@ describe("RaceEditorComponent", () => {
       const calledSteps = (
         helpService.startGuide as jasmine.Spy
       ).calls.mostRecent().args[0];
-      expect(calledSteps.length).toBe(19);
+      expect(calledSteps.length).toBe(20);
       expect(calledSteps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(calledSteps[1].selector).toBe("#editor-object-nav");
       expect(calledSteps[2].selector).toBe("#edit-track-btn");
@@ -2963,8 +3084,9 @@ describe("RaceEditorComponent", () => {
       expect(calledSteps[5].selector).toBe("#heats-section");
       expect(calledSteps[11].selector).toBe("#points-scoring-section");
       expect(calledSteps[8].selector).toBe("#crash-and-learn-section");
-      expect(calledSteps[17].selector).toBe("#media-driver-audio-section");
-      expect(calledSteps[18].selector).toBe("#tech-flags-section");
+      expect(calledSteps[15].selector).toBe("#pit-options-section");
+      expect(calledSteps[18].selector).toBe("#media-driver-audio-section");
+      expect(calledSteps[19].selector).toBe("#tech-flags-section");
       expect(calledSteps[12].selector).toBe("#season-points-section");
     });
 
@@ -2972,6 +3094,29 @@ describe("RaceEditorComponent", () => {
       fixture.detectChanges();
       const steps = component.getHelpSteps();
       GuideStepTestHelper.verifyGuideStepsExistInDom(fixture, steps);
+    });
+
+    it("should sync the LHS outline highlight with each guided help step even when scrolled near the bottom", () => {
+      fixture.detectChanges();
+      spyOn(RaceEditorNavHelper, "sectionInView").and.returnValue(
+        "tech-flags-section",
+      );
+      const scrollEvent = { target: document.createElement("div") } as any;
+      const steps = component.getHelpSteps();
+
+      for (const step of steps.slice(4)) {
+        const expectedSection = step.targetId!;
+        step.onEnter!();
+        // Simulated scroll event from HelpOverlay scrolling near the bottom must not snap away
+        component.onSectionsScroll(scrollEvent);
+
+        expect(component["activeSectionId"]).toBe(expectedSection);
+        const navBtn = fixture.nativeElement.querySelector(
+          `#race-editor-nav button[data-section="${expectedSection}"]`,
+        ) as HTMLElement;
+        expect(navBtn).toBeTruthy();
+        expect(navBtn.classList).toContain("active");
+      }
     });
   });
 
@@ -3591,7 +3736,7 @@ describe("RaceEditorComponent", () => {
       component.generatedHeats = [{}, {}, {}];
       component.driverCount = 3;
       const summaries = cards().summaries;
-      expect(Object.keys(summaries).length).toBe(12);
+      expect(Object.keys(summaries).length).toBe(13);
     });
 
     it("toggles Practice in General Options without overwriting heats or scoring settings", async () => {
@@ -3891,6 +4036,7 @@ describe("RaceEditorComponent", () => {
           "tech-flags-section",
           "analog-fuel-section",
           "digital-fuel-outer-section",
+          "pit-options-section",
           "season-points-section",
           "media-images-section",
           "media-audio-section",
@@ -3903,6 +4049,19 @@ describe("RaceEditorComponent", () => {
       });
       // Worked out once per language, not on every change detection.
       expect(component.raceNavGroups).toBe(groups);
+
+      const fuelGroup = groups.find((g) => g.id === "fuel");
+      const pitNavItem = fuelGroup?.items.find(
+        (i) => i.id === "pit-options-section",
+      );
+      expect(pitNavItem?.badge).toBe("RE_PIT_PREVIEW_BADGE");
+
+      fixture.detectChanges();
+      const expanderBadge = fixture.nativeElement.querySelector(
+        "#pit-options-preview-badge",
+      );
+      expect(expanderBadge).toBeTruthy();
+      expect(expanderBadge.textContent?.trim()).toBe("RE_PIT_PREVIEW_BADGE");
     });
 
     it("opens a section from the menu, and never closes an open one", fakeAsync(() => {
@@ -4272,6 +4431,130 @@ describe("RaceEditorComponent", () => {
         text: "{driver.name} lap",
       });
     });
+
+    it("should expose and configure flag.cooldown in flagSlotDefs with dirty/undo tracking and default to flag.warmup", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      const cooldownDef = component.flagSlotDefs.find(
+        (d) => d.slot === "flag.cooldown",
+      );
+      expect(cooldownDef).toBeDefined();
+      expect(cooldownDef?.labelKey).toBe("UE_LABEL_FLAG_COOLDOWN");
+      expect(cooldownDef?.elementId).toBe("help-race-flag-cooldown");
+
+      component.mediaAssets = [
+        ...(component.mediaAssets || []),
+        {
+          entity_id: "custom_warmup_flag",
+          url: "/assets/custom_warmup_flag.png",
+        },
+      ];
+      component.editingRace.slots = {
+        ...component.editingRace.slots,
+        "flag.warmup": "custom_warmup_flag",
+      };
+      delete component.editingRace.slots["flag.cooldown"];
+      component.originalRace = JSON.parse(
+        JSON.stringify(component.editingRace),
+      );
+      component.undoManager.initialize(component.editingRace);
+      component.sectionsExpanded.media_images = true;
+      component.isEditMode = true;
+      fixture.detectChanges();
+
+      const cooldownEl = fixture.nativeElement.querySelector(
+        "#help-race-flag-cooldown",
+      );
+      expect(cooldownEl).not.toBeNull();
+      expect(component.getFlagUrl("flag.cooldown")).toContain(
+        "custom_warmup_flag",
+      );
+
+      const autoSaveSpy = spyOn(component as any, "autoSaveRace");
+      component.onRaceSlotChanged("flag.cooldown", {
+        entity_id: "custom_cooldown_flag",
+        url: "/assets/custom_cooldown_flag.png",
+      });
+      expect(component.editingRace.slots["flag.cooldown"]).toBe(
+        "custom_cooldown_flag",
+      );
+      expect(component.getFlagUrl("flag.cooldown")).toContain(
+        "custom_cooldown_flag.png",
+      );
+      expect(autoSaveSpy).toHaveBeenCalledTimes(1);
+      expect(component.isDirtyState()).toBeTrue();
+
+      component.undoManager.undo();
+      expect(component.editingRace.slots["flag.cooldown"]).toBeUndefined();
+    }));
+
+    it("should trigger auto-save when selecting a new cooldown image through ImageSelectorComponent UI", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      const yellowFlagAsset = {
+        model: { entityId: "default_flag_yellow" },
+        name: "Yellow Flag",
+        type: "image",
+        url: "/api/assets/download?filename=flag_yellow.png",
+      };
+      component.mediaAssets = [
+        ...(component.mediaAssets || []),
+        {
+          model: { entityId: "default_flag_green_yellow" },
+          name: "Yellow Green Flag",
+          type: "image",
+          url: "/api/assets/download?filename=flag_green_yellow.png",
+        },
+        yellowFlagAsset,
+      ];
+      component.editingRace.entity_id = "r1";
+      component.editingRace.name = "Cooldown AutoSave Race";
+      component.editingRace.slots = {
+        ...component.editingRace.slots,
+        "flag.warmup": "default_flag_green_yellow",
+        "flag.cooldown": "default_flag_green_yellow",
+      };
+      component.originalRace = JSON.parse(
+        JSON.stringify(component.editingRace),
+      );
+      component.undoManager.initialize(component.editingRace);
+      component.sectionsExpanded.media_images = true;
+      component.isEditMode = true;
+      dataService.updateRace.calls.reset();
+      dataService.updateRace.and.returnValue(of({ entity_id: "r1" }));
+      fixture.detectChanges();
+
+      const previewEl = fixture.nativeElement.querySelector(
+        "#help-race-flag-cooldown .image-preview",
+      ) as HTMLElement;
+      expect(previewEl).not.toBeNull();
+      previewEl.click();
+      fixture.detectChanges();
+
+      const itemCards = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          "#help-race-flag-cooldown app-item-selector .item-card",
+        ),
+      ) as HTMLElement[];
+      const yellowCard = itemCards.find((card) =>
+        card.textContent?.includes("Yellow Flag"),
+      );
+      expect(yellowCard).toBeDefined();
+      yellowCard!.click();
+      fixture.detectChanges();
+      tick();
+
+      expect(component.editingRace.slots["flag.cooldown"]).toBe(
+        "default_flag_yellow",
+      );
+      expect(dataService.updateRace).toHaveBeenCalledTimes(1);
+      const [id, payload] = dataService.updateRace.calls.mostRecent().args;
+      expect(id).toBe("r1");
+      expect(payload.slots["flag.cooldown"]).toBe("default_flag_yellow");
+      expect(component.isDirtyState()).toBeFalse();
+    }));
 
     it("should update, mute, and reset race driver audio overrides with dirty and undo tracking", fakeAsync(() => {
       fixture.detectChanges();

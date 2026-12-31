@@ -1,0 +1,134 @@
+.folder-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+.folder-modal-card {
+  width: 420px;
+  max-width: 92vw;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 12px;
+  padding: 22px 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #f1f5f9;
+}
+
+.folder-modal-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.folder-modal-title.danger {
+  color: #ef4444;
+}
+
+.folder-modal-subtitle {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  word-break: break-word;
+}
+
+.folder-modal-message {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.folder-modal-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: #f8fafc;
+  font-size: 0.95rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.folder-modal-input:focus {
+  border-color: #38bdf8;
+}
+
+.folder-delete-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.folder-modal-error {
+  font-size: 0.85rem;
+  color: #fca5a5;
+}
+
+.folder-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.btn-folder-cancel,
+.btn-folder-confirm,
+.btn-folder-danger {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.btn-folder-cancel {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+.btn-folder-cancel:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.btn-folder-confirm {
+  background: #38bdf8;
+  color: #0f172a;
+}
+
+.btn-folder-confirm:hover:not(:disabled) {
+  background: #7dd3fc;
+}
+
+.btn-folder-confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-folder-danger {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.btn-folder-danger:hover {
+  background: #f87171;
+}

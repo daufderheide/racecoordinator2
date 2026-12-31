@@ -86,6 +86,7 @@ import {
   getRaceFinishValue,
   getStartRaceTooltip,
   getTrackName,
+  hasCooldown,
   hasWarmup,
   isHandsFree,
   isPracticeRace,
@@ -350,6 +351,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   ) {}
 
   customUIs: any[] = [];
+  customRotations: any[] = [];
   readonly moveParticipant = (from: number, to: number): void =>
     moveParticipant(this, from, to);
   readonly swapParticipants = (a: number, b: number): void =>
@@ -989,6 +991,10 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupNavigationHelper.openRaceManager(this);
   }
 
+  openCustomRotationEditor() {
+    RacedaySetupNavigationHelper.openCustomRotationEditor(this);
+  }
+
   openEventManager() {
     RacedaySetupNavigationHelper.openEventManager(this);
   }
@@ -1065,6 +1071,8 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   readonly isHandsFree = (race?: any): boolean => isHandsFree(race);
 
   readonly hasWarmup = (race?: any): boolean => hasWarmup(race);
+
+  readonly hasCooldown = (race?: any): boolean => hasCooldown(race);
 
   openHelpCenter() {
     RacedaySetupNavigationHelper.openHelpCenter(this);

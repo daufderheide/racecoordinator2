@@ -1440,7 +1440,8 @@
 }
 
 /* Groups card: align Allow Empty Lanes with Max Groups/Min Advancing and Balance Seeds with Force Multiple of Max. */
-.groups-custom-rotation-badge {
+.groups-custom-rotation-badge,
+.pit-preview-badge {
   display: inline-flex;
   align-items: center;
   padding: 0.15rem 0.55rem;
@@ -1449,9 +1450,18 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.6px;
+}
+
+.groups-custom-rotation-badge {
   color: #bae6fd;
   background: rgba(56, 189, 248, 0.12);
   border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.pit-preview-badge {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.45);
 }
 
 .groups-custom-rotation-notice {
@@ -1802,28 +1812,19 @@
 }
 
 /* Bonus fields: two per row inside their column. */
-.sections-wrapper #season-overall-bonuses-section,
-.sections-wrapper #season-heat-bonuses-section,
-.sections-wrapper #points-overall-bonuses-section,
-.sections-wrapper #points-heat-bonuses-section {
+.sections-wrapper [id$="-bonuses-section"] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px 16px;
   align-content: start;
 }
 
-.sections-wrapper #season-overall-bonuses-section > .config-header,
-.sections-wrapper #season-heat-bonuses-section > .config-header,
-.sections-wrapper #points-overall-bonuses-section > .config-header,
-.sections-wrapper #points-heat-bonuses-section > .config-header {
+.sections-wrapper [id$="-bonuses-section"] > .config-header {
   grid-column: 1 / -1;
   margin-bottom: 0;
 }
 
-.sections-wrapper #season-overall-bonuses-section > .editor-section,
-.sections-wrapper #season-heat-bonuses-section > .editor-section,
-.sections-wrapper #points-overall-bonuses-section > .editor-section,
-.sections-wrapper #points-heat-bonuses-section > .editor-section {
+.sections-wrapper [id$="-bonuses-section"] > .editor-section {
   margin: 0;
 }
 
@@ -1831,7 +1832,8 @@
   grid-column: 1 / -1;
 }
 
-.race-title-btn {
+.race-title-btn,
+.edit-custom-rotation-btn {
   padding: 0;
   width: 32px;
   height: 32px;
@@ -1848,16 +1850,19 @@
   font-family: inherit;
 }
 
-.race-title-btn .material-icons {
+.race-title-btn .material-icons,
+.edit-custom-rotation-btn .material-icons {
   font-size: 1.35rem;
 }
 
-.race-title-btn:hover:not(:disabled) {
+.race-title-btn:hover:not(:disabled),
+.edit-custom-rotation-btn:hover:not(:disabled) {
   background: rgba(56, 189, 248, 0.15);
   color: #38bdf8;
 }
 
-.race-title-btn:disabled {
+.race-title-btn:disabled,
+.edit-custom-rotation-btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
@@ -1933,4 +1938,21 @@
   .race-audio-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.custom-rotation-select-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.custom-rotation-select-row app-custom-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.preview-panel.read-only .edit-custom-rotation-btn:not(:disabled) {
+  pointer-events: auto !important;
+  opacity: 1 !important;
+  cursor: pointer !important;
 }

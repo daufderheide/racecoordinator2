@@ -18,7 +18,7 @@ Race Coordinator 2 provides several **Export** and **Import** tools for backups,
 | **Drivers** | **Drivers & Cars → Drivers** (Driver Editor toolbar) | `.zip`, `.csv`, `.xlsx`, `.json` | Driver names, nicknames, labels, avatars, and personal audio callouts. |
 | **Slot Cars** | **Drivers & Cars → Slot Cars** (Slot Car Editor toolbar) | `.zip`, `.csv`, `.xlsx`, `.json` | Slot car profiles, setup specs, custom fields, and pictures. |
 | **Screen Layouts** | **Edit → Layout Editor** toolbar *(Edit Mode required to import)* | `.json` | One screen layout (widgets, positions, styling, background, and layout driver audio overrides). |
-| **Custom Rotation Sets** | **Edit → Assets** → Custom Rotation Editor toolbar | `.json` (also `.txt` on import) | Custom heat rotation sets or individual rotations. |
+| **Custom Rotation Sets** | **Race Setup → Custom Rotations** (Custom Rotation Editor toolbar) | `.json` (also `.txt` on import) | Custom heat rotation sets or individual rotations. |
 | **Race Results & Reports** | **Race Day → File → Export**, Race History, Race Results, or **View → Rankings Explorer** | `.csv`, `.xlsx`, `.pdf` | Completed or active race results, lap tables, and ELO standings for spreadsheets or printing. |
 | **Club ELO USB Sync** | **View → Rankings Explorer** → Club ELO Sync | `.rcelo.json` | Pending club race results for offline ELO synchronization between track PCs. |
 
@@ -44,7 +44,7 @@ It does **not** include:
 - Tracks, hardware interfaces, pins, or lane settings
 - Drivers, teams, or slot cars
 - Race formats, events, or seasons
-- Screen layouts or Asset Manager images, audio files, and custom rotations
+- Screen layouts, custom rotation sets, or Asset Manager images and audio files
 - Saved races or race history
 
 > [!WARNING]

@@ -3,7 +3,12 @@ import * as QRCode from "qrcode";
 import { distinctUntilChanged } from "rxjs";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
 import { RACE_SLOT_KEYS } from "@app/models/race-media";
-import { LapType, RaceFlag, RaceState } from "@app/proto/antigravity";
+import {
+  LapType,
+  PitWindowStatus,
+  RaceFlag,
+  RaceState,
+} from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { RaceConnectionUtils } from "@app/services/race-connection.utils";
 import { DriverMatchingUtils } from "@app/utils/driver-matching.utils";
@@ -15,6 +20,7 @@ import {
 import { RacedayCountdownClockHelper } from "./raceday-countdown-clock.helper";
 import { RacedayDriverLaneSelectionHelper } from "./raceday-driver-lane-selection.helper";
 import { RacedayLapAudioHelper } from "./raceday-lap-audio.helper";
+import { RacedayPitAudioHelper } from "./raceday-pit-audio.helper";
 import { RacedayWindowContextHelper } from "./raceday-window-context.helper";
 
 export class RacedaySubscriptionsHelper {
@@ -164,6 +170,7 @@ export class RacedaySubscriptionsHelper {
           }
           host.sortHeatDrivers();
           host.syncHeatDriversWithParticipants();
+          RacedayPitAudioHelper.handleHeatPitUpdates(host, heat);
           if (
             isNewHeatReference &&
             (isRacingState(host.raceState) ||
@@ -229,6 +236,26 @@ export class RacedaySubscriptionsHelper {
     );
   }
 
+  private static resetEndedRaceTimeState(host: any): void {
+    host.autoStartRemaining = 0;
+    host.autoAdvanceRemaining = 0;
+    host.allowFinishDnfRemaining = 0;
+    host.time = 0;
+    host.previousTime = 0;
+    host.previousActualRaceTime = 0;
+    host.timeFormat = "1.0-0";
+    host.playedAutoAdvance?.clear();
+    host.playedAutoAdvanceElapsed?.clear();
+    host.previousAutoAdvanceRemaining = 0;
+    host.pitWindowStatus = PitWindowStatus.PIT_WINDOW_DISABLED;
+    host.pitWindowRemainingSeconds = 0;
+    host.pitWindowRemainingLaps = 0;
+    host.pitWindowNotificationRemainingSeconds = 0;
+    if (!host.isDestroyed) {
+      host.cdr.markForCheck();
+    }
+  }
+
   public static handleRaceTimeUpdate(host: any, raceTime: any): void {
     const race = host.race || host.raceService?.getRace?.();
     const canKeepCooldown =
@@ -239,19 +266,7 @@ export class RacedaySubscriptionsHelper {
       (host.raceHasEnded || host.raceState === RaceState.RACE_OVER) &&
       !canKeepCooldown
     ) {
-      host.autoStartRemaining = 0;
-      host.autoAdvanceRemaining = 0;
-      host.allowFinishDnfRemaining = 0;
-      host.time = 0;
-      host.previousTime = 0;
-      host.previousActualRaceTime = 0;
-      host.timeFormat = "1.0-0";
-      host.playedAutoAdvance?.clear();
-      host.playedAutoAdvanceElapsed?.clear();
-      host.previousAutoAdvanceRemaining = 0;
-      if (!host.isDestroyed) {
-        host.cdr.markForCheck();
-      }
+      RacedaySubscriptionsHelper.resetEndedRaceTimeState(host);
       return;
     }
 
@@ -275,6 +290,7 @@ export class RacedaySubscriptionsHelper {
       raceTime,
     );
     RacedaySubscriptionsHelper.updateRaceTimeFormat(host, time);
+    RacedayPitAudioHelper.handleRaceTimePitWindow(host, raceTime);
 
     const actualRaceTime = raceTime.time || 0;
     if (

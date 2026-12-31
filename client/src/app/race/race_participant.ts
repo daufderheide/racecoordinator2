@@ -5,6 +5,11 @@ export class RaceParticipant {
   readonly driver: Driver;
   readonly objectId: string;
   readonly team?: Team;
+  cpsCompleted: number = 0;
+  cpsRequired: number = 0;
+  cpsSatisfied: boolean = true;
+  pitPenaltyStatus: string = "NONE";
+  cpsCompletedByWindow: number[] = [];
 
   constructor(
     objectId: string,

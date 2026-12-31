@@ -13,6 +13,7 @@ export interface RaceEditorSummaries {
   seasonPoints: string;
   analogFuel: string;
   digitalFuel: string;
+  pitOptions: string;
   techFlags: string;
 }
 
@@ -101,6 +102,7 @@ const EMPTY: RaceEditorSummaries = {
   seasonPoints: "",
   analogFuel: "",
   digitalFuel: "",
+  pitOptions: "",
   techFlags: "",
 };
 
@@ -117,6 +119,7 @@ export class RaceEditorSummaryHelper {
       ...this.startAndScoring(race, l),
       ...this.points(race, l),
       ...this.fuel(race, ctx, l),
+      pitOptions: this.pitOptions(race, l),
       techFlags: this.techFlags(race, l),
     };
     // Each line starts with a capital, whichever part comes first.
@@ -237,6 +240,25 @@ export class RaceEditorSummaryHelper {
                 : "RE_SUM_FUEL_ANALOG_TRACK",
             ),
     };
+  }
+
+  private static pitOptions(race: any, l: Lines): string {
+    const pit = race.pit_options;
+    if (!pit) return l.t("RE_SUM_PIT_DEFAULT");
+    const parts: Part[] = [];
+    if (pit.pit_window_enabled) {
+      parts.push(
+        l.t("RE_SUM_PIT_WINDOWS", {
+          count: Array.isArray(pit.windows) ? pit.windows.length : 0,
+        }),
+      );
+    }
+    if (pit.cps_enabled) {
+      parts.push(
+        l.t("RE_SUM_PIT_CPS", { count: l.n(pit.required_stops || 1) }),
+      );
+    }
+    return parts.length > 0 ? l.join(...parts) : l.t("RE_SUM_PIT_DEFAULT");
   }
 
   private static techFlags(race: any, l: Lines): string {

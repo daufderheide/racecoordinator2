@@ -7,6 +7,7 @@ import { resolveAudioUrl } from "@app/utils/audio";
 import { isRacingState } from "@app/utils/race-state.utils";
 
 import { RacedayActiveLayoutHelper } from "./raceday-active-layout.helper";
+import { RacedayPitAudioHelper } from "./raceday-pit-audio.helper";
 
 export interface AudioSetResolution {
   status:
@@ -859,6 +860,12 @@ export class RacedayTimedAudioHelper {
       RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
       RACE_SLOT_KEYS.AUDIO_HEAT_OVER,
       RACE_SLOT_KEYS.AUDIO_RACE_OVER,
+      RACE_SLOT_KEYS.AUDIO_PIT_WINDOW_OPEN,
+      RACE_SLOT_KEYS.AUDIO_PIT_WINDOW_CLOSING,
+      RACE_SLOT_KEYS.AUDIO_PIT_WINDOW_CLOSED,
+      RACE_SLOT_KEYS.AUDIO_CPS_COMPLETED,
+      RACE_SLOT_KEYS.AUDIO_PIT_REFUEL_BLOCKED,
+      RACE_SLOT_KEYS.AUDIO_CPS_PENALTY,
     ];
     for (const slot of preloadSlots) {
       const config = resolveRaceAudioConfig(
@@ -914,15 +921,27 @@ export class RacedayTimedAudioHelper {
       return;
     }
 
+    const race = host.race || host.raceService?.getRace?.();
+    const isDemoRace = Boolean(
+      race?.is_demo_mode ||
+      race?.isDemoMode ||
+      host.dataService?.getSystemStateValue?.()?.isDemoMode,
+    );
     const hasLaneView = widgets.some(
       (w: any) =>
-        w.widgetType === "lane-view" || w.widgetType === "lane-column",
+        w.widgetType === "lane-view" ||
+        w.widgetType === "lane-column" ||
+        (w.widgetType === "debug" &&
+          (w.customSettings?.["hideInRealRaces"] !== true || isDemoRace)),
     );
     const hasCountdown = widgets.some((w: any) => w.widgetType === "countdown");
     const hasTimer = widgets.some(
       (w: any) => w.widgetType === "timer" || w.widgetType === "progress-gauge",
     );
     const hasFlag = widgets.some((w: any) => w.widgetType === "flag");
+    const hasPitWindow = widgets.some(
+      (w: any) => w.widgetType === "pit-window",
+    );
 
     host.audioService?.setRelevanceFilter({
       driverAudioMode: hasLaneView
@@ -939,7 +958,7 @@ export class RacedayTimedAudioHelper {
           : undefined,
       allowCountdown: isDriverDevice || hasCountdown,
       allowTimer: isDriverDevice || hasTimer,
-      allowRaceState: isDriverDevice || hasFlag,
+      allowRaceState: isDriverDevice || hasFlag || hasPitWindow,
     });
   }
 
@@ -958,6 +977,7 @@ export class RacedayTimedAudioHelper {
     host.playedHalfway = false;
     host.suppressYellowFlagAudioUntil = 0;
     host.resetFuelAudioTracking?.();
+    RacedayPitAudioHelper.reset(host);
   }
 
   static handleCarFuelAudio(host: any, carData: any): void {
@@ -965,13 +985,17 @@ export class RacedayTimedAudioHelper {
     const currentFuel =
       carData.fuelLevel != null ? Number(carData.fuelLevel) : null;
     const isRefueling = !!carData.isRefueling;
+    let driverData: any = null;
     if (host.heat?.heatDrivers) {
-      const driverData =
+      driverData =
         host.heat.heatDrivers.find((d: any) => d.laneIndex === carData.lane) ||
         host.heat.heatDrivers[carData.lane];
       if (driverData?.participant && currentFuel != null) {
         driverData.participant.fuelLevel = currentFuel;
       }
+    }
+    if (driverData) {
+      RacedayPitAudioHelper.handleCarDataPitState(host, carData, driverData);
     }
     RacedayTimedAudioHelper.updateLaneFuel(
       host,

@@ -295,6 +295,34 @@ public class RaceCrashManagerTest {
     assertTrue(dhd.isFinished());
   }
 
+  @Test
+  public void testInitializeHeatDrivers_PreservesFalseStartPenalties() {
+    CrashAndLearnOptions cnlReset =
+        new CrashAndLearnOptions.Builder()
+            .withEnabled(true)
+            .withResetDqEachHeat(true)
+            .withResetCrashesEachHeat(true)
+            .withHeatCrashLapPenalty(1.0)
+            .withHeatTimePenalty(2.0)
+            .build();
+
+    com.antigravity.race.Race cnlRace = createTestRace(cnlReset);
+    cnlRace.prepareHeat();
+
+    DriverHeatData dhd = cnlRace.getCurrentHeat().getDrivers().get(0);
+    dhd.setFalseStarts(1);
+    dhd.setFalseStart(true);
+    dhd.setPenaltyLaps(1.5);
+    dhd.setPenaltyTime(3.0);
+
+    cnlRace.getCrashManager().initializeHeatDrivers(cnlRace.getCurrentHeat());
+
+    assertEquals(1, dhd.getFalseStarts());
+    assertTrue(dhd.isFalseStart());
+    assertEquals(1.5, dhd.getPenaltyLaps(), 0.001);
+    assertEquals(3.0, dhd.getPenaltyTime(), 0.001);
+  }
+
   private com.antigravity.race.Race createTestRace(CrashAndLearnOptions cnl) {
     HeatScoring heatScoring =
         new HeatScoring(

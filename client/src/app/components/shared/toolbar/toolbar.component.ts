@@ -42,6 +42,8 @@ export class ToolbarComponent implements OnInit, OnDestroy {
    */
   section = input<"all" | "tools" | "utility">("all");
   showAdd = input(false);
+  showNewImageSet = input(false);
+  showNewAudioSet = input(false);
   showEdit = input(false);
   isEditMode = input(false);
   showExpandCollapse = input(false);
@@ -55,6 +57,8 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   showAnalytics = input(true);
   showReportBug = input(true);
   disabledAdd = input(false);
+  disabledNewImageSet = input(false);
+  disabledNewAudioSet = input(false);
   disabledEdit = input(false);
   disabledDelete = input(false);
   disabledCopy = input(false);
@@ -179,6 +183,8 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   }
 
   add = output<void>();
+  newImageSet = output<void>();
+  newAudioSet = output<void>();
   edit = output<void>();
   expandCollapse = output<void>();
   copy = output<void>();
@@ -251,6 +257,14 @@ export class ToolbarComponent implements OnInit, OnDestroy {
 
   onAdd() {
     this.add.emit();
+  }
+
+  onNewImageSet() {
+    this.newImageSet.emit();
+  }
+
+  onNewAudioSet() {
+    this.newAudioSet.emit();
   }
 
   onEdit() {

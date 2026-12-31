@@ -32,6 +32,7 @@ import {
 import {
   ASSET_MANAGER_FILTER_STORAGE_KEY,
   ASSET_MANAGER_LAYOUT_STORAGE_KEY,
+  ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY,
   AssetManagerComponent,
   AssetView,
 } from "./asset-manager.component";
@@ -114,12 +115,18 @@ describe("AssetManagerComponent", () => {
     localStorage.removeItem(ASSET_MANAGER_FILTER_STORAGE_KEY);
     localStorage.removeItem("am_filter_type");
     localStorage.removeItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY);
+    localStorage.removeItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY);
+    localStorage.removeItem("am_current_folder");
+    localStorage.removeItem("am_flatten_folders");
   });
 
   beforeEach(() => {
     localStorage.removeItem(ASSET_MANAGER_FILTER_STORAGE_KEY);
     localStorage.removeItem("am_filter_type");
     localStorage.removeItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY);
+    localStorage.removeItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY);
+    localStorage.removeItem("am_current_folder");
+    localStorage.removeItem("am_flatten_folders");
     fixture = TestBed.createComponent(AssetManagerComponent);
     component = fixture.componentInstance;
     _dataService = TestBed.inject(DataService);
@@ -136,10 +143,37 @@ describe("AssetManagerComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("should configure manager header with showAdd false so create new button is not shown in toolbar", () => {
+  it("should configure manager header with asset set toolbar actions and without generic add", () => {
     const headerEl = fixture.debugElement.query(By.css("app-manager-header"));
     expect(headerEl).toBeTruthy();
     expect(headerEl.componentInstance.showAdd()).toBeFalse();
+    expect(headerEl.componentInstance.showNewImageSet()).toBeTrue();
+    expect(headerEl.componentInstance.showNewAudioSet()).toBeTrue();
+
+    const imgBtn = fixture.nativeElement.querySelector(
+      "#toolbar-container #btn-new-image-set",
+    ) as HTMLButtonElement;
+    const audioBtn = fixture.nativeElement.querySelector(
+      "#toolbar-container #btn-new-audio-set",
+    ) as HTMLButtonElement;
+    expect(imgBtn).toBeTruthy();
+    expect(audioBtn).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector(
+        "#asset-creation-actions #btn-new-image-set",
+      ),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector(
+        "#asset-creation-actions #btn-new-audio-set",
+      ),
+    ).toBeNull();
+
+    imgBtn.click();
+    expect(component.showImageSetEditor).toBeTrue();
+
+    audioBtn.click();
+    expect(component.showAudioSetEditor).toBeTrue();
   });
 
   it("should filter assets by type", () => {
@@ -296,7 +330,7 @@ describe("AssetManagerComponent", () => {
     expect(component.assets.find((a) => a.id === "a2")?.editMode).toBeTrue();
   });
 
-  it("should prevent asset drag when asset is in edit mode or not an image", () => {
+  it("should prevent asset drag in edit mode and support folder drag for all asset types", () => {
     const mockDataTransfer = {
       setData: jasmine.createSpy("setData"),
     };
@@ -314,8 +348,12 @@ describe("AssetManagerComponent", () => {
       editMode: false,
     };
 
-    // When editMode is false: dataTransfer is set with url
+    // When editMode is false: sets folder-drag ids and text/plain url for images
     component.onAssetDragStart(mockEvent, imageAsset);
+    expect(mockDataTransfer.setData).toHaveBeenCalledWith(
+      "application/x-rc-asset-ids",
+      JSON.stringify(["img1"]),
+    );
     expect(mockDataTransfer.setData).toHaveBeenCalledWith(
       "text/plain",
       "assets/images/img1.png",
@@ -331,7 +369,7 @@ describe("AssetManagerComponent", () => {
     expect(mockDataTransfer.setData).not.toHaveBeenCalled();
     expect(mockEvent.preventDefault).toHaveBeenCalled();
 
-    // When asset is sound: drag is prevented
+    // When asset is sound: sets folder-drag ids, does not set text/plain image url
     mockDataTransfer.setData.calls.reset();
     (mockEvent.preventDefault as jasmine.Spy).calls.reset();
     const soundAsset: AssetView = {
@@ -343,8 +381,15 @@ describe("AssetManagerComponent", () => {
       editMode: false,
     };
     component.onAssetDragStart(mockEvent, soundAsset);
-    expect(mockDataTransfer.setData).not.toHaveBeenCalled();
-    expect(mockEvent.preventDefault).toHaveBeenCalled();
+    expect(mockDataTransfer.setData).toHaveBeenCalledWith(
+      "application/x-rc-asset-ids",
+      JSON.stringify(["snd1"]),
+    );
+    expect(mockDataTransfer.setData).not.toHaveBeenCalledWith(
+      "text/plain",
+      jasmine.any(String),
+    );
+    expect(mockEvent.preventDefault).not.toHaveBeenCalled();
   });
 
   it("should stop click event propagation in edit-mode container", () => {
@@ -419,16 +464,6 @@ describe("AssetManagerComponent", () => {
         url: "/data.csv",
       }),
     ).toBeTrue();
-
-    expect(
-      component.isCsvAsset({
-        id: "2",
-        name: "rot",
-        type: "custom_rotation",
-        size: "1KB",
-        url: "",
-      }),
-    ).toBeFalse();
 
     expect(
       component.isCsvAsset({
@@ -775,20 +810,12 @@ describe("AssetManagerComponent", () => {
           url: "",
           audioEntries: [{ url: "1.mp3" }, { url: "2.mp3" }],
         },
-        {
-          id: "a5",
-          name: "Rot1",
-          type: "custom_rotation",
-          size: "10 KB",
-          url: "",
-        },
       ];
     });
 
     it("should calculate totalBytes correctly", () => {
-      // 100 + 200 + 50 + 150 + 10 = 510 KB
-      // 510 * 1024 = 522240 bytes
-      expect(component.totalBytes).toBe(510 * 1024);
+      // 100 + 200 + 50 + 150 = 500 KB
+      expect(component.totalBytes).toBe(500 * 1024);
     });
 
     it("should calculate bytes by type correctly", () => {
@@ -796,11 +823,10 @@ describe("AssetManagerComponent", () => {
       expect(component.imageSetBytes).toBe(200 * 1024);
       expect(component.soundBytes).toBe(50 * 1024);
       expect(component.audioSetBytes).toBe(150 * 1024);
-      expect(component.customRotationBytes).toBe(10 * 1024);
     });
 
     it("should calculate usage percentages correctly", () => {
-      const total = 510;
+      const total = 500;
       expect(component.imageUsagePercent).toBeCloseTo((100 / total) * 100, 2);
       expect(component.imageSetUsagePercent).toBeCloseTo(
         (200 / total) * 100,
@@ -809,10 +835,6 @@ describe("AssetManagerComponent", () => {
       expect(component.soundUsagePercent).toBeCloseTo((50 / total) * 100, 2);
       expect(component.audioSetUsagePercent).toBeCloseTo(
         (150 / total) * 100,
-        2,
-      );
-      expect(component.customRotationUsagePercent).toBeCloseTo(
-        (10 / total) * 100,
         2,
       );
     });
@@ -829,33 +851,6 @@ describe("AssetManagerComponent", () => {
       expect(component.soundCount).toBe(1);
       expect(component.imageSetCount).toBe(1);
       expect(component.audioSetCount).toBe(1);
-      expect(component.customRotationCount).toBe(1);
-    });
-    it("should filter custom rotations correctly", () => {
-      component.assets = deepCopy(MOCK_ASSETS);
-      const customRotationId = "cr1";
-
-      // Select Audio Sets filter
-      component.setFilterType("audio_set");
-      expect(
-        component.filteredAssets.some((a) => a.id === customRotationId),
-      ).toBeFalse();
-
-      // Select Custom Rotations filter
-      component.setFilterType("custom_rotation");
-      expect(
-        component.filteredAssets.some((a) => a.id === customRotationId),
-      ).toBeTrue();
-      // Only custom rotations should be present
-      expect(
-        component.filteredAssets.every((a) => a.type === "custom_rotation"),
-      ).toBeTrue();
-
-      // Select All filter
-      component.setFilterType("all");
-      expect(
-        component.filteredAssets.some((a) => a.id === customRotationId),
-      ).toBeTrue();
     });
   });
 
@@ -1194,38 +1189,15 @@ describe("AssetManagerComponent", () => {
       expect(component.playAsset).not.toHaveBeenCalled();
     }));
 
-    it("should handle custom rotation navigation and saved handlers", () => {
-      component.openNewCustomRotationEditor();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(
-        ["/custom-rotation-editor"],
-        jasmine.any(Object),
-      );
-
-      const mockAsset = {
-        id: "rot_1",
-        name: "Rotation 1",
-        type: "custom_rotation",
-      } as any;
-      component.openEditCustomRotationEditor(mockAsset);
-      expect(mockRouter.navigate).toHaveBeenCalledWith(
-        ["/custom-rotation-editor"],
-        {
-          queryParams: { id: "rot_1", from: null, returnUrl: null },
-        },
-      );
-
-      spyOn(component, "loadAssets");
-      component.onCustomRotationSaved({} as any);
-      expect(component.loadAssets).toHaveBeenCalled();
-
+    it("should handle audio set saved handler", () => {
       component.showAudioSetEditor = true;
       component.onAudioSetSaved({} as any);
       expect(component.showAudioSetEditor).toBeFalse();
     });
 
-    it("should return all 8 guide steps in correct order", () => {
+    it("should return all 10 guide steps in correct order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(8);
+      expect(steps.length).toBe(10);
 
       const targetIds = steps.map((s) => s.targetId);
       expect(targetIds).toEqual([
@@ -1233,8 +1205,10 @@ describe("AssetManagerComponent", () => {
         "toolbar-container",
         "asset-stats-panel",
         "asset-creation-actions",
+        "asset-new-set-zone",
         "asset-library-panel",
-        "asset-filter-tabs",
+        "asset-folder-tree",
+        "asset-type-filter",
         "asset-layout-switcher",
         "asset-filter-input",
       ]);
@@ -1528,11 +1502,6 @@ describe("AssetManagerComponent", () => {
         "audio_set",
       );
 
-      component.setFilterType("custom_rotation");
-      expect(localStorage.getItem(ASSET_MANAGER_FILTER_STORAGE_KEY)).toBe(
-        "custom_rotation",
-      );
-
       component.setFilterType("all");
       expect(localStorage.getItem(ASSET_MANAGER_FILTER_STORAGE_KEY)).toBe(
         "all",
@@ -1618,13 +1587,6 @@ describe("AssetManagerComponent", () => {
           size: "10KB",
           url: "",
         },
-        {
-          id: "7",
-          name: "Echo Rotation",
-          type: "custom_rotation",
-          size: "10KB",
-          url: "",
-        },
       ];
       component.filterType = "all";
       component.filterName = "";
@@ -1634,7 +1596,6 @@ describe("AssetManagerComponent", () => {
         "sound:Apple Sound",
         "audio:Banana Audio",
         "audio_set:Delta Audio Set",
-        "custom_rotation:Echo Rotation",
         "image:Beta Image",
         "image:Zebra Image",
         "image_set:Alpha Image Set",
@@ -1751,6 +1712,344 @@ describe("AssetManagerComponent", () => {
         "a1",
         "Trimmed Asset",
       );
+    });
+  });
+
+  describe("Folder Organization", () => {
+    beforeEach(() => {
+      component.folders = [
+        "Defaults",
+        "Defaults/Images",
+        "Defaults/Images/Helmets",
+        "Defaults/Audio",
+        "Custom",
+      ];
+      component.assets = [
+        {
+          id: "h1",
+          name: "Helmet Black",
+          type: "image",
+          size: "10 KB",
+          url: "/a/h1",
+          folder: "Defaults/Images/Helmets",
+        },
+        {
+          id: "s1",
+          name: "Beep",
+          type: "audio",
+          size: "5 KB",
+          url: "/a/s1",
+          folder: "Defaults/Audio",
+        },
+        {
+          id: "r1",
+          name: "Root Logo",
+          type: "image",
+          size: "8 KB",
+          url: "/a/r1",
+          folder: "",
+        },
+      ];
+      fixture.detectChanges();
+    });
+
+    it("should behave like Explorer by default and support flatten toggle", () => {
+      expect(component.currentFolder).toBe("");
+      expect(component.visibleSubfolders.map((f) => f.path)).toEqual([
+        "Custom",
+        "Defaults",
+      ]);
+      expect(component.filteredAssets.map((a) => a.id)).toEqual(["r1"]);
+
+      component.selectFolder("Defaults");
+      expect(component.visibleSubfolders.map((f) => f.path)).toEqual([
+        "Defaults/Audio",
+        "Defaults/Images",
+      ]);
+      expect(component.filteredAssets.length).toBe(0);
+
+      component.toggleFlattenFolders();
+      expect(component.flattenFolders).toBeTrue();
+      expect(component.visibleSubfolders.length).toBe(0);
+      expect(component.filteredAssets.map((a) => a.id)).toEqual(["s1", "h1"]);
+    });
+
+    it("should search across all folders when filterName is entered", () => {
+      component.selectFolder("Custom");
+      expect(component.filteredAssets.length).toBe(0);
+
+      component.filterName = "Helmet";
+      expect(component.visibleSubfolders.length).toBe(0);
+      expect(component.filteredAssets.map((a) => a.id)).toEqual(["h1"]);
+    });
+
+    it("should create, rename, delete folders and move selected assets", () => {
+      mockDataService.createAssetFolder.and.returnValue(
+        of([...component.folders, "Custom/GT3"]),
+      );
+      component.openCreateFolderModal("Custom");
+      component.onConfirmCreateFolder("GT3");
+      expect(mockDataService.createAssetFolder).toHaveBeenCalledWith(
+        "Custom/GT3",
+      );
+
+      const renamedFolders = ["Defaults", "CustomRenamed"];
+      mockDataService.loadedFolders = renamedFolders;
+      mockDataService.listAssets.and.returnValue(
+        of([
+          {
+            model: { entityId: "r1" },
+            name: "Root Logo",
+            type: "image",
+            size: "8 KB",
+            url: "/a/r1",
+            folder: "",
+          },
+        ]),
+      );
+      mockDataService.renameAssetFolder.and.returnValue(of(renamedFolders));
+      component.selectFolder("Custom");
+      component.openRenameFolderModal("Custom");
+      component.onConfirmRenameFolder("CustomRenamed");
+      expect(mockDataService.renameAssetFolder).toHaveBeenCalledWith(
+        "Custom",
+        "CustomRenamed",
+      );
+      expect(component.currentFolder).toBe("CustomRenamed");
+
+      mockDataService.loadedFolders = ["Defaults"];
+      mockDataService.deleteAssetFolder.and.returnValue(of(["Defaults"]));
+      component.openDeleteFolderModal("CustomRenamed");
+      component.onConfirmDeleteFolder(false);
+      expect(mockDataService.deleteAssetFolder).toHaveBeenCalledWith(
+        "CustomRenamed",
+        false,
+      );
+      expect(component.currentFolder).toBe("");
+
+      const rootAsset = component.assets.find((a) => a.id === "r1")!;
+      rootAsset.selected = true;
+      mockDataService.moveAssets.and.returnValue(of(["Defaults"]));
+      component.openMoveAssetsModal();
+      component.onConfirmMoveAssets("Defaults/Images/Helmets");
+      expect(mockDataService.moveAssets).toHaveBeenCalledWith(
+        ["r1"],
+        "Defaults/Images/Helmets",
+      );
+    });
+
+    it("should validate duplicate and invalid folder names", () => {
+      component.openCreateFolderModal("");
+      component.onConfirmCreateFolder("..");
+      expect(component.folderModalError).toBe("AM_FOLDER_ERR_INVALID_NAME");
+
+      component.onConfirmCreateFolder("Defaults");
+      expect(component.folderModalError).toBe("AM_FOLDER_ERR_EXISTS");
+    });
+
+    it("should upload dropped files into the current folder", fakeAsync(() => {
+      component.selectFolder("Custom");
+      const mockFile = new File(["img"], "car.png", { type: "image/png" });
+      spyOn(component, "readFile").and.returnValue(
+        Promise.resolve({
+          name: "car.png",
+          type: "image",
+          data: new Uint8Array([1, 2, 3]),
+        }),
+      );
+      mockDataService.uploadAsset.and.returnValue(
+        of({ model: { entityId: "u1" }, name: "car.png", type: "image" }),
+      );
+
+      component.uploadFiles({
+        0: mockFile,
+        length: 1,
+        item: () => mockFile,
+      } as any);
+      tick();
+
+      expect(mockDataService.uploadAsset).toHaveBeenCalledWith(
+        "car.png",
+        "image",
+        jasmine.any(Uint8Array),
+        "Custom",
+      );
+    }));
+  });
+
+  describe("Collapsible Database Info", () => {
+    it("should default to expanded and show stats content", () => {
+      expect(component.statsCollapsed).toBeFalse();
+      const sidePanel =
+        fixture.nativeElement.querySelector("#asset-side-panel");
+      const statsPanel =
+        fixture.nativeElement.querySelector("#asset-stats-panel");
+      const toggleBtn =
+        fixture.nativeElement.querySelector("#btn-toggle-stats");
+      const statsContent = fixture.nativeElement.querySelector(
+        "#asset-stats-panel .stats-content",
+      );
+
+      expect(sidePanel.classList.contains("stats-collapsed")).toBeFalse();
+      expect(statsPanel.classList.contains("collapsed")).toBeFalse();
+      expect(toggleBtn.getAttribute("aria-expanded")).toBe("true");
+      expect(statsContent).toBeTruthy();
+    });
+
+    it("should toggle collapsed state, update DOM, and persist to localStorage", () => {
+      const toggleBtn = fixture.nativeElement.querySelector(
+        "#btn-toggle-stats",
+      ) as HTMLButtonElement;
+
+      toggleBtn.click();
+      fixture.detectChanges();
+
+      expect(component.statsCollapsed).toBeTrue();
+      expect(
+        localStorage.getItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY),
+      ).toBe("true");
+      expect(toggleBtn.getAttribute("aria-expanded")).toBe("false");
+      expect(
+        fixture.nativeElement
+          .querySelector("#asset-side-panel")
+          .classList.contains("stats-collapsed"),
+      ).toBeTrue();
+      expect(
+        fixture.nativeElement
+          .querySelector("#asset-stats-panel")
+          .classList.contains("collapsed"),
+      ).toBeTrue();
+      expect(
+        fixture.nativeElement.querySelector(
+          "#asset-stats-panel .stats-content",
+        ),
+      ).toBeNull();
+      expect(
+        getComputedStyle(
+          fixture.nativeElement.querySelector("#asset-folder-tree"),
+        ).flexGrow,
+      ).toBe("1");
+
+      component.foldersCollapsed = true;
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement
+          .querySelector("#asset-folder-tree")
+          .classList.contains("collapsed"),
+      ).toBeTrue();
+      expect(
+        getComputedStyle(
+          fixture.nativeElement.querySelector("#asset-folder-tree"),
+        ).flexGrow,
+      ).toBe("0");
+
+      component.foldersCollapsed = false;
+      fixture.detectChanges();
+
+      toggleBtn.click();
+      fixture.detectChanges();
+
+      expect(component.statsCollapsed).toBeFalse();
+      expect(
+        localStorage.getItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY),
+      ).toBe("false");
+      expect(toggleBtn.getAttribute("aria-expanded")).toBe("true");
+      expect(
+        fixture.nativeElement.querySelector(
+          "#asset-stats-panel .stats-content",
+        ),
+      ).toBeTruthy();
+    });
+
+    it("should restore saved collapsed state on initialization", () => {
+      localStorage.setItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY, "true");
+
+      const rehydratedFixture = TestBed.createComponent(AssetManagerComponent);
+      const rehydratedComponent = rehydratedFixture.componentInstance;
+      rehydratedFixture.detectChanges();
+
+      expect(rehydratedComponent.statsCollapsed).toBeTrue();
+      expect(
+        rehydratedFixture.nativeElement.querySelector(
+          "#asset-stats-panel .stats-content",
+        ),
+      ).toBeNull();
+      expect(
+        rehydratedFixture.nativeElement
+          .querySelector("#btn-toggle-stats")
+          .getAttribute("aria-expanded"),
+      ).toBe("false");
+    });
+
+    it("should expand collapsed stats and folders panels on help step onEnter without overwriting localStorage", () => {
+      localStorage.setItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY, "true");
+      component.statsCollapsed = true;
+      component.foldersCollapsed = true;
+      fixture.detectChanges();
+
+      const steps = component.getHelpSteps();
+      const statsStep = steps.find((s) => s.targetId === "asset-stats-panel");
+      const foldersStep = steps.find((s) => s.targetId === "asset-folder-tree");
+
+      expect(statsStep?.onEnter).toBeDefined();
+      expect(foldersStep?.onEnter).toBeDefined();
+
+      statsStep!.onEnter!();
+      expect(component.statsCollapsed).toBeFalse();
+      expect(
+        fixture.nativeElement.querySelector(
+          "#asset-stats-panel .stats-content",
+        ),
+      ).toBeTruthy();
+      expect(
+        localStorage.getItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY),
+      ).toBe("true");
+
+      foldersStep!.onEnter!();
+      expect(component.foldersCollapsed).toBeFalse();
+      expect(
+        fixture.nativeElement.querySelector(
+          "#asset-folder-tree .folder-tree-list",
+        ),
+      ).toBeTruthy();
+    });
+
+    it("should keep folder tree row height stable when row action icons are displayed", () => {
+      component.folders = ["Custom", "Defaults", "Defaults/Images"];
+      component.foldersCollapsed = false;
+      fixture.detectChanges();
+
+      const rows = Array.from(
+        fixture.nativeElement.querySelectorAll(".folder-tree-row"),
+      ) as HTMLElement[];
+      expect(rows.length).toBeGreaterThanOrEqual(3);
+
+      const folderRows = rows.filter((r) => !r.classList.contains("root-row"));
+      const rootHeight = rows[0].getBoundingClientRect().height;
+      expect(rootHeight).toBeGreaterThan(0);
+
+      for (const row of folderRows) {
+        const restingHeight = row.getBoundingClientRect().height;
+        expect(restingHeight).toBe(rootHeight);
+
+        const countEl = row.querySelector(".tree-folder-count") as HTMLElement;
+        const actionsEl = row.querySelector(".tree-row-actions") as HTMLElement;
+        const actionBtns = Array.from(
+          actionsEl.querySelectorAll(".ghost-icon-btn.mini"),
+        ) as HTMLElement[];
+        expect(actionBtns.length).toBe(3);
+
+        countEl.style.display = "none";
+        actionsEl.style.display = "inline-flex";
+
+        const hoveredHeight = row.getBoundingClientRect().height;
+        expect(hoveredHeight).toBe(restingHeight);
+        for (const btn of actionBtns) {
+          expect(btn.getBoundingClientRect().height).toBeLessThanOrEqual(
+            hoveredHeight,
+          );
+        }
+      }
     });
   });
 });

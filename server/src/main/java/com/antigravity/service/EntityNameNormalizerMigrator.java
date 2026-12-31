@@ -3,6 +3,7 @@ package com.antigravity.service;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.Car;
 import com.antigravity.models.CarField;
+import com.antigravity.models.CustomRotationSet;
 import com.antigravity.models.CustomUI;
 import com.antigravity.models.Driver;
 import com.antigravity.models.DriverLabel;
@@ -125,6 +126,13 @@ public final class EntityNameNormalizerMigrator {
                 u.getDriverAudioOverrides(),
                 u.getEntityId(),
                 u.getId()));
+    normalizeSingleNameTable(
+        context,
+        "custom_rotations",
+        CustomRotationSet.class,
+        "Custom Rotation Set",
+        CustomRotationSet::getName,
+        (r, n) -> CustomRotationSet.Builder.from(r).withName(n).build());
     normalizeAssetNames(context);
   }
 

@@ -31,6 +31,7 @@ export function createRacedaySetupDataServiceMock(overrides: any = {}) {
     "getDefaultDemoConfig",
     "getSystemState",
     "getCustomUIs",
+    "getCustomRotations",
     "getDriverLabels",
     "getTracks",
     "copyRace",
@@ -44,6 +45,7 @@ export function createRacedaySetupDataServiceMock(overrides: any = {}) {
   mock.getSeasons.and.returnValue(of([]));
   mock.getSeasonStandings.and.returnValue(of([]));
   mock.getCustomUIs.and.returnValue(of([]));
+  mock.getCustomRotations.and.returnValue(of([]));
   mock.getDriverLabels.and.returnValue(of([]));
   mock.getTracks.and.callFake(() => of(deepCopy(MOCK_TRACKS)));
   mock.copyRace.and.callFake((id: string) =>

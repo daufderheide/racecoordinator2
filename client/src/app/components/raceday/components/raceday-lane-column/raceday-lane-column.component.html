@@ -112,6 +112,39 @@
           [style.top.px]="headerVerticalOffset"
           >{{ headerLabel }}</span
         >
+        @if (isPracticeLaneResetVisible) {
+          <span
+            class="lane-col-reset-all-wrap"
+            [class.is-disabled]="isViewer"
+            [title]="
+              (isViewer
+                ? 'RD_MENU_DIRECTOR_REQUIRED_TOOLTIP'
+                : 'RD_RESET_ALL_LANES_TOOLTIP'
+              ) | translate
+            "
+          >
+            <button
+              type="button"
+              class="material-icons reset-all-btn lane-col-reset-all-btn"
+              [disabled]="isViewer"
+              [title]="
+                (isViewer
+                  ? 'RD_MENU_DIRECTOR_REQUIRED_TOOLTIP'
+                  : 'RD_RESET_ALL_LANES_TOOLTIP'
+                ) | translate
+              "
+              [attr.aria-label]="
+                (isViewer
+                  ? 'RD_MENU_DIRECTOR_REQUIRED_TOOLTIP'
+                  : 'RD_RESET_ALL_LANES_TOOLTIP'
+                ) | translate
+              "
+              (click)="onResetAllLanes($event)"
+            >
+              refresh
+            </button>
+          </span>
+        }
       }
     </div>
   } @else {

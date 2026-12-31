@@ -36,6 +36,7 @@ export interface SetupOptions {
   assetManagerHelpShown?: boolean;
   raceManagerHelpShown?: boolean;
   raceEditorHelpShown?: boolean;
+  customRotationEditorHelpShown?: boolean;
   uiEditorHelpShown?: boolean;
   layoutEditorHelpShown?: boolean;
   themeEditorHelpShown?: boolean;
@@ -183,6 +184,8 @@ export class TestSetupHelper {
       assetManagerHelpShown: options.assetManagerHelpShown ?? true,
       raceManagerHelpShown: options.raceManagerHelpShown ?? true,
       raceEditorHelpShown: options.raceEditorHelpShown ?? true,
+      customRotationEditorHelpShown:
+        options.customRotationEditorHelpShown ?? true,
       uiEditorHelpShown: options.uiEditorHelpShown ?? true,
       layoutEditorHelpShown: options.layoutEditorHelpShown ?? true,
       themeEditorHelpShown: options.themeEditorHelpShown ?? true,
@@ -2567,6 +2570,7 @@ export class TestSetupHelper {
             "flag.one_lap_to_go": "default_flag_white",
             "flag.heat_finishing": "default_flag_checkered",
             "flag.warmup": "default_flag_green_yellow",
+            "flag.cooldown": "default_flag_green_yellow",
             "flag.racing_yellow": "default_flag_green_yellow",
             "flag.driver_finished": "default_flag_red",
             "flag.penalty": "default_flag_black",
@@ -2594,6 +2598,7 @@ export class TestSetupHelper {
             "flag.one_lap_to_go": "default_flag_white",
             "flag.heat_finishing": "default_flag_checkered",
             "flag.warmup": "default_flag_green_yellow",
+            "flag.cooldown": "default_flag_green_yellow",
             "flag.racing_yellow": "default_flag_green_yellow",
             "flag.driver_finished": "default_flag_red",
             "flag.penalty": "default_flag_black",
@@ -2621,6 +2626,7 @@ export class TestSetupHelper {
             "flag.one_lap_to_go": "default_flag_white",
             "flag.heat_finishing": "default_flag_checkered",
             "flag.warmup": "default_flag_green_yellow",
+            "flag.cooldown": "default_flag_green_yellow",
             "flag.racing_yellow": "default_flag_green_yellow",
             "flag.driver_finished": "default_flag_red",
             "flag.penalty": "default_flag_black",
@@ -2648,6 +2654,7 @@ export class TestSetupHelper {
             "flag.one_lap_to_go": "default_flag_white",
             "flag.heat_finishing": "default_flag_checkered",
             "flag.warmup": "default_flag_green_yellow",
+            "flag.cooldown": "default_flag_green_yellow",
             "flag.racing_yellow": "default_flag_green_yellow",
             "flag.driver_finished": "default_flag_red",
             "flag.penalty": "default_flag_black",

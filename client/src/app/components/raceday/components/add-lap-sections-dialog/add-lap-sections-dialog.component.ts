@@ -314,6 +314,70 @@ import { resolveInitialMenuSelection } from "./add-lap-sections-dialog.helper";
                 </div>
               }
             }
+
+            @if (isCpsEnabled()) {
+              <div class="input-row pit-cps-row">
+                <label for="cpsCompletedInput" class="input-label">
+                  {{ "RD_ADD_LAP_SECTIONS_CPS_COMPLETED" | translate }}:
+                </label>
+                <div class="crashes-stepper-wrapper">
+                  <button
+                    type="button"
+                    class="btn-stepper"
+                    id="decrementCpsBtn"
+                    (click)="decrementCps()"
+                    [disabled]="cpsCompletedInput() <= 0"
+                  >
+                    -
+                  </button>
+                  <input
+                    id="cpsCompletedInput"
+                    type="number"
+                    min="0"
+                    step="1"
+                    class="selector-input crashes-input"
+                    [value]="cpsCompletedInput()"
+                    (input)="onCpsInputChange($event)"
+                    (keyup.enter)="onConfirm()"
+                    placeholder="0"
+                    autocomplete="off"
+                    data-dashlane-ignore="true"
+                    data-1p-ignore="true"
+                    data-lpignore="true"
+                    data-bwignore="true"
+                    data-form-type="other"
+                  />
+                  <button
+                    type="button"
+                    class="btn-stepper"
+                    id="incrementCpsBtn"
+                    (click)="incrementCps()"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            }
+
+            @if (
+              activeDriverHeatData()?.pitPenaltyStatus === "PENALIZED" ||
+              activeDriverHeatData()?.pitPenaltyStatus === "WARNING" ||
+              waivePitPenaltyInput()
+            ) {
+              <div class="input-row pit-waive-row">
+                <label class="pit-waive-label" for="waivePitPenaltyInput">
+                  <input
+                    id="waivePitPenaltyInput"
+                    type="checkbox"
+                    [checked]="waivePitPenaltyInput()"
+                    (change)="onWaivePitPenaltyChange($event)"
+                  />
+                  <span>{{
+                    "RD_ADD_LAP_SECTIONS_WAIVE_PIT_PENALTY" | translate
+                  }}</span>
+                </label>
+              </div>
+            }
           }
 
           <div class="modal-actions">
@@ -363,10 +427,14 @@ export class AddLapSectionsDialogComponent {
   sectionsInput = signal<number>(0);
   timeAdjustmentInput = signal<number>(0);
   crashesInput = signal<number>(0);
+  cpsCompletedInput = signal<number>(0);
+  waivePitPenaltyInput = signal<boolean>(false);
 
   private editedSectionsMap = new Map<string, number>();
   private editedTimeMap = new Map<string, number>();
   private editedCrashesMap = new Map<string, number>();
+  private editedCpsMap = new Map<string, number>();
+  private editedWaivePitMap = new Map<string, boolean>();
 
   activeHeats = computed(() => {
     return this.heats() || [];
@@ -443,6 +511,11 @@ export class AddLapSectionsDialogComponent {
     return !!(
       r?.crash_and_learn_options?.enabled ?? r?.crashAndLearnOptions?.enabled
     );
+  });
+
+  isCpsEnabled = computed(() => {
+    const r = this.race();
+    return !!(r?.pit_options?.cps_enabled ?? r?.pitOptions?.cpsEnabled);
   });
 
   maxCrashes = computed(() => {
@@ -527,6 +600,8 @@ export class AddLapSectionsDialogComponent {
           this.editedSectionsMap.clear();
           this.editedTimeMap.clear();
           this.editedCrashesMap.clear();
+          this.editedCpsMap.clear();
+          this.editedWaivePitMap.clear();
           if (this.isMenuMode()) {
             const allHeats = this.activeHeats();
             if (allHeats.length > 0) {
@@ -555,6 +630,8 @@ export class AddLapSectionsDialogComponent {
       this.sectionsInput.set(0);
       this.timeAdjustmentInput.set(0);
       this.crashesInput.set(0);
+      this.cpsCompletedInput.set(0);
+      this.waivePitPenaltyInput.set(false);
       return;
     }
     const heatsList = this.activeHeats();
@@ -577,6 +654,16 @@ export class AddLapSectionsDialogComponent {
       this.crashesInput.set(this.editedCrashesMap.get(key)!);
     } else {
       this.crashesInput.set(hd.crashes || 0);
+    }
+    if (this.editedCpsMap.has(key)) {
+      this.cpsCompletedInput.set(this.editedCpsMap.get(key)!);
+    } else {
+      this.cpsCompletedInput.set(hd.cpsCompleted || 0);
+    }
+    if (this.editedWaivePitMap.has(key)) {
+      this.waivePitPenaltyInput.set(this.editedWaivePitMap.get(key)!);
+    } else {
+      this.waivePitPenaltyInput.set(hd.pitPenaltyStatus === "WAIVED");
     }
   }
 
@@ -684,8 +771,51 @@ export class AddLapSectionsDialogComponent {
     this.setCrashes(crashes);
   }
 
+  incrementCps() {
+    this.setCpsCompleted(this.cpsCompletedInput() + 1);
+  }
+
+  decrementCps() {
+    this.setCpsCompleted(Math.max(0, this.cpsCompletedInput() - 1));
+  }
+
+  private setCpsCompleted(cps: number) {
+    this.cpsCompletedInput.set(cps);
+    const hd = this.activeDriverHeatData();
+    if (hd) {
+      const heatsList = this.activeHeats();
+      const heatNum = this.isMenuMode()
+        ? (heatsList[this.selectedHeatIndex()]?.heatNumber ?? 0)
+        : this.currentHeatNumber();
+      const key = `${heatNum}_${hd.laneIndex}`;
+      this.editedCpsMap.set(key, cps);
+    }
+  }
+
+  onCpsInputChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+    const val = parseInt(target.value, 10);
+    this.setCpsCompleted(isNaN(val) ? 0 : Math.max(0, val));
+  }
+
+  onWaivePitPenaltyChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+    const waive = Boolean(target.checked);
+    this.waivePitPenaltyInput.set(waive);
+    const hd = this.activeDriverHeatData();
+    if (hd) {
+      const heatsList = this.activeHeats();
+      const heatNum = this.isMenuMode()
+        ? (heatsList[this.selectedHeatIndex()]?.heatNumber ?? 0)
+        : this.currentHeatNumber();
+      const key = `${heatNum}_${hd.laneIndex}`;
+      this.editedWaivePitMap.set(key, waive);
+    }
+  }
+
   onConfirm() {
     const isCnl = this.isCnlEnabled();
+    const isCps = this.isCpsEnabled();
     if (this.isMenuMode()) {
       const heatsList = this.activeHeats();
       if (heatsList && heatsList.length > 0) {
@@ -694,6 +824,8 @@ export class AddLapSectionsDialogComponent {
           ...this.editedSectionsMap.keys(),
           ...this.editedTimeMap.keys(),
           ...(isCnl ? this.editedCrashesMap.keys() : []),
+          ...(isCps ? this.editedCpsMap.keys() : []),
+          ...this.editedWaivePitMap.keys(),
         ]);
         const updates = Array.from(allKeys).map((key) => {
           const [heatNumber, laneIndex] = key.split("_").map(Number);
@@ -715,6 +847,14 @@ export class AddLapSectionsDialogComponent {
               ? this.editedCrashesMap.get(key)!
               : driver?.crashes || 0;
           }
+          if (isCps) {
+            updateObj.cpsCompleted = this.editedCpsMap.has(key)
+              ? this.editedCpsMap.get(key)!
+              : driver?.cpsCompleted || 0;
+          }
+          if (this.editedWaivePitMap.has(key)) {
+            updateObj.waivePitPenalty = this.editedWaivePitMap.get(key)!;
+          }
           return updateObj;
         });
 
@@ -731,6 +871,12 @@ export class AddLapSectionsDialogComponent {
             };
             if (isCnl) {
               singleUpdate.crashes = this.crashesInput();
+            }
+            if (isCps) {
+              singleUpdate.cpsCompleted = this.cpsCompletedInput();
+            }
+            if (this.waivePitPenaltyInput()) {
+              singleUpdate.waivePitPenalty = true;
             }
             updates.push(singleUpdate);
           }
@@ -751,6 +897,12 @@ export class AddLapSectionsDialogComponent {
     };
     if (isCnl) {
       result.crashes = this.crashesInput();
+    }
+    if (isCps) {
+      result.cpsCompleted = this.cpsCompletedInput();
+    }
+    if (this.waivePitPenaltyInput()) {
+      result.waivePitPenalty = true;
     }
     this.confirm.emit(result);
   }

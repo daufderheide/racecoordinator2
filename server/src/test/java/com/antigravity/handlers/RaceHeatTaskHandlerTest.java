@@ -206,6 +206,64 @@ public class RaceHeatTaskHandlerTest {
   }
 
   @Test
+  public void testPreviewHeats_MissingTrackIdAndNumLanes_Returns400() {
+    Context mockCtx = mock(Context.class);
+    Map<String, Object> body = new HashMap<>();
+    body.put("driverCount", 4);
+    body.put("rotationType", "RoundRobin");
+    when(mockCtx.bodyAsClass(Map.class)).thenReturn(body);
+    when(mockCtx.status(400)).thenReturn(mockCtx);
+
+    handler.previewHeats(mockCtx);
+
+    verify(mockCtx).status(400);
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  public void testPreviewHeats_WithNumLanesAndAllDefaultRotations_Succeeds() throws Exception {
+    String rootDir =
+        tempFolder.newFolder("db_builtin_preview").getAbsolutePath() + java.io.File.separator;
+    DatabaseContext dbCtx = new DatabaseContext("test_db", null, rootDir);
+    RaceHeatTaskHandler realHandler = new RaceHeatTaskHandler(dbCtx, mock(Javalin.class));
+
+    String[] rotationTypes = {
+      "RoundRobin",
+      "FriendlyRoundRobin",
+      "EuropeanRoundRobin",
+      "SingleHeat",
+      "SingleHeatSolo",
+      "SingleHeatSoloAllLanes"
+    };
+    int[] expectedHeatCounts = {4, 4, 4, 1, 4, 4};
+
+    for (int i = 0; i < rotationTypes.length; i++) {
+      Context ctx = mock(Context.class);
+      Map<String, Object> body = new HashMap<>();
+      body.put("driverCount", 4);
+      body.put("numLanes", 4);
+      body.put("rotationType", rotationTypes[i]);
+      when(ctx.bodyAsClass(Map.class)).thenReturn(body);
+
+      org.mockito.ArgumentCaptor<Map<String, Object>> captor =
+          org.mockito.ArgumentCaptor.forClass(Map.class);
+      realHandler.previewHeats(ctx);
+
+      verify(ctx).json(captor.capture());
+      List<Map<String, Object>> heats = (List<Map<String, Object>>) captor.getValue().get("heats");
+      assertNotNull(heats);
+      assertEquals(rotationTypes[i], expectedHeatCounts[i], heats.size());
+      List<Map<String, Object>> firstLanes = (List<Map<String, Object>>) heats.get(0).get("lanes");
+      assertEquals(4, firstLanes.size());
+      if ("SingleHeatSolo".equals(rotationTypes[i])) {
+        assertEquals(0, ((Number) firstLanes.get(1).get("driverNumber")).intValue());
+      } else if ("SingleHeatSoloAllLanes".equals(rotationTypes[i])) {
+        assertEquals(1, ((Number) firstLanes.get(1).get("driverNumber")).intValue());
+      }
+    }
+  }
+
+  @Test
   public void testParseCustomRotations_ValidRawList() {
     List<Map<String, Object>> rawList = new ArrayList<>();
     Map<String, Object> rot1 = new HashMap<>();

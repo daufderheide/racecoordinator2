@@ -5,6 +5,14 @@ option java_package = "com.antigravity.proto";
 option java_multiple_files = true;
 option java_outer_classname = "RaceTimeProto";
 
+enum PitWindowStatus {
+  PIT_WINDOW_DISABLED = 0;
+  PIT_WINDOW_PENDING = 1;
+  PIT_WINDOW_OPEN = 2;
+  PIT_WINDOW_CLOSING_SOON = 3;
+  PIT_WINDOW_CLOSED = 4;
+}
+
 message RaceTime {
   double time = 1;
   double auto_start_remaining = 2;
@@ -22,4 +30,10 @@ message RaceTime {
   double server_now_ms = 8;
   // Seconds remaining in the Allow Finish DNF countdown, or 0 when inactive.
   double allow_finish_dnf_remaining = 9;
+  PitWindowStatus pit_window_status = 10;
+  double pit_window_remaining_seconds = 11;
+  int32 pit_window_remaining_laps = 12;
+  int32 active_pit_window_index = 13;
+  int32 total_pit_windows = 14;
+  double pit_window_notification_remaining_seconds = 15;
 }

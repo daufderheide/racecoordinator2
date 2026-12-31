@@ -25,8 +25,20 @@ if (!(ComponentFixture.prototype as any).__formSecurityPatched) {
 
 export const mockDataService = {
   listAssets: jasmine.createSpy("listAssets").and.returnValue(of([])),
+  folders$: of([] as string[]),
+  loadedFolders: [] as string[],
   deleteAsset: jasmine.createSpy("deleteAsset").and.returnValue(of(true)),
   renameAsset: jasmine.createSpy("renameAsset").and.returnValue(of(true)),
+  createAssetFolder: jasmine
+    .createSpy("createAssetFolder")
+    .and.returnValue(of([])),
+  renameAssetFolder: jasmine
+    .createSpy("renameAssetFolder")
+    .and.returnValue(of([])),
+  deleteAssetFolder: jasmine
+    .createSpy("deleteAssetFolder")
+    .and.returnValue(of([])),
+  moveAssets: jasmine.createSpy("moveAssets").and.returnValue(of([])),
   getDrivers: jasmine
     .createSpy("getDrivers")
     .and.callFake(() => of(deepCopy(MOCK_DRIVERS))),
@@ -116,6 +128,27 @@ export const mockDataService = {
     .createSpy("importDatabase")
     .and.returnValue(of({ success: true })),
   getTracks: jasmine.createSpy("getTracks").and.returnValue(of([])),
+  getCustomRotations: jasmine
+    .createSpy("getCustomRotations")
+    .and.returnValue(of([])),
+  getCustomRotation: jasmine
+    .createSpy("getCustomRotation")
+    .and.returnValue(of({})),
+  createCustomRotation: jasmine
+    .createSpy("createCustomRotation")
+    .and.returnValue(of({})),
+  updateCustomRotation: jasmine
+    .createSpy("updateCustomRotation")
+    .and.returnValue(of({})),
+  deleteCustomRotation: jasmine
+    .createSpy("deleteCustomRotation")
+    .and.returnValue(of({})),
+  duplicateCustomRotation: jasmine
+    .createSpy("duplicateCustomRotation")
+    .and.returnValue(of({})),
+  previewHeats: jasmine
+    .createSpy("previewHeats")
+    .and.returnValue(of({ heats: [] })),
   saveCustomRotation: jasmine
     .createSpy("saveCustomRotation")
     .and.returnValue(of({})),
@@ -297,6 +330,12 @@ export function resetMocks() {
   mockDataService.getRaces.and.callFake(() => of(deepCopy(MOCK_RACES)));
   mockDataService.getEvents.and.returnValue(of([]));
   mockDataService.listAssets.and.returnValue(of([]));
+  mockDataService.folders$ = of([]);
+  mockDataService.loadedFolders = [];
+  mockDataService.createAssetFolder.and.returnValue(of([]));
+  mockDataService.renameAssetFolder.and.returnValue(of([]));
+  mockDataService.deleteAssetFolder.and.returnValue(of([]));
+  mockDataService.moveAssets.and.returnValue(of([]));
   mockDataService.exportDrivers.and.returnValue(of(new Blob([])));
   mockDataService.exportCars.and.returnValue(of(new Blob([])));
   mockDataService.resetLaneHeatData.and.returnValue(of(true));
@@ -329,6 +368,13 @@ export function resetMocks() {
   mockDataService.getSystemStateValue.and.returnValue(null);
   mockDataService.getServerIp.and.returnValue(of("127.0.0.1"));
   mockDataService.getTracks.and.returnValue(of([]));
+  mockDataService.getCustomRotations.and.returnValue(of([]));
+  mockDataService.getCustomRotation.and.returnValue(of({}));
+  mockDataService.createCustomRotation.and.returnValue(of({}));
+  mockDataService.updateCustomRotation.and.returnValue(of({}));
+  mockDataService.deleteCustomRotation.and.returnValue(of({}));
+  mockDataService.duplicateCustomRotation.and.returnValue(of({}));
+  mockDataService.previewHeats.and.returnValue(of({ heats: [] }));
   mockDataService.socketConnected$ = of(true);
   mockDataService.saveCustomRotation.and.returnValue(of({}));
   mockDataService.updateRaceSubscription.and.stub();

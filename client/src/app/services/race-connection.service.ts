@@ -17,6 +17,7 @@ import {
   ILap,
   InterfaceStatus,
   IOverallStandingsUpdate,
+  IPowerState,
   IRace,
   IRaceTime,
   IRecordData,
@@ -92,6 +93,12 @@ export class RaceConnectionService implements OnDestroy {
 
   private recordDataSubject = new BehaviorSubject<IRecordData | null>(null);
   recordData$ = this.recordDataSubject.asObservable();
+
+  private powerStateSubject = new BehaviorSubject<IPowerState | null>(null);
+  powerState$ = this.powerStateSubject.asObservable();
+
+  private isDemoModeSubject = new BehaviorSubject<boolean>(false);
+  isDemoMode$ = this.isDemoModeSubject.asObservable();
 
   // Watchdog variables
   private noStatusWatchdog: any;
@@ -231,7 +238,9 @@ export class RaceConnectionService implements OnDestroy {
               this.noStatusWatchdog = null;
             }
             this.clearDisconnectedError();
+            this.isDemoModeSubject.next(false);
           } else if (state.resourceLockState === "RACE_RUNNING") {
+            this.isDemoModeSubject.next(Boolean(state.isDemoMode));
             if (
               this.isRaceEnded &&
               this.raceStateSubject.value !== RaceState.RACE_OVER
@@ -533,6 +542,13 @@ export class RaceConnectionService implements OnDestroy {
         this.recordDataSubject.next(records);
       }),
     );
+    if (this.dataService.getPowerState) {
+      this.subscriptions.push(
+        this.dataService.getPowerState().subscribe((powerState) => {
+          this.powerStateSubject.next(powerState);
+        }),
+      );
+    }
     this.subscriptions.push(
       this.dataService.getHeats().subscribe((heatProto) => {
         if (!this.driversLoaded) {
@@ -602,6 +618,8 @@ export class RaceConnectionService implements OnDestroy {
     this.raceFlagSubject.next(RaceFlag.UNKNOWN_FLAG);
     this.raceTimeSubject.next({ time: 0 });
     this.recordDataSubject.next(null);
+    this.powerStateSubject.next(null);
+    this.isDemoModeSubject.next(false);
 
     if (this.noStatusWatchdog) {
       clearTimeout(this.noStatusWatchdog);
@@ -772,6 +790,10 @@ export class RaceConnectionService implements OnDestroy {
         TeamConverter.clearCache();
       }
       const race = RaceConverter.fromProto(update.race);
+      if (update.isDemoMode !== undefined && update.isDemoMode !== null) {
+        (race as any).is_demo_mode = Boolean(update.isDemoMode);
+        this.isDemoModeSubject.next(Boolean(update.isDemoMode));
+      }
       if (update.state !== undefined && update.state !== null) {
         (race as any).state = update.state;
       }
@@ -789,6 +811,10 @@ export class RaceConnectionService implements OnDestroy {
     } else {
       const currentRace = this.raceService.getRace();
       if (currentRace) {
+        if (update.isDemoMode !== undefined && update.isDemoMode !== null) {
+          (currentRace as any).is_demo_mode = Boolean(update.isDemoMode);
+          this.isDemoModeSubject.next(Boolean(update.isDemoMode));
+        }
         if (update.state !== undefined && update.state !== null) {
           (currentRace as any).state = update.state;
         }

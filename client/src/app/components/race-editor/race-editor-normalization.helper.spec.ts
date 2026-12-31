@@ -341,6 +341,28 @@ describe("RaceEditorNormalizationHelper", () => {
       expect(payload.driver_audio_overrides).toEqual({
         lapAudio: { type: "tts", url: "", text: "{driver.name}" },
       });
+      expect(payload.slots["flag.cooldown"]).toBe("default_flag_green_yellow");
+    });
+
+    it("should default flag.cooldown to flag.warmup when flag.cooldown is omitted, and preserve explicit flag.cooldown", () => {
+      const payloadFromWarmup = RaceEditorNormalizationHelper.buildRacePayload({
+        name: "Warmup Race",
+        slots: { "flag.warmup": "custom_warmup" },
+      });
+      expect(payloadFromWarmup.slots["flag.cooldown"]).toBe("custom_warmup");
+
+      const payloadWithCooldown =
+        RaceEditorNormalizationHelper.buildRacePayload({
+          name: "Cooldown Race",
+          slots: {
+            "flag.warmup": "custom_warmup",
+            "flag.cooldown": "custom_cooldown",
+          },
+        });
+      expect(payloadWithCooldown.slots["flag.warmup"]).toBe("custom_warmup");
+      expect(payloadWithCooldown.slots["flag.cooldown"]).toBe(
+        "custom_cooldown",
+      );
     });
   });
 });

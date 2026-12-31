@@ -189,6 +189,12 @@ As seguintes tabelas detalham todos os eventos de áudio no Race Coordinator 2, 
 | **Segundos Restantes para Avanço Automático** | `audio.auto_advance` | **Aviso de Voz** / Conjunto de Áudio (Padrão: TTS) | `normal` (Peso 2) | `timer`: Toca no Ecrã Principal (se houver widget de cronómetro) e em todos os Postos de Piloto. |
 | **Corrida Terminada** | `audio.race_over` | **Aviso de Voz** | `urgent` (Peso 4) | `flag`: Toca no Ecrã Principal (se houver widget de bandeira) e em todos os Postos de Piloto. |
 | **Tempo Mínimo por Volta** | `audio.min_lap_time` | **Aviso de Voz** | `critical` (Peso 5) | `lane-view`: Toca no Ecrã Principal e no Posto de Piloto dessa calha/piloto. Sobrepõe-se a `audio.yellowflag` e suprime-o quando **Pausar no tempo mínimo por volta** pausa automaticamente a corrida. |
+| **Janela de Box Aberta** | `audio.pit_window_open` | **Aviso de Voz** / SFX | `urgent` (Peso 4) | `pit-window`: Toca no Ecrã Principal e Postos de Piloto ao abrir uma janela de box. |
+| **Janela de Box Fechando** | `audio.pit_window_closing` | **Aviso de Voz** / SFX | `high` (Peso 3) | `pit-window`: Toca ao iniciar o período de aviso de fechamento. |
+| **Janela de Box Fechada** | `audio.pit_window_closed` | **Aviso de Voz** / SFX | `urgent` (Peso 4) | `pit-window`: Toca quando a janela de box ativa é fechada. |
+| **Parada CPS Concluída** | `audio.cps_completed` | **Aviso de Voz** / SFX | `high` (Peso 3) | `lane-view`: Toca para a calha/piloto ao confirmar uma parada obrigatória válida. |
+| **Reabastecimento Bloqueado** | `audio.pit_refuel_blocked` | **Aviso de Voz** / SFX | `urgent` (Peso 4) | `lane-view`: Toca para a calha/piloto se o reabastecimento for bloqueado fora da janela. |
+| **Penalidade CPS / Box** | `audio.cps_penalty` | **Aviso de Voz** / SFX | `urgent` (Peso 4) | `lane-view`: Toca quando uma penalidade de box ou CPS é acionada. |
 
 ---
 

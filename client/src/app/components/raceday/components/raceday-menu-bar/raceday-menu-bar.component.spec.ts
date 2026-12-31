@@ -210,7 +210,7 @@ describe("RacedayMenuBarComponent", () => {
     );
   });
 
-  it("should render Slot Cars in Edit menu above Layout Editor and Customize UI when hasSlotcars is true", async () => {
+  it("should render Cars in Edit menu in its separated section when hasSlotcars is true", async () => {
     roleSubject.next(Role.DIRECTOR);
     fixture.componentRef.setInput("hasSlotcars", true);
     spyOn(component.menuSelect, "emit");
@@ -220,30 +220,90 @@ describe("RacedayMenuBarComponent", () => {
     const dropdown = fixture.nativeElement.querySelector(
       ".menu-dropdown.top-dropdown",
     ) as HTMLElement;
-    const children = Array.from(dropdown.children);
-    const slotcarsItem = dropdown.querySelector("#rd-menu-slotcars");
-    expect(slotcarsItem).not.toBeNull();
-    expect(children[3]).toBe(slotcarsItem!);
-    expect(children[4].classList.contains("menu-separator")).toBeTrue();
+    const order = Array.from(dropdown.children).map((el: any) =>
+      el.classList.contains("menu-separator") ? "|" : el.textContent.trim(),
+    );
+    expect(order).toEqual([
+      "RD_MENU_ADD_LAP",
+      "RD_MENU_MODIFY",
+      "|",
+      "RD_MENU_DISALLOW_LAP_RECORDS",
+      "|",
+      "RD_MENU_SLOTCARS",
+      "|",
+      "MENU_LAYOUT_EDITOR",
+      "RD_MENU_CUSTOMIZE_UI",
+    ]);
 
     await harness.clickMenuItem("RD_MENU_SLOTCARS");
     expect(component.menuSelect.emit).toHaveBeenCalledWith("SLOTCARS");
   });
 
-  it("should not show Slot Cars in Edit menu when hasSlotcars is false", async () => {
+  it("should render Cars in Edit menu for an IROC race even when hasSlotcars is false", async () => {
     roleSubject.next(Role.DIRECTOR);
     fixture.componentRef.setInput("hasSlotcars", false);
+    fixture.componentRef.setInput("race", { cars_stay_in_lanes: true });
+    spyOn(component.menuSelect, "emit");
     await harness.clickMenuButton("MENU_EDIT");
     fixture.detectChanges();
 
     const dropdown = fixture.nativeElement.querySelector(
       ".menu-dropdown.top-dropdown",
     ) as HTMLElement;
-    const children = Array.from(dropdown.children);
-    expect(dropdown.querySelector("#rd-menu-slotcars")).toBeNull();
+    const order = Array.from(dropdown.children).map((el: any) =>
+      el.classList.contains("menu-separator") ? "|" : el.textContent.trim(),
+    );
+    expect(order).toEqual([
+      "RD_MENU_ADD_LAP",
+      "RD_MENU_MODIFY",
+      "|",
+      "RD_MENU_DISALLOW_LAP_RECORDS",
+      "|",
+      "RD_MENU_SLOTCARS",
+      "|",
+      "MENU_LAYOUT_EDITOR",
+      "RD_MENU_CUSTOMIZE_UI",
+    ]);
+
+    await harness.clickMenuItem("RD_MENU_SLOTCARS");
+    expect(component.menuSelect.emit).toHaveBeenCalledWith("SLOTCARS");
+  });
+
+  it("should render Cars in Edit menu when camelCase carsStayInLanes is true", async () => {
+    roleSubject.next(Role.DIRECTOR);
+    fixture.componentRef.setInput("hasSlotcars", false);
+    fixture.componentRef.setInput("race", { carsStayInLanes: true });
+    await harness.clickMenuButton("MENU_EDIT");
+    fixture.detectChanges();
+
     expect(
-      children[children.length - 1].classList.contains("menu-separator"),
-    ).toBeFalse();
+      fixture.nativeElement.querySelector("#rd-menu-slotcars"),
+    ).not.toBeNull();
+  });
+
+  it("should not show Cars in Edit menu when hasSlotcars is false and race is not IROC", async () => {
+    roleSubject.next(Role.DIRECTOR);
+    fixture.componentRef.setInput("hasSlotcars", false);
+    fixture.componentRef.setInput("race", { cars_stay_in_lanes: false });
+    await harness.clickMenuButton("MENU_EDIT");
+    fixture.detectChanges();
+
+    const dropdown = fixture.nativeElement.querySelector(
+      ".menu-dropdown.top-dropdown",
+    ) as HTMLElement;
+    const order = Array.from(dropdown.children).map((el: any) =>
+      el.classList.contains("menu-separator") ? "|" : el.textContent.trim(),
+    );
+    expect(dropdown.querySelector("#rd-menu-slotcars")).toBeNull();
+    expect(order).toEqual([
+      "RD_MENU_ADD_LAP",
+      "RD_MENU_MODIFY",
+      "|",
+      "RD_MENU_DISALLOW_LAP_RECORDS",
+      "|",
+      "MENU_LAYOUT_EDITOR",
+      "RD_MENU_CUSTOMIZE_UI",
+    ]);
   });
 
   it("should emit trackPowerMainSelect when main power options are clicked", () => {

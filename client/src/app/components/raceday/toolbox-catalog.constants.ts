@@ -220,6 +220,11 @@ export const RC2_TOOLBOX_SUBGROUPS: {
         labelKey: "UE_WIDGET_TYPE_DRIVER_PROFILE",
       },
       { type: "flag", icon: "", labelKey: "UE_WIDGET_TYPE_FLAG" },
+      {
+        type: "pit-window",
+        icon: "local_gas_station",
+        labelKey: "UE_WIDGET_TYPE_PIT_WINDOW",
+      },
       { type: "heat-info", icon: "", labelKey: "UE_WIDGET_TYPE_HEAT_INFO" },
       { type: "race-name", icon: "", labelKey: "UE_WIDGET_TYPE_RACE_NAME" },
       { type: "season-name", icon: "", labelKey: "UE_WIDGET_TYPE_SEASON_NAME" },
@@ -242,6 +247,11 @@ export const RC2_TOOLBOX_SUBGROUPS: {
         type: "role-badge",
         icon: "admin_panel_settings",
         labelKey: "UE_WIDGET_TYPE_ROLE_BADGE",
+      },
+      {
+        type: "debug",
+        icon: "bug_report",
+        labelKey: "UE_WIDGET_TYPE_DEBUG",
       },
     ],
   },

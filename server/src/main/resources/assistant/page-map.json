@@ -260,37 +260,39 @@
     },
     "asset-manager": {
       "title": "Asset Manager",
-      "openFrom": "Race Day Setup: Manage > Assets",
-      "purpose": "Upload and manage sounds, images, image sets, audio sets and custom rotation sets used by races, drivers and layouts.",
+      "openFrom": "Race Day Setup: Edit > Assets",
+      "purpose": "Upload and manage sounds, images, image sets and audio sets used by races, drivers and layouts.",
       "sections": [
         "[ALL]",
         "[IMAGES]",
         "[SOUNDS]",
         "[IMAGE SETS]",
-        "[AUDIO SETS]",
-        "[CUSTOM ROTATION SETS]"
+        "[AUDIO SETS]"
       ],
       "commonTasks": [
         "Add sound or image files: upload them here, then pick them in the editors",
-        "Own heat rotation: New Custom Rotation Set, then race-editor > Heats > Custom Rotation Set",
         "Fuel gauge pictures: New Image Set; countdown sounds: New Audio Set"
       ],
       "notHere": [
+        "Custom rotation sets are edited in custom-rotation-editor (Race Setup > Custom Rotations)",
         "Choosing which sound a driver uses is done in driver-editor",
         "Backups of the whole database are in database-manager"
       ]
     },
     "custom-rotation-editor": {
-      "title": "Custom Rotation Set Editor",
-      "openFrom": "Asset Manager > New Custom Rotation Set, or edit an existing rotation set",
-      "purpose": "Design your own heats: which driver is on which lane in each heat, groups and step-up ladders.",
-      "sections": ["Rotation Editor"],
+      "title": "Custom Rotation Editor",
+      "openFrom": "Race Day Setup: Race Setup > Custom Rotations, or the pencil / + button next to Custom Rotation Set in Race Editor",
+      "purpose": "Design your own heat rotation sets: choose a track lane count, build rotations per driver count with General, Heat List, and Summary cards, configure groups and step-up ladders.",
+      "sections": ["Setup", "Track and Pools", "Rotations", "General", "Heat List", "Summary"],
       "commonTasks": [
-        "Build heats: add rotations and heats, assign drivers to lanes",
+        "Create a set: toolbar + > set Track > click + Rotation at the bottom of Rotations",
+        "Auto-fill a rotation: in General, choose a built-in scheme (Round Robin, Friendly Round Robin, European Round Robin, Single Heat, etc.) and click Fill",
+        "Assign lanes & groups: click an empty lane or the lane arrow (▾) to open the lane picker, drag lanes across heats to swap, set Group under each heat title, click + Heat at the bottom of Heat List",
+        "Inspect & export in View or Edit mode: click driver pills to highlight, filter groups/steps, click Export Rotation in General for one rotation or Export in the toolbar for the whole set",
         "Use it: race-editor > Heats > Heat Rotation Type = Custom Rotation Set"
       ],
       "notHere": [
-        "Built-in rotations (Round Robin etc.) are picked in race-editor"
+        "Built-in rotations (Round Robin etc.) for a race are picked in race-editor"
       ]
     },
     "database-manager": {
@@ -489,8 +491,8 @@
         "step up",
         "ladder race"
       ],
-      "page": "asset-manager",
-      "hint": "Asset Manager > New Custom Rotation Set, then pick Custom Rotation Set in Race Editor > Heats. Step-Up is in Race Editor > Scoring."
+      "page": "custom-rotation-editor",
+      "hint": "Race Setup > Custom Rotations (or click the pencil / + button next to Custom Rotation Set in Race Editor > Heats). Step-Up in races is in Race Editor > Scoring."
     },
     {
       "keywords": [

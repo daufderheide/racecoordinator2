@@ -2,7 +2,7 @@
 
 ## Übersicht {: #overview }
 
-Der **Asset Manager** ermöglicht das Hochladen, Organisieren und Verwalten all Ihrer digitalen Rennressourcen, einschließlich Audiodateien, benutzerdefinierten Bildern, Bilderserien und Rotationsschemata in Race Coordinator 2.
+Der **Asset Manager** ermöglicht das Hochladen, Organisieren und Verwalten all Ihrer digitalen Rennressourcen, einschließlich Audiodateien, Audiosets, benutzerdefinierten Bildern und Bilderserien in Race Coordinator 2.
 
 Assets sind anpassbare Ressourcen, mit denen das Rennerlebnis personalisiert wird:
 
@@ -10,15 +10,16 @@ Assets sind anpassbare Ressourcen, mit denen das Rennerlebnis personalisiert wir
 - **Audiosets:** Einheitliche Audio-Ressourcen, deren Einträge (Soundclips oder Text-to-Speech-Ansagen) durch Auslösevariablen wie verbleibende/verstrichene Sekunden, Runden oder den Kraftstoffprozentsatz (`%`) parametrisiert sind.
 - **Bilder:** Fahrzeuggrafiken, Fahrer-Avatare, Flaggen, Sponsorenlogos und Hintergrundbilder. RC2 enthält wehende Flaggen und drei zusätzliche Sätze Startlampen (**Neon**, **Panel**, **Dial**). Sie wählen sie pro Rennen im Renneditor im Bereich für Bilder.
 - **Bilderserien:** Einheitliche mehrstufige Grafikressourcen (z. B. Kraftstoffanzeigen), deren Einzelbilder von `0%` bis `100%` parametrisiert sind.
-- **Benutzerdefinierte Rotationssets:** Benutzerdefinierte Heat-Rotationssets, die nach Fahreranzahl sowie Heat-/Schrittfolgen parametrisiert sind.
+
+*(Spur-für-Spur-Rotationspläne werden im eigenen [Custom-Rotation-Editor](custom-rotations.de.md) unter **Renn-Setup → Benutzerdefinierte Rotationen** bearbeitet.)*
 
 ### Orientierung {: #section-menu }
 
 Die linke Spalte enthält von oben nach unten:
 
-- Die Liste **Bibliothek**: **Alle**, **Bilder**, **Bildersets**, **Audio**, **Audio-Sets** und **Benutzerdefinierte Rotationssets**, jeweils mit ihrer Anzahl. Klicken Sie auf einen Eintrag, um nur diesen Typ anzuzeigen. Wie die gespeicherten Listen in den Editoren lässt sie sich auf eine Zeile einklappen.
+- Die Liste **Bibliothek**: **Alle**, **Bilder**, **Bildersets**, **Audio** und **Audio-Sets**, jeweils mit ihrer Anzahl. Klicken Sie auf einen Eintrag, um nur diesen Typ anzuzeigen. Wie die gespeicherten Listen in den Editoren lässt sie sich auf eine Zeile einklappen.
 - Den Speicherverbrauch der aktiven Datenbank, je Asset-Typ.
-- Die Upload-Zone und die Schaltflächen **Neue Bilderserie**, **Neues Audio-Set** und **Neues benutzerdefiniertes Rotationsset**.
+- Die Upload-Zone und die Schaltflächen **Neue Bilderserie** und **Neues Audio-Set**.
 
 Die Assets des gewählten Typs erscheinen rechts, unter einem Band mit dem Namen des Typs und der Anzahl seiner Assets.
 
@@ -26,7 +27,7 @@ Die Assets des gewählten Typs erscheinen rechts, unter einem Band mit dem Namen
 
 ## Was ist ein Asset-Set? {: #asset-sets }
 
-Ein **Asset-Set** bündelt zusammengehörige Elemente (Audioclips, TTS-Ansagen, Einzelbilder oder Rotationspläne) zu **einer einzigen Ressource**. Jeder Eintrag ist über Laufzeitvariablen **parametrisiert** (Sekunden, Runden, Kraftstoff-`%`, Auslösemodus oder Fahreranzahl). Sie weisen dieses eine Asset-Set in Renn-, Fahrer- oder Layout-Einstellungen zu; im Rennen wählt RC2 automatisch den passenden Klang, das Bild oder den Plan:
+Ein **Asset-Set** bündelt zusammengehörige Elemente (Audioclips, TTS-Ansagen oder Einzelbilder) zu **einer einzigen Ressource**. Jeder Eintrag ist über Laufzeitvariablen **parametrisiert** (Sekunden, Runden, Kraftstoff-`%` oder Auslösemodus). Sie weisen dieses eine Asset-Set in Renn-, Fahrer- oder Layout-Einstellungen zu; im Rennen wählt RC2 automatisch den passenden Klang oder das passende Bild:
 
 *   **Renn-Timer (`Audioset`):**
     *   **Countdown (`Default Countdown`):** Parametrisiert 6 Clips von `5`–`0`s (`Verbleibend`) und spielt beim Herunterzählen nacheinander ab.
@@ -34,20 +35,18 @@ Ein **Asset-Set** bündelt zusammengehörige Elemente (Audioclips, TTS-Ansagen, 
 *   **Kraftstoff (`Bilderserie` & `Audioset`):**
     *   **Tankanzeige (`Default Fuel Gauge`):** Parametrisiert 11 Bilder (`100%`–`0%`). RC2 berechnet `Kraftstoff / Kapazität × 100` und zeigt `0%` oder das nächstliegende Bild.
     *   **Warnungen (`Default Fuel Level`):** Parametrisiert Ansagen bei `100%` (Voll), `10%` (Niedrig) und `0%` (Leer) über einen Fahrer-Slot.
-*   **Rotationssets:** Parametrisiert nach **Fahreranzahl**, sodass ein Set den passenden Plan wählt.
 
 ---
 
 ## Assets hinzufügen {: #adding-assets }
 
-Der untere Teil der linken Spalte bietet vier Steuerelemente, um neue Assets einzeln oder im Massenupload zur Bibliothek hinzuzufügen:
+Der untere Teil der linken Spalte bietet drei Steuerelemente, um neue Assets einzeln oder im Massenupload zur Bibliothek hinzuzufügen:
 
 1. **Upload-Zone:** Ziehen Sie eine oder mehrere Dateien per Drag & Drop direkt in den gestrichelten Bereich oder klicken Sie darauf, um den Dateibrowser zu öffnen. Sie können mehrere Dateien gleichzeitig hochladen.
    - Unterstützte Bildformate: `.png`, `.jpg`, `.jpeg`, `.svg`, `.gif`, `.webp`.
    - Unterstützte Audioformate: `.wav`, `.mp3`, `.ogg`.
 2. **Neuer Bildersatz:** Öffnet den Bildersatz-Editor zum Erstellen einer zusammenhängenden Bilderserie für Animationen und Statusanzeigen wie Kraftstoffanzeigen oder Ampelsequenzen.
 3. **Neues Audioset:** Öffnet den Audiosatz-Editor zum Erstellen von mehrstufigen Audiosequenzen für Countdown-Timer, verbleibende Runden oder Kraftstoffwarnungen.
-4. **Neues benutzerdefiniertes Rotationsset:** Öffnet den Rotationseditor zur Definition oder zum Import spezieller Spurwechsel- und Heat-Rotationsschemata.
 
 ---
 
@@ -75,7 +74,6 @@ Der Asset Manager bietet diese Filter- und Ansichtssteuerelemente:
   - **Bildersets:** Zeigt mehrstufige Bilderserien und Tankanzeigen an.
   - **Audio:** Zeigt einzelne Audiodateien an (`.wav`, `.mp3`, `.ogg`).
   - **Audio-Sets:** Zeigt schwellenwertgesteuerte Audiosammlungen an.
-  - **Benutzerdefinierte Rotationssets:** Zeigt benutzerdefinierte Rotationsschemata an.
 - **Layout-Umschalter (oben in der Bibliothek):** Wechseln Sie zwischen **Listenansicht**, **Kleinen Miniaturansichten**, **Mittleren Miniaturansichten** und **Großen Miniaturansichten**.
 - **Nach Namen filtern (oben in der Bibliothek):** Echtzeit-Suchfeld zur sofortigen Eingrenzung der Asset-Liste bei der Eingabe.
 

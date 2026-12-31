@@ -189,6 +189,12 @@ De onderstaande tabellen geven een gedetailleerd overzicht van alle audiogebeurt
 | **Resterende Seconden Automatische Doorgang** | `audio.auto_advance` | **Spraakbericht** / Audioset (Standaard: TTS) | `normal` (Gewicht 2) | `timer`: Klinkt op het Hoofdscherm (indien Timer-widget aanwezig) en op alle Rijdersstations. |
 | **Race Beëindigd** | `audio.race_over` | **Spraakbericht** | `urgent` (Gewicht 4) | `flag`: Klinkt op het Hoofdscherm (indien Vlag-widget aanwezig) en op alle Rijdersstations. |
 | **Minimale Rondetijd** | `audio.min_lap_time` | **Spraakbericht** | `critical` (Gewicht 5) | `lane-view`: Klinkt op het Hoofdscherm en op het Rijdersstation van die specifieke baan/rijder. Heeft voorrang boven `audio.yellowflag` en onderdrukt deze wanneer **Pauze bij minimale rondetijd** de race automatisch pauzeert. |
+| **Pitvenster Open** | `audio.pit_window_open` | **Spraakbericht** / SFX | `urgent` (Gewicht 4) | `pit-window`: Speelt op het Hoofdscherm en alle Rijdersstations bij het openen van een pitvenster. |
+| **Pitvenster Sluit Bijna** | `audio.pit_window_closing` | **Spraakbericht** / SFX | `high` (Gewicht 3) | `pit-window`: Speelt bij aanvang van de sluitingswaarschuwing. |
+| **Pitvenster Gesloten** | `audio.pit_window_closed` | **Spraakbericht** / SFX | `urgent` (Gewicht 4) | `pit-window`: Speelt wanneer het actieve pitvenster sluit. |
+| **Verplichte Stop Voltooid** | `audio.cps_completed` | **Spraakbericht** / SFX | `high` (Gewicht 3) | `lane-view`: Speelt voor die baan/rijder zodra een verplichte stop wordt toegekend. |
+| **Bijtanken Geblokkeerd** | `audio.pit_refuel_blocked` | **Spraakbericht** / SFX | `urgent` (Gewicht 4) | `lane-view`: Speelt voor die baan/rijder wanneer bijtanken buiten het venster wordt geblokkeerd. |
+| **CPS- / Pitstraf** | `audio.cps_penalty` | **Spraakbericht** / SFX | `urgent` (Gewicht 4) | `lane-view`: Speelt wanneer een pit- of CPS-straf wordt geactiveerd. |
 
 ---
 

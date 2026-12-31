@@ -23,6 +23,7 @@
     isOverallNoDataRow ||
     isFuelWidgetHidden ||
     isRoleBadgeHidden ||
+    isDebugWidgetHidden ||
     isHiddenByGridCollapse
       ? 'none'
       : null
@@ -219,6 +220,15 @@
             [widget]="widget()"
             [isEditor]="isEditorMode"
           ></app-raceday-role-badge>
+        }
+        @case ("debug") {
+          @if (!isDebugWidgetHidden) {
+            <app-raceday-debug
+              [widget]="widget()"
+              [parent]="parentComponent()"
+              [isEditor]="isEditorMode"
+            ></app-raceday-debug>
+          }
         }
         @case ("qr") {
           <app-raceday-qr
@@ -581,6 +591,12 @@
             [widget]="widget()"
             [parent]="parentComponent()"
           ></app-raceday-status-banner>
+        }
+        @case ("pit-window") {
+          <app-raceday-pit-window
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-pit-window>
         }
         @case ("season-race-breakdown") {
           <app-raceday-season-race-breakdown

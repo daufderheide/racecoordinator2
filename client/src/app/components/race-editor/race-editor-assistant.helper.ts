@@ -16,6 +16,7 @@ import {
 import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
+import { RaceEditorNavHelper } from "./race-editor-nav.helper";
 import { RaceEditorNormalizationHelper } from "./race-editor-normalization.helper";
 import { RaceEditorOptionsHelper } from "./race-editor-options.helper";
 import { RaceEditorPersistenceHelper } from "./race-editor-persistence.helper";
@@ -590,6 +591,8 @@ export function resolveRaceHelpSteps(
             if (host.nav) {
               host.nav.activeSectionId = opt.sectionId;
               host.nav.activeOptionId = opt.id;
+              host.nav.navScrollUntil =
+                Date.now() + RaceEditorNavHelper.SCROLL_SETTLE_MS;
             }
             host.cdr?.detectChanges?.();
           },
@@ -618,6 +621,9 @@ export function resolveRaceHelpSteps(
             }
             if (host.nav) {
               host.nav.activeSectionId = tab.id;
+              host.nav.activeOptionId = null;
+              host.nav.navScrollUntil =
+                Date.now() + RaceEditorNavHelper.SCROLL_SETTLE_MS;
             }
             host.cdr?.detectChanges?.();
           },

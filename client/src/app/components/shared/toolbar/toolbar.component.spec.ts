@@ -515,6 +515,50 @@ describe("ToolbarComponent", () => {
     });
   });
 
+  describe("Asset Set Toolbar Actions", () => {
+    it("should render new image set and new audio set buttons when enabled and emit events", () => {
+      fixture.componentRef.setInput("showNewImageSet", true);
+      fixture.componentRef.setInput("showNewAudioSet", true);
+      fixture.detectChanges();
+
+      const group = fixture.nativeElement.querySelector("#asset-new-set-zone");
+      const imgBtn = fixture.nativeElement.querySelector(
+        "#btn-new-image-set",
+      ) as HTMLButtonElement;
+      const audioBtn = fixture.nativeElement.querySelector(
+        "#btn-new-audio-set",
+      ) as HTMLButtonElement;
+      expect(group).toBeTruthy();
+      expect(imgBtn).toBeTruthy();
+      expect(audioBtn).toBeTruthy();
+      expect(imgBtn.getAttribute("title")).toBe("AM_BTN_NEW_IMAGE_SET");
+      expect(audioBtn.getAttribute("title")).toBe("AM_BTN_NEW_AUDIO_SET");
+
+      spyOn(component.newImageSet, "emit");
+      spyOn(component.newAudioSet, "emit");
+
+      imgBtn.click();
+      audioBtn.click();
+      expect(component.newImageSet.emit).toHaveBeenCalledTimes(1);
+      expect(component.newAudioSet.emit).toHaveBeenCalledTimes(1);
+    });
+
+    it("should disable asset set buttons when disabled inputs or isSaving are true", () => {
+      fixture.componentRef.setInput("showNewImageSet", true);
+      fixture.componentRef.setInput("showNewAudioSet", true);
+      fixture.componentRef.setInput("disabledNewImageSet", true);
+      fixture.componentRef.setInput("disabledNewAudioSet", true);
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector("#btn-new-image-set").disabled,
+      ).toBeTrue();
+      expect(
+        fixture.nativeElement.querySelector("#btn-new-audio-set").disabled,
+      ).toBeTrue();
+    });
+  });
+
   describe("Zooming", () => {
     it("should zoom in up to 150%", () => {
       fixture.componentRef.setInput("showZoom", true);

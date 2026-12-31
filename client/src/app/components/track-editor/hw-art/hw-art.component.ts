@@ -1,9 +1,16 @@
 import { Component, computed, input } from "@angular/core";
 
+import {
+  ArduinoBoardVariant,
+  getArduinoPinSockets,
+  resolveArduinoLitPins,
+} from "./arduino-board-art.helper";
+
 /** A pin or input to light up on the drawing. */
 export interface HwArtLight {
   label: string;
   color: string;
+  title?: string;
 }
 
 export type HwArtKind = "arduino" | "trackmate" | "phidget" | "ds" | "bart";
@@ -11,8 +18,8 @@ export type HwArtKind = "arduino" | "trackmate" | "phidget" | "ds" | "bart";
 /**
  * Neon line drawings of the track hardware, in the RC2 style. Used on the
  * add-hardware tiles and on each interface card instead of photos. The
- * Arduino drawing lights up the pins in use; Trackmate and DS show a dot per
- * lane in its colour.
+ * Arduino drawing lights up every used pin at its physical header location on
+ * the Uno or Mega; Trackmate and DS show a dot per lane in its colour.
  */
 @Component({
   standalone: true,
@@ -24,17 +31,26 @@ export class HwArtComponent {
   kind = input.required<HwArtKind>();
   /** Small (tile) or large (card, with pin labels). */
   size = input<"tile" | "card">("tile");
+  /** Board variant (e.g. "uno" or "mega" for Arduino). */
+  variant = input<string>("uno");
   /** Arduino: used pins. Trackmate/DS: one entry per lane. */
   lights = input<HwArtLight[]>([]);
 
   /** Unique filter id, so several drawings on one page don't clash. */
   readonly glowId = `hw-glow-${Math.random().toString(36).slice(2, 9)}`;
 
-  /** Arduino pins along the top header, at most 12 shown. */
+  readonly arduinoVariant = computed<ArduinoBoardVariant>(() =>
+    this.variant() === "mega" ? "mega" : "uno",
+  );
+
+  /** Physical pin socket positions for the selected Arduino board. */
+  readonly arduinoSockets = computed(() =>
+    getArduinoPinSockets(this.arduinoVariant()),
+  );
+
+  /** All active Arduino pins mapped to their physical header positions. */
   readonly pins = computed(() =>
-    this.lights()
-      .slice(0, 12)
-      .map((l, i) => ({ ...l, x: 60 + i * 22 })),
+    resolveArduinoLitPins(this.arduinoVariant(), this.lights()),
   );
 
   /** Lane dots for Trackmate / DS, at most 8. */
