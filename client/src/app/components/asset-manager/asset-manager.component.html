@@ -8,11 +8,17 @@
     title="AM_TITLE"
     [showActions]="true"
     [showAdd]="false"
+    [showNewImageSet]="true"
+    [showNewAudioSet]="true"
+    [disabledNewImageSet]="isUploading"
+    [disabledNewAudioSet]="isUploading"
     [showEdit]="selectedAssets.length === 1"
     [showDelete]="selectedAssets.length > 0"
     [isSaving]="isUploading"
     [helpSteps]="getHelpSteps()"
     [helpRecordName]="'assetManagerHelpShown'"
+    (newImageSet)="openNewImageSetEditor()"
+    (newAudioSet)="openNewAudioSetEditor()"
     (edit)="onEditSelected()"
     (delete)="onDeleteSelected()"
   >
@@ -20,7 +26,11 @@
 
   <div class="content-area">
     <!-- Left: the ways to add assets, the library's asset types and storage use -->
-    <div id="asset-side-panel" class="editor-panel asset-side-panel">
+    <div
+      id="asset-side-panel"
+      class="editor-panel asset-side-panel"
+      [class.stats-collapsed]="statsCollapsed"
+    >
       <!-- Add assets first: upload and the "New ... set" buttons -->
       <div id="asset-creation-actions" class="asset-creation-actions">
         <!-- Upload Zone -->
@@ -62,27 +72,12 @@
             </div>
           }
         </div>
-
-        <div id="asset-new-set-zone" class="new-set-zone">
-          <button
-            id="btn-new-image-set"
-            class="btn-new-set btn-image-set"
-            (click)="openNewImageSetEditor()"
-            [disabled]="isUploading"
-          >
-            {{ "AM_BTN_NEW_IMAGE_SET" | translate }}
-          </button>
-          <button
-            id="btn-new-audio-set"
-            class="btn-new-set btn-audio-set"
-            (click)="openNewAudioSetEditor()"
-            [disabled]="isUploading"
-          >
-            {{ "AM_BTN_NEW_AUDIO_SET" | translate }}
-          </button>
-        </div>
       </div>
-      <div id="asset-folder-tree" class="folder-tree-panel">
+      <div
+        id="asset-folder-tree"
+        class="folder-tree-panel"
+        [class.collapsed]="foldersCollapsed"
+      >
         <div class="folder-tree-header-row">
           <button
             type="button"
@@ -216,121 +211,155 @@
           </div>
         }
       </div>
-      <div id="asset-stats-panel" class="stats-content">
-        <!-- Database Icon -->
-        <div class="db-icon-container">
-          <img
-            src="assets/images/am_icon_database.png"
-            alt="Database"
-            class="db-icon"
-          />
-        </div>
-
-        <div class="active-db-name">
-          {{ activeDatabaseName }}
-        </div>
-
-        <div class="usage-text">
-          {{ "ASSET_MANAGER_TOTAL_USED" | translate: { value: totalSize } }}
-        </div>
-
-        <!-- Breakdown -->
-        <div class="breakdown-container">
-          <div class="breakdown-item">
-            <div class="breakdown-label">
-              <img
-                src="assets/images/am_icon_image.svg"
-                alt="Img"
-                class="mini-icon icon-cyan"
-              />
-              <span>{{
-                "AM_IMAGES_LABEL" | translate: { count: imageCount }
-              }}</span>
-            </div>
-            <div
-              class="progress-bar"
-              [attr.title]="formatAssetTooltip(imageBytes)"
+      <div
+        id="asset-stats-panel"
+        class="stats-panel"
+        [class.collapsed]="statsCollapsed"
+      >
+        <div class="stats-header-row">
+          <button
+            type="button"
+            id="btn-toggle-stats"
+            class="stats-panel-toggle"
+            [class.open]="!statsCollapsed"
+            [attr.aria-expanded]="!statsCollapsed"
+            (click)="toggleStatsCollapsed()"
+          >
+            <span class="material-icons stats-header-icon" aria-hidden="true"
+              >storage</span
             >
-              <div
-                class="fill image-fill"
-                [style.width.%]="imageUsagePercent"
-              ></div>
+            <span class="stats-header-title">{{
+              "AM_DATABASE_STATUS" | translate
+            }}</span>
+            <span
+              class="material-icons stats-header-chevron"
+              [class.collapsed]="statsCollapsed"
+              aria-hidden="true"
+              >expand_more</span
+            >
+          </button>
+        </div>
+
+        @if (!statsCollapsed) {
+          <div class="stats-content">
+            <!-- Database Icon -->
+            <div class="db-icon-container">
+              <img
+                src="assets/images/am_icon_database.png"
+                alt="Database"
+                class="db-icon"
+              />
+            </div>
+
+            <div class="active-db-name">
+              {{ activeDatabaseName }}
+            </div>
+
+            <div class="usage-text">
+              {{ "ASSET_MANAGER_TOTAL_USED" | translate: { value: totalSize } }}
+            </div>
+
+            <!-- Breakdown -->
+            <div class="breakdown-container">
+              <div class="breakdown-item">
+                <div class="breakdown-label">
+                  <img
+                    src="assets/images/am_icon_image.svg"
+                    alt="Img"
+                    class="mini-icon icon-cyan"
+                  />
+                  <span>{{
+                    "AM_IMAGES_LABEL" | translate: { count: imageCount }
+                  }}</span>
+                </div>
+                <div
+                  class="progress-bar"
+                  [attr.title]="formatAssetTooltip(imageBytes)"
+                >
+                  <div
+                    class="fill image-fill"
+                    [style.width.%]="imageUsagePercent"
+                  ></div>
+                </div>
+              </div>
+
+              <div class="breakdown-item">
+                <div class="breakdown-label">
+                  <img
+                    src="assets/images/am_icon_image.svg"
+                    alt="ImgSet"
+                    class="mini-icon icon-cyan"
+                    style="opacity: 0.5"
+                  />
+                  <span>{{
+                    "AM_IMAGE_SETS_LABEL" | translate: { count: imageSetCount }
+                  }}</span>
+                </div>
+                <div
+                  class="progress-bar"
+                  [attr.title]="formatAssetTooltip(imageSetBytes)"
+                >
+                  <div
+                    class="fill image-set-fill"
+                    [style.width.%]="imageSetUsagePercent"
+                  ></div>
+                </div>
+              </div>
+
+              <div class="breakdown-item">
+                <div class="breakdown-label">
+                  <img
+                    src="assets/images/am_icon_audio_wave.svg"
+                    alt="Snd"
+                    class="mini-icon icon-cyan"
+                  />
+                  <span>{{
+                    "AM_SOUNDS_LABEL" | translate: { count: soundCount }
+                  }}</span>
+                </div>
+                <div
+                  class="progress-bar"
+                  [attr.title]="formatAssetTooltip(soundBytes)"
+                >
+                  <div
+                    class="fill sound-fill"
+                    [style.width.%]="soundUsagePercent"
+                  ></div>
+                </div>
+              </div>
+
+              <div class="breakdown-item">
+                <div class="breakdown-label">
+                  <img
+                    src="assets/images/am_icon_audio_wave.svg"
+                    alt="SndSet"
+                    class="mini-icon icon-cyan"
+                    style="opacity: 0.5"
+                  />
+                  <span>{{
+                    "AM_AUDIO_SETS_LABEL" | translate: { count: audioSetCount }
+                  }}</span>
+                </div>
+                <div
+                  class="progress-bar"
+                  [attr.title]="formatAssetTooltip(audioSetBytes)"
+                >
+                  <div
+                    class="fill audio-set-fill"
+                    [style.width.%]="audioSetUsagePercent"
+                  ></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Total Count -->
+            <div class="total-count">
+              {{
+                "AM_ASSETS_TOTAL_COUNT" | translate: { count: assets.length }
+              }}
             </div>
           </div>
-
-          <div class="breakdown-item">
-            <div class="breakdown-label">
-              <img
-                src="assets/images/am_icon_image.svg"
-                alt="ImgSet"
-                class="mini-icon icon-cyan"
-                style="opacity: 0.5"
-              />
-              <span>{{
-                "AM_IMAGE_SETS_LABEL" | translate: { count: imageSetCount }
-              }}</span>
-            </div>
-            <div
-              class="progress-bar"
-              [attr.title]="formatAssetTooltip(imageSetBytes)"
-            >
-              <div
-                class="fill image-set-fill"
-                [style.width.%]="imageSetUsagePercent"
-              ></div>
-            </div>
-          </div>
-
-          <div class="breakdown-item">
-            <div class="breakdown-label">
-              <img
-                src="assets/images/am_icon_audio_wave.svg"
-                alt="Snd"
-                class="mini-icon icon-cyan"
-              />
-              <span>{{
-                "AM_SOUNDS_LABEL" | translate: { count: soundCount }
-              }}</span>
-            </div>
-            <div
-              class="progress-bar"
-              [attr.title]="formatAssetTooltip(soundBytes)"
-            >
-              <div
-                class="fill sound-fill"
-                [style.width.%]="soundUsagePercent"
-              ></div>
-            </div>
-          </div>
-
-          <div class="breakdown-item">
-            <div class="breakdown-label">
-              <img
-                src="assets/images/am_icon_audio_wave.svg"
-                alt="SndSet"
-                class="mini-icon icon-cyan"
-                style="opacity: 0.5"
-              />
-              <span>{{
-                "AM_AUDIO_SETS_LABEL" | translate: { count: audioSetCount }
-              }}</span>
-            </div>
-            <div
-              class="progress-bar"
-              [attr.title]="formatAssetTooltip(audioSetBytes)"
-            >
-              <div
-                class="fill audio-set-fill"
-                [style.width.%]="audioSetUsagePercent"
-              ></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Total Count -->
-        <div class="total-count">
-          {{ "AM_ASSETS_TOTAL_COUNT" | translate: { count: assets.length } }}
-        </div>
+        }
       </div>
     </div>
 

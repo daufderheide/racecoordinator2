@@ -8,8 +8,8 @@ export abstract class AssetManagerHarnessBase {
     folderCard: ".folder-card",
     typeFilterSelect: "#asset-type-filter",
     filterInput: ".filter-input",
-    btnNewImageSet: ".new-set-zone button:nth-child(1)",
-    btnNewAudioSet: ".new-set-zone button:nth-child(2)",
+    btnNewImageSet: "#btn-new-image-set",
+    btnNewAudioSet: "#btn-new-audio-set",
     backBtn: "app-back-button button",
     assetName: ".asset-name",
   };

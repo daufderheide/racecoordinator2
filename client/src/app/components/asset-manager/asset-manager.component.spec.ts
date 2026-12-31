@@ -32,6 +32,7 @@ import {
 import {
   ASSET_MANAGER_FILTER_STORAGE_KEY,
   ASSET_MANAGER_LAYOUT_STORAGE_KEY,
+  ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY,
   AssetManagerComponent,
   AssetView,
 } from "./asset-manager.component";
@@ -114,6 +115,7 @@ describe("AssetManagerComponent", () => {
     localStorage.removeItem(ASSET_MANAGER_FILTER_STORAGE_KEY);
     localStorage.removeItem("am_filter_type");
     localStorage.removeItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY);
+    localStorage.removeItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY);
     localStorage.removeItem("am_current_folder");
     localStorage.removeItem("am_flatten_folders");
   });
@@ -122,6 +124,7 @@ describe("AssetManagerComponent", () => {
     localStorage.removeItem(ASSET_MANAGER_FILTER_STORAGE_KEY);
     localStorage.removeItem("am_filter_type");
     localStorage.removeItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY);
+    localStorage.removeItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY);
     localStorage.removeItem("am_current_folder");
     localStorage.removeItem("am_flatten_folders");
     fixture = TestBed.createComponent(AssetManagerComponent);
@@ -140,10 +143,37 @@ describe("AssetManagerComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("should configure manager header with showAdd false so create new button is not shown in toolbar", () => {
+  it("should configure manager header with asset set toolbar actions and without generic add", () => {
     const headerEl = fixture.debugElement.query(By.css("app-manager-header"));
     expect(headerEl).toBeTruthy();
     expect(headerEl.componentInstance.showAdd()).toBeFalse();
+    expect(headerEl.componentInstance.showNewImageSet()).toBeTrue();
+    expect(headerEl.componentInstance.showNewAudioSet()).toBeTrue();
+
+    const imgBtn = fixture.nativeElement.querySelector(
+      "#toolbar-container #btn-new-image-set",
+    ) as HTMLButtonElement;
+    const audioBtn = fixture.nativeElement.querySelector(
+      "#toolbar-container #btn-new-audio-set",
+    ) as HTMLButtonElement;
+    expect(imgBtn).toBeTruthy();
+    expect(audioBtn).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector(
+        "#asset-creation-actions #btn-new-image-set",
+      ),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector(
+        "#asset-creation-actions #btn-new-audio-set",
+      ),
+    ).toBeNull();
+
+    imgBtn.click();
+    expect(component.showImageSetEditor).toBeTrue();
+
+    audioBtn.click();
+    expect(component.showAudioSetEditor).toBeTrue();
   });
 
   it("should filter assets by type", () => {
@@ -1165,9 +1195,9 @@ describe("AssetManagerComponent", () => {
       expect(component.showAudioSetEditor).toBeFalse();
     });
 
-    it("should return all 9 guide steps in correct order", () => {
+    it("should return all 10 guide steps in correct order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(9);
+      expect(steps.length).toBe(10);
 
       const targetIds = steps.map((s) => s.targetId);
       expect(targetIds).toEqual([
@@ -1175,6 +1205,7 @@ describe("AssetManagerComponent", () => {
         "toolbar-container",
         "asset-stats-panel",
         "asset-creation-actions",
+        "asset-new-set-zone",
         "asset-library-panel",
         "asset-folder-tree",
         "asset-type-filter",
@@ -1844,5 +1875,143 @@ describe("AssetManagerComponent", () => {
         "Custom",
       );
     }));
+  });
+
+  describe("Collapsible Database Info", () => {
+    it("should default to expanded and show stats content", () => {
+      expect(component.statsCollapsed).toBeFalse();
+      const sidePanel =
+        fixture.nativeElement.querySelector("#asset-side-panel");
+      const statsPanel =
+        fixture.nativeElement.querySelector("#asset-stats-panel");
+      const toggleBtn =
+        fixture.nativeElement.querySelector("#btn-toggle-stats");
+      const statsContent = fixture.nativeElement.querySelector(
+        "#asset-stats-panel .stats-content",
+      );
+
+      expect(sidePanel.classList.contains("stats-collapsed")).toBeFalse();
+      expect(statsPanel.classList.contains("collapsed")).toBeFalse();
+      expect(toggleBtn.getAttribute("aria-expanded")).toBe("true");
+      expect(statsContent).toBeTruthy();
+    });
+
+    it("should toggle collapsed state, update DOM, and persist to localStorage", () => {
+      const toggleBtn = fixture.nativeElement.querySelector(
+        "#btn-toggle-stats",
+      ) as HTMLButtonElement;
+
+      toggleBtn.click();
+      fixture.detectChanges();
+
+      expect(component.statsCollapsed).toBeTrue();
+      expect(
+        localStorage.getItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY),
+      ).toBe("true");
+      expect(toggleBtn.getAttribute("aria-expanded")).toBe("false");
+      expect(
+        fixture.nativeElement
+          .querySelector("#asset-side-panel")
+          .classList.contains("stats-collapsed"),
+      ).toBeTrue();
+      expect(
+        fixture.nativeElement
+          .querySelector("#asset-stats-panel")
+          .classList.contains("collapsed"),
+      ).toBeTrue();
+      expect(
+        fixture.nativeElement.querySelector(
+          "#asset-stats-panel .stats-content",
+        ),
+      ).toBeNull();
+      expect(
+        getComputedStyle(
+          fixture.nativeElement.querySelector("#asset-folder-tree"),
+        ).flexGrow,
+      ).toBe("1");
+
+      component.foldersCollapsed = true;
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement
+          .querySelector("#asset-folder-tree")
+          .classList.contains("collapsed"),
+      ).toBeTrue();
+      expect(
+        getComputedStyle(
+          fixture.nativeElement.querySelector("#asset-folder-tree"),
+        ).flexGrow,
+      ).toBe("0");
+
+      component.foldersCollapsed = false;
+      fixture.detectChanges();
+
+      toggleBtn.click();
+      fixture.detectChanges();
+
+      expect(component.statsCollapsed).toBeFalse();
+      expect(
+        localStorage.getItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY),
+      ).toBe("false");
+      expect(toggleBtn.getAttribute("aria-expanded")).toBe("true");
+      expect(
+        fixture.nativeElement.querySelector(
+          "#asset-stats-panel .stats-content",
+        ),
+      ).toBeTruthy();
+    });
+
+    it("should restore saved collapsed state on initialization", () => {
+      localStorage.setItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY, "true");
+
+      const rehydratedFixture = TestBed.createComponent(AssetManagerComponent);
+      const rehydratedComponent = rehydratedFixture.componentInstance;
+      rehydratedFixture.detectChanges();
+
+      expect(rehydratedComponent.statsCollapsed).toBeTrue();
+      expect(
+        rehydratedFixture.nativeElement.querySelector(
+          "#asset-stats-panel .stats-content",
+        ),
+      ).toBeNull();
+      expect(
+        rehydratedFixture.nativeElement
+          .querySelector("#btn-toggle-stats")
+          .getAttribute("aria-expanded"),
+      ).toBe("false");
+    });
+
+    it("should expand collapsed stats and folders panels on help step onEnter without overwriting localStorage", () => {
+      localStorage.setItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY, "true");
+      component.statsCollapsed = true;
+      component.foldersCollapsed = true;
+      fixture.detectChanges();
+
+      const steps = component.getHelpSteps();
+      const statsStep = steps.find((s) => s.targetId === "asset-stats-panel");
+      const foldersStep = steps.find((s) => s.targetId === "asset-folder-tree");
+
+      expect(statsStep?.onEnter).toBeDefined();
+      expect(foldersStep?.onEnter).toBeDefined();
+
+      statsStep!.onEnter!();
+      expect(component.statsCollapsed).toBeFalse();
+      expect(
+        fixture.nativeElement.querySelector(
+          "#asset-stats-panel .stats-content",
+        ),
+      ).toBeTruthy();
+      expect(
+        localStorage.getItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY),
+      ).toBe("true");
+
+      foldersStep!.onEnter!();
+      expect(component.foldersCollapsed).toBeFalse();
+      expect(
+        fixture.nativeElement.querySelector(
+          "#asset-folder-tree .folder-tree-list",
+        ),
+      ).toBeTruthy();
+    });
   });
 });

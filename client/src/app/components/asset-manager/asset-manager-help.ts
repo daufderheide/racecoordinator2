@@ -2,8 +2,16 @@ import { getEditorToolbarHelpStep } from "@app/components/shared/toolbar/toolbar
 import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
+export interface AssetManagerHelpOptions {
+  onEnterStats?: () => void;
+  onEnterFolders?: () => void;
+}
+
 export class AssetManagerHelpHelper {
-  static getHelpSteps(translationService: TranslationService): GuideStep[] {
+  static getHelpSteps(
+    translationService: TranslationService,
+    options?: AssetManagerHelpOptions,
+  ): GuideStep[] {
     const t = translationService;
     return [
       // 1) Asset Manager Overview
@@ -21,14 +29,23 @@ export class AssetManagerHelpHelper {
         title: t.translate("AM_HELP_STATS_TITLE"),
         content: t.translate("AM_HELP_STATS_CONTENT"),
         position: "right",
+        ...(options?.onEnterStats ? { onEnter: options.onEnterStats } : {}),
       },
-      // 4) Add Assets (All 4 buttons on LHS)
+      // 4) Upload Assets (LHS dropzone)
       {
         targetId: "asset-creation-actions",
         selector: "#asset-creation-actions",
         title: t.translate("AM_HELP_ADD_ASSETS_TITLE"),
         content: t.translate("AM_HELP_ADD_ASSETS_CONTENT"),
         position: "right",
+      },
+      // 5) Asset Sets (Toolbar icons)
+      {
+        targetId: "asset-new-set-zone",
+        selector: "#asset-new-set-zone",
+        title: t.translate("AM_HELP_NEW_SET_BUTTONS_TITLE"),
+        content: t.translate("AM_HELP_NEW_SET_BUTTONS_CONTENT"),
+        position: "bottom",
       },
       // 5) Asset Library (with hover actions: rename, delete, play)
       {
@@ -45,8 +62,9 @@ export class AssetManagerHelpHelper {
         title: t.translate("AM_HELP_FOLDERS_TITLE"),
         content: t.translate("AM_HELP_FOLDERS_CONTENT"),
         position: "right",
+        ...(options?.onEnterFolders ? { onEnter: options.onEnterFolders } : {}),
       },
-      // 7) Filter by asset type
+      // 7) Filter by Asset Type
       {
         targetId: "asset-type-filter",
         selector: "#asset-type-filter",
@@ -76,6 +94,7 @@ export class AssetManagerHelpHelper {
 
 export function getAssetManagerHelpSteps(
   translationService: TranslationService,
+  options?: AssetManagerHelpOptions,
 ): GuideStep[] {
-  return AssetManagerHelpHelper.getHelpSteps(translationService);
+  return AssetManagerHelpHelper.getHelpSteps(translationService, options);
 }

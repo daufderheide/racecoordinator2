@@ -5,6 +5,7 @@ export const ASSET_MANAGER_FILTER_FALLBACK_STORAGE_KEY = "am_filter_type";
 export const ASSET_MANAGER_LAYOUT_STORAGE_KEY = "am_layout_mode";
 export const ASSET_MANAGER_FOLDER_STORAGE_KEY = "am_current_folder";
 export const ASSET_MANAGER_FLATTEN_STORAGE_KEY = "am_flatten_folders";
+export const ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY = "am_stats_collapsed";
 
 export type AssetFilterType =
   | "all"
@@ -97,9 +98,9 @@ export function saveAssetFolder(folder: string): void {
   }
 }
 
-export function loadSavedFlattenFolders(fallback: boolean = false): boolean {
+function loadSavedBoolean(key: string, fallback: boolean = false): boolean {
   try {
-    const saved = localStorage.getItem(ASSET_MANAGER_FLATTEN_STORAGE_KEY);
+    const saved = localStorage.getItem(key);
     if (saved === "true") {
       return true;
     }
@@ -112,13 +113,26 @@ export function loadSavedFlattenFolders(fallback: boolean = false): boolean {
   return fallback;
 }
 
-export function saveFlattenFolders(flatten: boolean): void {
+function saveBoolean(key: string, value: boolean): void {
   try {
-    localStorage.setItem(
-      ASSET_MANAGER_FLATTEN_STORAGE_KEY,
-      flatten ? "true" : "false",
-    );
+    localStorage.setItem(key, value ? "true" : "false");
   } catch {
     // Ignore localStorage errors
   }
+}
+
+export function loadSavedFlattenFolders(fallback: boolean = false): boolean {
+  return loadSavedBoolean(ASSET_MANAGER_FLATTEN_STORAGE_KEY, fallback);
+}
+
+export function saveFlattenFolders(flatten: boolean): void {
+  saveBoolean(ASSET_MANAGER_FLATTEN_STORAGE_KEY, flatten);
+}
+
+export function loadSavedStatsCollapsed(fallback: boolean = false): boolean {
+  return loadSavedBoolean(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY, fallback);
+}
+
+export function saveStatsCollapsed(collapsed: boolean): void {
+  saveBoolean(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY, collapsed);
 }

@@ -96,10 +96,12 @@ import {
   loadSavedAssetFolder,
   loadSavedAssetLayoutMode,
   loadSavedFlattenFolders,
+  loadSavedStatsCollapsed,
   saveAssetFilterType,
   saveAssetFolder,
   saveAssetLayoutMode,
   saveFlattenFolders,
+  saveStatsCollapsed,
 } from "./asset-manager-storage.helper";
 import { AudioSetEditorComponent } from "./audio-set-editor/audio-set-editor.component";
 import { ImageSetEditorComponent } from "./image-set-editor/image-set-editor.component";
@@ -109,6 +111,7 @@ export {
   ASSET_MANAGER_FILTER_FALLBACK_STORAGE_KEY,
   ASSET_MANAGER_FILTER_STORAGE_KEY,
   ASSET_MANAGER_LAYOUT_STORAGE_KEY,
+  ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY,
   AssetFilterType,
 } from "./asset-manager-storage.helper";
 
@@ -152,6 +155,7 @@ export class AssetManagerComponent
   currentFolder: string = "";
   flattenFolders: boolean = false;
   foldersCollapsed: boolean = false;
+  statsCollapsed: boolean = false;
   expandedFolders = new Set<string>();
   private foldersSubscription: Subscription | null = null;
   private readonly folderCtrl: AssetManagerFolderController =
@@ -269,6 +273,7 @@ export class AssetManagerComponent
     this.filterType = loadSavedAssetFilterType(this.filterType);
     this.currentFolder = normalizeFolderPath(loadSavedAssetFolder(""));
     this.flattenFolders = loadSavedFlattenFolders(false);
+    this.statsCollapsed = loadSavedStatsCollapsed(false);
     this.expandAncestors(this.currentFolder);
     if (this.dataService?.folders$) {
       this.foldersSubscription = this.dataService.folders$.subscribe(
@@ -589,6 +594,12 @@ export class AssetManagerComponent
     this.flattenFolders = !this.flattenFolders;
     saveFlattenFolders(this.flattenFolders);
     this.updateListGridDimensions();
+    this.cdr.markForCheck();
+  }
+
+  toggleStatsCollapsed() {
+    this.statsCollapsed = !this.statsCollapsed;
+    saveStatsCollapsed(this.statsCollapsed);
     this.cdr.markForCheck();
   }
 
@@ -1097,8 +1108,29 @@ export class AssetManagerComponent
     }
   }
 
+  private readonly expandStatsForHelp = () => {
+    if (this.statsCollapsed) {
+      this.statsCollapsed = false;
+      if (!this.isDestroyed) {
+        this.cdr.detectChanges();
+      }
+    }
+  };
+
+  private readonly expandFoldersForHelp = () => {
+    if (this.foldersCollapsed) {
+      this.foldersCollapsed = false;
+      if (!this.isDestroyed) {
+        this.cdr.detectChanges();
+      }
+    }
+  };
+
   getHelpSteps(): GuideStep[] {
-    return getAssetManagerHelpSteps(this.translationService);
+    return getAssetManagerHelpSteps(this.translationService, {
+      onEnterStats: this.expandStatsForHelp,
+      onEnterFolders: this.expandFoldersForHelp,
+    });
   }
 
   startHelp(): void {

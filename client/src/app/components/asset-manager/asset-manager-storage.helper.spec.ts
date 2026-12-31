@@ -2,11 +2,14 @@ import {
   ASSET_MANAGER_FILTER_FALLBACK_STORAGE_KEY,
   ASSET_MANAGER_FILTER_STORAGE_KEY,
   ASSET_MANAGER_LAYOUT_STORAGE_KEY,
+  ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY,
   AssetFilterType,
   loadSavedAssetFilterType,
   loadSavedAssetLayoutMode,
+  loadSavedStatsCollapsed,
   saveAssetFilterType,
   saveAssetLayoutMode,
+  saveStatsCollapsed,
 } from "./asset-manager-storage.helper";
 
 describe("asset-manager-storage.helper", () => {
@@ -14,12 +17,14 @@ describe("asset-manager-storage.helper", () => {
     localStorage.removeItem(ASSET_MANAGER_FILTER_STORAGE_KEY);
     localStorage.removeItem(ASSET_MANAGER_FILTER_FALLBACK_STORAGE_KEY);
     localStorage.removeItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY);
+    localStorage.removeItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY);
   });
 
   afterEach(() => {
     localStorage.removeItem(ASSET_MANAGER_FILTER_STORAGE_KEY);
     localStorage.removeItem(ASSET_MANAGER_FILTER_FALLBACK_STORAGE_KEY);
     localStorage.removeItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY);
+    localStorage.removeItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY);
   });
 
   describe("loadSavedAssetFilterType", () => {
@@ -125,6 +130,51 @@ describe("asset-manager-storage.helper", () => {
     it("should handle localStorage.setItem errors gracefully", () => {
       spyOn(localStorage, "setItem").and.throwError("QuotaExceeded");
       expect(() => saveAssetLayoutMode("list")).not.toThrow();
+    });
+  });
+
+  describe("loadSavedStatsCollapsed", () => {
+    it("should return default fallback when no value is stored", () => {
+      expect(loadSavedStatsCollapsed()).toBeFalse();
+      expect(loadSavedStatsCollapsed(true)).toBeTrue();
+    });
+
+    it("should return stored boolean when valid", () => {
+      localStorage.setItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY, "true");
+      expect(loadSavedStatsCollapsed(false)).toBeTrue();
+
+      localStorage.setItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY, "false");
+      expect(loadSavedStatsCollapsed(true)).toBeFalse();
+    });
+
+    it("should ignore invalid values in storage and return fallback", () => {
+      localStorage.setItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY, "yes");
+      expect(loadSavedStatsCollapsed(false)).toBeFalse();
+      expect(loadSavedStatsCollapsed(true)).toBeTrue();
+    });
+
+    it("should handle localStorage errors gracefully", () => {
+      spyOn(localStorage, "getItem").and.throwError("Access restricted");
+      expect(loadSavedStatsCollapsed(true)).toBeTrue();
+    });
+  });
+
+  describe("saveStatsCollapsed", () => {
+    it("should save collapsed state to storage", () => {
+      saveStatsCollapsed(true);
+      expect(
+        localStorage.getItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY),
+      ).toBe("true");
+
+      saveStatsCollapsed(false);
+      expect(
+        localStorage.getItem(ASSET_MANAGER_STATS_COLLAPSED_STORAGE_KEY),
+      ).toBe("false");
+    });
+
+    it("should handle localStorage.setItem errors gracefully", () => {
+      spyOn(localStorage, "setItem").and.throwError("QuotaExceeded");
+      expect(() => saveStatsCollapsed(true)).not.toThrow();
     });
   });
 });

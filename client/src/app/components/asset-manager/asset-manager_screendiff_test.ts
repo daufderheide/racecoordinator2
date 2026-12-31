@@ -293,4 +293,28 @@ test.describe("Asset Manager Visuals", () => {
       "asset-manager-move-assets-modal.png",
     );
   });
+
+  test("should collapse database info panel to give folder tree more room", async ({
+    page,
+  }) => {
+    await mockFolderedAssets(page);
+    await openAssetManager(page);
+    await page
+      .locator(".folder-tree-row", { hasText: "Defaults" })
+      .locator(".tree-chevron-btn")
+      .click();
+    await page
+      .locator(".folder-tree-row", { hasText: "Images" })
+      .locator(".tree-chevron-btn")
+      .click();
+    await page.locator("#btn-toggle-stats").click();
+    await page
+      .locator("#asset-stats-panel .stats-content")
+      .waitFor({ state: "hidden" });
+
+    await TestSetupHelper.blurActiveElement(page);
+    await expect(page.locator("#asset-side-panel")).toHaveScreenshot(
+      "asset-manager-stats-collapsed.png",
+    );
+  });
 });
