@@ -24,7 +24,7 @@ import {
   demoBlocker,
   eventFacts,
   RacedayLayoutHost,
-  raceDetailRows,
+  raceDetailColumns,
   startBlocker,
 } from "./raceday-layout";
 
@@ -192,13 +192,11 @@ export class RdlSeasonSelectComponent {
       </ul>
     } @else if (host().selectedRace) {
       <div class="rdl-details">
-        @for (row of detailRows(); track $index) {
-          <dl [class]="'rdl-details-row ' + row.kind">
-            @for (d of row.items; track d.labelKey) {
-              <div class="rdl-detail">
-                <dt>{{ d.labelKey | translate }}</dt>
-                <dd [title]="d.value">{{ d.value }}</dd>
-              </div>
+        @for (col of detailColumns(); track $index) {
+          <dl class="rdl-details-col">
+            @for (d of col; track d.labelKey) {
+              <dt>{{ d.labelKey | translate }}</dt>
+              <dd [title]="d.value">{{ d.value }}</dd>
             }
           </dl>
         }
@@ -212,8 +210,8 @@ export class RdlRaceBoxComponent {
   host = input.required<RacedayLayoutHost>();
   private readonly t = inject(TranslationService);
 
-  detailRows() {
-    return raceDetailRows(this.host(), this.t);
+  detailColumns() {
+    return raceDetailColumns(this.host(), this.t);
   }
 
   facts() {
@@ -668,7 +666,7 @@ export class RdlStandingsComponent implements OnDestroy {
   showProjectionsHelp(): void {
     this.help?.startGuide([
       {
-        targetId: "projection-summary-title",
+        targetId: "projection-summary-header",
         title: this.t.translate("RDL_PROJ_HELP_TITLE"),
         content: this.t.translate("RDL_PROJ_HELP_BODY"),
         position: "left",

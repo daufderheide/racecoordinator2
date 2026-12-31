@@ -560,68 +560,74 @@
   margin-top: 0;
 }
 
-/* The race's settings: grouped rows across 2 or 3 aligned columns. */
+/* The race's settings: two side-by-side key/value columns separated by a divider. */
 .rdl-details {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 12px 0 0;
-}
-
-.rdl-details-row {
-  gap: 8px;
-  margin: 0;
-}
-
-.rdl-details-row.cols-2 {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.rdl-details-row.cols-2 .rdl-detail:first-child {
-  flex: 1 1 0;
-}
-
-.rdl-details-row.cols-2 .rdl-detail:last-child:not(:first-child) {
-  flex: 0 1 auto;
-}
-
-.rdl-details-row.cols-3 {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: stretch;
+  margin: 10px 0 0;
 }
 
-.rdl-detail {
+.rdl-details-col {
+  display: grid;
+  grid-template-columns: fit-content(46%) minmax(0, 1fr);
+  align-content: start;
+  align-items: baseline;
+  gap: 5px 8px;
+  margin: 0;
   min-width: 0;
 }
 
-.rdl-details-row .rdl-detail:first-child {
-  text-align: left;
+.rdl-details-col:first-child:not(:only-child) {
+  padding-right: 10px;
 }
 
-.rdl-details-row.cols-3 .rdl-detail:nth-child(2):not(:last-child) {
-  text-align: center;
+.rdl-details-col:only-child {
+  grid-column: 1 / -1;
 }
 
-.rdl-details-row .rdl-detail:last-child:not(:first-child) {
-  text-align: right;
+.rdl-details-col + .rdl-details-col {
+  grid-template-columns: fit-content(54%) minmax(0, 1fr);
+  padding-left: 10px;
+  border-left: 1px solid rgba(148, 163, 184, 0.18);
 }
 
 .rdl-details dt {
-  font-size: 11px;
+  min-width: 0;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.25;
   letter-spacing: 0.4px;
   text-transform: uppercase;
   color: #94a3b8;
+  overflow-wrap: anywhere;
 }
 
 .rdl-details dd {
-  margin: 1px 0 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   overflow: hidden;
-  font-size: 14px;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  color: #f1f5f9;
+  overflow-wrap: break-word;
+}
+
+@container (max-width: 340px) {
+  .rdl-details-col {
+    gap: 5px 6px;
+  }
+
+  .rdl-details dt {
+    font-size: 9px;
+    letter-spacing: 0.2px;
+  }
 }
 
 /* Short windows: tighter rows and selectors, so the statistics box keeps its room */
@@ -641,17 +647,21 @@
   }
 
   .rdl-details {
-    gap: 4px;
-    margin-top: 8px;
+    margin-top: 6px;
+  }
+
+  .rdl-details-col {
+    gap: 3px 8px;
   }
 
   .rdl-details dt {
-    font-size: 10px;
+    font-size: 9.5px;
+    line-height: 1.2;
   }
 
   .rdl-details dd {
-    margin: 0;
-    font-size: 13px;
+    font-size: 12px;
+    line-height: 1.2;
   }
 }
 

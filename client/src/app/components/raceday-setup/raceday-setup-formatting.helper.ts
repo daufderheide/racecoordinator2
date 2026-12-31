@@ -41,6 +41,46 @@ export function formatEnumDisplay(
     .replace(/\b\w/g, (l) => l.toUpperCase());
 }
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function getCustomRotationDisplayName(
+  race: any,
+  customRotations?: any[],
+): string {
+  if (!race || race.heat_rotation_type !== "Custom") {
+    return "";
+  }
+  const assetId = String(
+    race.custom_rotation_asset_id ?? race.customRotationAssetId ?? "",
+  ).trim();
+  const assetName = String(
+    race.custom_rotation_asset_name ?? race.customRotationAssetName ?? "",
+  ).trim();
+  const list = customRotations || [];
+  const match = list.find((item) => {
+    const itemId = String(
+      item?.entity_id ?? item?.entityId ?? item?.model?.entityId ?? "",
+    ).trim();
+    const itemName = String(item?.name ?? "").trim();
+    return (
+      (!!assetId && itemId === assetId) ||
+      (!!assetId && itemName.toLowerCase() === assetId.toLowerCase()) ||
+      (!!assetName && itemName.toLowerCase() === assetName.toLowerCase())
+    );
+  });
+  if (match?.name) {
+    return String(match.name).trim();
+  }
+  if (assetName) {
+    return assetName;
+  }
+  if (assetId && !UUID_PATTERN.test(assetId)) {
+    return assetId;
+  }
+  return "";
+}
+
 export function getHeatRotationTypeDisplay(
   type: string | undefined,
   translationService: TranslationService,
@@ -160,10 +200,14 @@ export function hasWarmup(race?: any): boolean {
   if (!race) {
     return false;
   }
-  return (
-    (race.auto_advance_warmup_time ?? 0) > 0 ||
-    (race.auto_start_warmup_time ?? 0) > 0
-  );
+  return (race.auto_start_warmup_time ?? 0) > 0;
+}
+
+export function hasCooldown(race?: any): boolean {
+  if (!race) {
+    return false;
+  }
+  return (race.auto_advance_warmup_time ?? 0) > 0;
 }
 
 export function getItemRaceId(item: any): string {

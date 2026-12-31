@@ -14,7 +14,7 @@ import {
   onAvatarError,
   poolOf,
   RacedayLayoutHost,
-  raceDetailRows,
+  raceDetailColumns,
   raceDetails,
   startBlocker,
   trackHasInterface,
@@ -182,10 +182,10 @@ describe("raceday-layout helpers", () => {
 
     it("says nothing when no race is picked", () => {
       expect(raceDetails(makeHost(), t)).toEqual([]);
-      expect(raceDetailRows(makeHost(), t)).toEqual([]);
+      expect(raceDetailColumns(makeHost(), t)).toEqual([]);
     });
 
-    it("groups the race's settings into semantic rows with 2- and 3-column groupings", () => {
+    it("splits the race's settings into two semantic columns", () => {
       const opts = {
         selectedRace: race({ fuel_options: { enabled: true } }),
         tracks: [track("a", ["#f00", "#0f0"])],
@@ -197,28 +197,25 @@ describe("raceday-layout helpers", () => {
         getLayoutDisplay: () => "Race Day (RC2)",
       };
       expect(
-        raceDetailRows(makeHost(opts), t).map((row) => ({
-          kind: row.kind,
-          labels: row.items.map((item) => item.labelKey),
-        })),
+        raceDetailColumns(makeHost(opts), t).map((col) =>
+          col.map((item) => item.labelKey),
+        ),
       ).toEqual([
-        { kind: "cols-2", labels: ["RM_LABEL_TRACK", "RM_LABEL_LAYOUT"] },
-        {
-          kind: "cols-3",
-          labels: [
-            "RM_LABEL_HEAT_RANKING",
-            "RM_LABEL_OVERALL_RANKING",
-            "RDL_LABEL_FINISH",
-          ],
-        },
-        {
-          kind: "cols-2",
-          labels: ["RDL_LABEL_HEAT_ROTATION", "RDL_LABEL_HEATS"],
-        },
-        {
-          kind: "cols-3",
-          labels: ["RDL_LABEL_FUEL", "RM_LABEL_HANDS_FREE", "RDL_LABEL_WARMUP"],
-        },
+        [
+          "RM_LABEL_TRACK",
+          "RM_LABEL_LAYOUT",
+          "RM_LABEL_HEAT_RANKING",
+          "RM_LABEL_OVERALL_RANKING",
+          "RDL_LABEL_FINISH",
+          "RDL_LABEL_FUEL",
+        ],
+        [
+          "RDL_LABEL_HEAT_ROTATION",
+          "RDL_LABEL_HEATS",
+          "RM_LABEL_HANDS_FREE",
+          "RDL_LABEL_WARMUP",
+          "RDL_LABEL_COOLDOWN",
+        ],
       ]);
       expect(
         raceDetails(makeHost(opts), t).map((entry) => entry.labelKey),
@@ -228,11 +225,12 @@ describe("raceday-layout helpers", () => {
         "RM_LABEL_HEAT_RANKING",
         "RM_LABEL_OVERALL_RANKING",
         "RDL_LABEL_FINISH",
+        "RDL_LABEL_FUEL",
         "RDL_LABEL_HEAT_ROTATION",
         "RDL_LABEL_HEATS",
-        "RDL_LABEL_FUEL",
         "RM_LABEL_HANDS_FREE",
         "RDL_LABEL_WARMUP",
+        "RDL_LABEL_COOLDOWN",
       ]);
       expect(detailsOf(opts)).toEqual({
         RM_LABEL_TRACK: "RDL_FACT_TRACK lanes=2 track=Track a",
@@ -245,6 +243,7 @@ describe("raceday-layout helpers", () => {
         RDL_LABEL_FUEL: "GEN_YES",
         RM_LABEL_HANDS_FREE: "GEN_NO",
         RDL_LABEL_WARMUP: "GEN_NO",
+        RDL_LABEL_COOLDOWN: "GEN_NO",
       });
     });
 
@@ -322,32 +321,90 @@ describe("raceday-layout helpers", () => {
       ).toBe("enum:Odd");
     });
 
-    it("counts digital fuel, hands free and warmup as on", () => {
-      const d = detailsOf({
+    it("counts digital fuel, hands free, warmup and cooldown independently", () => {
+      const warmupOnly = detailsOf({
         selectedRace: race({
           digital_fuel_options: { enabled: true },
           auto_start_time: 5,
           auto_advance_time: 5,
           auto_start_warmup_time: 10,
+          auto_advance_warmup_time: 0,
         }),
       });
-      expect(d["RDL_LABEL_FUEL"]).toBe("GEN_YES");
-      expect(d["RM_LABEL_HANDS_FREE"]).toBe("GEN_YES");
-      expect(d["RDL_LABEL_WARMUP"]).toBe("GEN_YES");
+      expect(warmupOnly["RDL_LABEL_FUEL"]).toBe("GEN_YES");
+      expect(warmupOnly["RM_LABEL_HANDS_FREE"]).toBe("GEN_YES");
+      expect(warmupOnly["RDL_LABEL_WARMUP"]).toBe("GEN_YES");
+      expect(warmupOnly["RDL_LABEL_COOLDOWN"]).toBe("GEN_NO");
+
+      const cooldownOnly = detailsOf({
+        selectedRace: race({
+          auto_start_warmup_time: 0,
+          auto_advance_warmup_time: 6,
+        }),
+      });
+      expect(cooldownOnly["RDL_LABEL_WARMUP"]).toBe("GEN_NO");
+      expect(cooldownOnly["RDL_LABEL_COOLDOWN"]).toBe("GEN_YES");
     });
 
-    it("leaves out what is not known without shifting other rows out of their groups", () => {
-      const rows = raceDetailRows(
+    it("includes the custom rotation name prefixed with Custom when heat_rotation_type is Custom", () => {
+      const customRotations = [
+        { entity_id: "rot-uuid-1", name: "Wednesday 19d 6,6,7" },
+      ];
+      expect(
+        detailsOf({
+          customRotations,
+          selectedRace: race({
+            heat_rotation_type: "Custom",
+            custom_rotation_asset_id: "rot-uuid-1",
+          }),
+          getHeatRotationTypeDisplay: () => "Custom Rotation Set",
+        })["RDL_LABEL_HEAT_ROTATION"],
+      ).toBe("RDL_ROTATION_CUSTOM_NAME name=Wednesday 19d 6,6,7");
+
+      expect(
+        detailsOf({
+          selectedRace: race({
+            heat_rotation_type: "Custom",
+            custom_rotation_asset_name: "Club Night",
+          }),
+          getHeatRotationTypeDisplay: () => "Custom Rotation Set",
+        })["RDL_LABEL_HEAT_ROTATION"],
+      ).toBe("RDL_ROTATION_CUSTOM_NAME name=Club Night");
+
+      expect(
+        detailsOf({
+          selectedRace: race({
+            heat_rotation_type: "Custom",
+            custom_rotation_asset_id: "Legacy Rotation",
+          }),
+          getHeatRotationTypeDisplay: () => "Custom Rotation Set",
+        })["RDL_LABEL_HEAT_ROTATION"],
+      ).toBe("RDL_ROTATION_CUSTOM_NAME name=Legacy Rotation");
+
+      expect(
+        detailsOf({
+          selectedRace: race({
+            heat_rotation_type: "Custom",
+            custom_rotation_asset_id: "123e4567-e89b-12d3-a456-426614174000",
+          }),
+          getHeatRotationTypeDisplay: () => "Custom Rotation Set",
+        })["RDL_LABEL_HEAT_ROTATION"],
+      ).toBe("Custom Rotation Set");
+    });
+
+    it("leaves out what is not known without shifting items out of their columns", () => {
+      const cols = raceDetailColumns(
         makeHost({
           selectedRace: race(),
           getLayoutDisplay: () => "Race Day (RC2)",
         }),
         t,
       );
-      expect(rows[0]).toEqual({
-        kind: "cols-2",
-        items: [{ labelKey: "RM_LABEL_LAYOUT", value: "Race Day (RC2)" }],
-      });
+      expect(cols[0]).toEqual([
+        { labelKey: "RM_LABEL_LAYOUT", value: "Race Day (RC2)" },
+        { labelKey: "RDL_LABEL_FINISH", value: "enum:Lap" },
+        { labelKey: "RDL_LABEL_FUEL", value: "GEN_NO" },
+      ]);
       const d = detailsOf({ selectedRace: race() });
       expect(d["RDL_LABEL_HEATS"]).toBe("—");
       expect(d["RM_LABEL_TRACK"]).toBeUndefined();

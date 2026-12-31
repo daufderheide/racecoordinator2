@@ -5709,6 +5709,8 @@
   "RDL_LABEL_FINISH": "Einde",
   "RDL_LABEL_FUEL": "Brandstof",
   "RDL_LABEL_WARMUP": "Opwarmen",
+  "RDL_LABEL_COOLDOWN": "Afkoelen",
+  "RDL_ROTATION_CUSTOM_NAME": "Aangepast: {{name}}",
   "RDS_HELP_STEPS_SEASON_TITLE": "Seizoen, ranglijst en voorspellingen",
   "RDS_HELP_STEPS_SEASON_CONTENT": "Toont de stand van het geselecteerde seizoen. De andere tabbladen tonen de ranglijst van de coureurs en een inschatting van hoe deze race zal gaan.",
   "EDITOR_EMPTY_DRIVER": "Nog geen coureurs.",

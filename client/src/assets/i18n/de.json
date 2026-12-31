@@ -5709,6 +5709,8 @@
   "RDL_LABEL_FINISH": "Ziel",
   "RDL_LABEL_FUEL": "Kraftstoff",
   "RDL_LABEL_WARMUP": "Aufwärmen",
+  "RDL_LABEL_COOLDOWN": "Abkühlen",
+  "RDL_ROTATION_CUSTOM_NAME": "Benutzerdefiniert: {{name}}",
   "RDS_HELP_STEPS_SEASON_TITLE": "Saison, Rangliste und Prognosen",
   "RDS_HELP_STEPS_SEASON_CONTENT": "Zeigt den Stand der ausgewählten Saison. Die anderen Reiter zeigen die Fahrer-Rangliste und eine Einschätzung, wie dieses Rennen ausgeht.",
   "EDITOR_EMPTY_DRIVER": "Noch keine Fahrer.",

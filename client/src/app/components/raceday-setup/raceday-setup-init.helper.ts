@@ -25,6 +25,9 @@ export class RacedaySetupInitHelper {
       customUIs: host.dataService.getCustomUIs
         ? host.dataService.getCustomUIs().pipe(catchError(() => of([])))
         : of([]),
+      customRotations: host.dataService.getCustomRotations
+        ? host.dataService.getCustomRotations().pipe(catchError(() => of([])))
+        : of([]),
     }).subscribe({
       next: (result: any) => host.initInitialData(result),
       error: (err: any) => host.logger.error("Error loading initial data", err),
@@ -58,6 +61,7 @@ export class RacedaySetupInitHelper {
     host.driverLabels = (result.driverLabels as DriverLabel[]) || [];
     host.tracks = result.tracks || [];
     host.customUIs = result.customUIs || [];
+    host.customRotations = result.customRotations || [];
 
     const localSettings = host.settingsService.getSettings();
     host.updateQuickStartRaces(localSettings.recentRaceIds);
@@ -253,6 +257,9 @@ export class RacedaySetupInitHelper {
       tracks: host.dataService.getTracks(),
       customUIs: host.dataService.getCustomUIs
         ? host.dataService.getCustomUIs().pipe(catchError(() => of([])))
+        : of([]),
+      customRotations: host.dataService.getCustomRotations
+        ? host.dataService.getCustomRotations().pipe(catchError(() => of([])))
         : of([]),
     }).subscribe({
       next: onResult,

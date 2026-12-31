@@ -1,3 +1,15 @@
+.season-summary-container.compact .detail-header {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.season-summary-container.compact .season-meta {
+  flex: 1;
+  min-width: 0;
+}
+
 .elo-provisional {
   margin-left: 6px;
   padding: 0 5px;

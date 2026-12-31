@@ -5709,6 +5709,8 @@
   "RDL_LABEL_FINISH": "Finish",
   "RDL_LABEL_FUEL": "Fuel",
   "RDL_LABEL_WARMUP": "Warmup",
+  "RDL_LABEL_COOLDOWN": "Cooldown",
+  "RDL_ROTATION_CUSTOM_NAME": "Custom: {{name}}",
   "RDS_HELP_STEPS_SEASON_TITLE": "Season, rankings and projections",
   "RDS_HELP_STEPS_SEASON_CONTENT": "Shows the standings for the selected season. The other tabs show the driver rankings and a guess at how this race will go.",
   "EDITOR_EMPTY_DRIVER": "No drivers yet.",

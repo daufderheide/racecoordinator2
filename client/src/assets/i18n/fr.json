@@ -5709,6 +5709,8 @@
   "RDL_LABEL_FINISH": "Fin",
   "RDL_LABEL_FUEL": "Carburant",
   "RDL_LABEL_WARMUP": "Échauffement",
+  "RDL_LABEL_COOLDOWN": "Refroidissement",
+  "RDL_ROTATION_CUSTOM_NAME": "Personnalisée : {{name}}",
   "RDS_HELP_STEPS_SEASON_TITLE": "Saison, classement et projections",
   "RDS_HELP_STEPS_SEASON_CONTENT": "Affiche le classement de la saison sélectionnée. Les autres onglets montrent le classement des pilotes et une estimation de cette course.",
   "EDITOR_EMPTY_DRIVER": "Aucun pilote pour l'instant.",
