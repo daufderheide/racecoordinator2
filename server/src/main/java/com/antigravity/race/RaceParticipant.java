@@ -47,6 +47,11 @@ public class RaceParticipant extends ServerToClientObject
   private int stepUpIndex = 0;
   private int crashes = 0;
   private boolean isDisqualified = false;
+  private int cpsCompleted = 0;
+  private int cpsRequired = 0;
+  private boolean cpsSatisfied = true;
+  private String pitPenaltyStatus = "NONE";
+  private List<Integer> cpsCompletedByWindow = new ArrayList<>();
   private String stepUpStatus = "";
   // Tech-inspection flags (#1262), worked out with the standings; not saved.
   private List<TechFlag> techFlags = new ArrayList<>();
@@ -783,5 +788,46 @@ public class RaceParticipant extends ServerToClientObject
 
   public void setDisqualified(boolean disqualified) {
     this.isDisqualified = disqualified;
+  }
+
+  public int getCpsCompleted() {
+    return cpsCompleted;
+  }
+
+  public void setCpsCompleted(int cpsCompleted) {
+    this.cpsCompleted = Math.max(0, cpsCompleted);
+  }
+
+  public int getCpsRequired() {
+    return cpsRequired;
+  }
+
+  public void setCpsRequired(int cpsRequired) {
+    this.cpsRequired = Math.max(0, cpsRequired);
+  }
+
+  public boolean isCpsSatisfied() {
+    return cpsSatisfied;
+  }
+
+  public void setCpsSatisfied(boolean cpsSatisfied) {
+    this.cpsSatisfied = cpsSatisfied;
+  }
+
+  public String getPitPenaltyStatus() {
+    return pitPenaltyStatus != null ? pitPenaltyStatus : "NONE";
+  }
+
+  public void setPitPenaltyStatus(String pitPenaltyStatus) {
+    this.pitPenaltyStatus = pitPenaltyStatus != null ? pitPenaltyStatus : "NONE";
+  }
+
+  public List<Integer> getCpsCompletedByWindow() {
+    return cpsCompletedByWindow;
+  }
+
+  public void setCpsCompletedByWindow(List<Integer> cpsCompletedByWindow) {
+    this.cpsCompletedByWindow =
+        cpsCompletedByWindow != null ? new ArrayList<>(cpsCompletedByWindow) : new ArrayList<>();
   }
 }

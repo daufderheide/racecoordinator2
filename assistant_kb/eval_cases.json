@@ -658,5 +658,23 @@
     "topKbChunksInclude": ["Export Rotation", "Export Full Asset"],
     "answerMustContainAny": ["Export Rotation", "toolbar", "set", "single"],
     "expectedNavigateTo": null
+  },
+  {
+    "id": "race-explain-pit-windows-and-cps",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "How do Pit Windows and Compulsory Pit Stops work in the Race Editor, and how do I show the pit window on Race Day?",
+    "topKbChunksInclude": ["Pit Options", "Pit Window"],
+    "answerMustContainAny": ["Pit Options", "Pit Window", "CPS", "Allow Finish", "Layout Editor"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "race-explain-tech-inspection-flags",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "What are Tech Inspection Flags and do they affect race standings?",
+    "topKbChunksInclude": ["Tech Inspection Flags"],
+    "answerMustContainAny": ["Tech Inspection", "standings", "Best lap", "meatball"],
+    "expectedNavigateTo": null
   }
 ]

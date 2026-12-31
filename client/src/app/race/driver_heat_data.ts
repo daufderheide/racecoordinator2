@@ -64,6 +64,13 @@ export class DriverHeatData {
   public isMinLapTime: boolean = false;
   public lastMinLapTime: number = 0;
   public isFalseStart: boolean = false;
+  public cpsCompleted: number = 0;
+  public cpsRequired: number = 0;
+  public cpsSatisfied: boolean = true;
+  public pitRefuelBlocked: boolean = false;
+  public pitStopElapsed: number = 0;
+  public pitPenaltyStatus: string = "NONE";
+  public cpsCompletedByWindow: number[] = [];
   public trackCalls: number = 0;
   public points: number = 0;
   public initialFuelLevel: number = 0;
@@ -139,6 +146,13 @@ export class DriverHeatData {
     this._totalTime = null;
     this.isRefueling = false;
     this.canRefuel = false;
+    this.cpsCompleted = 0;
+    this.cpsRequired = 0;
+    this.cpsSatisfied = true;
+    this.pitRefuelBlocked = false;
+    this.pitStopElapsed = 0;
+    this.pitPenaltyStatus = "NONE";
+    this.cpsCompletedByWindow = [];
     this.currentLocation = -1;
     this.flag = 0;
     this.lapsLed = 0;

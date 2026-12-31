@@ -189,6 +189,12 @@ Les tableaux suivants répertorient tous les événements audio dans Race Coordi
 | **Secondes Restantes avant Passage Automatique** | `audio.auto_advance` | **Annonce Vocale** / Ensemble Audio (Par défaut : TTS) | `normal` (Poids 2) | `timer`: Joué sur l'Écran Principal (si widget chronomètre présent) et sur tous les Postes Pilote. |
 | **Course Terminée** | `audio.race_over` | **Annonce Vocale** | `urgent` (Poids 4) | `flag`: Joué sur l'Écran Principal (si widget drapeau présent) et sur tous les Postes Pilote. |
 | **Temps au Tour Minimum** | `audio.min_lap_time` | **Annonce Vocale** | `critical` (Poids 5) | `lane-view`: Joué sur l'Écran Principal et sur le Poste Pilote de cette voie/pilote. L'emporte sur `audio.yellowflag` et le supprime lorsque **Pause sur temps au tour minimum** met la course en pause automatiquement. |
+| **Fenêtre Stands Ouverte** | `audio.pit_window_open` | **Annonce Vocale** / SFX | `urgent` (Poids 4) | `pit-window`: Joué sur l'Écran Principal et tous les Postes Pilotes à l'ouverture d'une fenêtre. |
+| **Fermeture Fenêtre Stands** | `audio.pit_window_closing` | **Annonce Vocale** / SFX | `high` (Poids 3) | `pit-window`: Joué lors du déclenchement de l'alerte avant fermeture. |
+| **Fenêtre Stands Fermée** | `audio.pit_window_closed` | **Annonce Vocale** / SFX | `urgent` (Poids 4) | `pit-window`: Joué lorsque la fenêtre aux stands se ferme. |
+| **Arrêt CPS Validé** | `audio.cps_completed` | **Annonce Vocale** / SFX | `high` (Poids 3) | `lane-view`: Joué pour la voie/pilote concernée lorsqu'un arrêt obligatoire est validé. |
+| **Ravitaillement Bloqué** | `audio.pit_refuel_blocked` | **Annonce Vocale** / SFX | `urgent` (Poids 4) | `lane-view`: Joué pour la voie/pilote si le ravitaillement est bloqué hors fenêtre. |
+| **Pénalité CPS / Stand** | `audio.cps_penalty` | **Annonce Vocale** / SFX | `urgent` (Poids 4) | `lane-view`: Joué lorsqu'une pénalité de stand ou CPS est déclenchée. |
 
 ---
 

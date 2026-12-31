@@ -6,6 +6,7 @@ import { GroupOptions } from "./group_options";
 import { HeatScoring } from "./heat_scoring";
 import { Model } from "./model";
 import { OverallScoring } from "./overall_scoring";
+import { PitOptions } from "./pit_options";
 import { PointsScoring } from "./points_scoring";
 import { RaceCompatibility } from "./race-compatibility.model";
 import {
@@ -61,6 +62,8 @@ export class Race implements Model {
   readonly exclude_from_rankings: boolean;
   /** Tech-inspection flags on the results (#1262); the converter fills them in. */
   readonly tech_flag_options: TechFlagOptions = new TechFlagOptions();
+  /** Unified pit window, carryover, and Compulsory Pit Stop (CPS) options (#1495). */
+  readonly pit_options: PitOptions = new PitOptions();
   /** Whether laps count on the heat display during warmup/cooldown (#1276); defaults to true. */
   readonly allow_warmup_lap_counting: boolean = true;
   /** Triggers a callbutton (Racing Yellow or Pause) when a driver triggers min lap time (#1307). */

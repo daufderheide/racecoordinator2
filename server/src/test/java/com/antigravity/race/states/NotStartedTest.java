@@ -634,4 +634,30 @@ public class NotStartedTest {
             anyBoolean());
     verify(executionManager, never()).onSegment(anyInt(), anyDouble(), anyInt());
   }
+
+  @Test
+  public void testOnCarData_DigitalFuelOnlyProcessedDuringWarmup() {
+    when(executionManager.isDigitalFuelEnabled()).thenReturn(true);
+    com.antigravity.protocols.CarData carData =
+        new com.antigravity.protocols.CarData(
+            0,
+            0.0,
+            0.8,
+            0,
+            false,
+            com.antigravity.protocols.CarLocation.Main,
+            com.antigravity.protocols.CarLocation.Main,
+            -1);
+    notStarted.enter(race);
+
+    // Outside warmup -> digital fuel consumption/update must NOT run
+    when(race.getAutoStartRemaining()).thenReturn(0.0);
+    notStarted.onCarData(carData);
+    verify(executionManager, never()).handleDigitalFuelCarData(any());
+
+    // During warmup -> digital fuel update runs (later reset cleanly by resetCurrentHeat)
+    when(race.getAutoStartRemaining()).thenReturn(8.0);
+    notStarted.onCarData(carData);
+    verify(executionManager).handleDigitalFuelCarData(carData);
+  }
 }

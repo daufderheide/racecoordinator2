@@ -1,0 +1,491 @@
+@if (pitOptions(); as pit) {
+  <div class="pit-options-container">
+    <h2 class="config-header">{{ "RE_PIT_GRP_GENERAL" | translate }}</h2>
+    <div class="config-row">
+      <div class="config-section">
+        <label for="pit-scope-select">{{ "RE_PIT_SCOPE" | translate }}</label>
+        <app-custom-select
+          id="pit-scope-select"
+          data-testid="pit-scope-select"
+          [(ngModel)]="pit.scope"
+          (ngModelChange)="onFieldChange()"
+          [disabled]="!isEditMode()"
+        >
+          @for (s of scopes; track s) {
+            <app-custom-option [value]="s">
+              {{ "RE_PIT_SCOPE_" + s | translate }}
+            </app-custom-option>
+          }
+        </app-custom-select>
+      </div>
+      <div class="config-section checkbox-section">
+        <label
+          id="pit-stop-on-timer-zero-input"
+          class="checkbox-container"
+          [class.disabled]="!isEditMode()"
+          [title]="'RE_PIT_STOP_ON_TIMER_ZERO_HINT' | translate"
+        >
+          <input
+            type="checkbox"
+            [(ngModel)]="pit.stop_refuel_on_race_timer_zero"
+            (ngModelChange)="onFieldChange()"
+            data-testid="pit-stop-on-timer-zero-input"
+            [disabled]="!isEditMode()"
+          />
+          <span class="checkmark"></span>
+          <span class="checkbox-label">{{
+            "RE_PIT_STOP_ON_TIMER_ZERO" | translate
+          }}</span>
+        </label>
+      </div>
+    </div>
+
+    <h2 class="config-header">{{ "RE_PIT_GRP_CARRYOVER" | translate }}</h2>
+    <div class="config-row">
+      <div class="config-section">
+        <label for="pit-min-laps-before-refuel-input">{{
+          "RE_PIT_MIN_LAPS_BEFORE_REFUEL" | translate
+        }}</label>
+        <input
+          id="pit-min-laps-before-refuel-input"
+          data-testid="pit-min-laps-before-refuel-input"
+          type="number"
+          min="0"
+          step="1"
+          [(ngModel)]="pit.min_laps_before_refuel"
+          (ngModelChange)="onFieldChange()"
+          [disabled]="!isEditMode()"
+        />
+      </div>
+      <div class="config-section">
+        <label for="pit-min-time-before-refuel-input">{{
+          "RE_PIT_MIN_TIME_BEFORE_REFUEL" | translate
+        }}</label>
+        <input
+          id="pit-min-time-before-refuel-input"
+          data-testid="pit-min-time-before-refuel-input"
+          type="number"
+          min="0"
+          step="1"
+          [(ngModel)]="pit.min_elapsed_time_before_refuel"
+          (ngModelChange)="onFieldChange()"
+          [disabled]="!isEditMode()"
+        />
+      </div>
+      <div class="config-section">
+        <label for="pit-recovery-fuel-pct-input">{{
+          "RE_PIT_RECOVERY_FUEL_PCT" | translate
+        }}</label>
+        <input
+          id="pit-recovery-fuel-pct-input"
+          data-testid="pit-recovery-fuel-pct-input"
+          type="number"
+          min="0"
+          max="100"
+          step="1"
+          [(ngModel)]="pit.recovery_fuel_pct"
+          (ngModelChange)="onFieldChange()"
+          [disabled]="!isEditMode()"
+        />
+      </div>
+    </div>
+
+    <h2 class="config-header">{{ "RE_PIT_GRP_WINDOWS" | translate }}</h2>
+    <div class="config-row">
+      <div class="config-section checkbox-section">
+        <label
+          id="pit-window-enabled-input"
+          class="checkbox-container"
+          [class.disabled]="!isEditMode()"
+        >
+          <input
+            type="checkbox"
+            [ngModel]="pit.pit_window_enabled"
+            (ngModelChange)="onPitWindowToggled($event)"
+            data-testid="pit-window-enabled-input"
+            [disabled]="!isEditMode()"
+          />
+          <span class="checkmark"></span>
+          <span class="checkbox-label">{{
+            "RE_PIT_WINDOW_ENABLED" | translate
+          }}</span>
+        </label>
+      </div>
+      @if (pit.pit_window_enabled) {
+        <div class="config-section">
+          <label for="pit-window-basis-select">{{
+            "RE_PIT_WINDOW_BASIS" | translate
+          }}</label>
+          <app-custom-select
+            id="pit-window-basis-select"
+            data-testid="pit-window-basis-select"
+            [(ngModel)]="pit.window_basis"
+            (ngModelChange)="onFieldChange()"
+            [disabled]="!isEditMode()"
+          >
+            @for (b of windowBases; track b) {
+              <app-custom-option [value]="b">
+                {{ "RE_PIT_WINDOW_BASIS_" + b | translate }}
+              </app-custom-option>
+            }
+          </app-custom-select>
+        </div>
+      }
+    </div>
+
+    @if (pit.pit_window_enabled) {
+      <div class="pit-windows-list">
+        <div class="pit-windows-header">
+          <span class="pit-windows-title">{{
+            "RE_PIT_WINDOWS_LIST_LABEL" | translate
+          }}</span>
+          <button
+            type="button"
+            class="card-add-btn"
+            id="pit-add-window-btn"
+            data-testid="pit-add-window-btn"
+            [disabled]="!isEditMode()"
+            (click)="addWindow()"
+          >
+            <span class="material-icons" aria-hidden="true">add</span>
+            <span>{{ "RE_PIT_ADD_WINDOW" | translate }}</span>
+          </button>
+        </div>
+        @for (win of pit.windows; track $index) {
+          <div class="pit-window-row" [attr.data-window-index]="$index">
+            <span class="pit-window-index">#{{ $index + 1 }}</span>
+            <div class="config-section">
+              <label>{{ "RE_PIT_WINDOW_OPEN" | translate }}</label>
+              <input
+                type="number"
+                step="1"
+                min="0"
+                [(ngModel)]="win.open_value"
+                (ngModelChange)="onFieldChange()"
+                [attr.data-testid]="'pit-window-open-' + $index"
+                [disabled]="!isEditMode()"
+              />
+            </div>
+            <div class="config-section">
+              <label>{{ "RE_PIT_WINDOW_CLOSE" | translate }}</label>
+              <input
+                type="number"
+                step="1"
+                min="0"
+                [(ngModel)]="win.close_value"
+                (ngModelChange)="onFieldChange()"
+                [attr.data-testid]="'pit-window-close-' + $index"
+                [disabled]="!isEditMode()"
+              />
+            </div>
+            <button
+              type="button"
+              class="card-remove-btn"
+              [attr.data-testid]="'pit-window-delete-' + $index"
+              [disabled]="!isEditMode()"
+              [title]="'RE_PIT_REMOVE_WINDOW' | translate"
+              (click)="removeWindow($index)"
+            >
+              <span class="material-icons" aria-hidden="true">delete</span>
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="config-row">
+        <div class="config-section checkbox-section">
+          <label
+            id="pit-enforce-window-refuel-input"
+            class="checkbox-container"
+            [class.disabled]="!isEditMode()"
+          >
+            <input
+              type="checkbox"
+              [(ngModel)]="pit.enforce_window_on_refuel"
+              (ngModelChange)="onFieldChange()"
+              data-testid="pit-enforce-window-refuel-input"
+              [disabled]="!isEditMode()"
+            />
+            <span class="checkmark"></span>
+            <span class="checkbox-label">{{
+              "RE_PIT_ENFORCE_WINDOW_REFUEL" | translate
+            }}</span>
+          </label>
+        </div>
+        <div class="config-section checkbox-section">
+          <label
+            id="pit-allow-active-stop-finish-input"
+            class="checkbox-container"
+            [class.disabled]="!isEditMode()"
+          >
+            <input
+              type="checkbox"
+              [(ngModel)]="pit.allow_active_stop_to_finish"
+              (ngModelChange)="onFieldChange()"
+              data-testid="pit-allow-active-stop-finish-input"
+              [disabled]="!isEditMode()"
+            />
+            <span class="checkmark"></span>
+            <span class="checkbox-label">{{
+              "RE_PIT_ALLOW_ACTIVE_STOP_FINISH" | translate
+            }}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="config-row">
+        <div class="config-section">
+          <label for="pit-advance-warning-input">{{
+            "RE_PIT_ADVANCE_WARNING_SECONDS" | translate
+          }}</label>
+          <input
+            id="pit-advance-warning-input"
+            data-testid="pit-advance-warning-input"
+            type="number"
+            min="0"
+            step="1"
+            [(ngModel)]="pit.window_advance_warning_seconds"
+            (ngModelChange)="onFieldChange()"
+            [disabled]="!isEditMode()"
+          />
+        </div>
+        <div class="config-section">
+          <label for="pit-notification-duration-input">{{
+            "RE_PIT_NOTIFICATION_DURATION_SECONDS" | translate
+          }}</label>
+          <input
+            id="pit-notification-duration-input"
+            data-testid="pit-notification-duration-input"
+            type="number"
+            min="0"
+            step="0.5"
+            [(ngModel)]="pit.notification_duration_seconds"
+            (ngModelChange)="onFieldChange()"
+            [disabled]="!isEditMode()"
+          />
+        </div>
+      </div>
+
+      @if (pit.enforce_window_on_refuel) {
+        <div class="config-row">
+          <div class="config-section">
+            <label for="pit-outside-penalty-select">{{
+              "RE_PIT_OUTSIDE_WINDOW_PENALTY" | translate
+            }}</label>
+            <app-custom-select
+              id="pit-outside-penalty-select"
+              data-testid="pit-outside-penalty-select"
+              [(ngModel)]="pit.outside_window_penalty_type"
+              (ngModelChange)="onFieldChange()"
+              [disabled]="!isEditMode()"
+            >
+              @for (pt of penaltyTypes; track pt) {
+                <app-custom-option
+                  [value]="pt"
+                  [disabled]="pt === 'LANE_POWER' && !hasPerLaneRelays()"
+                >
+                  {{ "RE_PIT_PENALTY_" + pt | translate }}
+                </app-custom-option>
+              }
+            </app-custom-select>
+          </div>
+          @if (needsPenaltyValue(pit.outside_window_penalty_type)) {
+            <div class="config-section">
+              <label for="pit-outside-penalty-value-input">{{
+                "RE_PIT_PENALTY_VALUE" | translate
+              }}</label>
+              <input
+                id="pit-outside-penalty-value-input"
+                data-testid="pit-outside-penalty-value-input"
+                type="number"
+                min="0"
+                step="0.5"
+                [(ngModel)]="pit.outside_window_penalty_value"
+                (ngModelChange)="onFieldChange()"
+                [disabled]="!isEditMode()"
+              />
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <h2 class="config-header">{{ "RE_PIT_GRP_CPS" | translate }}</h2>
+    <div class="config-row">
+      <div class="config-section checkbox-section">
+        <label
+          id="pit-cps-enabled-input"
+          class="checkbox-container"
+          [class.disabled]="!isEditMode()"
+        >
+          <input
+            type="checkbox"
+            [(ngModel)]="pit.cps_enabled"
+            (ngModelChange)="onFieldChange()"
+            data-testid="pit-cps-enabled-input"
+            [disabled]="!isEditMode()"
+          />
+          <span class="checkmark"></span>
+          <span class="checkbox-label">{{
+            "RE_PIT_CPS_ENABLED" | translate
+          }}</span>
+        </label>
+      </div>
+      @if (pit.cps_enabled) {
+        <div class="config-section">
+          <label for="pit-cps-required-stops-input">{{
+            "RE_PIT_REQUIRED_STOPS" | translate
+          }}</label>
+          <input
+            id="pit-cps-required-stops-input"
+            data-testid="pit-cps-required-stops-input"
+            type="number"
+            min="1"
+            step="1"
+            [(ngModel)]="pit.required_stops"
+            (ngModelChange)="onFieldChange()"
+            [disabled]="!isEditMode()"
+          />
+        </div>
+        <div class="config-section">
+          <label for="pit-cps-min-stationary-input">{{
+            "RE_PIT_CPS_MIN_STATIONARY" | translate
+          }}</label>
+          <input
+            id="pit-cps-min-stationary-input"
+            data-testid="pit-cps-min-stationary-input"
+            type="number"
+            min="0"
+            step="0.5"
+            [(ngModel)]="pit.cps_min_stationary_seconds"
+            (ngModelChange)="onFieldChange()"
+            [disabled]="!isEditMode()"
+          />
+        </div>
+      }
+    </div>
+
+    @if (pit.cps_enabled) {
+      <div class="config-row">
+        <div class="config-section">
+          <label for="pit-cps-min-fuel-input">{{
+            "RE_PIT_CPS_MIN_FUEL_ADDED" | translate
+          }}</label>
+          <input
+            id="pit-cps-min-fuel-input"
+            data-testid="pit-cps-min-fuel-input"
+            type="number"
+            min="0"
+            step="1"
+            [(ngModel)]="pit.cps_min_fuel_added"
+            (ngModelChange)="onFieldChange()"
+            [disabled]="!isEditMode()"
+          />
+        </div>
+        <div class="config-section checkbox-section">
+          <label
+            id="pit-cps-min-fuel-pct-input"
+            class="checkbox-container"
+            [class.disabled]="!isEditMode()"
+          >
+            <input
+              type="checkbox"
+              [(ngModel)]="pit.cps_min_fuel_added_is_pct"
+              (ngModelChange)="onFieldChange()"
+              data-testid="pit-cps-min-fuel-pct-input"
+              [disabled]="!isEditMode()"
+            />
+            <span class="checkmark"></span>
+            <span class="checkbox-label">{{
+              "RE_PIT_CPS_MIN_FUEL_IS_PCT" | translate
+            }}</span>
+          </label>
+        </div>
+      </div>
+
+      @if (pit.pit_window_enabled) {
+        <div class="config-row">
+          <div class="config-section checkbox-section">
+            <label
+              id="pit-cps-require-window-input"
+              class="checkbox-container"
+              [class.disabled]="!isEditMode()"
+            >
+              <input
+                type="checkbox"
+                [(ngModel)]="pit.cps_require_window"
+                (ngModelChange)="onFieldChange()"
+                data-testid="pit-cps-require-window-input"
+                [disabled]="!isEditMode()"
+              />
+              <span class="checkmark"></span>
+              <span class="checkbox-label">{{
+                "RE_PIT_CPS_REQUIRE_WINDOW" | translate
+              }}</span>
+            </label>
+          </div>
+          <div class="config-section checkbox-section">
+            <label
+              id="pit-cps-per-window-input"
+              class="checkbox-container"
+              [class.disabled]="!isEditMode()"
+            >
+              <input
+                type="checkbox"
+                [(ngModel)]="pit.cps_per_window"
+                (ngModelChange)="onFieldChange()"
+                data-testid="pit-cps-per-window-input"
+                [disabled]="!isEditMode()"
+              />
+              <span class="checkmark"></span>
+              <span class="checkbox-label">{{
+                "RE_PIT_CPS_PER_WINDOW" | translate
+              }}</span>
+            </label>
+          </div>
+        </div>
+      }
+
+      <div class="config-row">
+        <div class="config-section">
+          <label for="pit-cps-penalty-select">{{
+            "RE_PIT_CPS_PENALTY" | translate
+          }}</label>
+          <app-custom-select
+            id="pit-cps-penalty-select"
+            data-testid="pit-cps-penalty-select"
+            [(ngModel)]="pit.cps_penalty_type"
+            (ngModelChange)="onFieldChange()"
+            [disabled]="!isEditMode()"
+          >
+            @for (pt of penaltyTypes; track pt) {
+              <app-custom-option
+                [value]="pt"
+                [disabled]="pt === 'LANE_POWER' && !hasPerLaneRelays()"
+              >
+                {{ "RE_PIT_PENALTY_" + pt | translate }}
+              </app-custom-option>
+            }
+          </app-custom-select>
+        </div>
+        @if (needsPenaltyValue(pit.cps_penalty_type)) {
+          <div class="config-section">
+            <label for="pit-cps-penalty-value-input">{{
+              "RE_PIT_PENALTY_VALUE" | translate
+            }}</label>
+            <input
+              id="pit-cps-penalty-value-input"
+              data-testid="pit-cps-penalty-value-input"
+              type="number"
+              min="0"
+              step="0.5"
+              [(ngModel)]="pit.cps_penalty_value"
+              (ngModelChange)="onFieldChange()"
+              [disabled]="!isEditMode()"
+            />
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

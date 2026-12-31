@@ -6,6 +6,8 @@ import {
 import { EditorNavOption } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { TranslationService } from "@app/services/translation.service";
 
+import { RACE_PIT_OPTION_DEFS } from "./race-editor-pit-options.data";
+
 const RACE_OPTION_DEFS: EditorOptionDef[] = [
   // General
   {
@@ -754,6 +756,8 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
     labelKey: "RE_OUT_OF_FUEL_ACTION",
     hintKey: "RE_GRP_TANK_PITS",
   },
+
+  ...RACE_PIT_OPTION_DEFS,
 
   // Tech Inspection Flags
   {

@@ -18,6 +18,7 @@ describe("WIDGET_REGISTRY", () => {
     expect(keys).toContain("last-lap-time-indicator");
     expect(keys).toContain("overall-last-lap-time-indicator");
     expect(keys).toContain("step-up-status");
+    expect(keys).toContain("pit-window");
     expect(keys).toContain("on-deck");
     expect(keys).toContain("next-heat");
     expect(keys).toContain("heat-list");

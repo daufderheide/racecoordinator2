@@ -928,28 +928,43 @@ export class RacedayFormatUtils {
     if (driverVal !== undefined) {
       return driverVal;
     }
-    if (baseKey.startsWith("fuel") || baseKey === "participant.fuelLevel") {
-      return RacedayTelemetryFormatUtils.formatFuelLevels(
-        baseKey,
-        value,
-        hd,
-        ctx,
-      );
+    return this.formatTelemetryOrMediaValue(
+      baseKey,
+      propertyName,
+      value,
+      hd,
+      column,
+      ctx,
+      timeDecimals,
+      timePlaceholder,
+    );
+  }
+
+  private static formatTelemetryOrMediaValue(
+    baseKey: string,
+    propertyName: string,
+    value: any,
+    hd: DriverHeatData,
+    column: ColumnDefinition | undefined,
+    ctx: FormatContext,
+    timeDecimals: number,
+    timePlaceholder: string,
+  ): string {
+    const telemetryVal = RacedayTelemetryFormatUtils.tryFormatTelemetryValue(
+      baseKey,
+      propertyName,
+      value,
+      hd,
+      column,
+      ctx,
+      timeDecimals,
+      timePlaceholder,
+    );
+    if (telemetryVal !== undefined) {
+      return telemetryVal;
     }
     if (baseKey === "flag") {
       return RacedayFlagFormatUtils.formatFlagValue(value, hd, column, ctx);
-    }
-    if (baseKey === "segmentTime") {
-      return RacedayTelemetryFormatUtils.formatSegmentTime(
-        propertyName,
-        hd,
-        column,
-        timeDecimals,
-        timePlaceholder,
-      );
-    }
-    if (baseKey === "mph" || baseKey === "kph" || baseKey === "fph") {
-      return RacedayTelemetryFormatUtils.formatSpeed(baseKey, hd, ctx);
     }
     if (baseKey.startsWith("imageset") || baseKey === "fuel-gauge-builtin") {
       return ctx.getImageSetUrl(hd, propertyName);
@@ -958,8 +973,9 @@ export class RacedayFormatUtils {
       return ctx.getLaneQrCodeUrl ? ctx.getLaneQrCodeUrl(hd.laneIndex) : "";
     }
     if (baseKey === "driverViewQrCode") {
-      if (this.isEmptyDriver(hd)) return "";
-      return ctx.getDriverViewQrCodeUrl ? ctx.getDriverViewQrCodeUrl(hd) : "";
+      return this.isEmptyDriver(hd)
+        ? ""
+        : (ctx.getDriverViewQrCodeUrl?.(hd) ?? "");
     }
     return value?.toString() ?? "";
   }

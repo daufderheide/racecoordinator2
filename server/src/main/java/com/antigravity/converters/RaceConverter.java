@@ -10,6 +10,8 @@ import com.antigravity.models.DigitalFuelOptions;
 import com.antigravity.models.FuelOptions;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.models.OverallScoring;
+import com.antigravity.models.PitOptions;
+import com.antigravity.models.PitWindow;
 import com.antigravity.models.Race;
 import com.antigravity.models.TeamOptions;
 import com.antigravity.models.Track;
@@ -114,6 +116,10 @@ public class RaceConverter {
 
       if (race.getDigitalFuelOptions() != null) {
         builder.setDigitalFuelOptions(buildDigitalFuelOptions(race.getDigitalFuelOptions()));
+      }
+
+      if (race.getPitOptions() != null) {
+        builder.setPitOptions(buildPitOptions(race.getPitOptions()));
       }
 
       if (race.getTeamOptions() != null) {
@@ -329,6 +335,52 @@ public class RaceConverter {
                           .build()));
     }
     return digitalBuilder.build();
+  }
+
+  private static com.antigravity.proto.PitOptions buildPitOptions( // fqn-collision
+      PitOptions pit) {
+    com.antigravity.proto.PitOptions.Builder pitBuilder = // fqn-collision
+        com.antigravity.proto.PitOptions.newBuilder() // fqn-collision
+            .setScope(
+                com.antigravity.proto.PitScope.valueOf( // fqn-collision
+                    "PIT_SCOPE_" + pit.getScope().name()))
+            .setPitWindowEnabled(pit.isPitWindowEnabled())
+            .setWindowBasis(
+                com.antigravity.proto.PitWindowBasis.valueOf( // fqn-collision
+                    "PIT_WINDOW_" + pit.getWindowBasis().name()))
+            .setEnforceWindowOnRefuel(pit.isEnforceWindowOnRefuel())
+            .setAllowActiveStopToFinish(pit.isAllowActiveStopToFinish())
+            .setStopRefuelOnRaceTimerZero(pit.isStopRefuelOnRaceTimerZero())
+            .setWindowAdvanceWarningSeconds(pit.getWindowAdvanceWarningSeconds())
+            .setNotificationDurationSeconds(pit.getNotificationDurationSeconds())
+            .setMinLapsBeforeRefuel(pit.getMinLapsBeforeRefuel())
+            .setMinElapsedTimeBeforeRefuel(pit.getMinElapsedTimeBeforeRefuel())
+            .setRecoveryFuelPct(pit.getRecoveryFuelPct())
+            .setCpsEnabled(pit.isCpsEnabled())
+            .setRequiredStops(pit.getRequiredStops())
+            .setCpsPerWindow(pit.isCpsPerWindow())
+            .setCpsMinStationarySeconds(pit.getCpsMinStationarySeconds())
+            .setCpsMinFuelAdded(pit.getCpsMinFuelAdded())
+            .setCpsMinFuelAddedIsPct(pit.isCpsMinFuelAddedIsPct())
+            .setCpsRequireWindow(pit.isCpsRequireWindow())
+            .setCpsPenaltyType(
+                com.antigravity.proto.PitPenaltyType.valueOf( // fqn-collision
+                    "PIT_PENALTY_" + pit.getCpsPenaltyType().name()))
+            .setCpsPenaltyValue(pit.getCpsPenaltyValue())
+            .setOutsideWindowPenaltyType(
+                com.antigravity.proto.PitPenaltyType.valueOf( // fqn-collision
+                    "PIT_PENALTY_" + pit.getOutsideWindowPenaltyType().name()))
+            .setOutsideWindowPenaltyValue(pit.getOutsideWindowPenaltyValue());
+    if (pit.getWindows() != null) {
+      for (PitWindow w : pit.getWindows()) {
+        pitBuilder.addWindows(
+            com.antigravity.proto.PitWindow.newBuilder() // fqn-collision
+                .setOpenValue(w.getOpenValue())
+                .setCloseValue(w.getCloseValue())
+                .build());
+      }
+    }
+    return pitBuilder.build();
   }
 
   private static com.antigravity.proto.TeamOptions buildTeamOptions( // fqn-collision

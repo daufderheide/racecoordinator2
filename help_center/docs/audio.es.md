@@ -188,6 +188,12 @@ Las siguientes tablas detallan todos los eventos de audio en Race Coordinator 2,
 | **Segundos Restantes de Avance Automático** | `audio.auto_advance` | **Aviso de Voz** / Conjunto de Audio (Predeterminado: TTS) | `normal` (Peso 2) | `timer`: Suena en Pantalla Principal (si hay widget de temporizador) y en todos los Puestos de Piloto. |
 | **Carrera Terminada** | `audio.race_over` | **Aviso de Voz** | `urgent` (Peso 4) | `flag`: Suena en Pantalla Principal (si hay widget de bandera) y en todos los Puestos de Piloto. |
 | **Tiempo Mínimo de Vuelta** | `audio.min_lap_time` | **Aviso de Voz** | `critical` (Peso 5) | `lane-view`: Suena en Pantalla Principal y en el Puesto de Piloto de ese carril/piloto. Prevalece sobre `audio.yellowflag` y lo suprime cuando **Pausar en tiempo mínimo de vuelta** detiene la carrera automáticamente. |
+| **Ventana Abierta** | `audio.pit_window_open` | **Aviso de Voz** / SFX | `urgent` (Peso 4) | `pit-window`: Suena en Pantalla Principal y Puestos de Piloto al abrir una ventana de boxes. |
+| **Cierre de Ventana** | `audio.pit_window_closing` | **Aviso de Voz** / SFX | `high` (Peso 3) | `pit-window`: Suena al entrar en el período de aviso previo al cierre. |
+| **Ventana Cerrada** | `audio.pit_window_closed` | **Aviso de Voz** / SFX | `urgent` (Peso 4) | `pit-window`: Suena al cerrarse la ventana de boxes activa. |
+| **CPS Completada** | `audio.cps_completed` | **Aviso de Voz** / SFX | `high` (Peso 3) | `lane-view`: Suena para el carril/piloto al validar una parada obligatoria. |
+| **Repostaje Bloqueado** | `audio.pit_refuel_blocked` | **Aviso de Voz** / SFX | `urgent` (Peso 4) | `lane-view`: Suena para el carril/piloto cuando el repostaje está bloqueado fuera de ventana. |
+| **Penalización CPS / Box** | `audio.cps_penalty` | **Aviso de Voz** / SFX | `urgent` (Peso 4) | `lane-view`: Suena al aplicarse una sanción de boxes o CPS. |
 
 ---
 

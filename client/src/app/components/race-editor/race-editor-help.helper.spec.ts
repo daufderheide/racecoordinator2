@@ -23,6 +23,7 @@ describe("RaceEditorHelpHelper", () => {
       tech_flags: false,
       fuel_analog: false,
       fuel_digital: false,
+      pit_options: false,
       season_points: false,
       media_images: false,
       media_audio: false,
@@ -30,12 +31,12 @@ describe("RaceEditorHelpHelper", () => {
     };
   });
 
-  it("should generate all 19 help steps in the expected order with targets, positions, and onEnter callbacks", () => {
+  it("should generate all 20 help steps in the expected order with targets, positions, and onEnter callbacks", () => {
     const steps = RaceEditorHelpHelper.getHelpSteps(
       mockTranslationService,
       sectionsExpanded,
     );
-    expect(steps.length).toBe(19);
+    expect(steps.length).toBe(20);
 
     // Step 0: Overview (General info)
     expect(steps[0].title).toBe("translated_RE_HELP_WELCOME_TITLE");
@@ -119,35 +120,43 @@ describe("RaceEditorHelpHelper", () => {
     );
     expect(steps[8].position).toBe("left");
 
-    // Media images & audio sections
-    expect(steps[15].targetId).toBe("media-images-section");
-    expect(steps[15].selector).toBe("#media-images-section");
+    // Pit options section (#1495)
+    expect(steps[15].targetId).toBe("pit-options-section");
+    expect(steps[15].selector).toBe("#pit-options-section");
     expect(steps[15].title).toBe(
-      "translated_RE_HELP_EXPANDER_MEDIA_IMAGES_TITLE",
+      "translated_RE_HELP_EXPANDER_PIT_OPTIONS_TITLE",
     );
     expect(steps[15].position).toBe("left");
 
-    expect(steps[16].targetId).toBe("media-audio-section");
-    expect(steps[16].selector).toBe("#media-audio-section");
+    // Media images & audio sections
+    expect(steps[16].targetId).toBe("media-images-section");
+    expect(steps[16].selector).toBe("#media-images-section");
     expect(steps[16].title).toBe(
-      "translated_RE_HELP_EXPANDER_MEDIA_AUDIO_TITLE",
+      "translated_RE_HELP_EXPANDER_MEDIA_IMAGES_TITLE",
     );
     expect(steps[16].position).toBe("left");
 
-    expect(steps[17].targetId).toBe("media-driver-audio-section");
-    expect(steps[17].selector).toBe("#media-driver-audio-section");
+    expect(steps[17].targetId).toBe("media-audio-section");
+    expect(steps[17].selector).toBe("#media-audio-section");
     expect(steps[17].title).toBe(
-      "translated_RE_HELP_EXPANDER_DRIVER_AUDIO_OVERRIDES_TITLE",
+      "translated_RE_HELP_EXPANDER_MEDIA_AUDIO_TITLE",
     );
     expect(steps[17].position).toBe("left");
 
-    // Tech inspection flags section (#1262)
-    expect(steps[18].targetId).toBe("tech-flags-section");
-    expect(steps[18].selector).toBe("#tech-flags-section");
+    expect(steps[18].targetId).toBe("media-driver-audio-section");
+    expect(steps[18].selector).toBe("#media-driver-audio-section");
     expect(steps[18].title).toBe(
-      "translated_RE_HELP_EXPANDER_TECH_FLAGS_TITLE",
+      "translated_RE_HELP_EXPANDER_DRIVER_AUDIO_OVERRIDES_TITLE",
     );
     expect(steps[18].position).toBe("left");
+
+    // Tech inspection flags section (#1262)
+    expect(steps[19].targetId).toBe("tech-flags-section");
+    expect(steps[19].selector).toBe("#tech-flags-section");
+    expect(steps[19].title).toBe(
+      "translated_RE_HELP_EXPANDER_TECH_FLAGS_TITLE",
+    );
+    expect(steps[19].position).toBe("left");
 
     // Analog fuel section
     expect(steps[13].targetId).toBe("analog-fuel-section");
@@ -207,12 +216,16 @@ describe("RaceEditorHelpHelper", () => {
     expect(sectionsExpanded.crash_and_learn).toBeTrue();
 
     expect(sectionsExpanded.tech_flags).toBeFalse();
-    steps[18].onEnter?.();
+    steps[19].onEnter?.();
     expect(sectionsExpanded.tech_flags).toBeTrue();
 
     expect(sectionsExpanded.media_driver_audio).toBeFalse();
-    steps[17].onEnter?.();
+    steps[18].onEnter?.();
     expect(sectionsExpanded.media_driver_audio).toBeTrue();
+
+    expect(sectionsExpanded.pit_options).toBeFalse();
+    steps[15].onEnter?.();
+    expect(sectionsExpanded.pit_options).toBeTrue();
 
     expect(sectionsExpanded.fuel_analog).toBeFalse();
     steps[13].onEnter?.();
@@ -235,7 +248,7 @@ describe("RaceEditorHelpHelper", () => {
     expect(() => steps[4].onEnter?.()).not.toThrow();
   });
 
-  it("should invoke onSectionExpanded callback when provided on onEnter", () => {
+  it("should invoke onSectionExpanded callback with the step targetId when provided on onEnter", () => {
     const onExpandedSpy = jasmine.createSpy("onSectionExpanded");
     const steps = RaceEditorHelpHelper.getHelpSteps(
       mockTranslationService,
@@ -244,8 +257,10 @@ describe("RaceEditorHelpHelper", () => {
     );
     steps[4].onEnter?.();
     expect(onExpandedSpy).toHaveBeenCalledTimes(1);
-    steps[8].onEnter?.();
+    expect(onExpandedSpy).toHaveBeenCalledWith("general-section");
+    steps[15].onEnter?.();
     expect(onExpandedSpy).toHaveBeenCalledTimes(2);
+    expect(onExpandedSpy).toHaveBeenCalledWith("pit-options-section");
   });
 
   it("should verify that all help links in en.json for race editor steps are well-formed", () => {
@@ -259,7 +274,7 @@ describe("RaceEditorHelpHelper", () => {
       sectionsExpanded,
     );
 
-    expect(steps.length).toBe(19);
+    expect(steps.length).toBe(20);
 
     for (const step of steps) {
       expect(step.title).not.toBe("");
@@ -295,14 +310,16 @@ describe("RaceEditorHelpHelper", () => {
     expect(steps[8].content).toContain("help-article-race-editor");
     expect(steps[8].content).toContain("help-section-crash-and-learn");
     expect(steps[15].content).toContain("help-article-race-editor");
-    expect(steps[15].content).toContain("help-section-media-images");
+    expect(steps[15].content).toContain("help-section-pit-options-and-cps");
     expect(steps[16].content).toContain("help-article-race-editor");
-    expect(steps[16].content).toContain("help-section-media-audio");
-    expect(steps[16].content).toContain("Set All to None");
+    expect(steps[16].content).toContain("help-section-media-images");
     expect(steps[17].content).toContain("help-article-race-editor");
-    expect(steps[17].content).toContain("help-section-media-driver-audio");
+    expect(steps[17].content).toContain("help-section-media-audio");
+    expect(steps[17].content).toContain("Set All to None");
     expect(steps[18].content).toContain("help-article-race-editor");
-    expect(steps[18].content).toContain("help-section-tech-inspection-flags");
+    expect(steps[18].content).toContain("help-section-media-driver-audio");
+    expect(steps[19].content).toContain("help-article-race-editor");
+    expect(steps[19].content).toContain("help-section-tech-inspection-flags");
     expect(steps[13].content).toContain("help-article-race-editor");
     expect(steps[13].content).toContain("help-section-analog-fuel-simulation");
     expect(steps[14].content).toContain("help-article-race-editor");

@@ -878,12 +878,14 @@ export class DataService {
     userLaps?: number,
     userTime?: number,
     crashes?: number,
+    extra?: { cpsCompleted?: number; waivePitPenalty?: boolean },
   ): Observable<any> {
     return this.raceControlHelper.updateUserLaps(
       lane,
       userLaps,
       userTime,
       crashes,
+      extra,
     );
   }
   updateHeatUserLaps(
@@ -892,6 +894,7 @@ export class DataService {
     userLaps?: number,
     userTime?: number,
     crashes?: number,
+    extra?: { cpsCompleted?: number; waivePitPenalty?: boolean },
   ): Observable<any> {
     return this.raceControlHelper.updateHeatUserLaps(
       heatNumber,
@@ -899,6 +902,7 @@ export class DataService {
       userLaps,
       userTime,
       crashes,
+      extra,
     );
   }
   updateBatchUserLaps(
@@ -908,6 +912,8 @@ export class DataService {
       userLaps?: number;
       userTime?: number;
       crashes?: number;
+      cpsCompleted?: number;
+      waivePitPenalty?: boolean;
     }[],
   ): Observable<any> {
     return this.raceControlHelper.updateBatchUserLaps(updates);

@@ -29,6 +29,7 @@ export class RaceParticipantConverter {
       this.updateCachedParticipant(cached, proto);
       this.applyCars(cached, proto);
       cached.techFlags = this.techFlagsOf(proto);
+      this.applyPitStats(cached, proto);
       return cached;
     }
 
@@ -86,6 +87,7 @@ export class RaceParticipantConverter {
     if (proto.driver) {
       this.applyCars(created, proto);
       created.techFlags = this.techFlagsOf(proto);
+      this.applyPitStats(created, proto);
     }
     return created;
   }
@@ -146,6 +148,18 @@ export class RaceParticipantConverter {
       cached.groupRank = proto.rank;
     }
     return participant;
+  }
+
+  private static applyPitStats(p: RaceParticipant, proto: any): void {
+    p.cpsCompleted = Number(proto.cpsCompleted ?? proto.cps_completed ?? 0);
+    p.cpsRequired = Number(proto.cpsRequired ?? proto.cps_required ?? 0);
+    p.cpsSatisfied = Boolean(proto.cpsSatisfied ?? proto.cps_satisfied ?? true);
+    p.pitPenaltyStatus = String(
+      proto.pitPenaltyStatus ?? proto.pit_penalty_status ?? "NONE",
+    );
+    const byWindow =
+      proto.cpsCompletedByWindow ?? proto.cps_completed_by_window;
+    p.cpsCompletedByWindow = Array.isArray(byWindow) ? [...byWindow] : [];
   }
 
   /** The tech-inspection flags the server sent (#1262). */

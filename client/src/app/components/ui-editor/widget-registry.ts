@@ -781,6 +781,13 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       ...getDefaultBorderConfigForWidget("status-banner"),
     }),
   },
+  "pit-window": {
+    defaultSettings: () => ({
+      showCountdown: true,
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("pit-window"),
+    }),
+  },
   "season-race-breakdown": {
     defaultSettings: () => ({
       expandWithContent: false,

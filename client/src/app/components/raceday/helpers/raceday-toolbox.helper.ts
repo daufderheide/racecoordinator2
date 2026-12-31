@@ -53,6 +53,7 @@ export class RacedayToolboxHelper {
       "branding",
       "qr",
       "flag",
+      "pit-window",
       "timer",
       "clock",
       "records",

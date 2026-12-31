@@ -97,6 +97,7 @@ export type WidgetType =
   | "heat-selector"
   | "elo-filter-bar"
   | "status-banner"
+  | "pit-window"
   | "season-race-breakdown"
   | "season-summary-header"
   | "elo-matchups"

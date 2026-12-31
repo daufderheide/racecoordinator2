@@ -48,6 +48,12 @@ export const RACE_SLOT_KEYS = {
   AUDIO_HEAT_OVER: "audio.heat_over",
   AUDIO_RACE_OVER: "audio.race_over",
   AUDIO_MIN_LAP_TIME: "audio.min_lap_time",
+  AUDIO_PIT_WINDOW_OPEN: "audio.pit_window_open",
+  AUDIO_PIT_WINDOW_CLOSING: "audio.pit_window_closing",
+  AUDIO_PIT_WINDOW_CLOSED: "audio.pit_window_closed",
+  AUDIO_CPS_COMPLETED: "audio.cps_completed",
+  AUDIO_PIT_REFUEL_BLOCKED: "audio.pit_refuel_blocked",
+  AUDIO_CPS_PENALTY: "audio.cps_penalty",
 } as const;
 
 export const DEFAULT_RACE_SLOTS: Readonly<Record<string, string>> = {
@@ -112,6 +118,30 @@ export const DEFAULT_RACE_AUDIO_SLOTS: Readonly<Record<string, AudioConfig>> = {
   [RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME]: {
     type: "tts",
     text: "Min lap time for {driver.nickname}",
+  },
+  [RACE_SLOT_KEYS.AUDIO_PIT_WINDOW_OPEN]: {
+    type: "tts",
+    text: "Pit window open",
+  },
+  [RACE_SLOT_KEYS.AUDIO_PIT_WINDOW_CLOSING]: {
+    type: "tts",
+    text: "Pit window closing",
+  },
+  [RACE_SLOT_KEYS.AUDIO_PIT_WINDOW_CLOSED]: {
+    type: "tts",
+    text: "Pit window closed",
+  },
+  [RACE_SLOT_KEYS.AUDIO_CPS_COMPLETED]: {
+    type: "tts",
+    text: "Pit stop complete for {driver.nickname}",
+  },
+  [RACE_SLOT_KEYS.AUDIO_PIT_REFUEL_BLOCKED]: {
+    type: "tts",
+    text: "Pit lane closed for {driver.nickname}",
+  },
+  [RACE_SLOT_KEYS.AUDIO_CPS_PENALTY]: {
+    type: "tts",
+    text: "Pit stop penalty for {driver.nickname}",
   },
 };
 

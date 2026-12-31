@@ -98,6 +98,14 @@ public class RaceParticipantConverter {
         .setStepUpStatus(participant.getStepUpStatus() != null ? participant.getStepUpStatus() : "")
         .setCrashes(participant.getCrashes())
         .setIsDisqualified(participant.isDisqualified())
+        .setCpsCompleted(participant.getCpsCompleted())
+        .setCpsRequired(participant.getCpsRequired())
+        .setCpsSatisfied(participant.isCpsSatisfied())
+        .setPitPenaltyStatus(participant.getPitPenaltyStatus())
+        .addAllCpsCompletedByWindow(
+            participant.getCpsCompletedByWindow() != null
+                ? participant.getCpsCompletedByWindow()
+                : java.util.Collections.emptyList())
         .build();
   }
 }

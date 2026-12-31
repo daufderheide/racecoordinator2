@@ -582,6 +582,11 @@ public class Racing implements IRaceState {
         if (driverData != null) {
           driverData.setCurrentLocation(carData.getLocation());
           driverData.setCanRefuel(carData.getCanRefuel());
+          dataBuilder
+              .setPitRefuelBlocked(driverData.isPitRefuelBlocked())
+              .setPitStopElapsed(driverData.getPitStopElapsed())
+              .setCpsCompleted(driverData.getCpsCompleted())
+              .setCpsSatisfied(driverData.isCpsSatisfied());
           if (driverData.getDriver() != null) {
             dataBuilder.setFuelLevel(driverData.getDriver().getFuelLevel());
           }

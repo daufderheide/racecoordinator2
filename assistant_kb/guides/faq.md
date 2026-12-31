@@ -342,10 +342,29 @@ Page: `team-editor`
 
 Open the race in the Race Editor (Manage > Races, Edit). The factory Fuel Race is a ready example.
 
-- Analog track: switch on Enable Analog Fuel. Set Usage Type (Linear, Quadratic, Cubic or Custom Curve), the fastest and slowest lap times, Capacity, Start Level (%), Refuel Rate (%/s), Pit Stop Delay (s) and Out of Fuel Action (Do not count laps, End heat or Power Stutter).
+- Analog track: switch on Enable Analog Fuel. Set Usage Type (Linear, Quadratic, Cubic or Custom Curve), the fastest and slowest lap times, Capacity, Start Level (%), Refuel Rate (%/s), Pit Stop Delay (s) and Out of Fuel Action (Do not count laps, End heat, Power Stutter, or Power Stutter & Do Not Count Laps).
 - Digital track: switch on Enable Digital Fuel. This only works if the track has digital fuel hardware (voltage sensors) set up in the Track Editor. Analog fuel is locked on such a track.
 
-Cars refuel by stopping in the pit lane, so the track needs pit sensors (Pit In / Pit Out) on its interface.
+Cars refuel by stopping in the pit lane, so the track needs pit sensors (Pit In / Pit Out) on its interface. For scheduled pit windows, blocking refuel during Allow Finish, or Compulsory Pit Stops, expand Pit Options right below Digital Fuel.
+
+Page: `race-editor`
+
+### How do Pit Windows and Compulsory Pit Stops (CPS) work?
+
+Open **Race Editor > Pit Options** (marked with the **Preview** badge). It shares one set of pit rules for both Analog and Digital fuel, and also works without fuel enabled when you only want compulsory pit stops. By default all options are off/zero so standard RC2 refueling stays unchanged.
+
+- **General & Carryover Limits**: Set Tracking Scope (**Per Heat** or **Entire Race**), **Stop Refuel During Allow Finish** (stops refueling at 0:00 in timed heats or after the leader finishes in lap heats), **Min Laps/Time Before Refuel**, and **Carryover Min Recovery Fuel (%)**.
+- **Pit Windows**: Enable Pit Windows and add one or more windows (`Elapsed Time`, `Remaining Time`, or `Leader Completed Laps`) for multi-stint endurance races. You can block refueling outside open windows, let active stops finish, and apply penalties (`Warning`, `Time`, `Lap`, `Lane Power Cut`, or `DQ`).
+- **Compulsory Pit Stops (CPS)**: Set required stops (overall or per window), minimum stationary time, minimum fuel added (units or tank %), whether stops must happen inside an open window, and missed CPS penalties evaluated at heat or race end. Race Directors can adjust CPS or waive penalties in Race Day via **Add Laps/Sections**.
+- **Race Day Display**: Add the **Pit Window** widget (`pit-window`) in **Manage > Layouts** to see window status and countdowns on Race Day (no automatic banner appears unless the widget is placed in the layout). During Auto-Start Warmup and Auto-Advance, windows never count down (**Open** if warmup refueling is allowed, otherwise **Closed**) and warmup fuel gains reset before the heat starts.
+
+Page: `race-editor`
+
+### What are Tech Inspection Flags?
+
+Tech Inspection Flags (Race Editor > **Tech Inspection Flags**) flag standout racers on Race Results with a motorsport black-and-orange meatball icon when they trip configurable pace or gap thresholds (such as leader far ahead of 2nd, fastest lap far ahead of the rest, top group separation, or being much faster than their own 10-race median pace).
+
+It is off by default, never alters lap counts or standings, and optionally displays on the **Tech Inspection Flag** lane column badge in Race Day after a heat or race finishes.
 
 Page: `race-editor`
 

@@ -312,6 +312,29 @@ export const RESULTS_SCHEMAS: Record<string, InspectorSchema> = {
     icon: "filter_list",
     folders: [frameFolder(), layoutFolder()],
   },
+  "pit-window": {
+    widgetType: "pit-window",
+    icon: "local_gas_station",
+    folders: [
+      {
+        id: "content",
+        groups: [
+          {
+            fields: [
+              {
+                id: "showCountdown",
+                type: "switch",
+                key: "showCountdown",
+                labelKey: "UE_INSPECTOR_SHOW_COUNTDOWN",
+              },
+            ],
+          },
+        ],
+      },
+      frameFolder(),
+      layoutFolder(),
+    ],
+  },
   "status-banner": {
     widgetType: "status-banner",
     icon: "info",

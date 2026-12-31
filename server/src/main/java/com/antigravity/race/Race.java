@@ -959,17 +959,28 @@ public class Race implements ProtocolListener {
                 && !(state instanceof RaceOver))
             ? executionManager.getAllowFinishDnfRemaining()
             : 0.0;
-    return RaceTime.newBuilder()
-        .setTime(getRaceTime())
-        .setAutoStartRemaining(getAutoStartRemaining())
-        .setAutoAdvanceRemaining(getAutoAdvanceRemaining())
-        .setRacingYellowRestartRemaining(RaceStateMapper.restartCountdownRemaining(state))
-        .setStartingRemainingSeconds(getStartingRemainingSeconds())
-        .setCountdownEndEpochMs(getCountdownEndEpochMs())
-        .setGoAtEpochMs(getGoAtEpochMs())
-        .setServerNowMs(System.currentTimeMillis())
-        .setAllowFinishDnfRemaining(allowFinishDnfRemaining)
-        .build();
+    RaceTime.Builder timeBuilder =
+        RaceTime.newBuilder()
+            .setTime(getRaceTime())
+            .setAutoStartRemaining(getAutoStartRemaining())
+            .setAutoAdvanceRemaining(getAutoAdvanceRemaining())
+            .setRacingYellowRestartRemaining(RaceStateMapper.restartCountdownRemaining(state))
+            .setStartingRemainingSeconds(getStartingRemainingSeconds())
+            .setCountdownEndEpochMs(getCountdownEndEpochMs())
+            .setGoAtEpochMs(getGoAtEpochMs())
+            .setServerNowMs(System.currentTimeMillis())
+            .setAllowFinishDnfRemaining(allowFinishDnfRemaining);
+    if (executionManager != null && executionManager.getPitStopManager() != null) {
+      PitStopManager psm = executionManager.getPitStopManager();
+      timeBuilder
+          .setPitWindowStatus(psm.getCurrentWindowStatus())
+          .setPitWindowRemainingSeconds(psm.getWindowRemainingSeconds())
+          .setPitWindowRemainingLaps(psm.getWindowRemainingLaps())
+          .setActivePitWindowIndex(psm.getActiveWindowIndex())
+          .setTotalPitWindows(psm.getTotalPitWindows())
+          .setPitWindowNotificationRemainingSeconds(psm.getNotificationRemainingSeconds());
+    }
+    return timeBuilder.build();
   }
 
   public void broadcastTime() {
@@ -1008,6 +1019,10 @@ public class Race implements ProtocolListener {
                 .setFuelLevel(participant.getFuelLevel())
                 .setIsRefueling(driverData.isRefueling())
                 .setCanRefuel(driverData.isCanRefuel())
+                .setPitRefuelBlocked(driverData.isPitRefuelBlocked())
+                .setPitStopElapsed(driverData.getPitStopElapsed())
+                .setCpsCompleted(driverData.getCpsCompleted())
+                .setCpsSatisfied(driverData.isCpsSatisfied())
                 .setFlag(laneFlag);
         if (currentLoc != null) {
           carDataBuilder.setLocation(currentLoc.getValue());
@@ -1050,6 +1065,9 @@ public class Race implements ProtocolListener {
     }
     try {
       this.state.enter(this);
+      if (this.executionManager != null && this.executionManager.getPitStopManager() != null) {
+        this.executionManager.getPitStopManager().evaluatePitWindow();
+      }
       broadcastCurrentState();
     } finally {
       this.stateTransitionInProgress = false;
@@ -1367,6 +1385,11 @@ public class Race implements ProtocolListener {
       double startLevel = (fuelOptions.getCapacity() * fuelOptions.getStartLevel()) / 100.0;
 
       if (currentHeat != null && currentHeat.getDrivers() != null) {
+        double recoveryPct =
+            model != null && model.getPitOptions() != null
+                ? model.getPitOptions().getRecoveryFuelPct()
+                : 0.0;
+        double recoveryAmount = (fuelOptions.getCapacity() * recoveryPct) / 100.0;
         for (int i = 0; i < currentHeat.getDrivers().size(); i++) {
           DriverHeatData heatData = currentHeat.getDrivers().get(i);
           RaceParticipant participant = heatData.getDriver();
@@ -1374,6 +1397,9 @@ public class Race implements ProtocolListener {
           if (resetAtStart) {
             participant.setFuelLevel(startLevel);
             setFuelLevel(i, startLevel, fuelOptions.getCapacity());
+          } else if (recoveryAmount > 0 && participant.getFuelLevel() < recoveryAmount) {
+            participant.setFuelLevel(recoveryAmount);
+            setFuelLevel(i, recoveryAmount, fuelOptions.getCapacity());
           }
           heatData.setInitialFuelLevel(participant.getFuelLevel());
         }
@@ -1461,6 +1487,9 @@ public class Race implements ProtocolListener {
       currentHeat.setStarted(false);
       resetRaceTime();
       initializeHeatExecutionState();
+      if (executionManager != null && executionManager.getPitStopManager() != null) {
+        executionManager.getPitStopManager().resetForHeatRestart();
+      }
       FuelOptions fuelOptions = getFuelOptions();
       if (fuelOptions != null && fuelOptions.isEnabled()) {
         double capacity = fuelOptions.getCapacity();
@@ -1502,6 +1531,9 @@ public class Race implements ProtocolListener {
       currentHeat.setStarted(false);
       resetRaceTime();
       initializeHeatExecutionState();
+      if (executionManager != null && executionManager.getPitStopManager() != null) {
+        executionManager.getPitStopManager().resetForHeatRestart();
+      }
       FuelOptions fuelOptions = getFuelOptions();
       if (fuelOptions != null && fuelOptions.isEnabled()) {
         double capacity = fuelOptions.getCapacity();

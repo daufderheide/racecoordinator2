@@ -132,6 +132,13 @@ public class HeatConverter {
         .setLastMinLapTime(data.getLastMinLapTime())
         .setIsFalseStart(data.isFalseStart())
         .setDnfTime(data.getDnfTime())
+        .setCpsCompleted(data.getCpsCompleted())
+        .setCpsRequired(data.getCpsRequired())
+        .setCpsSatisfied(data.isCpsSatisfied())
+        .setPitRefuelBlocked(data.isPitRefuelBlocked())
+        .setPitStopElapsed(data.getPitStopElapsed())
+        .setPitPenaltyStatus(data.getPitPenaltyStatus())
+        .addAllCpsCompletedByWindow(data.getCpsCompletedByWindow())
         .build();
   }
 }

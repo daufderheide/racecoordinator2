@@ -577,8 +577,9 @@ export class DataRaceControlHelper {
     userLaps?: number,
     userTime?: number,
     crashes?: number,
+    extra?: { cpsCompleted?: number; waivePitPenalty?: boolean },
   ): Observable<any> {
-    const body: Record<string, number> = {};
+    const body: Record<string, any> = {};
     if (userLaps !== undefined) {
       body["userLaps"] = userLaps;
     }
@@ -587,6 +588,12 @@ export class DataRaceControlHelper {
     }
     if (crashes !== undefined) {
       body["crashes"] = crashes;
+    }
+    if (extra?.cpsCompleted !== undefined) {
+      body["cpsCompleted"] = extra.cpsCompleted;
+    }
+    if (extra?.waivePitPenalty !== undefined) {
+      body["waivePitPenalty"] = extra.waivePitPenalty;
     }
     return this.http.post<any>(
       `${this.getBaseUrl()}/api/races/current-heat/drivers/${lane}/user-laps`,
@@ -600,8 +607,9 @@ export class DataRaceControlHelper {
     userLaps?: number,
     userTime?: number,
     crashes?: number,
+    extra?: { cpsCompleted?: number; waivePitPenalty?: boolean },
   ): Observable<any> {
-    const body: Record<string, number> = {};
+    const body: Record<string, any> = {};
     if (userLaps !== undefined) {
       body["userLaps"] = userLaps;
     }
@@ -610,6 +618,12 @@ export class DataRaceControlHelper {
     }
     if (crashes !== undefined) {
       body["crashes"] = crashes;
+    }
+    if (extra?.cpsCompleted !== undefined) {
+      body["cpsCompleted"] = extra.cpsCompleted;
+    }
+    if (extra?.waivePitPenalty !== undefined) {
+      body["waivePitPenalty"] = extra.waivePitPenalty;
     }
     return this.http.post<any>(
       `${this.getBaseUrl()}/api/races/heats/${heatNumber}/drivers/${lane}/user-laps`,
@@ -624,6 +638,8 @@ export class DataRaceControlHelper {
       userLaps?: number;
       userTime?: number;
       crashes?: number;
+      cpsCompleted?: number;
+      waivePitPenalty?: boolean;
     }[],
   ): Observable<any> {
     return this.http.post<any>(

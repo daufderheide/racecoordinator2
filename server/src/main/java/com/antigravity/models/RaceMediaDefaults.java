@@ -65,6 +65,18 @@ public final class RaceMediaDefaults {
     as.put("audio.race_over", new AudioConfig("preset", "default_race_over", null));
     as.put(
         "audio.min_lap_time", new AudioConfig("tts", null, "Min lap time for {driver.nickname}"));
+    as.put("audio.pit_window_open", new AudioConfig("tts", null, "Pit window open"));
+    as.put("audio.pit_window_closing", new AudioConfig("tts", null, "Pit window closing"));
+    as.put("audio.pit_window_closed", new AudioConfig("tts", null, "Pit window closed"));
+    as.put(
+        "audio.cps_completed",
+        new AudioConfig("tts", null, "Pit stop complete for {driver.nickname}"));
+    as.put(
+        "audio.pit_refuel_blocked",
+        new AudioConfig("tts", null, "Pit lane closed for {driver.nickname}"));
+    as.put(
+        "audio.cps_penalty",
+        new AudioConfig("tts", null, "Pit stop penalty for {driver.nickname}"));
     return as;
   }
 

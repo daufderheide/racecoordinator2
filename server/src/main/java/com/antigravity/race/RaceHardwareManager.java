@@ -480,7 +480,8 @@ public class RaceHardwareManager {
       boolean hasPenalty =
           currentHeat != null
               && i < currentHeat.getDrivers().size()
-              && currentHeat.getDrivers().get(i).getRemainingFalseStartTimePenalty() > 0;
+              && (currentHeat.getDrivers().get(i).getRemainingFalseStartTimePenalty() > 0
+                  || currentHeat.getDrivers().get(i).getRemainingPitPowerPenalty() > 0);
       boolean isDq =
           currentHeat != null
               && i < currentHeat.getDrivers().size()

@@ -69,6 +69,12 @@ public class HeatOver implements IRaceState {
       race.setAutoAdvanceRemaining(0);
     }
 
+    if (!isRestoring
+        && race.getHeatExecutionManager() != null
+        && race.getHeatExecutionManager().getPitStopManager() != null) {
+      race.getHeatExecutionManager().getPitStopManager().evaluateHeatEndPenalties();
+    }
+
     if (race.getCurrentHeat() != null) {
       if (!isRestoring) {
         race.getCurrentHeat().getStatistics().setEndTime(OffsetDateTime.now().toString());

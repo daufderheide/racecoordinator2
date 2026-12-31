@@ -188,6 +188,12 @@ Die folgenden Referenztabellen listen alle Audioereignisse in Race Coordinator 2
 | **Automatisches Weiterschalten verbleibende Sekunden** | `audio.auto_advance` | **Sprachansage** / Audioset (Standard: TTS) | `normal` (Gewicht 2) | `timer`: Spielt auf der Hauptanzeige (wenn Timer-Widget vorhanden) und auf allen Fahrerstationen. |
 | **Rennen beendet** | `audio.race_over` | **Sprachansage** | `urgent` (Gewicht 4) | `flag`: Spielt auf der Hauptanzeige (wenn Flaggen-Widget vorhanden) und auf allen Fahrerstationen. |
 | **Mindestrundenzeit** | `audio.min_lap_time` | **Sprachansage** | `critical` (Gewicht 5) | `lane-view`: Spielt auf der Hauptanzeige und auf der Fahrerstation für die jeweilige Spur/den Fahrer. Verdrängt `audio.yellowflag` und unterdrückt es, wenn **Bei Mindestrundenzeit pausieren** das Rennen automatisch pausiert. |
+| **Boxenfenster offen** | `audio.pit_window_open` | **Sprachansage** / SFX | `urgent` (Gewicht 4) | `pit-window`: Spielt auf der Hauptanzeige und auf allen Fahrerstationen beim Öffnen eines Fensters. |
+| **Boxenfenster schließt** | `audio.pit_window_closing` | **Sprachansage** / SFX | `high` (Gewicht 3) | `pit-window`: Spielt bei Erreichen der Vorwarnzeit vor Fensterschluss. |
+| **Boxenfenster geschlossen** | `audio.pit_window_closed` | **Sprachansage** / SFX | `urgent` (Gewicht 4) | `pit-window`: Spielt beim Schließen des aktiven Boxenfensters. |
+| **Pflichtstopp erfüllt** | `audio.cps_completed` | **Sprachansage** / SFX | `high` (Gewicht 3) | `lane-view`: Spielt für die jeweilige Spur bei Erfüllung eines gültigen Pflichtstopps. |
+| **Tanken blockiert** | `audio.pit_refuel_blocked` | **Sprachansage** / SFX | `urgent` (Gewicht 4) | `lane-view`: Spielt für die jeweilige Spur, wenn Tanken außerhalb des Fensters blockiert wird. |
+| **CPS-/Boxenstrafe** | `audio.cps_penalty` | **Sprachansage** / SFX | `urgent` (Gewicht 4) | `lane-view`: Spielt bei Auslösen einer Boxen- oder Pflichtstopp-Strafe. |
 
 ---
 

@@ -17,6 +17,7 @@ describe("RaceEditorUiHelper", () => {
       groups: true,
       fuel_analog: true,
       fuel_digital: true,
+      pit_options: true,
       team: true,
       crash_and_learn: true,
       tech_flags: true,
@@ -171,6 +172,10 @@ describe("RaceEditorUiHelper", () => {
       expect(cnlTab).toBeDefined();
       expect(cnlTab?.label).toBe("translated_RE_CNL_HEADER");
       expect(cnlTab?.active).toBeTrue();
+
+      const pitTab = tabs.find((t) => t.id === "pit-options-section");
+      expect(pitTab).toBeDefined();
+      expect(pitTab?.badge).toBe("translated_RE_PIT_PREVIEW_BADGE");
     });
   });
 

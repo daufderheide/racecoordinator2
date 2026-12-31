@@ -2923,7 +2923,7 @@ describe("RaceEditorComponent", () => {
   describe("Guided Help", () => {
     it("should return complete guided help steps in expected order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(19);
+      expect(steps.length).toBe(20);
       expect(steps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(steps[1].selector).toBe("#editor-object-nav");
       expect(steps[2].selector).toBe("#edit-track-btn");
@@ -2938,10 +2938,11 @@ describe("RaceEditorComponent", () => {
       expect(steps[9].selector).toBe("#start-method-section");
       expect(steps[7].selector).toBe("#team-options-section");
       expect(steps[8].selector).toBe("#crash-and-learn-section");
-      expect(steps[15].selector).toBe("#media-images-section");
-      expect(steps[16].selector).toBe("#media-audio-section");
-      expect(steps[17].selector).toBe("#media-driver-audio-section");
-      expect(steps[18].selector).toBe("#tech-flags-section");
+      expect(steps[15].selector).toBe("#pit-options-section");
+      expect(steps[16].selector).toBe("#media-images-section");
+      expect(steps[17].selector).toBe("#media-audio-section");
+      expect(steps[18].selector).toBe("#media-driver-audio-section");
+      expect(steps[19].selector).toBe("#tech-flags-section");
       expect(steps[13].selector).toBe("#analog-fuel-section");
       expect(steps[14].selector).toBe("#digital-fuel-outer-section");
       expect(steps[12].selector).toBe("#season-points-section");
@@ -2957,6 +2958,7 @@ describe("RaceEditorComponent", () => {
       component.sectionsExpanded.groups = false;
       component.sectionsExpanded.fuel_analog = false;
       component.sectionsExpanded.fuel_digital = false;
+      component.sectionsExpanded.pit_options = false;
       component.sectionsExpanded.team = false;
       component.sectionsExpanded.crash_and_learn = false;
       component.sectionsExpanded.tech_flags = false;
@@ -2990,15 +2992,18 @@ describe("RaceEditorComponent", () => {
       expect(component.sectionsExpanded.crash_and_learn).toBeTrue();
 
       steps[15].onEnter!();
-      expect(component.sectionsExpanded.media_images).toBeTrue();
+      expect(component.sectionsExpanded.pit_options).toBeTrue();
 
       steps[16].onEnter!();
-      expect(component.sectionsExpanded.media_audio).toBeTrue();
+      expect(component.sectionsExpanded.media_images).toBeTrue();
 
       steps[17].onEnter!();
-      expect(component.sectionsExpanded.media_driver_audio).toBeTrue();
+      expect(component.sectionsExpanded.media_audio).toBeTrue();
 
       steps[18].onEnter!();
+      expect(component.sectionsExpanded.media_driver_audio).toBeTrue();
+
+      steps[19].onEnter!();
       expect(component.sectionsExpanded.tech_flags).toBeTrue();
 
       steps[13].onEnter!();
@@ -3018,7 +3023,7 @@ describe("RaceEditorComponent", () => {
       const calledSteps = (
         helpService.startGuide as jasmine.Spy
       ).calls.mostRecent().args[0];
-      expect(calledSteps.length).toBe(19);
+      expect(calledSteps.length).toBe(20);
       expect(calledSteps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(calledSteps[1].selector).toBe("#editor-object-nav");
       expect(calledSteps[2].selector).toBe("#edit-track-btn");
@@ -3027,8 +3032,9 @@ describe("RaceEditorComponent", () => {
       expect(calledSteps[5].selector).toBe("#heats-section");
       expect(calledSteps[11].selector).toBe("#points-scoring-section");
       expect(calledSteps[8].selector).toBe("#crash-and-learn-section");
-      expect(calledSteps[17].selector).toBe("#media-driver-audio-section");
-      expect(calledSteps[18].selector).toBe("#tech-flags-section");
+      expect(calledSteps[15].selector).toBe("#pit-options-section");
+      expect(calledSteps[18].selector).toBe("#media-driver-audio-section");
+      expect(calledSteps[19].selector).toBe("#tech-flags-section");
       expect(calledSteps[12].selector).toBe("#season-points-section");
     });
 
@@ -3036,6 +3042,29 @@ describe("RaceEditorComponent", () => {
       fixture.detectChanges();
       const steps = component.getHelpSteps();
       GuideStepTestHelper.verifyGuideStepsExistInDom(fixture, steps);
+    });
+
+    it("should sync the LHS outline highlight with each guided help step even when scrolled near the bottom", () => {
+      fixture.detectChanges();
+      spyOn(RaceEditorNavHelper, "sectionInView").and.returnValue(
+        "tech-flags-section",
+      );
+      const scrollEvent = { target: document.createElement("div") } as any;
+      const steps = component.getHelpSteps();
+
+      for (const step of steps.slice(4)) {
+        const expectedSection = step.targetId!;
+        step.onEnter!();
+        // Simulated scroll event from HelpOverlay scrolling near the bottom must not snap away
+        component.onSectionsScroll(scrollEvent);
+
+        expect(component["activeSectionId"]).toBe(expectedSection);
+        const navBtn = fixture.nativeElement.querySelector(
+          `#race-editor-nav button[data-section="${expectedSection}"]`,
+        ) as HTMLElement;
+        expect(navBtn).toBeTruthy();
+        expect(navBtn.classList).toContain("active");
+      }
     });
   });
 
@@ -3655,7 +3684,7 @@ describe("RaceEditorComponent", () => {
       component.generatedHeats = [{}, {}, {}];
       component.driverCount = 3;
       const summaries = cards().summaries;
-      expect(Object.keys(summaries).length).toBe(12);
+      expect(Object.keys(summaries).length).toBe(13);
     });
 
     it("toggles Practice in General Options without overwriting heats or scoring settings", async () => {
@@ -3955,6 +3984,7 @@ describe("RaceEditorComponent", () => {
           "tech-flags-section",
           "analog-fuel-section",
           "digital-fuel-outer-section",
+          "pit-options-section",
           "season-points-section",
           "media-images-section",
           "media-audio-section",
@@ -3967,6 +3997,19 @@ describe("RaceEditorComponent", () => {
       });
       // Worked out once per language, not on every change detection.
       expect(component.raceNavGroups).toBe(groups);
+
+      const fuelGroup = groups.find((g) => g.id === "fuel");
+      const pitNavItem = fuelGroup?.items.find(
+        (i) => i.id === "pit-options-section",
+      );
+      expect(pitNavItem?.badge).toBe("RE_PIT_PREVIEW_BADGE");
+
+      fixture.detectChanges();
+      const expanderBadge = fixture.nativeElement.querySelector(
+        "#pit-options-preview-badge",
+      );
+      expect(expanderBadge).toBeTruthy();
+      expect(expanderBadge.textContent?.trim()).toBe("RE_PIT_PREVIEW_BADGE");
     });
 
     it("opens a section from the menu, and never closes an open one", fakeAsync(() => {

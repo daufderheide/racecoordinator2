@@ -143,6 +143,16 @@ public class DriverHeatData extends ServerToClientObject
   private boolean isMinLapTime = false;
   private double lastMinLapTime = 0.0;
   private boolean isFalseStart = false;
+  private int cpsCompleted = 0;
+  private int cpsRequired = 0;
+  private boolean cpsSatisfied = true;
+  private boolean pitRefuelBlocked = false;
+  private double pitStopElapsed = 0.0;
+  private String pitPenaltyStatus = "NONE";
+  private ArrayList<Integer> cpsCompletedByWindow = new ArrayList<>();
+  private double remainingPitPowerPenalty = 0.0;
+  private double pitPenaltyLapsApplied = 0.0;
+  private double pitPenaltyTimeApplied = 0.0;
 
   @JsonProperty("points")
   @JsonAlias({"heat_points", "heatPoints"})
@@ -524,6 +534,16 @@ public class DriverHeatData extends ServerToClientObject
     isMinLapTime = false;
     lastMinLapTime = 0.0;
     isFalseStart = false;
+    cpsCompleted = 0;
+    cpsRequired = 0;
+    cpsSatisfied = true;
+    pitRefuelBlocked = false;
+    pitStopElapsed = 0.0;
+    pitPenaltyStatus = "NONE";
+    cpsCompletedByWindow.clear();
+    remainingPitPowerPenalty = 0.0;
+    pitPenaltyLapsApplied = 0.0;
+    pitPenaltyTimeApplied = 0.0;
   }
 
   public void resetForFalseStart() {
@@ -911,5 +931,86 @@ public class DriverHeatData extends ServerToClientObject
   @JsonAlias("isFalseStart")
   public void setFalseStart(boolean isFalseStart) {
     this.isFalseStart = isFalseStart;
+  }
+
+  public int getCpsCompleted() {
+    return cpsCompleted;
+  }
+
+  public void setCpsCompleted(int cpsCompleted) {
+    this.cpsCompleted = Math.max(0, cpsCompleted);
+  }
+
+  public int getCpsRequired() {
+    return cpsRequired;
+  }
+
+  public void setCpsRequired(int cpsRequired) {
+    this.cpsRequired = Math.max(0, cpsRequired);
+  }
+
+  public boolean isCpsSatisfied() {
+    return cpsSatisfied;
+  }
+
+  public void setCpsSatisfied(boolean cpsSatisfied) {
+    this.cpsSatisfied = cpsSatisfied;
+  }
+
+  public boolean isPitRefuelBlocked() {
+    return pitRefuelBlocked;
+  }
+
+  public void setPitRefuelBlocked(boolean pitRefuelBlocked) {
+    this.pitRefuelBlocked = pitRefuelBlocked;
+  }
+
+  public double getPitStopElapsed() {
+    return pitStopElapsed;
+  }
+
+  public void setPitStopElapsed(double pitStopElapsed) {
+    this.pitStopElapsed = Math.max(0.0, pitStopElapsed);
+  }
+
+  public String getPitPenaltyStatus() {
+    return pitPenaltyStatus != null ? pitPenaltyStatus : "NONE";
+  }
+
+  public void setPitPenaltyStatus(String pitPenaltyStatus) {
+    this.pitPenaltyStatus = pitPenaltyStatus != null ? pitPenaltyStatus : "NONE";
+  }
+
+  public ArrayList<Integer> getCpsCompletedByWindow() {
+    return cpsCompletedByWindow;
+  }
+
+  public void setCpsCompletedByWindow(List<Integer> cpsCompletedByWindow) {
+    this.cpsCompletedByWindow =
+        cpsCompletedByWindow != null ? new ArrayList<>(cpsCompletedByWindow) : new ArrayList<>();
+  }
+
+  public double getRemainingPitPowerPenalty() {
+    return remainingPitPowerPenalty;
+  }
+
+  public void setRemainingPitPowerPenalty(double remainingPitPowerPenalty) {
+    this.remainingPitPowerPenalty = Math.max(0.0, remainingPitPowerPenalty);
+  }
+
+  public double getPitPenaltyLapsApplied() {
+    return pitPenaltyLapsApplied;
+  }
+
+  public void setPitPenaltyLapsApplied(double pitPenaltyLapsApplied) {
+    this.pitPenaltyLapsApplied = Math.max(0.0, pitPenaltyLapsApplied);
+  }
+
+  public double getPitPenaltyTimeApplied() {
+    return pitPenaltyTimeApplied;
+  }
+
+  public void setPitPenaltyTimeApplied(double pitPenaltyTimeApplied) {
+    this.pitPenaltyTimeApplied = Math.max(0.0, pitPenaltyTimeApplied);
   }
 }

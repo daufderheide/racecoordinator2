@@ -57,6 +57,11 @@ export class RaceParticipant {
   driverCars?: { driverId: string; car: Car }[];
   /** Tech-inspection flags (#1262), worked out by the server; empty until they may show. */
   techFlags?: TechFlag[];
+  cpsCompleted: number = 0;
+  cpsRequired: number = 0;
+  cpsSatisfied: boolean = true;
+  pitPenaltyStatus: string = "NONE";
+  cpsCompletedByWindow: number[] = [];
 }
 
 /** The car on the track for the driver racing this entry (#1210). */

@@ -45,7 +45,11 @@ export const RACE_NAV_GROUPS: {
   {
     id: "fuel",
     labelKey: "RE_NAV_GROUP_FUEL",
-    items: ["analog-fuel-section", "digital-fuel-outer-section"],
+    items: [
+      "analog-fuel-section",
+      "digital-fuel-outer-section",
+      "pit-options-section",
+    ],
   },
   {
     id: "media",
@@ -77,18 +81,21 @@ export class RaceEditorNavHelper {
   static getNavGroups(
     translationService: TranslationService,
   ): EditorNavGroup[] {
-    const labels = new Map(
-      RaceEditorUiHelper.getRaceTabs(translationService).map((t) => [
-        t.id,
-        t.label,
-      ]),
+    const tabs = RaceEditorUiHelper.getRaceTabs(translationService);
+    const labels = new Map(tabs.map((t) => [t.id, t.label]));
+    const badges = new Map(
+      tabs.filter((t) => t.badge).map((t) => [t.id, t.badge!]),
     );
     return RACE_NAV_GROUPS.map((g) => ({
       id: g.id,
       label: translationService.translate(g.labelKey),
       items: g.items
         .filter((id) => labels.has(id))
-        .map((id) => ({ id, label: labels.get(id)! })),
+        .map((id) => ({
+          id,
+          label: labels.get(id)!,
+          ...(badges.has(id) ? { badge: badges.get(id) } : {}),
+        })),
     })).filter((g) => g.items.length > 0);
   }
 
@@ -223,10 +230,25 @@ export class RaceEditorNavState {
     this.host.cdr.detectChanges();
   }
 
+  /**
+   * Highlights a section in the LHS menu (for example as the guided help flow advances)
+   * without triggering a separate smooth scroll, while holding the highlight across the
+   * overlay's own scroll so bottom-of-page clamping does not snap to another section.
+   */
+  highlightSection(id: string): void {
+    this.activeSectionId = id;
+    this.activeOptionId = null;
+    this.navScrollUntil = Date.now() + RaceEditorNavHelper.SCROLL_SETTLE_MS;
+    this.host.cdr.detectChanges();
+  }
+
   onScroll(event: Event): void {
     if (Date.now() < this.navScrollUntil) return;
     const id = RaceEditorNavHelper.sectionInView(event.target as Element);
-    if (id && id !== this.activeSectionId) this.activeSectionId = id;
+    if (id && id !== this.activeSectionId) {
+      this.activeSectionId = id;
+      this.host.cdr.markForCheck();
+    }
   }
 
   /**

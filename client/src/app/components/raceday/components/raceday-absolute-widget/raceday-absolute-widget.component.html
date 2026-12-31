@@ -592,6 +592,12 @@
             [parent]="parentComponent()"
           ></app-raceday-status-banner>
         }
+        @case ("pit-window") {
+          <app-raceday-pit-window
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-pit-window>
+        }
         @case ("season-race-breakdown") {
           <app-raceday-season-race-breakdown
             [widget]="widget()"

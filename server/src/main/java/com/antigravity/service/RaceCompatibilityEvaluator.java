@@ -57,6 +57,8 @@ public class RaceCompatibilityEvaluator {
                   "fuelOptions",
                   "digital_fuel_options",
                   "digitalFuelOptions",
+                  "pit_options",
+                  "pitOptions",
                   "team_options",
                   "teamOptions",
                   "auto_advance_time",

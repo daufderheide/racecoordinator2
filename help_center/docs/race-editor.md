@@ -15,35 +15,33 @@ The Race Editor provides a unified interface for selecting, viewing, configuring
 - **Exiting Edit Mode**: Clicking the **Done Editing** (checkmark) icon validates your changes, ensures all edits are persisted, and returns the editor to Read-Only Mode.
 - **Discarding Changes**: If you attempt to leave the editor or click Discard, the unsaved changes dialog prompts you to confirm. Discarding changes reverts all edits back to the last-saved version and restores Read-Only Mode.
 
-The editor workspace is split into two synchronized working panels:
+The editor workspace is organized into two synchronized panels:
 
-- **Left Panel (Race Configuration)**: Configure general race properties, race format, scoring methods, rotation type, team settings, group options, and analog/digital fuel simulations.
-- **Right Panel (Live Heat Preview)**: Dynamically generates and displays the complete list of heats based on the active rotation type, driver count, and lane assignments, updating in real time as you adjust settings.
+- **Left Column (Race Header & Section Menu)**: Select or rename the active race and jump directly to any group of settings using the collapsible **Section Menu** and **Find an option** search box.
+- **Right Column (Stacked Section Cards)**: Expandable configuration cards organized in matching groups—covering General, Heats, Groups, Teams, Crash and Learn, Start Method, Scoring, Points Scoring, Season Points, Analog Fuel, Digital Fuel, Pit Options, Images, Audio, Driver Audio Overrides, and Tech Inspection Flags—plus the live **Heat Preview** inside the **Heats** card.
 
 ---
 
 ## Race Setup {: #race-setup }
 
-The left panel configures the core format and track association for your race:
+The **General** and **Heats** cards configure the core track association and heat rotation schedule for your race:
 
 - **Race Name**: Unique name identifying the race format across race day and statistics.
 - **Track**: The physical track associated with this race. The selected track determines whether Analog Fuel or Digital Fuel simulation is available.
 - **Layout**: The race day UI layout displayed when running this race.
-- **Heat Rotation Format**: Choose between standard rotations (**Round Robin**, **Ladder**, **Tournament**) or custom defined sequences.
-- **Heat Times Through**: Specifies how many times each driver cycles through the complete heat rotation.
+- **Heat Rotation Format**: Choose from built-in rotations (**Round Robin**, **Friendly Round Robin**, **European Round Robin**, **Custom Round Robin**, **Single Heat**, **Single Heat (Solo)**, **Single Heat (Solo All Lanes)**, **Single Heat (Solo All Lanes Accumulate)**) or a **Custom Rotation Set**.
+- **Heat Times Through**: Specifies how many times each driver cycles through the complete heat rotation (`Infinite Times Through` repeats endlessly until stopped).
 - **Reverse Heats**: Inverts the rotation order so drivers run heats in reverse sequence.
-- **Driver Count Preview**: Dynamically previews the generated heat list based on the configured driver count.
-
-The right panel displays the **Live Heat Preview**, dynamically generating the complete list of heats, driver rotations, and lane assignments in real time as you adjust settings.
+- **Driver Count Preview**: Dynamically previews the generated heat list inside the **Heats** card based on the configured driver count.
 
 ---
 
 ## Section Menu {: #navigation-tabs }
 
-The menu in the left column, under the race name, lists the race settings in groups: **Race** (General, Heats, Groups, Teams, Crash and Learn), **Start and scoring** (Start Method, Scoring), **Points** (Points Scoring, Season Points), **Fuel** (Analog Fuel, Digital Fuel) and **Extras** (Tech Inspection Flags). The settings follow the same order, under the same group names.
+The menu in the left column, under the race name, lists the race settings in six groups: **Race** (General, Heats, Groups, Teams, Crash and Learn), **Start and scoring** (Start Method, Scoring), **Points** (Points Scoring, Season Points), **Fuel** (Analog Fuel, Digital Fuel, Pit Options), **Images & Audio** (Images, Audio, Driver Audio Overrides), and **Extras** (Tech Inspection Flags). The section cards follow the same order under the same group headings.
 
 - Click a section to open it and scroll to it. The section you're looking at is highlighted, and the **Find an option** box searches all configuration options across every section so you can jump directly to any matching setting.
-- **On** or **Off** next to Groups, Crash and Learn, the fuel sections and Tech Inspection Flags shows whether that feature is switched on.
+- **On** or **Off** badges next to Groups, Crash and Learn, Analog Fuel, Digital Fuel, and Tech Inspection Flags show whether that feature is switched on. **Pit Options** displays a **Preview** badge in both the section menu and its card header.
 - The menu folds away to a single **Sections** bar with the arrow on its right. The bar still names the section you're looking at.
 - The **«** button at the top of the left column folds the whole column into a slim rail, so the cards get the full width; **»** brings it back. The choice is remembered for every editor with a section menu.
 
@@ -51,7 +49,7 @@ The menu in the left column, under the race name, lists the race settings in gro
 
 Each section is a card. Its header sums up the main settings in one line, such as the rotation, the number of heats and the auto start time, so you can see what's set without opening it. Inside, the settings are grouped under small headings, switches sit on the right with a short explanation, and laps and seconds show their unit.
 
-Groups, Crash and Learn, Analog Fuel, Digital Fuel and Tech Inspection Flags have a switch in their card header. While a feature is off, its card stays closed; switching it on opens it. A fuel switch can only be used when the track has the matching fuel hardware.
+Groups, Crash and Learn, Analog Fuel, Digital Fuel and Tech Inspection Flags have a switch in their card header. While a feature is off, its card stays closed; switching it on opens it. A fuel switch can only be used when the track has the matching fuel hardware. **Pit Options** carries a **Preview** badge in its card header and expands directly when clicked.
 
 ## Heat Preview {: #heat-preview }
 
@@ -61,18 +59,16 @@ The **Heat Preview** at the bottom of the **Heats** card shows the heats of the 
 
 ## General Settings {: #general-settings }
 
-The General Settings expander controls presentation, timing filters, and race management behavior:
+The **General** card configures track assignment, UI layout, timing filters, and race participation rules:
 
-- **Layout Selection**: Select which Race Day UI layout is displayed when running this race.
-- **Audio Callouts**: Enable automated voice announcements for lead changes, fast laps, pit stops, and race finishes.
+- **Track**: Selects the physical track used for this race (determines lane count and Analog vs. Digital fuel hardware support).
+- **Layout**: Selects which Race Day UI layout is displayed when running this race.
 - **Minimum Lap Time (s)**: Minimum allowable lap time to filter out electrical glitches or false sensor triggers.
 - **Auto Yellow on Min Lap Time**: Off by default. When enabled, a crossing that triggers the minimum lap time filter acts as a track call on that lane—entering Racing Yellow (if enabled) or pausing the heat.
-- **Drift Time (s)**: Sensor trigger window to handle car drift or sliding over the finish line.
+- **Drift Time (s)**: Sensor trigger window to handle car drift or sliding over the finish line after power drops.
+- **Use for Driver Rankings**: On by default. Switch it off for races that shouldn't change the driver rankings, such as qualifying or fun races. Turning **Practice** on switches this off by default, so practice races don't count unless you switch it back on. Switching it later also changes the races already run with this race. See [Driver ELO Rankings](elo-rankings.md) for how ratings and head-to-head matchups work.
 - **Exclude Laps With Drift from Records**: When enabled, laps completed with drifting are excluded from race, heat, and driver records.
 - **Practice**: Off by default. Enables practice behavior: allows launching without pre-selected drivers (using `"Lane N"` placeholders), swapping drivers and resetting individual lanes on Raceday, unranked heat/overall standings, and setting **Timed** finish to `0` seconds for an open-ended heat. Turning **Practice** on also defaults **Use for Driver Rankings** to off.
-- **Use for Driver Rankings**: On by default. Switch it off for races that shouldn't change the driver rankings, such as qualifying or fun races. Turning **Practice** on switches this off by default, so practice races don't count unless you switch it back on. Switching it later also changes the races already run with this race. See [Driver ELO Rankings](elo-rankings.md) for how ratings and head-to-head matchups work.
-- **Yellow Flag Rules**: Automatic or manual yellow flag pauses and track power cutoff.
-- **Custom UI Options**: Select specialized leaderboards and custom telemetry widgets.
 
 ### Drifting & Drift Timing Mechanics {: #drifting-and-drift-timing }
 
@@ -482,13 +478,13 @@ The Start Methods expander configures how heats begin, car positioning on the tr
 
 ## Team Racing Options {: #team-racing }
 
-The Team Racing Options expander enables endurance racing formats with multi-driver teams:
+The **Teams** card configures stint limits and driver swap rules for multi-driver team races (create teams in the [Team Editor](team-editor.md)):
 
-- **Team Racing Mode**: Toggle team-based scoring where teams of drivers share heat assignments.
-- **Driver Rotation Strategy**: Automatically cycle team drivers round-robin through successive heats.
-- **Mid-Heat Driver Swaps**: Allow team drivers to swap places during pit stops or at designated lap milestones.
-- **Stint Limits**: Set minimum and maximum driving stints per driver to guarantee balanced participation.
-- **Mandatory Driver Swaps**: Enforce minimum pit stops and driver changes per heat or race.
+- **Heat Lap Limit**: Maximum laps a single driver may complete during a heat (`0` = no limit).
+- **Heat Time Limit (s)**: Maximum driving time per driver in a single heat in seconds (`0` = no limit).
+- **Overall Lap Limit**: Maximum total laps a single driver may complete across the entire race (`0` = no limit).
+- **Overall Time Limit (s)**: Maximum total driving time per driver across the entire race in seconds (`0` = no limit).
+- **Require Pit Stop to Change Driver**: When enabled, drivers may only swap places on Race Day while the team car is stopped in the pit lane.
 
 ---
 
@@ -599,17 +595,53 @@ When **Custom Curve** is selected as the Fuel Usage Type (in either Analog or Di
 
 ---
 
+## Pit Options {: #pit-options-and-cps }
+
+The **Pit Options** card (marked with a **Preview** badge) provides a unified configuration shared by both Analog Fuel and Digital Fuel simulation (and can also run without fuel enabled for compulsory pit stops alone). All options default to off or zero so standard RC2 refueling behavior is unchanged unless enabled.
+
+### General Pit Rules
+
+- **Tracking Scope**: Choose whether pit stop counts, carryover limits, and compulsory stops apply **Per Heat** or across the **Entire Race** (continuing across heats).
+- **Stop Refuel During Allow Finish**: Blocks further refueling during the **Allow Finish** phase (once race time reaches `0:00` in timed heats, or once the leader finishes in lap-based heats).
+
+### Early Pit Limits & Carryover Recovery
+
+- **Min Laps Before Refuel** / **Min Time Before Refuel (s)**: Minimum laps or elapsed seconds required at the start of a heat (or race) before refueling begins.
+- **Carryover Min Recovery Fuel (%)**: When carrying fuel over between heats, guarantees drivers start their next heat with at least this tank percentage if they finished the prior heat lower (helps prevent running dry immediately before the pit entrance).
+
+### Pit Windows & Raceday Widget
+
+- **Enable Pit Windows**: Activates scheduled pit windows. Add one or more windows to support multi-stint endurance races.
+- **Window Measurement Basis**: Evaluate open/close thresholds by **Elapsed Time (s)**, **Remaining Time (s)**, or **Leader Completed Laps**.
+- **Block Refueling Outside Window**: Prevents fuel delivery when no pit window is open and triggers an alert/penalty if configured.
+- **Allow Active Pit Stop to Finish**: Allows a car already refueling when a window closes to finish that stop uninterrupted.
+- **Closing Warning (s / Laps)** & **Open/Close Banner Flash (s)**: Controls advance warning before closure and visual highlight duration on the Raceday **Pit Window** widget.
+- **Outside-Window Pit Penalty**: Optional **Warning**, **Time**, **Lap**, **Lane Power Cut** (requires per-lane power relays), or **Disqualify (DQ)** penalty when pitting outside an open window.
+- **Raceday Display**: To display the pit window status (`Pending`, `Open`, `Closing`, `Closed`), multi-window index, and countdown on Race Day, place the **Pit Window** widget in your screen layout via the [Layout Editor](layout-editor.md). No automatic overlay appears unless the widget is placed in the layout.
+- **Auto-Start, Warmup & Auto-Advance**: During pre-heat **Auto-Start** or **Warmup** and between-heat **Auto-Advance**, pit windows do not count down—showing **Open** while warmup refueling is active (with fuel enabled) and **Closed** otherwise. Any fuel gained during warmup is reset before the heat starts.
+
+### Compulsory Pit Stops (CPS)
+
+- **Enable Compulsory Pit Stops**: Requires drivers to complete a configured number of valid pit stops.
+- **Required Pit Stops**, **Min Stationary Time (s)**, and **Min Fuel Added (units or %)**: Criteria a pit visit must satisfy to count as a completed CPS.
+- **Must Stop Within Open Window** & **Require Stops Per Each Window**: Require stops to occur inside active pit windows, either in total across the race/heat or independently per configured window.
+- **Missed CPS Penalty**: Evaluates missed requirements at heat end (or race end when scoped to Entire Race), applying **Warning**, **Time**, **Lap**, or **DQ** penalties. Race Directors can manually adjust CPS counts or waive pit penalties in Raceday via **Add Laps/Sections**. Add optional **CPS Completed** and **Pit Penalty** columns in Lane View via the Layout Editor to display progress live.
+
+---
+
 ## Season Scoring {: #season-scoring }
 
-The Season Scoring expander defines championship points distributions for series and season-long competitions:
+The **Season Points** card defines championship points distributions when the race is part of a season in the [Season Editor](season-editor.md):
 
-- **Position Points Table**: Assign championship points for each finishing position (e.g., 25 for 1st, 18 for 2nd, 15 for 3rd, down through 10th or 20th place).
-- **Heat Points**: Optionally award points for individual heat results in addition to overall finishing order.
-- **Bonus Points**:
-    - *Fastest Lap*: Extra points awarded to the driver recording the fastest single lap of the race.
-    - *Pole Position*: Bonus points awarded for the top qualifying position.
-    - *Most Laps Led*: Bonus points for leading the highest number of laps.
-- **Championship Aggregation**: Season standings automatically aggregate scored points across races with support for dropped rounds.
+- **Overall Position Points**: Assign championship points for each overall finishing position (use **Add Position** to define additional places).
+- **Heat Position Points**: Optionally assign points awarded for finishing positions in individual heats.
+- **Overall & Heat Bonuses**:
+    - *Carryover %*: Percentage of laps carried into the points calculation.
+    - *Fastest Lap*: Extra points awarded to the driver recording the fastest single lap (overall or per heat).
+    - *Fastest Lap Per Lane*: Bonus points for the fastest lap on each lane (overall bonuses).
+    - *Most Laps Led* & *Led a Lap*: Bonus points for leading laps overall or in a heat.
+    - *One Bonus Limit*: Restricts each driver to earning at most one bonus per tier (the highest value).
+- **Championship Aggregation**: Season standings automatically aggregate scored points across races with support for dropped rounds configured on the season.
 
 ---
 
@@ -672,7 +704,7 @@ The **Images** section configures all race-level visual assets used by Race Day 
 
 ## Audio {: #media-audio }
 
-The **Audio** section configures system-wide race audio effects, TTS callouts, and audio sets played during the race (start countdown, green lamp GO, yellow flag, auto-start/auto-advance, seconds left, halfway, laps left, heat/race over, and minimum lap time). Select **Set All to None** in Edit Mode to mute every race audio slot at once. Opened secondary windows inherit this race's audio automatically.
+The **Audio** section configures system-wide race audio effects, TTS callouts, and audio sets played during the race—including start countdown, green lamp GO, yellow flag, auto-start/auto-advance, seconds left, halfway, laps left, heat/race over, minimum lap time, and pit stop cues (**Pit Window Open**, **Pit Window Closing**, **Pit Window Closed**, **Refuel Blocked**, **CPS Completed**, and **Pit Penalty**). Select **Set All to None** in Edit Mode to mute every race audio slot at once. Opened secondary windows inherit this race's audio automatically.
 
 ---
 

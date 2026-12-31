@@ -5136,6 +5136,36 @@
               </div>
             </app-editor-section>
 
+            <!-- Pit Windows & Compulsory Pit Stops (Shared Analog & Digital) -->
+            <app-editor-section
+              [locked]="!isEditMode"
+              sectionId="pit-options-section"
+              [style.display]="
+                diffReview.hasSection('pit-options-section') ? null : 'none'
+              "
+              variant="card"
+              icon="flag"
+              [summary]="cards.summaries.pitOptions"
+              titleKey="RE_PIT_OPTIONS_HEADER"
+              headingLevel="h1"
+              [(expanded)]="sectionsExpanded.pit_options"
+              (toggle)="toggleSection('pit_options', $event)"
+            >
+              <span
+                header-badge
+                class="pit-preview-badge"
+                id="pit-options-preview-badge"
+                data-testid="pit-options-preview-badge"
+                >{{ "RE_PIT_PREVIEW_BADGE" | translate }}</span
+              >
+              <app-race-editor-pit-options
+                [pitOptions]="editingRace.pit_options"
+                [isEditMode]="isEditMode"
+                [hasPerLaneRelays]="currentTrackHasPerLaneRelays"
+                (changed)="captureState()"
+              ></app-race-editor-pit-options>
+            </app-editor-section>
+
             <div
               class="group-band group-band-with-actions"
               id="group-band-media"

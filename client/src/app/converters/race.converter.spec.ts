@@ -808,4 +808,63 @@ describe("RaceConverter", () => {
     } as IRaceModel);
     expect(configuredResult.heat_scoring.allowFinishDnfTime).toBe(18.5);
   });
+
+  it("should map pit_options from proto and preserve defaults when omitted", () => {
+    const defaults = RaceConverter.fromProto({
+      model: { entityId: "r-pit-1" },
+      name: "Default Pit Race",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+    } as IRaceModel);
+    expect(defaults.pit_options.scope).toBe("PER_HEAT");
+    expect(defaults.pit_options.pit_window_enabled).toBeFalse();
+    expect(defaults.pit_options.cps_enabled).toBeFalse();
+    expect(defaults.pit_options.windows).toEqual([]);
+
+    const configured = RaceConverter.fromProto({
+      model: { entityId: "r-pit-2" },
+      name: "Endurance Pit Race",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+      pitOptions: {
+        scope: 1,
+        pitWindowEnabled: true,
+        windowBasis: 2,
+        windows: [
+          { openValue: 10, closeValue: 20 },
+          { openValue: 30, closeValue: 40 },
+        ],
+        enforceWindowOnRefuel: true,
+        allowActiveStopToFinish: false,
+        windowAdvanceWarningSeconds: 8,
+        notificationDurationSeconds: 4,
+        outsideWindowPenaltyType: 2,
+        outsideWindowPenaltyValue: 5,
+        cpsEnabled: true,
+        requiredStops: 2,
+        cpsPerWindow: true,
+        cpsMinStationarySeconds: 3,
+        cpsMinFuelAdded: 25,
+        cpsMinFuelAddedIsPct: true,
+        cpsRequireWindow: true,
+        cpsPenaltyType: 5,
+        cpsPenaltyValue: 0,
+        stopRefuelOnRaceTimerZero: true,
+        minLapsBeforeRefuel: 3,
+        minElapsedTimeBeforeRefuel: 15,
+        recoveryFuelPct: 20,
+      },
+    } as IRaceModel);
+    expect(configured.pit_options.scope).toBe("ENTIRE_RACE");
+    expect(configured.pit_options.window_basis).toBe("COMPLETED_LAPS");
+    expect(configured.pit_options.windows.length).toBe(2);
+    expect(configured.pit_options.windows[1]).toEqual({
+      open_value: 30,
+      close_value: 40,
+    });
+    expect(configured.pit_options.cps_per_window).toBeTrue();
+    expect(configured.pit_options.required_stops).toBe(2);
+    expect(configured.pit_options.outside_window_penalty_type).toBe("TIME");
+    expect(configured.pit_options.cps_penalty_type).toBe("DISQUALIFY");
+    expect(configured.pit_options.stop_refuel_on_race_timer_zero).toBeTrue();
+    expect(configured.pit_options.recovery_fuel_pct).toBe(20);
+  });
 });

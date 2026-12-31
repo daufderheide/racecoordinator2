@@ -289,6 +289,24 @@
   border-color: rgba(255, 255, 255, 0.6);
 }
 
+.section-nav-badge {
+  flex-shrink: 0;
+  font: 700 9px/15px var(--app-font-family);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.section-nav-item.active .section-nav-badge {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
 .section-nav-group-label-row {
   display: flex;
   align-items: center;

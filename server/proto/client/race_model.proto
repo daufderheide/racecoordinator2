@@ -181,6 +181,58 @@ message RaceModel {
   map<string, AudioConfig> audio_slots = 50;
   map<string, AudioConfig> driver_audio_overrides = 51;
   bool infinite_times_through = 52;
+  PitOptions pit_options = 53;
+}
+
+enum PitScope {
+  PIT_SCOPE_PER_HEAT = 0;
+  PIT_SCOPE_ENTIRE_RACE = 1;
+}
+
+enum PitWindowBasis {
+  PIT_WINDOW_ELAPSED_TIME = 0;
+  PIT_WINDOW_REMAINING_TIME = 1;
+  PIT_WINDOW_COMPLETED_LAPS = 2;
+}
+
+enum PitPenaltyType {
+  PIT_PENALTY_NONE = 0;
+  PIT_PENALTY_WARNING = 1;
+  PIT_PENALTY_TIME = 2;
+  PIT_PENALTY_LAP = 3;
+  PIT_PENALTY_LANE_POWER = 4;
+  PIT_PENALTY_DISQUALIFY = 5;
+}
+
+message PitWindow {
+  double open_value = 1;
+  double close_value = 2;
+}
+
+message PitOptions {
+  PitScope scope = 1;
+  bool pit_window_enabled = 2;
+  PitWindowBasis window_basis = 3;
+  repeated PitWindow windows = 4;
+  bool enforce_window_on_refuel = 5;
+  bool allow_active_stop_to_finish = 6;
+  bool stop_refuel_on_race_timer_zero = 7;
+  double window_advance_warning_seconds = 8;
+  double notification_duration_seconds = 9;
+  int32 min_laps_before_refuel = 10;
+  double min_elapsed_time_before_refuel = 11;
+  double recovery_fuel_pct = 12;
+  bool cps_enabled = 13;
+  int32 required_stops = 14;
+  bool cps_per_window = 15;
+  double cps_min_stationary_seconds = 16;
+  double cps_min_fuel_added = 17;
+  bool cps_min_fuel_added_is_pct = 18;
+  bool cps_require_window = 19;
+  PitPenaltyType cps_penalty_type = 20;
+  double cps_penalty_value = 21;
+  PitPenaltyType outside_window_penalty_type = 22;
+  double outside_window_penalty_value = 23;
 }
 
 // Which tech-inspection flags show on the results, and their thresholds (#1262).

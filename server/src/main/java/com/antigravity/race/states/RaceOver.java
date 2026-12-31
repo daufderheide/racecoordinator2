@@ -98,6 +98,13 @@ public class RaceOver implements IRaceState {
       }
     }
 
+    if (!isRestoring
+        && race.getHeatExecutionManager() != null
+        && race.getHeatExecutionManager().getPitStopManager() != null) {
+      race.getHeatExecutionManager().getPitStopManager().evaluateHeatEndPenalties();
+      race.getHeatExecutionManager().getPitStopManager().evaluateRaceEndPenalties();
+    }
+
     if (!isRestoring) {
       race.getStatistics().setEndTime(OffsetDateTime.now().toString());
       long raceStart = race.getStatistics().getStartMillis();

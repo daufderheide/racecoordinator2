@@ -46,6 +46,7 @@ import { RacedayLeaderboardComponent } from "@app/components/raceday/components/
 import { RacedayMenuBarComponent } from "@app/components/raceday/components/raceday-menu-bar/raceday-menu-bar.component";
 import { RacedayNextHeatComponent } from "@app/components/raceday/components/raceday-next-heat/raceday-next-heat.component";
 import { RacedayOnDeckComponent } from "@app/components/raceday/components/raceday-on-deck/raceday-on-deck.component";
+import { RacedayPitWindowComponent } from "@app/components/raceday/components/raceday-pit-window/raceday-pit-window.component";
 import { RacedayPredictionTableComponent } from "@app/components/raceday/components/raceday-prediction-table/raceday-prediction-table.component";
 import { RacedayProgressGaugeComponent } from "@app/components/raceday/components/raceday-progress-gauge/raceday-progress-gauge.component";
 import { RacedayQrComponent } from "@app/components/raceday/components/raceday-qr/raceday-qr.component";
@@ -142,6 +143,7 @@ import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helpe
     RacedayHeatSelectorComponent,
     RacedayEloFilterBarComponent,
     RacedayStatusBannerComponent,
+    RacedayPitWindowComponent,
     RacedaySeasonRaceBreakdownComponent,
     RacedaySeasonSummaryHeaderComponent,
     RacedayEloMatchupsComponent,

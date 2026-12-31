@@ -17,43 +17,39 @@ Der Rennen-Editor bietet eine einheitliche Oberfläche zur Auswahl, Anzeige, Kon
 
 Der Arbeitsbereich ist in zwei synchronisierte Bereiche unterteilt:
 
-- **Linkes Bedienfeld (Rennenkonfiguration)**: Allgemeine Renneigenschaften, Format, Wertungsmethoden, Rotationstyp, Gruppeneinstellungen und analoge/digitale Kraftstoffsimulation.
-- **Rechtes Bedienfeld (Live-Laufvorschau)**: Generiert dynamisch die vollständige Liste der Läufe basierend auf dem aktiven Rotationstyp und der Fahreranzahl.
-
----
+- **Linke Spalte (Rennkopf & Bereichsmenü)**: Wählen oder benennen Sie das aktive Rennen um und springen Sie über das einklappbare **Bereichsmenü** samt **Option suchen** direkt zu jeder Einstellungsgruppe.
+- **Rechte Spalte (Gestapelte Bereichskarten)**: Aufklappbare Konfigurationskarten in den passenden Gruppen – Allgemein, Läufe, Gruppen, Teams, Crash and Learn, Startmethode, Wertung, Punktewertung, Saisonpunkte, Analoger Kraftstoff, Digitaler Kraftstoff, Boxenstopp-Optionen, Bilder, Audio, Fahrer-Audio-Überschreibungen und Technische Abnahme – plus die **Laufvorschau** unten in der Karte **Läufe**.
 
 ---
 
 ## Renneinrichtung {: #race-setup }
 
-Das linke Bedienfeld konfiguriert das Kernformat und die Streckenzuordnung für Ihr Rennen:
+Die Karten **Allgemein** und **Läufe** konfigurieren die grundlegende Streckenzuordnung und den Laufplan für Ihr Rennen:
 
 - **Rennenname**: Eindeutiger Name zur Identifizierung des Rennformats am Renntag und in Statistiken.
-- **Strecke**: Die diesem Rennen zugewiesene physische Strecke. Die ausgewählte Strecke bestimmt, ob analoge oder digitale Kraftstoffsimulation verfügbar ist.
+- **Strecke**: Die diesem Rennen zugewiesene physische Strecke. Sie bestimmt, ob analoge oder digitale Kraftstoffsimulation verfügbar ist.
 - **Layout**: Das Renntag-UI-Layout für dieses Rennen.
-- **Laufrotationsformat**: Wählen Sie zwischen Standard-Rotationen (**Round Robin**, **Leiter**, **Turnier**) oder benutzerdefinierten Sequenzen.
-- **Laufdurchläufe**: Gibt an, wie oft jeder Fahrer die komplette Laufrotation durchläuft.
+- **Laufrotationsformat**: Wählen Sie zwischen integrierten Rotationen (**Round Robin**, **Friendly Round Robin**, **Europäisches Round Robin**, **Eigenes Round Robin**, **Einzellauf**, **Einzellauf (Solo)**, **Einzellauf (Solo alle Spuren)**, **Einzellauf (Solo alle Spuren kumuliert)**) oder einem **Benutzerdefinierten Rotationsset**.
+- **Laufdurchläufe**: Gibt an, wie oft jeder Fahrer die komplette Laufrotation durchläuft (**Unbegrenzte Durchläufe** wiederholt endlos bis zum Rennende).
 - **Umgekehrte Läufe**: Dreht die Laufreihenfolge um, sodass Fahrer Läufe in umgekehrter Reihenfolge fahren.
-- **Fahreranzahl-Vorschau**: Zeigt eine dynamische Vorschau der generierten Laufliste basierend auf der eingestellten Fahreranzahl.
-
-Das rechte Bedienfeld zeigt die **Live-Laufvorschau**, die die vollständige Liste der Läufe, Fahrerrotationen und Spurzuweisungen in Echtzeit dynamisch generiert, während Sie Einstellungen anpassen.
+- **Fahreranzahl-Vorschau**: Zeigt in der Karte **Läufe** dynamisch die generierte Laufliste für die eingestellte Fahreranzahl.
 
 ---
 
 ## Bereichsmenü {: #navigation-tabs }
 
-Das Menü in der linken Spalte, unter dem Rennnamen, zeigt die Renneinstellungen in Gruppen: **Rennen** (Allgemein, Läufe, Gruppen, Teams, Crash and Learn), **Start und Wertung** (Startmethode, Wertung), **Punkte** (Punktewertung, Saisonpunkte), **Kraftstoff** (Analoger Kraftstoff, Digitaler Kraftstoff) und **Extras** (Technische Abnahme). Die Einstellungen folgen derselben Reihenfolge, unter denselben Gruppennamen.
+Das Menü in der linken Spalte unter dem Rennnamen zeigt die Renneinstellungen in sechs Gruppen: **Rennen** (Allgemein, Läufe, Gruppen, Teams, Crash and Learn), **Start und Wertung** (Startmethode, Wertung), **Punkte** (Punktewertung, Saisonpunkte), **Kraftstoff** (Analoger Kraftstoff, Digitaler Kraftstoff, Boxenstopp-Optionen), **Bilder & Audio** (Bilder, Audio, Fahrer-Audio-Überschreibungen) und **Extras** (Technische Abnahme). Die Karten folgen derselben Reihenfolge unter denselben Gruppennamen.
 
-- Klicke auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen. Der Bereich, den du gerade siehst, ist hervorgehoben, und das Feld **Option suchen** durchsucht alle Konfigurationsoptionen in allen Bereichen, sodass du direkt zu jeder passenden Einstellung springen kannst.
-- **An** oder **Aus** neben Gruppen, Crash and Learn, den Kraftstoffbereichen und der technischen Abnahme zeigt, ob diese Funktion eingeschaltet ist.
-- Das Menü lässt sich zu einer einzigen Leiste **Bereiche** einklappen, mit dem Pfeil rechts. Die Leiste nennt weiterhin den Bereich, den du gerade siehst.
-- Die Schaltfläche **«** oben in der linken Spalte klappt die ganze Spalte zu einer schmalen Leiste ein, sodass die Karten die volle Breite bekommen; **»** holt sie zurück. Die Wahl wird für jeden Editor mit Bereichsmenü gespeichert.
+- Klicken Sie auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen. Der angezeigte Bereich wird hervorgehoben, und **Option suchen** durchsucht alle Einstellungen in jedem Bereich.
+- **An** oder **Aus** neben Gruppen, Crash and Learn, Analoger/Digitaler Kraftstoff und Technischer Abnahme zeigt an, ob die Funktion aktiviert ist. **Boxenstopp-Optionen** zeigt sowohl im Bereichsmenü als auch im Kartenkopf ein **Vorschau**-Abzeichen (**Preview**).
+- Das Menü lässt sich zu einer einzigen Leiste **Bereiche** einklappen, mit dem Pfeil rechts. Die Leiste nennt weiterhin den Bereich, den Sie gerade sehen.
+- Die Schaltfläche **«** oben in der linken Spalte klappt die ganze Spalte zu einer schmalen Leiste ein, sodass die Karten die volle Breite erhalten; **»** holt sie zurück.
 
 ## Bereichskarten {: #section-cards }
 
-Jeder Bereich ist eine Karte. Ihr Kopf fasst die wichtigsten Einstellungen in einer Zeile zusammen, etwa die Rotation, die Anzahl der Läufe und die Autostart-Zeit, sodass du ohne Öffnen siehst, was eingestellt ist. Innen sind die Einstellungen unter kleinen Überschriften gruppiert, Schalter stehen rechts mit einer kurzen Erklärung, und Runden und Sekunden zeigen ihre Einheit.
+Jeder Bereich ist eine Karte. Ihr Kopf fasst die wichtigsten Einstellungen in einer Zeile zusammen, sodass Sie ohne Öffnen sehen, was eingestellt ist. Innen sind die Einstellungen unter kleinen Überschriften gruppiert, Schalter stehen rechts mit einer kurzen Erklärung, und Runden und Sekunden zeigen ihre Einheit.
 
-Gruppen, Crash and Learn, Analoger Kraftstoff, Digitaler Kraftstoff und die technische Abnahme haben einen Schalter im Kartenkopf. Solange eine Funktion aus ist, bleibt ihre Karte geschlossen; beim Einschalten öffnet sie sich. Ein Kraftstoffschalter lässt sich nur nutzen, wenn die Bahn die passende Kraftstoff-Hardware hat.
+Gruppen, Crash and Learn, Analoger Kraftstoff, Digitaler Kraftstoff und Technische Abnahme haben einen Schalter im Kartenkopf. Solange eine Funktion aus ist, bleibt ihre Karte geschlossen; beim Einschalten öffnet sie sich. Ein Kraftstoffschalter lässt sich nur nutzen, wenn die Bahn die passende Kraftstoff-Hardware hat. **Boxenstopp-Optionen** trägt ein **Vorschau**-Abzeichen im Kartenkopf und öffnet sich direkt per Klick.
 
 ## Laufvorschau {: #heat-preview }
 
@@ -63,18 +59,16 @@ Die **Laufvorschau** unten in der Karte **Läufe** zeigt die Läufe des Rennens:
 
 ## Allgemeine Einstellungen {: #general-settings }
 
-Der Bereich Allgemeine Einstellungen steuert Präsentation, Zeitfilter und das Rennleiterverhalten:
+Die Karte **Allgemein** steuert Streckenzuweisung, UI-Layout, Zeitfilter und Teilnahmeregeln:
 
-- **Layout-Auswahl**: Auswahl des angezeigten Renntag-Layouts.
-- **Audio-Ansagen**: Automatische Sprachansagen für Führungswechsel, schnellste Runden, Boxenstopps und Rennabschlüsse.
+- **Strecke**: Wählt die physische Strecke für dieses Rennen (bestimmt Spurzahl sowie analoge bzw. digitale Kraftstoffunterstützung).
+- **Layout**: Auswahl des angezeigten Renntag-UI-Layouts.
 - **Minimale Rundenzeit (s)**: Kürzeste zulässige Rundenzeit zur Filterung von Sensorstörungen oder Fehlmessungen.
 - **Auto-Gelb bei Mindestrundenzeit**: Standardmäßig deaktiviert. Wenn aktiviert, wirkt eine Durchfahrt unter der Mindestrundenzeit wie ein Callbutton auf dieser Spur – der Lauf wechselt in Racing Yellow (falls aktiviert) oder wird pausiert.
-- **Driftzeit (s)**: Sensor-Erfassungsfenster zur Bewältigung von schleudernden Fahrzeugen auf der Ziellinie.
+- **Driftzeit (s)**: Sensor-Erfassungsfenster nach Stromabschaltung für ausrollende Fahrzeuge über die Ziellinie.
+- **Für die Fahrerrangliste verwenden**: Standardmäßig an. Schalten Sie es für Rennen aus, die die Fahrerrangliste nicht ändern sollen, etwa Qualifying- oder Spaßrennen. Beim Einschalten von **Practice** wird es standardmäßig ausgeschaltet. Eine spätere Änderung gilt auch für bereits gefahrene Läufe mit diesem Rennen. Siehe [Fahrer-ELO-Rangliste](elo-rankings.de.md).
 - **Runden mit Drift von Rekorden ausschließen**: Wenn aktiviert, werden Runden mit Drift nicht für Renn-, Lauf- oder Fahrerrekorde gewertet.
 - **Practice**: Standardmäßig aus. Aktiviert das Trainingsverhalten: Start ohne vorab gewählte Fahrer (mit `Lane N`-Platzhaltern), Fahrerwechsel und Zurücksetzen einzelner Spuren am Renntag, ungewertete Lauf-/Gesamtranglisten sowie `0` Sekunden bei **Zeitrennen** für unbegrenztes freies Fahren. Beim Einschalten wird **Für die Fahrerrangliste verwenden** standardmäßig deaktiviert.
-- **Für die Fahrerrangliste verwenden**: Standardmäßig an. Schalten Sie es für Rennen aus, die die Fahrerrangliste nicht ändern sollen, etwa Qualifying- oder Spaßrennen. Beim Einschalten von **Practice** wird es standardmäßig ausgeschaltet; Trainingsrennen zählen also nur, wenn Sie es wieder einschalten. Eine spätere Änderung gilt auch für die bereits gefahrenen Rennen mit diesem Rennen. Siehe [Fahrer-ELO-Rangliste](elo-rankings.de.md) für Details zur Berechnung.
-- **Gelbe-Flagge-Regeln**: Automatische oder manuelle Rennpausen bei Gelbphase mit Bahnstromabschaltung.
-- **Benutzerdefinierte UI-Optionen**: Auswahl spezialisierter Bestenlisten und Telemetrie-Widgets.
 
 ### Driften & Drift-Timing-Mechanik {: #drifting-and-drift-timing }
 
@@ -441,13 +435,13 @@ Der Bereich Startmethoden konfiguriert den Start von Läufen, die Fahrzeugpositi
 
 ## Teamrennen-Optionen {: #team-racing }
 
-Der Bereich Teamrennen-Optionen ermöglicht Langstreckenrennen mit mehreren Fahrern pro Team:
+Die Karte **Teams** konfiguriert Stint-Limits und Fahrerwechselregeln für Teamrennen (Teams im [Team-Editor](team-editor.de.md) erstellen):
 
-- **Teamrennen-Modus**: Aktiviert teambasierte Wertungen, bei denen Fahrer eines Teams Laufläufe gemeinsam bestreiten.
-- **Fahrerwechsel-Strategie**: Automatischer Round-Robin-Wechsel der Teamfahrer über aufeinanderfolgende Läufe.
-- **Fahrerwechsel während des Laufs**: Erlaubt Teamfahrern den Wechsel bei Boxenstopps oder bestimmten Rundenzahlen.
-- **Stint-Limits**: Minimale und maximale Fahrzeit pro Fahrer zur Gewährleistung ausgewogener Einsätze.
-- **Pflicht-Fahrerwechsel**: Vorschreiben einer Mindestanzahl von Fahrerwechseln pro Lauf oder Rennen.
+- **Lauf-Rundenlimit**: Maximale Rundenzahl pro Fahrer in einem einzelnen Lauf (`0` = unbegrenzt).
+- **Lauf-Zeitlimit (s)**: Maximale Fahrzeit pro Fahrer in einem einzelnen Lauf in Sekunden (`0` = unbegrenzt).
+- **Gesamt-Rundenlimit**: Maximale Gesamtrundenzahl pro Fahrer über das gesamte Rennen (`0` = unbegrenzt).
+- **Gesamt-Zeitlimit (s)**: Maximale Gesamtfahrzeit pro Fahrer über das gesamte Rennen in Sekunden (`0` = unbegrenzt).
+- **Boxenstopp für Fahrerwechsel erforderlich**: Wenn aktiviert, können Fahrer am Renntag nur gewechselt werden, solange das Teamfahrzeug in der Boxengasse steht.
 
 ---
 
@@ -501,24 +495,56 @@ $$\text{Reine Rennzeit} = \text{Rundenzeit} - \text{Aufgelaufene Auftankzeit}$$
 
 ---
 
----
-
 ## Rennen-Editor - Digitale Kraftstoffsimulation {: #digital-fuel-simulation }
 
-Digitaler Kraftstoff simuliert den Verbrauch **kontinuierlich in Echt
+Digitaler Kraftstoff simuliert den Verbrauch **kontinuierlich in Echtzeit** basierend auf den Gaspedal-Telemetriedaten digitaler Regler und Decoder.
+
+### Kontinuierlicher Verbrauch nach Gasstellung
+
+Anders als beim analogen Kraftstoff (Verbrauch pro überquerter Runde) berechnet der digitale Kraftstoff den Verbrauch für jedes Telemetriepaket laufend neu:
+
+$$\text{Verbrauchter Kraftstoff} = \text{Verbrauch pro Sekunde} \times \Delta t$$
+
+Wer weich fährt und in Kurven vom Gas geht, verbraucht deutlich weniger Kraftstoff als Fahrer mit Vollgas auf langen Geraden.
+
+### Konfigurationsoptionen
+
+- **Digitalen Kraftstoff aktivieren**: Hauptschalter für digitale Kraftstofferfassung.
+- **Verbrauchstyp**: Mathematisches Modell auf die Gasstellung ($0\,\%$ bis $100\,\%$): **Linear**, **Quadratisch**, **Kubisch** oder **Benutzerdefinierte Kurve**.
+- **Verbrauchsrate**: Maximaler Verbrauch pro Sekunde bei **100 % Vollgas**.
+- **Kapazität**, **Startfüllstand (%)**, **Tankrate (%/s)** und **Boxenstopp-Verzögerung (s)**: Tankgröße, Anfangsstand, Tankgeschwindigkeit in der Box sowie Wartezeit bis zum Tankbeginn.
+- **Kraftstoff bei Laufstart zurücksetzen**: Setzt den Füllstand zu jedem Lauf auf **Startfüllstand** zurück oder übernimmt Restkraftstoff in den nächsten Lauf.
+- **Aktion bei leerem Tank**: **Runden nicht zählen** oder **Lauf beenden**.
+- **Diagrammvorschau & Eigene Kurven**: Zeigt **Digitaler Kraftstoffverbrauch** und **Zeit bis leer** für alle Modelle mit interaktiver Legende, Hover-Werten und ziehbaren Kontrollpunkten bei **Benutzerdefinierter Kurve**.
+
+---
+
+## Boxenstopp-Optionen {: #pit-options-and-cps }
+
+Die Karte **Boxenstopp-Optionen** (mit **Vorschau**-Abzeichen) bietet eine gemeinsame Konfiguration für analoge und digitale Kraftstoffsimulation (und funktioniert auch ohne Kraftstoff für reine Pflichtstopps). Standardmäßig sind alle Zusatzfunktionen deaktiviert, sodass das gewohnte RC2-Tankverhalten erhalten bleibt.
+
+### Allgemeine Boxenregeln & Frühe Limits
+
+- **Erfassungsbereich**: Legt fest, ob Pflichtstopps und Zähler **Pro Lauf** oder über das **Gesamte Rennen** verfolgt werden.
+- **Tanken während Auslaufphase stoppen**: Verhindert weiteres Tanken in der **Allow-Finish**-Phase (bei Zeitrennen nach Ablauf der Zeit, bei Rundenrennen nach Zieldurchfahrt des Führenden).
+- **Min. Runden / Min. Zeit vor Tanken**: Sperrt das Tanken zu Beginn eines Laufs, bis die Schwelle erreicht ist.
+- **Min. Start-Kraftstoff bei Übernahme (%)**: Garantiert bei Kraftstoffübernahme mindestens diesen Tankstand zum Start des nächsten Laufs.
+
+### Boxenstopp-Fenster, Pflichtstopps (CPS) & Renntag-Widget
+
+- **Boxenstopp-Fenster**: Konfigurieren Sie ein oder mehrere Zeit- oder Rundenfenster (Verstrichene Zeit, Verbleibende Zeit oder Führungsrunden), optional mit Blockade außerhalb des Fensters, Abschluss laufender Stopps, Vorwarnzeit, Banner-Blinkdauer und Strafen (Verwarnung, Zeit, Runden, Spurstrom-Sperre oder DQ).
+- **Renntag-Anzeige**: Um den Fensterstatus (`Wartend`, `Offen`, `Schließt bald`, `Geschlossen`), Fensterindex und Countdown am Renntag anzuzeigen, fügen Sie das Widget **Boxenfenster** (`pit-window`) im [Layout-Editor](layout-editor.de.md) ein; ohne Widget erscheint kein automatisches Banner.
+- **Autostart, Warmup & Auto-Weiter**: Während **Autostart / Warmup** vor einem Lauf und **Auto-Weiter** zwischen Läufen zählt kein Boxenfenster herunter (**Offen**, wenn Warmup-Tanken aktiv erlaubt ist, sonst **Geschlossen**), und während des Warmups getankter Kraftstoff wird vor Laufbeginn zurückgesetzt.
+- **Pflichtboxenstopps (CPS)**: Definieren Sie erforderliche Stopps (gesamt oder pro Fenster), Mindeststandzeit, Mindestkraftstoffmenge (Einheiten oder Tank-%) und Strafen am Lauf- oder Rennende. Die Rennleitung kann CPS-Zähler und Boxenstrafen über **Runden/Sektionen hinzufügen** manuell anpassen oder erlassen und Spalten für **Abgeschlossene CPS** sowie **Boxenstrafe** in der Spuransicht anzeigen.
 
 ---
 
 ## Saisonwertung {: #season-scoring }
 
-Der Bereich Saisonwertung definiert die Verteilung von Meisterschaftspunkten für Rennserien:
+Die Karte **Saisonpunkte** definiert die Meisterschaftspunktevergabe, wenn das Rennen Teil einer Saison im [Saison-Editor](season-editor.de.md) ist:
 
-- **Platzierungspunkte-Tabelle**: Punkteverteilung pro Platzierung (z. B. 25 für Platz 1, 18 für Platz 2 usw.).
-- **Laufpunkte**: Optionale zusätzliche Punkte für Einzellaufergebnisse neben dem Gesamtergebnis.
-- **Bonuspunkte**:
-    - *Schnellste Runde*: Zusatzpunkte für die absolut schnellste Rennrunde.
-    - *Pole Position*: Bonuspunkte für die beste Qualifikationsplatzierung.
-    - *Meiste Führungsrunden*: Bonuspunkte für die meisten Runden in Führung.
+- **Gesamt-Platzierungspunkte** & **Lauf-Platzierungspunkte**: Punkteverteilung pro Platzierung (über **Position hinzufügen** erweiterbar).
+- **Gesamt- & Lauf-Boni**: *Übernahme-%*, *Schnellste Runde*, *Schnellste Runde pro Spur* (Gesamt), *Meiste Führungsrunden*, *Führungsrunde gefahren* und *Ein Bonus pro Fahrer*.
 - **Meisterschafts-Aggregation**: Automatische Zusammenrechnung der Punkte über Rennen hinweg inklusive Streichergebnissen.
 
 ---
@@ -580,7 +606,7 @@ Der Bereich **Bilder** konfiguriert alle rennspezifischen Grafiken (Flaggen, Sta
 
 ## Audio {: #media-audio }
 
-Der Bereich **Audio** konfiguriert systemweite Rennaudioeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Renn-Audio-Slots auf einmal stummzuschalten.
+Der Bereich **Audio** konfiguriert systemweite Rennaudioeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Autostart/Auto-Weiter, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit sowie die sechs Boxen-Signale **Boxenfenster offen / schließt / geschlossen**, **Tanken blockiert**, **CPS abgeschlossen** und **Boxenstrafe**). Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Renn-Audio-Slots auf einmal stummzuschalten.
 
 ---
 

@@ -63,7 +63,11 @@ import {
 } from "@app/models/settings";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
-import { IInterfaceAlertEvent, RaceState } from "@app/proto/antigravity";
+import {
+  IInterfaceAlertEvent,
+  PitWindowStatus,
+  RaceState,
+} from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
 import { AudioService } from "@app/services/audio.service";
@@ -566,6 +570,12 @@ export class DefaultRacedayComponent
   private get laneFuelAudioStates(): Map<number, any> {
     return this.fuelAudioTracker.getStates();
   }
+  pitWindowStatus: PitWindowStatus = PitWindowStatus.PIT_WINDOW_DISABLED;
+  pitWindowRemainingSeconds = 0;
+  pitWindowRemainingLaps = 0;
+  activePitWindowIndex = 0;
+  totalPitWindows = 0;
+  pitWindowNotificationRemainingSeconds = 0;
 
   private dropdownIconCache = new Map<string, SafeStyle | string>();
   private deactivateSubject = new Subject<boolean>();

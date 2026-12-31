@@ -67,6 +67,23 @@
     ]
   },
   {
+    "id": "race-pit-windows-cps",
+    "page": "race-editor",
+    "min_version": "1.2.0",
+    "title": "Pit Windows & Compulsory Pit Stop Setup",
+    "description": "Enable scheduled pit windows and one compulsory pit stop per heat with a warning penalty.",
+    "tags": ["pit window", "pit options", "compulsory pit stop", "cps", "allow finish", "endurance"],
+    "changes": [
+      { "path": "pit_options.scope", "value": "PER_HEAT", "reason": "Track pit windows and CPS requirements independently per heat" },
+      { "path": "pit_options.stop_refuel_on_race_timer_zero", "value": true, "reason": "Prevent refueling during the Allow Finish phase" },
+      { "path": "pit_options.pit_window_enabled", "value": true, "reason": "Activate scheduled pit windows" },
+      { "path": "pit_options.enforce_window_on_refuel", "value": true, "reason": "Block refueling when no pit window is open" },
+      { "path": "pit_options.cps_enabled", "value": true, "reason": "Require compulsory pit stops" },
+      { "path": "pit_options.required_stops", "value": 1, "reason": "Require at least 1 valid pit stop per heat" },
+      { "path": "pit_options.cps_penalty_type", "value": "WARNING", "reason": "Issue a warning if a compulsory pit stop is missed" }
+    ]
+  },
+  {
     "id": "track-4lane-132-club",
     "page": "track-editor",
     "min_version": "1.0.0",

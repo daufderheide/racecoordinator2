@@ -282,6 +282,80 @@ export class RaceEditorNormalizationHelper {
     };
   }
 
+  static normalizePitOptions(raw: any): any {
+    const src = raw || {};
+    const rawWindows = Array.isArray(src.windows) ? src.windows : [];
+    return {
+      scope: src.scope || "PER_HEAT",
+      pit_window_enabled: Boolean(
+        src.pit_window_enabled ?? src.pitWindowEnabled ?? false,
+      ),
+      window_basis: src.window_basis || src.windowBasis || "ELAPSED_TIME",
+      windows: rawWindows.map((w: any) => ({
+        open_value: Number(w?.open_value ?? w?.openValue ?? 0),
+        close_value: Number(w?.close_value ?? w?.closeValue ?? 0),
+      })),
+      enforce_window_on_refuel: Boolean(
+        src.enforce_window_on_refuel ?? src.enforceWindowOnRefuel ?? false,
+      ),
+      allow_active_stop_to_finish: Boolean(
+        src.allow_active_stop_to_finish ?? src.allowActiveStopToFinish ?? true,
+      ),
+      stop_refuel_on_race_timer_zero: Boolean(
+        src.stop_refuel_on_race_timer_zero ??
+        src.stopRefuelOnRaceTimerZero ??
+        false,
+      ),
+      window_advance_warning_seconds: Number(
+        src.window_advance_warning_seconds ??
+          src.windowAdvanceWarningSeconds ??
+          0,
+      ),
+      notification_duration_seconds: Number(
+        src.notification_duration_seconds ??
+          src.notificationDurationSeconds ??
+          5,
+      ),
+      min_laps_before_refuel: Number(
+        src.min_laps_before_refuel ?? src.minLapsBeforeRefuel ?? 0,
+      ),
+      min_elapsed_time_before_refuel: Number(
+        src.min_elapsed_time_before_refuel ??
+          src.minElapsedTimeBeforeRefuel ??
+          0,
+      ),
+      recovery_fuel_pct: Number(
+        src.recovery_fuel_pct ?? src.recoveryFuelPct ?? 0,
+      ),
+      cps_enabled: Boolean(src.cps_enabled ?? src.cpsEnabled ?? false),
+      required_stops: Number(src.required_stops ?? src.requiredStops ?? 1),
+      cps_per_window: Boolean(src.cps_per_window ?? src.cpsPerWindow ?? false),
+      cps_min_stationary_seconds: Number(
+        src.cps_min_stationary_seconds ?? src.cpsMinStationarySeconds ?? 0,
+      ),
+      cps_min_fuel_added: Number(
+        src.cps_min_fuel_added ?? src.cpsMinFuelAdded ?? 0,
+      ),
+      cps_min_fuel_added_is_pct: Boolean(
+        src.cps_min_fuel_added_is_pct ?? src.cpsMinFuelAddedIsPct ?? false,
+      ),
+      cps_require_window: Boolean(
+        src.cps_require_window ?? src.cpsRequireWindow ?? true,
+      ),
+      cps_penalty_type: src.cps_penalty_type || src.cpsPenaltyType || "WARNING",
+      cps_penalty_value: Number(
+        src.cps_penalty_value ?? src.cpsPenaltyValue ?? 0,
+      ),
+      outside_window_penalty_type:
+        src.outside_window_penalty_type ||
+        src.outsideWindowPenaltyType ||
+        "NONE",
+      outside_window_penalty_value: Number(
+        src.outside_window_penalty_value ?? src.outsideWindowPenaltyValue ?? 0,
+      ),
+    };
+  }
+
   static normalizeRace(race: any, layouts: CustomUI[]): any {
     const normalized = {
       ...deepCopy(race),
@@ -310,6 +384,9 @@ export class RaceEditorNormalizationHelper {
       fuel_options: this.normalizeFuelOptions(race.fuel_options),
       digital_fuel_options: this.normalizeDigitalFuelOptions(
         race.digital_fuel_options,
+      ),
+      pit_options: this.normalizePitOptions(
+        race.pit_options || race.pitOptions,
       ),
       crash_and_learn_options: this.normalizeCrashAndLearnOptions(
         race.crash_and_learn_options || race.crashAndLearnOptions,
@@ -446,6 +523,7 @@ export class RaceEditorNormalizationHelper {
       auto_start_warmup_time: 0,
       allow_warmup_lap_counting: true,
       ...this.createDefaultFuelOptions(),
+      pit_options: this.normalizePitOptions(null),
       crash_and_learn_options: this.normalizeCrashAndLearnOptions(null),
       tech_flag_options: this.normalizeTechFlagOptions(null),
       min_lap_time: 1.5,

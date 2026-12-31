@@ -12,6 +12,7 @@ export interface RaceEditorSections {
   groups: boolean;
   fuel_analog: boolean;
   fuel_digital: boolean;
+  pit_options: boolean;
   team: boolean;
   crash_and_learn: boolean;
   tech_flags: boolean;
@@ -80,6 +81,12 @@ export class RaceEditorUiHelper {
         id: "digital-fuel-outer-section",
         label: translationService.translate("RE_DIGITAL_FUEL_HEADER"),
         active: sectionsExpanded ? !!sectionsExpanded.fuel_digital : false,
+      },
+      {
+        id: "pit-options-section",
+        label: translationService.translate("RE_PIT_OPTIONS_HEADER"),
+        active: sectionsExpanded ? !!sectionsExpanded.pit_options : false,
+        badge: translationService.translate("RE_PIT_PREVIEW_BADGE"),
       },
       {
         id: "season-points-section",
@@ -238,6 +245,7 @@ export class RaceEditorUiHelper {
     "group-section": "groups",
     "analog-fuel-section": "fuel_analog",
     "digital-fuel-outer-section": "fuel_digital",
+    "pit-options-section": "pit_options",
     "team-options-section": "team",
     "crash-and-learn-section": "crash_and_learn",
     "tech-flags-section": "tech_flags",

@@ -128,4 +128,30 @@ describe("RaceEditorSummaryHelper", () => {
       "RE_FUEL_USAGE_QUADRATIC · RE_SUM_TANK(100)",
     );
   });
+
+  it("summarizes pit options with default, windows, and CPS counts", () => {
+    const baseSummary = RaceEditorSummaryHelper.build(race(), ctx, ts);
+    expect(baseSummary.pitOptions).toBe("RE_SUM_PIT_DEFAULT");
+
+    const configured = {
+      ...race(),
+      pit_options: {
+        pit_window_enabled: true,
+        windows: [
+          { open_value: 20, close_value: 60 },
+          { open_value: 80, close_value: 120 },
+        ],
+        cps_enabled: true,
+        required_stops: 2,
+      },
+    };
+    const configuredSummary = RaceEditorSummaryHelper.build(
+      configured,
+      ctx,
+      ts,
+    );
+    expect(configuredSummary.pitOptions).toBe(
+      "RE_SUM_PIT_WINDOWS(2) · RE_SUM_PIT_CPS(2)",
+    );
+  });
 });

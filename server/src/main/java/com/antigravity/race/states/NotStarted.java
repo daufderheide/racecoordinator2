@@ -290,7 +290,7 @@ public class NotStarted implements IRaceState {
     }
 
     em.handlePitDetection(carData);
-    if (em.isDigitalFuelEnabled()) {
+    if (isWarmupActive(currentRace) && em.isDigitalFuelEnabled()) {
       em.handleDigitalFuelCarData(carData);
     }
 
