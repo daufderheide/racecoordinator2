@@ -17,6 +17,7 @@ describe("HwArtComponent", () => {
     kind: HwArtKind | string,
     size: "tile" | "card" = "tile",
     l: HwArtLight[] = [],
+    variant: string = "uno",
   ): void {
     fixture = TestBed.createComponent(HwArtComponent);
     component = fixture.componentInstance;
@@ -24,6 +25,7 @@ describe("HwArtComponent", () => {
     fixture.componentRef.setInput("kind", kind);
     fixture.componentRef.setInput("size", size);
     fixture.componentRef.setInput("lights", l);
+    fixture.componentRef.setInput("variant", variant);
     fixture.detectChanges();
   }
 
@@ -61,26 +63,54 @@ describe("HwArtComponent", () => {
     );
   });
 
-  it("lights the used Arduino pins with their labels and colours", () => {
+  it("lights the used Arduino pins at their physical headers with labels and colours", () => {
     render("arduino", "card", [
       { label: "D2", color: "#ff0000" },
       { label: "A0", color: "#22c55e" },
     ]);
-    const labels = Array.from(el.querySelectorAll(".pin-label"));
+    const labels = Array.from(el.querySelectorAll(".arduino-pin-label"));
     expect(labels.map((t) => t.textContent?.trim())).toEqual(["D2", "A0"]);
     expect(labels[0].getAttribute("fill")).toBe("#ff0000");
-    const pins = el.querySelectorAll("circle[cy='34']");
-    expect(pins.length).toBe(2);
-    expect(pins[1].getAttribute("cx")).toBe("82");
-    expect(pins[1].getAttribute("fill")).toBe("#22c55e");
+    expect(labels[1].getAttribute("fill")).toBe("#22c55e");
+    const litPins = el.querySelectorAll("circle.pin-lit");
+    expect(litPins.length).toBe(2);
+    expect(litPins[0].getAttribute("cy")).toBe("32");
+    expect(litPins[1].getAttribute("cy")).toBe("168");
+    expect(litPins[1].getAttribute("fill")).toBe("#22c55e");
+    expect(brand()).toBe("UNO");
   });
 
-  it("shows at most 12 pins and 8 lane dots", () => {
-    render("arduino", "card", lights(15));
-    expect(component.pins().length).toBe(12);
+  it("renders a distinct Arduino Mega outline and shows more than 12 pins across all headers", () => {
+    const megaLights: HwArtLight[] = [
+      ...Array.from({ length: 12 }, (_, i) => ({
+        label: `D${i + 2}`,
+        color: "#ef4444",
+      })),
+      { label: "D22", color: "#2dd4bf" },
+      { label: "D30", color: "#22c55e" },
+      { label: "D53", color: "#a78bfa" },
+      { label: "A0", color: "#facc15" },
+      { label: "A14", color: "#ec4899" },
+    ];
+    render("arduino", "card", megaLights, "mega");
+    expect(brand()).toBe("MEGA 2560");
+    expect(component.pins().length).toBe(17);
+    expect(el.querySelectorAll("circle.pin-lit").length).toBe(17);
+    expect(el.querySelectorAll(".arduino-pin-label.mega").length).toBe(17);
+    expect(el.querySelectorAll("circle.pin-socket").length).toBe(70);
+  });
+
+  it("shows all valid Uno pins without capping at 12 and caps lane dots at 8", () => {
+    const unoLights = Array.from({ length: 16 }, (_, i) => ({
+      label: i < 12 ? `D${i + 2}` : `A${i - 12}`,
+      color: `#00000${i % 10}`,
+    }));
+    render("arduino", "card", unoLights);
+    expect(component.pins().length).toBe(16);
+    expect(el.querySelectorAll(".arduino-pin-label").length).toBe(16);
+
+    render("trackmate", "card", lights(15));
     expect(component.dots().length).toBe(8);
-    expect(el.querySelectorAll(".pin-label").length).toBe(12);
-    expect(component.pins()[11].x).toBe(60 + 11 * 22);
     expect(component.dots()[0].x).toBe(180);
   });
 
@@ -130,7 +160,7 @@ describe("HwArtComponent", () => {
 
   it("does not light pins on the small tile", () => {
     render("arduino", "tile", lights(3));
-    expect(el.querySelectorAll("circle[cy='34']").length).toBe(0);
+    expect(el.querySelectorAll("circle.pin-lit").length).toBe(0);
     expect(el.querySelector(".brand")).toBeNull();
   });
 

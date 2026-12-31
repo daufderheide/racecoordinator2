@@ -28,11 +28,28 @@ svg {
   stroke: #ef4444;
 }
 
+.pin-socket {
+  fill: rgba(56, 189, 248, 0.25);
+}
+
+.pin-lit {
+  stroke: #060b16;
+  stroke-width: 0.7;
+}
+
 .pin-label {
   font:
     700 9px Inter,
     system-ui,
     sans-serif;
+}
+
+.arduino-pin-label {
+  font-size: 7.5px;
+}
+
+.arduino-pin-label.mega {
+  font-size: 6.5px;
 }
 
 .brand {
