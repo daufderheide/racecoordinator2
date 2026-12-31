@@ -2013,5 +2013,43 @@ describe("AssetManagerComponent", () => {
         ),
       ).toBeTruthy();
     });
+
+    it("should keep folder tree row height stable when row action icons are displayed", () => {
+      component.folders = ["Custom", "Defaults", "Defaults/Images"];
+      component.foldersCollapsed = false;
+      fixture.detectChanges();
+
+      const rows = Array.from(
+        fixture.nativeElement.querySelectorAll(".folder-tree-row"),
+      ) as HTMLElement[];
+      expect(rows.length).toBeGreaterThanOrEqual(3);
+
+      const folderRows = rows.filter((r) => !r.classList.contains("root-row"));
+      const rootHeight = rows[0].getBoundingClientRect().height;
+      expect(rootHeight).toBeGreaterThan(0);
+
+      for (const row of folderRows) {
+        const restingHeight = row.getBoundingClientRect().height;
+        expect(restingHeight).toBe(rootHeight);
+
+        const countEl = row.querySelector(".tree-folder-count") as HTMLElement;
+        const actionsEl = row.querySelector(".tree-row-actions") as HTMLElement;
+        const actionBtns = Array.from(
+          actionsEl.querySelectorAll(".ghost-icon-btn.mini"),
+        ) as HTMLElement[];
+        expect(actionBtns.length).toBe(3);
+
+        countEl.style.display = "none";
+        actionsEl.style.display = "inline-flex";
+
+        const hoveredHeight = row.getBoundingClientRect().height;
+        expect(hoveredHeight).toBe(restingHeight);
+        for (const btn of actionBtns) {
+          expect(btn.getBoundingClientRect().height).toBeLessThanOrEqual(
+            hoveredHeight,
+          );
+        }
+      }
+    });
   });
 });

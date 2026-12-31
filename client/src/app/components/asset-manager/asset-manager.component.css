@@ -1020,6 +1020,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   width: 28px;
   height: 28px;
   padding: 0;
@@ -1043,8 +1044,8 @@
 }
 
 .ghost-icon-btn.mini {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
 .ghost-icon-btn.mini .material-icons {
@@ -1070,11 +1071,14 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 8px;
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 4px 8px;
   border-radius: 5px;
   border: 1px solid transparent;
   color: #cbd5e1;
   font-size: 0.85rem;
+  line-height: 1.25;
   cursor: pointer;
   transition: all 0.15s ease;
   min-width: 0;
@@ -1148,12 +1152,24 @@
   flex-shrink: 0;
 }
 
-.folder-tree-row:hover .tree-row-actions {
+.folder-tree-row:hover .tree-row-actions,
+.folder-tree-row .tree-row-actions:focus-within {
   display: inline-flex;
 }
 
-.folder-tree-row:hover .tree-folder-count {
+.folder-tree-row:hover .tree-folder-count,
+.folder-tree-row:has(.tree-row-actions:focus-within) .tree-folder-count {
   display: none;
+}
+
+@media (hover: none) {
+  .folder-tree-row .tree-row-actions {
+    display: inline-flex;
+  }
+
+  .folder-tree-row .tree-folder-count {
+    display: none;
+  }
 }
 
 /* Breadcrumbs & Toolbar */
