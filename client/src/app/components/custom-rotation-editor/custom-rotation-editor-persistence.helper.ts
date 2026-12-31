@@ -58,6 +58,7 @@ export interface CustomRotationPersistenceHost {
   pendingSave: boolean;
   transitionToReadOnlyOnSave: boolean;
   isReverting: boolean;
+  pendingSavedUrlId?: string;
   readonly isSaving: boolean;
   isNavigationApproved: boolean;
   lastSavedSet?: CustomRotationSet;
@@ -75,7 +76,7 @@ export interface CustomRotationPersistenceHost {
   logger: LoggerService;
   router: Router;
   route: ActivatedRoute;
-  generateUniqueName(baseName?: string): string;
+  generateUniqueName(baseName?: string, forceSuffix?: boolean): string;
   focusNameInput(): void;
   selectRotation(index: number): void;
   sortRotationsByDrivers(): void;
@@ -116,6 +117,11 @@ export function handleRotationRouteChangeHelper(
     return;
   }
   const nextId = paramMap.get("id");
+  if (host.pendingSavedUrlId && nextId === host.pendingSavedUrlId) {
+    host.pendingSavedUrlId = undefined;
+    return;
+  }
+  host.pendingSavedUrlId = undefined;
   const currentId = host.internalAssetId;
   if (
     currentId &&
@@ -495,6 +501,7 @@ export function performSaveRotationSetHelper(
   host.savingCount++;
   host.cdr.detectChanges();
 
+  const wasNew = !host.internalAssetId;
   const payload = toCustomRotationSetPayload(
     host.internalAssetName,
     host.internalNumLanes,
@@ -520,6 +527,24 @@ export function performSaveRotationSetHelper(
         numLanes: host.internalNumLanes,
         rotations: host.internalRotations,
       });
+      if (wasNew && savedSet?.entity_id && host.router?.navigate) {
+        const q = host.route?.snapshot?.queryParamMap;
+        host.pendingSavedUrlId = savedSet.entity_id;
+        Promise.resolve(
+          host.router.navigate(["/custom-rotation-editor"], {
+            queryParams: {
+              id: savedSet.entity_id,
+              from: q?.get("from"),
+              returnUrl: q?.get("returnUrl"),
+            },
+            replaceUrl: true,
+          }),
+        ).finally(() => {
+          if (host.pendingSavedUrlId === savedSet.entity_id) {
+            host.pendingSavedUrlId = undefined;
+          }
+        });
+      }
       host.cdr.detectChanges();
       if (onSuccess) {
         onSuccess(savedSet);

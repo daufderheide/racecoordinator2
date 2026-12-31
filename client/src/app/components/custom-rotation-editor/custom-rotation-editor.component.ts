@@ -184,6 +184,7 @@ export class CustomRotationEditorComponent
   }
 
   isReverting = false;
+  pendingSavedUrlId?: string;
   readonly assetId = input<string>();
   readonly assetName = input<string>("");
   readonly numLanes = input<number>(4);
@@ -378,12 +379,11 @@ export class CustomRotationEditorComponent
     this.updateDropListConnections();
   }
 
-  generateUniqueName(baseName: string = "New Custom Rotation Set"): string {
-    return generateUniqueRotationSetName(
-      baseName,
-      this.allSets,
-      this.internalAssetId,
-    );
+  generateUniqueName(
+    baseName: string = "New Custom Rotation Set",
+    forceSuffix: boolean = false,
+  ): string {
+    return generateUniqueRotationSetName(baseName, this.allSets, forceSuffix);
   }
 
   onAddNewSet() {
@@ -428,8 +428,11 @@ export class CustomRotationEditorComponent
   }
 
   saveAsNew() {
+    if (this.isSaving) {
+      return;
+    }
     const base = this.internalAssetName || "New Custom Rotation Set";
-    const newName = this.generateUniqueName(base);
+    const newName = this.generateUniqueName(base, true);
     this.internalAssetId = undefined;
     this.internalAssetName = newName;
     this.defaultRotationName = newName;

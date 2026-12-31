@@ -105,7 +105,7 @@ describe("CustomRotationEditorComponent", () => {
     expect(titleEl).toBeTruthy();
     expect(titleEl.componentInstance.titleKey()).toBe("AM_ROTATION_EDITOR");
     expect(titleEl.componentInstance.itemName()).toBe(
-      "New Custom Rotation Set 1",
+      "New Custom Rotation Set",
     );
     expect(titleEl.componentInstance.showZoom()).toBeTrue();
 
@@ -2041,13 +2041,13 @@ describe("CustomRotationEditorComponent", () => {
       component.allSets = [
         {
           entity_id: "1",
-          name: "New Custom Rotation Set 1",
+          name: "New Custom Rotation Set",
           num_lanes: 4,
           custom_rotations: [],
         },
         {
           entity_id: "2",
-          name: "New Custom Rotation Set 2",
+          name: "New Custom Rotation Set_1",
           num_lanes: 4,
           custom_rotations: [],
         },
@@ -2055,16 +2055,16 @@ describe("CustomRotationEditorComponent", () => {
       component.internalAssetId = "new";
 
       const uniqueName = component.generateUniqueName();
-      expect(uniqueName).toBe("New Custom Rotation Set 3");
+      expect(uniqueName).toBe("New Custom Rotation Set_2");
 
       component.allSets.push({
         entity_id: "4",
-        name: "New Custom Rotation Set 3",
+        name: "New Custom Rotation Set_2",
         num_lanes: 4,
         custom_rotations: [],
       });
       const nextUniqueName = component.generateUniqueName();
-      expect(nextUniqueName).toBe("New Custom Rotation Set 4");
+      expect(nextUniqueName).toBe("New Custom Rotation Set_3");
     });
 
     it("should evaluate isConfigValid correctly based on name, rotations, and validation errors", () => {
@@ -2294,14 +2294,15 @@ describe("CustomRotationEditorComponent", () => {
       expect(component.focusNameInput).toHaveBeenCalled();
     }));
 
-    it("should duplicate rotation via saveAsNew and focus input", fakeAsync(() => {
+    it("should duplicate rotation via saveAsNew with _1 suffix and focus input", fakeAsync(() => {
       spyOn(component, "focusNameInput").and.callThrough();
       spyOn(component, "save").and.stub();
-      component.internalAssetName = "Custom Rotation Set 1";
+      component.internalAssetId = "cr1";
+      component.internalAssetName = "Custom Rotation Set";
       component.allSets = [
         {
           entity_id: "cr1",
-          name: "Custom Rotation Set 1",
+          name: "Custom Rotation Set",
           num_lanes: 4,
           custom_rotations: [],
         },
@@ -2310,16 +2311,113 @@ describe("CustomRotationEditorComponent", () => {
       component.saveAsNew();
       tick();
 
-      expect(component.internalAssetName).toBe("Custom Rotation Set 2");
-      expect(component.defaultRotationName).toBe("Custom Rotation Set 2");
+      expect(component.internalAssetName).toBe("Custom Rotation Set_1");
+      expect(component.defaultRotationName).toBe("Custom Rotation Set_1");
       expect(component.isNew).toBeTrue();
       expect(component.internalAssetId).toBeUndefined();
       expect(component.save).toHaveBeenCalled();
       expect(component.focusNameInput).toHaveBeenCalled();
     }));
 
+    it("should increment to _2 on second duplication without duplicate-name error and sync URL for previous navigation", fakeAsync(() => {
+      const queryParamsSubject = new Subject<any>();
+      const activatedRoute = TestBed.inject(ActivatedRoute) as any;
+      activatedRoute.queryParamMap = queryParamsSubject.asObservable();
+      const paramState: Record<string, string | null> = { id: "cr1" };
+      spyOn(activatedRoute.snapshot.queryParamMap, "get").and.callFake(
+        (key: string) => paramState[key] ?? null,
+      );
+
+      let nextCreatedId = 2;
+      mockDataService.getCustomRotations.and.returnValue(
+        of([
+          {
+            entity_id: "cr1",
+            name: "Club Set",
+            num_lanes: 4,
+            custom_rotations: [
+              { numDrivers: 4, heats: [{ driverIndices: [1, 2, 3, 4] }] },
+            ],
+          },
+        ]),
+      );
+      mockDataService.createCustomRotation.and.callFake((payload: any) =>
+        of({
+          entity_id: `cr${nextCreatedId++}`,
+          name: payload.name,
+          num_lanes: payload.num_lanes,
+          custom_rotations: payload.custom_rotations,
+        }),
+      );
+      mockRouter.navigate.and.callFake((_commands: any[], extras: any) => {
+        const nextId = extras?.queryParams?.id ?? null;
+        paramState["id"] = nextId;
+        queryParamsSubject.next({
+          get: (k: string) => paramState[k] ?? null,
+        });
+        return Promise.resolve(true);
+      });
+
+      component.ngOnInit();
+      queryParamsSubject.next({ get: (k: string) => paramState[k] ?? null });
+      tick();
+
+      // First duplicate: Club Set -> Club Set_1 (cr2)
+      component.saveAsNew();
+      tick();
+
+      expect(component.internalAssetId).toBe("cr2");
+      expect(component.internalAssetName).toBe("Club Set_1");
+      expect(component.isNameInvalid).toBeFalse();
+      expect(component.isEditMode).toBeTrue();
+      expect(paramState["id"]).toBe("cr2");
+      expect(mockRouter.navigate).toHaveBeenCalledWith(
+        ["/custom-rotation-editor"],
+        {
+          queryParams: {
+            id: "cr2",
+            from: null,
+            returnUrl: null,
+          },
+          replaceUrl: true,
+        },
+      );
+
+      // Second duplicate: Club Set_1 -> Club Set_2 (cr3)
+      component.saveAsNew();
+      tick();
+
+      expect(component.internalAssetId).toBe("cr3");
+      expect(component.internalAssetName).toBe("Club Set_2");
+      expect(component.isNameInvalid).toBeFalse();
+      expect(component.isEditMode).toBeTrue();
+      expect(paramState["id"]).toBe("cr3");
+      expect(component.cards.savedItems.map((i) => i.name)).toEqual([
+        "Club Set",
+        "Club Set_1",
+        "Club Set_2",
+      ]);
+
+      // Exit edit mode and navigate to previous item (cr2)
+      component.onToggleEditMode();
+      expect(component.isEditMode).toBeFalse();
+
+      mockRouter.navigate.calls.reset();
+      component.onSelectSetById("cr2");
+      expect(mockRouter.navigate).toHaveBeenCalledWith(
+        ["/custom-rotation-editor"],
+        {
+          queryParams: {
+            id: "cr2",
+            from: null,
+            returnUrl: null,
+          },
+        },
+      );
+    }));
+
     it("should bind appAutoSelectDefault to asset name input in template", () => {
-      component.defaultRotationName = "New Custom Rotation Set 1";
+      component.defaultRotationName = "New Custom Rotation Set";
       fixture.detectChanges();
 
       const inputEl = fixture.nativeElement.querySelector(

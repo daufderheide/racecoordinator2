@@ -163,23 +163,23 @@ export function adjustHeatLanes(
 export function generateUniqueRotationSetName(
   baseName: string = "New Custom Rotation Set",
   allSets: CustomRotationSet[],
-  currentSetId?: string,
+  forceSuffix: boolean = false,
 ): string {
-  const pattern = /(_\d+|\s+\d+)$/;
-  const base = baseName.replace(pattern, "");
-  let index = 1;
-  let candidate = `${base} ${index}`;
-  while (
-    (allSets || []).some(
+  const pattern = /(_\d+)$/;
+  const base =
+    (baseName || "").replace(pattern, "").trim() || "New Custom Rotation Set";
+  let counter = forceSuffix ? 1 : 0;
+  while (true) {
+    const candidate = counter === 0 ? base : `${base}_${counter}`;
+    const exists = (allSets || []).some(
       (s) =>
-        s.name?.trim().toLowerCase() === candidate.toLowerCase() &&
-        (!currentSetId || s.entity_id !== currentSetId),
-    )
-  ) {
-    index++;
-    candidate = `${base} ${index}`;
+        (s.name || "").trim().toLowerCase() === candidate.trim().toLowerCase(),
+    );
+    if (!exists && candidate.trim() !== "") {
+      return candidate;
+    }
+    counter++;
   }
-  return candidate;
 }
 
 export function generateUniqueRotationAssetName(

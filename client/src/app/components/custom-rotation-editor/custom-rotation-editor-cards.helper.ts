@@ -9,6 +9,7 @@ import { EditorNavOption } from "@app/components/shared/editor-section-nav/edito
 import { CustomRotationSet } from "@app/models/custom-rotation-set";
 import { IAssetMessage, ITrackModel } from "@app/proto/antigravity";
 import { TranslationService } from "@app/services/translation.service";
+import { naturalSortCompare } from "@app/utils/sorting.utils";
 
 import { LocalRotation } from "./rotation-export.utils";
 
@@ -132,7 +133,7 @@ export function savedRotationSetItems(
   return (sets || [])
     .filter((s) => Boolean(s?.entity_id))
     .map((s) => ({ id: s.entity_id!, name: s.name || "" }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => naturalSortCompare(a.name, b.name));
 }
 
 /** Legacy helper kept for asset-shaped inputs in existing tests. */

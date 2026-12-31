@@ -19,6 +19,7 @@ import {
   rotationSummaryId,
   rotationTitle,
   savedRotationItems,
+  savedRotationSetItems,
   upsertSavedAsset,
 } from "./custom-rotation-editor-cards.helper";
 import { LocalRotation } from "./rotation-export.utils";
@@ -194,6 +195,26 @@ describe("custom-rotation-editor-cards.helper", () => {
           asset({ type: "custom_rotation", model: { entityId: "x" } }),
         ]),
       ).toEqual([{ id: "x", name: "" }]);
+    });
+
+    it("sorts savedRotationSetItems naturally across _1, _2, _10 suffixes", () => {
+      const items = savedRotationSetItems([
+        {
+          entity_id: "10",
+          name: "Club_10",
+          num_lanes: 4,
+          custom_rotations: [],
+        },
+        { entity_id: "2", name: "Club_2", num_lanes: 4, custom_rotations: [] },
+        { entity_id: "1", name: "Club_1", num_lanes: 4, custom_rotations: [] },
+        { entity_id: "0", name: "Club", num_lanes: 4, custom_rotations: [] },
+      ]);
+      expect(items.map((i) => i.name)).toEqual([
+        "Club",
+        "Club_1",
+        "Club_2",
+        "Club_10",
+      ]);
     });
   });
 

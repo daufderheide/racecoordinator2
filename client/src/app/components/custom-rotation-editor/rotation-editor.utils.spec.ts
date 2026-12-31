@@ -11,6 +11,7 @@ import {
   convertPreviewHeatsToCustomHeats,
   generateStepUpDrivers,
   generateUniqueRotationAssetName,
+  generateUniqueRotationSetName,
   generateVirtualDrivers,
   getRotationUnsavedReasons,
   handleRotationDrop,
@@ -68,6 +69,23 @@ describe("rotation-editor.utils", () => {
     // Shrink to 3 lanes
     adjustHeatLanes(rotations, 3);
     expect(rotations[0].heats?.[0]?.driverIndices).toEqual([1, 2, 0]);
+  });
+
+  it("should generate unique rotation set names with underscore suffixes", () => {
+    const sets = [
+      { entity_id: "s1", name: "Club", num_lanes: 4, custom_rotations: [] },
+      { entity_id: "s2", name: "Club_1", num_lanes: 4, custom_rotations: [] },
+    ];
+
+    expect(generateUniqueRotationSetName("New Custom Rotation Set", [])).toBe(
+      "New Custom Rotation Set",
+    );
+    expect(generateUniqueRotationSetName("Club", sets, false)).toBe("Club_2");
+    expect(generateUniqueRotationSetName("Club", sets, true)).toBe("Club_2");
+    expect(generateUniqueRotationSetName("Club_1", sets, true)).toBe("Club_2");
+    expect(generateUniqueRotationSetName("Club 1", sets, true)).toBe(
+      "Club 1_1",
+    );
   });
 
   it("should generate unique rotation asset names", () => {
