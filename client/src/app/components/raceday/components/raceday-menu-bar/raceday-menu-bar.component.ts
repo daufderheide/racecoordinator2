@@ -109,6 +109,10 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     const r = this.race();
     return Boolean(r?.season_id || r?.seasonId || r?.is_season || r?.isSeason);
   });
+  isIrocRace = computed(() => {
+    const r = this.race();
+    return Boolean(r?.cars_stay_in_lanes || r?.carsStayInLanes);
+  });
   participants = input<any[]>([]);
   isSaveDisabled = input<boolean>(false);
   isStartResumeDisabled = input<boolean>(false);
@@ -121,8 +125,9 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   isRaceAgainDisabled = input<boolean>(true);
   isAddLapDisabled = input<boolean>(false);
   isModifyDisabled = input<boolean>(false);
-  /** Race day "Slotcars…" (#1210): shown only when the Slotcar database has cars. */
+  /** Race day "Cars" (#1210): shown for IROC races or when the Slotcar database has cars. */
   hasSlotcars = input<boolean>(false);
+  showCarsMenuItem = computed(() => this.hasSlotcars() || this.isIrocRace());
   isDisallowLapRecordsDisabled = input<boolean>(false);
   isBackDisabled = input<boolean | undefined>(undefined);
 
