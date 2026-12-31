@@ -81,6 +81,7 @@ describe("RacedayLaneColumnComponent", () => {
       authService: { currentRole: Role.DIRECTOR },
       onCellClick: jasmine.createSpy("onCellClick"),
       resetLane: jasmine.createSpy("resetLane"),
+      resetAllLanes: jasmine.createSpy("resetAllLanes"),
       onTeammateChange: jasmine.createSpy("onTeammateChange"),
       isNameProperty: (prop: string) =>
         prop === "driver.name" || prop === "driver.nickname",
@@ -4744,6 +4745,136 @@ describe("RacedayLaneColumnComponent", () => {
         ".lane-col-value",
       ) as HTMLElement;
       expect(nonPracticeLeftValueEl.style.paddingLeft).toBe("6px");
+    });
+
+    it("should render reset all button on practice header widget for nickname, name, and laneNumber columns and trigger resetAllLanes", () => {
+      mockParent.race = { practice: true };
+      for (const columnKey of [
+        "driver.nickname",
+        "driver.name",
+        "laneNumber",
+      ]) {
+        mockParent.resetAllLanes.calls.reset();
+        fixture.componentRef.setInput("parent", mockParent);
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            columnKey,
+            isHeaderWidget: true,
+            showHeader: true,
+            gridId: "grid-1",
+          }),
+        );
+        fixture.detectChanges();
+
+        const resetAllBtn = fixture.nativeElement.querySelector(
+          ".lane-col-header.header-widget-only .lane-col-reset-all-btn",
+        ) as HTMLButtonElement;
+        expect(resetAllBtn).withContext(`columnKey=${columnKey}`).toBeTruthy();
+        expect(resetAllBtn.disabled).toBeFalse();
+        expect(resetAllBtn.textContent?.trim()).toBe("refresh");
+
+        const clickEvent = new MouseEvent("click", { bubbles: true });
+        spyOn(clickEvent, "stopPropagation");
+        resetAllBtn.dispatchEvent(clickEvent);
+        expect(clickEvent.stopPropagation).toHaveBeenCalled();
+        expect(mockParent.resetAllLanes).toHaveBeenCalledWith(clickEvent);
+      }
+    });
+
+    it("should hide reset all button on non-practice races, non-name/lane headers, data cells, and UI editor mode", () => {
+      // Non-practice race
+      mockParent.race = { practice: false };
+      fixture.componentRef.setInput("parent", mockParent);
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          columnKey: "driver.nickname",
+          isHeaderWidget: true,
+          showHeader: true,
+          gridId: "grid-1",
+        }),
+      );
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector(".lane-col-reset-all-btn"),
+      ).toBeFalsy();
+
+      // Non-name/lane column in practice race
+      mockParent.race = { practice: true };
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          columnKey: "lastLapTime",
+          isHeaderWidget: true,
+          showHeader: true,
+          gridId: "grid-1",
+        }),
+      );
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector(".lane-col-reset-all-btn"),
+      ).toBeFalsy();
+
+      // Data cell (not header widget)
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          columnKey: "driver.nickname",
+          isHeaderWidget: false,
+          showHeader: true,
+          targetIndex: 0,
+        }),
+      );
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector(".lane-col-reset-all-btn"),
+      ).toBeFalsy();
+
+      // UI Editor mode
+      mockParent.isUIEditorMode = () => true;
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          columnKey: "driver.nickname",
+          isHeaderWidget: true,
+          showHeader: true,
+          gridId: "grid-1",
+        }),
+      );
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector(".lane-col-reset-all-btn"),
+      ).toBeFalsy();
+      mockParent.isUIEditorMode = () => false;
+    });
+
+    it("should disable reset all button on header widget for VIEWER role", () => {
+      mockParent.race = { practice: true };
+      mockParent.authService.currentRole = Role.VIEWER;
+      fixture.componentRef.setInput("parent", mockParent);
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          columnKey: "driver.nickname",
+          isHeaderWidget: true,
+          showHeader: true,
+          gridId: "grid-1",
+        }),
+      );
+      fixture.detectChanges();
+
+      const wrap = fixture.nativeElement.querySelector(
+        ".lane-col-reset-all-wrap",
+      ) as HTMLElement;
+      const btn = fixture.nativeElement.querySelector(
+        ".lane-col-reset-all-btn",
+      ) as HTMLButtonElement;
+      expect(wrap.classList.contains("is-disabled")).toBeTrue();
+      expect(btn.disabled).toBeTrue();
+      expect(wrap.getAttribute("title")).toBe(
+        "RD_MENU_DIRECTOR_REQUIRED_TOOLTIP",
+      );
     });
 
     it("should delegate to parent helper methods when available", () => {

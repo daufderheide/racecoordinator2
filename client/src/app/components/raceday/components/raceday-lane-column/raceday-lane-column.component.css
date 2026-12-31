@@ -1062,6 +1062,46 @@ svg.lane-col-image {
   transform: rotate(45deg);
 }
 
+.lane-col-reset-all-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+
+.lane-col-reset-all-wrap.is-disabled {
+  cursor: not-allowed;
+}
+
+.lane-col-reset-all-wrap.is-disabled .lane-col-reset-all-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.lane-col-reset-all-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: clamp(14px, 1em, 24px);
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.8;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.lane-col-reset-all-btn:hover:not(:disabled) {
+  opacity: 1;
+  transform: rotate(45deg);
+}
+
 /* Tech-inspection flag (#1262) */
 .lane-col-tech-flag {
   display: inline-flex;
