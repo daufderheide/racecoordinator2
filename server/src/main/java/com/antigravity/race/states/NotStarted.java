@@ -125,7 +125,7 @@ public class NotStarted implements IRaceState {
 
     if (wasWarmup) {
       logger.info("NotStarted.start(): Warmup was active, resetting heat.");
-      race.resetCurrentHeat();
+      race.resetHeatForWarmup();
     }
 
     race.changeState(new Starting());
@@ -138,7 +138,7 @@ public class NotStarted implements IRaceState {
     boolean wasWarmup = isWarmupActive(race);
     if (wasWarmup) {
       logger.info("NotStarted.pause(): Warmup was active, resetting heat.");
-      race.resetCurrentHeat();
+      race.resetHeatForWarmup();
     }
 
     stopTimer();
@@ -415,7 +415,7 @@ public class NotStarted implements IRaceState {
             if (autoStartWarmupTime > 0 && !warmupEnded) {
               warmupEnded = true;
               logger.info("NotStarted: Warmup ended at race start. Resetting heat.");
-              race.resetCurrentHeat();
+              race.resetHeatForWarmup();
             }
             if (!race.isModifyHeatsOpen()) {
               race.startRace();
@@ -429,7 +429,7 @@ public class NotStarted implements IRaceState {
             if (autoStartWarmupTime > 0 && elapsed > autoStartWarmupTime && !warmupEnded) {
               warmupEnded = true;
               logger.info("NotStarted: Warmup ended. Resetting heat.");
-              race.resetCurrentHeat();
+              race.resetHeatForWarmup();
               RaceFlag flag = getFlagType(race);
               race.broadcastFlag(flag);
               race.updatePower();

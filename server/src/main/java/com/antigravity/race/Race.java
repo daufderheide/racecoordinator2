@@ -1477,93 +1477,78 @@ public class Race implements ProtocolListener {
   }
 
   public void resetCurrentHeat() {
-    if (currentHeat != null) {
-      this.hasRacedInCurrentHeat = false;
-      statistics.incrementRestartCount();
-      for (DriverHeatData driverData : currentHeat.getDrivers()) driverData.reset();
-      crashManager.resetCurrentHeat(currentHeat);
-      currentHeat.resetTrackCalls();
-      currentHeat.getHeatStandings().reset();
-      currentHeat.setStarted(false);
-      resetRaceTime();
-      initializeHeatExecutionState();
-      if (executionManager != null && executionManager.getPitStopManager() != null) {
-        executionManager.getPitStopManager().resetForHeatRestart();
-      }
-      FuelOptions fuelOptions = getFuelOptions();
-      if (fuelOptions != null && fuelOptions.isEnabled()) {
-        double capacity = fuelOptions.getCapacity();
-        for (int i = 0; i < currentHeat.getDrivers().size(); i++) {
-          DriverHeatData heatData = currentHeat.getDrivers().get(i);
-          double fuelLevel = heatData.getInitialFuelLevel();
-          heatData.getDriver().setFuelLevel(fuelLevel);
-          setFuelLevel(i, fuelLevel, capacity);
-        }
-      }
-      StandingsUpdate update = currentHeat.getHeatStandings().updateStandings();
-      broadcast(
-          RaceData.newBuilder()
-              .setRace(
-                  com.antigravity.proto.Race.newBuilder() // fqn-collision
-                      .setCurrentHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
-                      .setTotalTrackCalls(getTotalTrackCalls())
-                      .build())
-              .setHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
-              .setStandingsUpdate(update)
-              .build());
-      broadcastFuelLevels();
-      updateAndBroadcastOverallStandings();
-      resetHeatRecords();
-      broadcastRecords();
-      broadcastTime();
-    }
+    resetHeatState(true, true);
+  }
+
+  /**
+   * Resets transient warmup data (laps, fuel, pit stops, standings, heat records) when warmup ends
+   * without clearing pre-existing false-start penalties, crash/DQ state, or manual adjustments.
+   */
+  public void resetHeatForWarmup() {
+    resetHeatState(false, false);
   }
 
   public void restartHeatForFalseStart() {
     if (currentHeat != null) {
-      this.hasRacedInCurrentHeat = false;
-      statistics.incrementRestartCount();
-      for (DriverHeatData driverData : currentHeat.getDrivers()) {
-        driverData.resetForFalseStart();
-      }
-      currentHeat.resetTrackCalls();
-      currentHeat.getHeatStandings().reset();
-      currentHeat.setStarted(false);
-      resetRaceTime();
-      initializeHeatExecutionState();
-      if (executionManager != null && executionManager.getPitStopManager() != null) {
-        executionManager.getPitStopManager().resetForHeatRestart();
-      }
-      FuelOptions fuelOptions = getFuelOptions();
-      if (fuelOptions != null && fuelOptions.isEnabled()) {
-        double capacity = fuelOptions.getCapacity();
-        for (int i = 0; i < currentHeat.getDrivers().size(); i++) {
-          DriverHeatData heatData = currentHeat.getDrivers().get(i);
-          double fuelLevel = heatData.getInitialFuelLevel();
-          heatData.getDriver().setFuelLevel(fuelLevel);
-          setFuelLevel(i, fuelLevel, capacity);
-        }
-      }
-      StandingsUpdate update = currentHeat.getHeatStandings().updateStandings();
-      broadcast(
-          RaceData.newBuilder()
-              .setRace(
-                  com.antigravity.proto.Race.newBuilder() // fqn-collision
-                      .setCurrentHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
-                      .setTotalTrackCalls(getTotalTrackCalls())
-                      .build())
-              .setHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
-              .setStandingsUpdate(update)
-              .build());
-      broadcastFuelLevels();
-      resetHeatRecords();
-      broadcastRecords();
-      broadcastTime();
-      updateAndBroadcastOverallStandings();
+      resetHeatState(false, true);
       setAutoStartFired(false);
       setAutoAdvanceFired(false);
       changeState(new NotStarted());
     }
+  }
+
+  private void resetHeatState(boolean fullDriverReset, boolean incrementRestartCount) {
+    if (currentHeat == null) {
+      return;
+    }
+    this.hasRacedInCurrentHeat = false;
+    if (incrementRestartCount) {
+      statistics.incrementRestartCount();
+    }
+    for (DriverHeatData driverData : currentHeat.getDrivers()) {
+      if (fullDriverReset) {
+        driverData.reset();
+      } else {
+        driverData.resetForFalseStart();
+      }
+    }
+    if (fullDriverReset) {
+      crashManager.resetCurrentHeat(currentHeat);
+    }
+    currentHeat.resetTrackCalls();
+    currentHeat.getHeatStandings().reset();
+    currentHeat.setStarted(false);
+    resetRaceTime();
+    initializeHeatExecutionState();
+    if (executionManager != null && executionManager.getPitStopManager() != null) {
+      executionManager.getPitStopManager().resetForHeatRestart();
+    }
+    FuelOptions fuelOptions = getFuelOptions();
+    if (fuelOptions != null && fuelOptions.isEnabled()) {
+      double capacity = fuelOptions.getCapacity();
+      for (int i = 0; i < currentHeat.getDrivers().size(); i++) {
+        DriverHeatData heatData = currentHeat.getDrivers().get(i);
+        double fuelLevel = heatData.getInitialFuelLevel();
+        heatData.getDriver().setFuelLevel(fuelLevel);
+        setFuelLevel(i, fuelLevel, capacity);
+      }
+    }
+    StandingsUpdate update = currentHeat.getHeatStandings().updateStandings();
+    broadcast(
+        RaceData.newBuilder()
+            .setRace(
+                com.antigravity.proto.Race.newBuilder() // fqn-collision
+                    .setCurrentHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
+                    .setTotalTrackCalls(getTotalTrackCalls())
+                    .build())
+            .setHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
+            .setStandingsUpdate(update)
+            .build());
+    broadcastFuelLevels();
+    updateAndBroadcastOverallStandings();
+    resetHeatRecords();
+    broadcastRecords();
+    broadcastTime();
   }
 
   public synchronized void recalculateOverallStandings() {

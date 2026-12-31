@@ -1217,6 +1217,118 @@ public class RaceTest {
     }
 
     @Test
+    public void testStartingFalseStartWithRestartAndWarmupPreservesPenaltyAtGreen()
+        throws InterruptedException {
+      Race falseStartModel =
+          new Race.Builder()
+              .from(race.getRaceModel())
+              .withAutoStartTime(0.5)
+              .withAutoStartWarmupTime(0.5)
+              .withStartTime(0.1)
+              .withRestartTime(0.1)
+              .withHotStart(true)
+              .withRestartOnFalseStart(true)
+              .withFalseStartLapPenalty(1.0)
+              .withFalseStartTimePenalty(2.0)
+              .build();
+
+      com.antigravity.race.Race fsRace =
+          new com.antigravity.race.Race.Builder()
+              .model(falseStartModel)
+              .track(race.getTrack())
+              .drivers(race.getDrivers())
+              .isDemoMode(true)
+              .build();
+      ClientSubscriptionManager.getInstance().setRace(fsRace);
+
+      try {
+        // Enter Starting directly to simulate jump start during start lights
+        Starting st = new Starting();
+        fsRace.changeState(st);
+        boolean handled = st.onLap(0, 0.5, 1, false);
+
+        assertTrue("onLap should return true for false start", handled);
+        assertTrue(
+            "False start with restart should return to NotStarted warmup",
+            fsRace.getState() instanceof NotStarted);
+
+        DriverHeatData dhd = fsRace.getCurrentHeat().getDrivers().get(0);
+        assertEquals(1, dhd.getFalseStarts());
+        assertTrue(dhd.isFalseStart());
+        assertEquals(1.0, dhd.getPenaltyLaps(), 0.001);
+        assertEquals(2.0, dhd.getRemainingFalseStartTimePenalty(), 0.001);
+
+        // Simulate warmup crossings during NotStarted warmup (first crossing records reaction
+        // time, second counts a warmup lap); both should be cleared when warmup ends
+        fsRace.onLap(0, 1.0, 1, 0);
+        fsRace.onLap(0, 5.0, 1, 0);
+        assertEquals(1, dhd.getLapCount());
+
+        // Wait for NotStarted warmup (0.5s) -> Starting (0.1s) -> Racing (Green lights)
+        long deadline = System.currentTimeMillis() + 5000;
+        while (!(fsRace.getState() instanceof Racing) && System.currentTimeMillis() < deadline) {
+          Thread.sleep(20);
+        }
+
+        assertTrue(
+            "Race should transition through Starting into Racing",
+            fsRace.getState() instanceof Racing);
+        assertEquals("Warmup laps must be cleared when warmup ends", 0, dhd.getLapCount());
+        assertEquals(
+            "Warmup reaction time must be cleared when warmup ends",
+            -1.0,
+            dhd.getReactionTime(),
+            0.001);
+        assertEquals("False start count must survive warmup end", 1, dhd.getFalseStarts());
+        assertTrue("isFalseStart must survive warmup end", dhd.isFalseStart());
+        assertEquals(
+            "False start lap penalty must survive warmup end into Racing",
+            1.0,
+            dhd.getPenaltyLaps(),
+            0.001);
+        assertEquals(
+            "Adjusted lap count must reflect penalty at Green lights",
+            -1.0,
+            dhd.getAdjustedLapCount(),
+            0.001);
+        assertTrue(
+            "False start time penalty must survive warmup end into Racing",
+            dhd.getRemainingFalseStartTimePenalty() > 0.0);
+        assertFalse(
+            "Penalized lane power should be OFF at Green while time penalty remains",
+            fsRace.isLanePower(0));
+      } finally {
+        fsRace.stop();
+      }
+    }
+
+    @Test
+    public void testResetHeatForWarmup_ClearsWarmupLapsButPreservesPenaltiesAndRestartCount() {
+      race.prepareHeat();
+      DriverHeatData dhd = race.getCurrentHeat().getDrivers().get(0);
+      dhd.addLap(5.0, false, false);
+      dhd.setFalseStarts(1);
+      dhd.setFalseStart(true);
+      dhd.setPenaltyLaps(1.5);
+      dhd.setRemainingFalseStartTimePenalty(2.0);
+      dhd.setUserLaps(0.5);
+      int restartsBefore = race.getStatistics().getRestartCount();
+
+      race.resetHeatForWarmup();
+
+      assertEquals(0, dhd.getLapCount());
+      assertEquals(1, dhd.getFalseStarts());
+      assertTrue(dhd.isFalseStart());
+      assertEquals(1.5, dhd.getPenaltyLaps(), 0.001);
+      assertEquals(2.0, dhd.getRemainingFalseStartTimePenalty(), 0.001);
+      assertEquals(0.5, dhd.getUserLaps(), 0.001);
+      assertEquals(
+          "Warmup reset should not increment restart count",
+          restartsBefore,
+          race.getStatistics().getRestartCount());
+    }
+
+    @Test
     public void testStartingFalseStartWithoutRestartOnFalseStart() {
       Race falseStartModel =
           new Race.Builder()

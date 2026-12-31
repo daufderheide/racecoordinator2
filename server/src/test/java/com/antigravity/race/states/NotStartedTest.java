@@ -145,7 +145,8 @@ public class NotStartedTest {
   public void testPause_DuringWarmup() {
     when(race.getAutoStartRemaining()).thenReturn(8.0);
     notStarted.pause(race);
-    verify(race).resetCurrentHeat();
+    verify(race).resetHeatForWarmup();
+    verify(race, never()).resetCurrentHeat();
     verify(race).setAutoStartFired(true);
     verify(race).clearAutoTimers();
     verify(race).updatePower();
@@ -156,6 +157,7 @@ public class NotStartedTest {
   public void testPause_NotDuringWarmup() {
     when(race.getAutoStartRemaining()).thenReturn(0.0);
     notStarted.pause(race);
+    verify(race, never()).resetHeatForWarmup();
     verify(race, never()).resetCurrentHeat();
     verify(race).setAutoStartFired(true);
     verify(race).clearAutoTimers();
@@ -166,7 +168,8 @@ public class NotStartedTest {
   public void testStart_DuringWarmup() {
     when(race.getAutoStartRemaining()).thenReturn(8.0);
     notStarted.start(race);
-    verify(race).resetCurrentHeat();
+    verify(race).resetHeatForWarmup();
+    verify(race, never()).resetCurrentHeat();
     verify(race).changeState(any(Starting.class));
   }
 
@@ -174,6 +177,7 @@ public class NotStartedTest {
   public void testStart_NotDuringWarmup() {
     when(race.getAutoStartRemaining()).thenReturn(0.0);
     notStarted.start(race);
+    verify(race, never()).resetHeatForWarmup();
     verify(race, never()).resetCurrentHeat();
     verify(race).changeState(any(Starting.class));
   }
@@ -340,9 +344,11 @@ public class NotStartedTest {
     verify(executionManager, never()).onSegment(anyInt(), anyDouble(), anyInt());
 
     notStarted.pause(race);
+    verify(race, never()).resetHeatForWarmup();
     verify(race, never()).resetCurrentHeat();
 
     notStarted.start(race);
+    verify(race, never()).resetHeatForWarmup();
     verify(race, never()).resetCurrentHeat();
   }
 
@@ -380,6 +386,8 @@ public class NotStartedTest {
 
     verify(race).setAutoStartRemaining(0.0);
     verify(race).setAutoStartFired(true);
+    verify(race).resetHeatForWarmup();
+    verify(race, never()).resetCurrentHeat();
     verify(race).startRace();
   }
 
@@ -412,8 +420,9 @@ public class NotStartedTest {
     Thread.sleep(10);
     ticker.run();
 
-    // Verify resetCurrentHeat was called
-    verify(race).resetCurrentHeat();
+    // Verify resetHeatForWarmup was called and full resetCurrentHeat was not
+    verify(race).resetHeatForWarmup();
+    verify(race, never()).resetCurrentHeat();
     // Verify broadcastFlag(RED) was called
     verify(race).broadcastFlag(RaceFlag.RED);
     // Verify updatePower() was called

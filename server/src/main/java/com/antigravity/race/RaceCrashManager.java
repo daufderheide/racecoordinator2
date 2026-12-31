@@ -132,6 +132,10 @@ public class RaceCrashManager {
 
     for (int i = 0; i < currentHeat.getDrivers().size(); i++) {
       DriverHeatData heatData = currentHeat.getDrivers().get(i);
+      if (heatData.getFalseStarts() > 0) {
+        // Re-entering NotStarted after a false-start restart; keep existing penalties/crashes.
+        continue;
+      }
       RaceParticipant participant = heatData.getDriver();
       if (participant == null) {
         continue;
