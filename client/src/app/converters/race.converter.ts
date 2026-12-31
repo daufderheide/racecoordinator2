@@ -530,36 +530,32 @@ export class RaceConverter {
     }));
   }
 
-  static parsePitOptions(raw: any): PitOptions {
-    const defaults = new PitOptions();
-    if (!raw) return defaults;
-    const scopeMap: PitScope[] = ["PER_HEAT", "ENTIRE_RACE"];
-    const basisMap: PitWindowBasis[] = [
-      "ELAPSED_TIME",
-      "REMAINING_TIME",
-      "COMPLETED_LAPS",
-    ];
-    const penaltyMap: PitPenaltyType[] = [
-      "NONE",
-      "WARNING",
-      "TIME",
-      "LAP",
-      "LANE_POWER",
-      "DISQUALIFY",
-    ];
-    return new PitOptions({
-      scope: this.parsePitEnum(
-        raw.scope,
-        scopeMap,
-        "PIT_SCOPE_",
-        defaults.scope,
-      ),
+  private static readonly PIT_SCOPE_MAP: PitScope[] = [
+    "PER_HEAT",
+    "ENTIRE_RACE",
+  ];
+  private static readonly PIT_BASIS_MAP: PitWindowBasis[] = [
+    "ELAPSED_TIME",
+    "REMAINING_TIME",
+    "COMPLETED_LAPS",
+  ];
+  private static readonly PIT_PENALTY_MAP: PitPenaltyType[] = [
+    "NONE",
+    "WARNING",
+    "TIME",
+    "LAP",
+    "LANE_POWER",
+    "DISQUALIFY",
+  ];
+
+  private static parsePitWindowSettings(raw: any, defaults: PitOptions) {
+    return {
       pit_window_enabled: Boolean(
         raw.pitWindowEnabled ?? raw.pit_window_enabled ?? false,
       ),
       window_basis: this.parsePitEnum(
         raw.windowBasis ?? raw.window_basis,
-        basisMap,
+        this.PIT_BASIS_MAP,
         "PIT_WINDOW_",
         defaults.window_basis,
       ),
@@ -569,11 +565,6 @@ export class RaceConverter {
       ),
       allow_active_stop_to_finish: Boolean(
         raw.allowActiveStopToFinish ?? raw.allow_active_stop_to_finish ?? true,
-      ),
-      stop_refuel_on_race_timer_zero: Boolean(
-        raw.stopRefuelOnRaceTimerZero ??
-        raw.stop_refuel_on_race_timer_zero ??
-        false,
       ),
       window_advance_warning_seconds: Number(
         raw.windowAdvanceWarningSeconds ??
@@ -585,17 +576,20 @@ export class RaceConverter {
           raw.notification_duration_seconds ??
           defaults.notification_duration_seconds,
       ),
-      min_laps_before_refuel: Number(
-        raw.minLapsBeforeRefuel ?? raw.min_laps_before_refuel ?? 0,
+      outside_window_penalty_type: this.parsePitEnum(
+        raw.outsideWindowPenaltyType ?? raw.outside_window_penalty_type,
+        this.PIT_PENALTY_MAP,
+        "PIT_PENALTY_",
+        defaults.outside_window_penalty_type,
       ),
-      min_elapsed_time_before_refuel: Number(
-        raw.minElapsedTimeBeforeRefuel ??
-          raw.min_elapsed_time_before_refuel ??
-          0,
+      outside_window_penalty_value: Number(
+        raw.outsideWindowPenaltyValue ?? raw.outside_window_penalty_value ?? 0,
       ),
-      recovery_fuel_pct: Number(
-        raw.recoveryFuelPct ?? raw.recovery_fuel_pct ?? 0,
-      ),
+    };
+  }
+
+  private static parsePitCpsSettings(raw: any, defaults: PitOptions) {
+    return {
       cps_enabled: Boolean(raw.cpsEnabled ?? raw.cps_enabled ?? false),
       required_stops: Number(raw.requiredStops ?? raw.required_stops ?? 1),
       cps_per_window: Boolean(raw.cpsPerWindow ?? raw.cps_per_window ?? false),
@@ -613,22 +607,44 @@ export class RaceConverter {
       ),
       cps_penalty_type: this.parsePitEnum(
         raw.cpsPenaltyType ?? raw.cps_penalty_type,
-        penaltyMap,
+        this.PIT_PENALTY_MAP,
         "PIT_PENALTY_",
         defaults.cps_penalty_type,
       ),
       cps_penalty_value: Number(
         raw.cpsPenaltyValue ?? raw.cps_penalty_value ?? 0,
       ),
-      outside_window_penalty_type: this.parsePitEnum(
-        raw.outsideWindowPenaltyType ?? raw.outside_window_penalty_type,
-        penaltyMap,
-        "PIT_PENALTY_",
-        defaults.outside_window_penalty_type,
+    };
+  }
+
+  static parsePitOptions(raw: any): PitOptions {
+    const defaults = new PitOptions();
+    if (!raw) return defaults;
+    return new PitOptions({
+      scope: this.parsePitEnum(
+        raw.scope,
+        this.PIT_SCOPE_MAP,
+        "PIT_SCOPE_",
+        defaults.scope,
       ),
-      outside_window_penalty_value: Number(
-        raw.outsideWindowPenaltyValue ?? raw.outside_window_penalty_value ?? 0,
+      stop_refuel_on_race_timer_zero: Boolean(
+        raw.stopRefuelOnRaceTimerZero ??
+        raw.stop_refuel_on_race_timer_zero ??
+        false,
       ),
+      min_laps_before_refuel: Number(
+        raw.minLapsBeforeRefuel ?? raw.min_laps_before_refuel ?? 0,
+      ),
+      min_elapsed_time_before_refuel: Number(
+        raw.minElapsedTimeBeforeRefuel ??
+          raw.min_elapsed_time_before_refuel ??
+          0,
+      ),
+      recovery_fuel_pct: Number(
+        raw.recoveryFuelPct ?? raw.recovery_fuel_pct ?? 0,
+      ),
+      ...this.parsePitWindowSettings(raw, defaults),
+      ...this.parsePitCpsSettings(raw, defaults),
     });
   }
 

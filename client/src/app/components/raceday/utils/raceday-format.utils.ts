@@ -1019,28 +1019,17 @@ export class RacedayFormatUtils {
     );
   }
 
+  private static readonly STEP_UP_STATUS_KEYS: Record<string, string> = {
+    Active: "RD_STEP_UP_STATUS_ACTIVE",
+    "Stepping up": "RD_STEP_UP_STATUS_STEPPING_UP",
+    Eliminated: "RD_STEP_UP_STATUS_ELIMINATED",
+    Pending: "RD_STEP_UP_STATUS_PENDING",
+  };
+
   static formatStepUpStatus(status: any, ctx?: FormatContext): string {
     if (!status || typeof status !== "string") return "";
-    if (status === "Active") {
-      return ctx?.translate
-        ? ctx.translate("RD_STEP_UP_STATUS_ACTIVE")
-        : "Active";
-    }
-    if (status === "Stepping up") {
-      return ctx?.translate
-        ? ctx.translate("RD_STEP_UP_STATUS_STEPPING_UP")
-        : "Stepping up";
-    }
-    if (status === "Eliminated") {
-      return ctx?.translate
-        ? ctx.translate("RD_STEP_UP_STATUS_ELIMINATED")
-        : "Eliminated";
-    }
-    if (status === "Pending") {
-      return ctx?.translate
-        ? ctx.translate("RD_STEP_UP_STATUS_PENDING")
-        : "Pending";
-    }
+    const key = RacedayFormatUtils.STEP_UP_STATUS_KEYS[status];
+    if (key && ctx?.translate) return ctx.translate(key);
     return status;
   }
 }
