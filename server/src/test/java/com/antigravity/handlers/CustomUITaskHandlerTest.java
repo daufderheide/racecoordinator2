@@ -16,6 +16,8 @@ import static org.mockito.Mockito.when;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.CustomUI;
 import com.antigravity.repository.SqliteRepository;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.io.File;
@@ -951,5 +953,69 @@ public class CustomUITaskHandlerTest {
     ArgumentCaptor<Object> updateCaptor = ArgumentCaptor.forClass(Object.class);
     verify(handler).setJson(eq(updateCtx), updateCaptor.capture());
     assertEquals("Renamed Layout", ((CustomUI) updateCaptor.getValue()).getName());
+  }
+
+  @Test
+  public void testDeleteCustomUI_RemovesFromOtherLayoutsViewMenusByIdNotName() throws Exception {
+    handler.ensureDefaultCustomUIs();
+    SqliteRepository<CustomUI> repo =
+        new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class);
+
+    repo.save(new CustomUI("Pit Wall", false, "{}", "[]", "{}", "{}", "{}", "{}", "pit-old", null));
+    repo.save(
+        new CustomUI("Pit Wall (New)", false, "{}", "[]", "{}", "{}", "{}", "{}", "pit-new", null));
+
+    String hostJson =
+        "{\"widgets\":[{\"id\":\"menu\",\"widgetType\":\"menu-bar\",\"customSettings\":{"
+            + "\"windowsMenuItems\":["
+            + "{\"id\":\"l1\",\"kind\":\"layout\",\"layoutId\":\"pit-old\",\"label\":\"Pit Wall\",\"visible\":true},"
+            + "{\"id\":\"l2\",\"kind\":\"layout\",\"layoutId\":\"pit-new\",\"label\":\"Pit Wall\",\"visible\":true}"
+            + "]}}]}";
+    repo.save(
+        new CustomUI(
+            "Main Layout", false, hostJson, "[]", "{}", "{}", "{}", "{}", "host-layout", null));
+
+    when(handler.getPathParam(ctx, "id")).thenReturn("pit-old");
+    handler.deleteCustomUI(ctx);
+    verify(handler).setStatus(ctx, 204);
+
+    CustomUI updatedHost = repo.findByEntityId("host-layout");
+    assertNotNull(updatedHost);
+    JsonNode items =
+        new ObjectMapper()
+            .readTree(updatedHost.getLayoutJson())
+            .get("widgets")
+            .get(0)
+            .get("customSettings")
+            .get("windowsMenuItems");
+    assertEquals(1, items.size());
+    assertEquals("pit-new", items.get(0).get("layoutId").asText());
+  }
+
+  @Test
+  public void testDeleteCustomUI_DefaultHeatResultsUpdatesDefaultViewMenus() throws Exception {
+    handler.ensureDefaultCustomUIs();
+    SqliteRepository<CustomUI> repo =
+        new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class);
+
+    when(handler.getPathParam(ctx, "id")).thenReturn(CustomUI.HEAT_RESULTS_UI_ID);
+    handler.deleteCustomUI(ctx);
+    verify(handler).setStatus(ctx, 204);
+
+    CustomUI defaultUi = repo.findByEntityId(CustomUI.DEFAULT_UI_ID);
+    assertNotNull(defaultUi);
+    JsonNode widgets = new ObjectMapper().readTree(defaultUi.getLayoutJson()).get("widgets");
+    JsonNode menuItems = null;
+    for (JsonNode w : widgets) {
+      if ("menu-bar".equals(w.path("widgetType").asText(""))) {
+        menuItems = w.path("customSettings").get("windowsMenuItems");
+        break;
+      }
+    }
+    assertNotNull(menuItems);
+    assertTrue(menuItems.isArray());
+    for (JsonNode item : menuItems) {
+      assertFalse("HEAT_RESULTS".equals(item.path("action").asText("")));
+    }
   }
 }

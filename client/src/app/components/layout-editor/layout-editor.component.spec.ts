@@ -2691,6 +2691,66 @@ describe("LayoutEditorComponent", () => {
       expect(mockCustomUiService.initialize).toHaveBeenCalled();
     });
 
+    it("should remove deleted layout from other layouts View menus in allLayouts by ID only", async () => {
+      component.allLayouts = [
+        {
+          entity_id: "default_ui_layout_rc2",
+          name: "Race Day (RC2)",
+          is_default: true,
+          layoutJson: JSON.stringify({
+            widgets: [
+              {
+                id: "menu",
+                widgetType: "menu-bar",
+                customSettings: {
+                  windowsMenuItems: [
+                    {
+                      id: "l_old",
+                      kind: "layout",
+                      layoutId: "pit_old",
+                      label: "Pit Wall",
+                      visible: true,
+                    },
+                    {
+                      id: "l_new",
+                      kind: "layout",
+                      layoutId: "pit_new",
+                      label: "Pit Wall",
+                      visible: true,
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+        } as any,
+        {
+          entity_id: "pit_old",
+          name: "Pit Wall",
+          is_default: false,
+          layoutJson: JSON.stringify({ widgets: [] }),
+        } as any,
+        {
+          entity_id: "pit_new",
+          name: "Pit Wall (2)",
+          is_default: false,
+          layoutJson: JSON.stringify({ widgets: [] }),
+        } as any,
+      ];
+      component.selectLayoutById("pit_old");
+      mockDataService.deleteCustomUI.and.returnValue(of(true));
+
+      await component.onConfirmDeleteLayout();
+
+      const mainLayout = component.allLayouts.find(
+        (u) => u.entity_id === "default_ui_layout_rc2",
+      );
+      const menuItems = JSON.parse(mainLayout!.layoutJson!).widgets[0]
+        .customSettings.windowsMenuItems;
+      expect(menuItems.length).toBe(1);
+      expect(menuItems[0].layoutId).toBe("pit_new");
+    });
+
     it("should update editingSettings.racedayLayout and save to settingsService when saving default layout", async () => {
       component.selectLayoutById("default_ui_layout_rc2");
       mockSettingsService.saveSettings.calls.reset();

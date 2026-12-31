@@ -39,6 +39,7 @@ import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.servi
 import { NavigationService } from "@app/services/navigation.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { TranslationService } from "@app/services/translation.service";
+import { normalizeWindowsMenuSeparators } from "@app/utils/windows-menu.utils";
 
 @Component({
   standalone: true,
@@ -249,25 +250,7 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   private normalizeMenuSeparators(
     items: WindowsMenuItemConfig[],
   ): WindowsMenuItemConfig[] {
-    const result: WindowsMenuItemConfig[] = [];
-    for (const item of items) {
-      if (item.kind === "separator") {
-        if (
-          result.length === 0 ||
-          result[result.length - 1].kind === "separator"
-        ) {
-          continue;
-        }
-      }
-      result.push(item);
-    }
-    while (
-      result.length > 0 &&
-      result[result.length - 1].kind === "separator"
-    ) {
-      result.pop();
-    }
-    return result;
+    return normalizeWindowsMenuSeparators(items);
   }
 
   getBuiltinWindowDefaultLabelKey(action?: BuiltinWindowAction): string {

@@ -4,6 +4,7 @@ import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.CustomUI;
 import com.antigravity.repository.SqliteRepository;
+import com.antigravity.service.CustomUiViewMenuCleaner;
 import com.antigravity.util.GlobalIds;
 import com.antigravity.util.NameNormalizer;
 import io.javalin.Javalin;
@@ -230,6 +231,12 @@ public class CustomUITaskHandler {
       }
 
       ui = buildCustomUIForCreate(ui, uiName);
+      String cleanedLayoutJson =
+          CustomUiViewMenuCleaner.cleanLayoutJsonOnSave(
+              databaseContext, customUIRepository, ui.getLayoutJson(), ui.getEntityId());
+      if (cleanedLayoutJson != null && !cleanedLayoutJson.equals(ui.getLayoutJson())) {
+        ui = ui.withLayoutJson(cleanedLayoutJson);
+      }
 
       customUIRepository.save(ui);
       if (CustomUI.DEFAULT_UI_ID.equals(ui.getEntityId())
@@ -325,11 +332,15 @@ public class CustomUITaskHandler {
         return;
       }
 
+      String cleanedLayoutJson =
+          CustomUiViewMenuCleaner.cleanLayoutJsonOnSave(
+              databaseContext, customUIRepository, ui.getLayoutJson(), id);
+
       ui =
           new CustomUI(
               uiName != null && !uiName.isEmpty() ? uiName : NameNormalizer.trim(current.getName()),
               current.isDefault(),
-              ui.getLayoutJson(),
+              cleanedLayoutJson,
               ui.getColumnsJson(),
               ui.getColumnLayoutsJson(),
               ui.getColumnVisibilityJson(),
@@ -376,6 +387,7 @@ public class CustomUITaskHandler {
           databaseContext.markDefaultArtifactDeleted("custom_ui", CustomUI.DRIVER_STATION_UI_ID);
         }
       }
+      CustomUiViewMenuCleaner.removeDeletedLayoutFromViewMenus(customUIRepository, id);
       setStatus(ctx, 204);
     } catch (Exception e) {
       e.printStackTrace();

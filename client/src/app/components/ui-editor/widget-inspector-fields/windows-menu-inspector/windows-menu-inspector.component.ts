@@ -26,12 +26,15 @@ import {
   AbsoluteWidgetNode,
   BUILTIN_WINDOW_ACTIONS,
   BuiltinWindowAction,
-  DEFAULT_WINDOWS_MENU_ITEMS,
   WindowsMenuItemConfig,
 } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { CustomUiService } from "@app/services/custom-ui.service";
 import { TranslationService } from "@app/services/translation.service";
+import {
+  BUILTIN_ACTION_TO_LAYOUT_ID,
+  getAvailableDefaultWindowsMenuItems,
+} from "@app/utils/windows-menu.utils";
 
 const BUILTIN_WINDOW_ONLY_UI_IDS = new Set([
   "driver_station_ui_layout_rc2",
@@ -83,11 +86,21 @@ export class WindowsMenuInspectorComponent implements OnDestroy {
     if (Array.isArray(raw)) {
       return raw;
     }
-    return DEFAULT_WINDOWS_MENU_ITEMS.map((item) => ({ ...item }));
+    return getAvailableDefaultWindowsMenuItems(
+      this.customUiService?.getCustomUIs?.(),
+    ).items;
   }
 
   get builtinWindowOptions(): { value: string; labelKey: string }[] {
-    return BUILTIN_WINDOW_ACTIONS.map((action) => ({
+    const uis = this.customUiService?.getCustomUIs?.() || [];
+    const existingIds =
+      uis.length > 0
+        ? new Set(uis.map((u) => u.entity_id).filter(Boolean))
+        : null;
+    return BUILTIN_WINDOW_ACTIONS.filter((action) => {
+      if (!existingIds) return true;
+      return existingIds.has(BUILTIN_ACTION_TO_LAYOUT_ID[action]);
+    }).map((action) => ({
       value: `builtin:${action}`,
       labelKey: this.getBuiltinLabelKey(action),
     }));
@@ -308,6 +321,14 @@ export class WindowsMenuInspectorComponent implements OnDestroy {
   }
 
   resetToDefaults(): void {
+    const { items, hasMissingBuiltinLayout } =
+      getAvailableDefaultWindowsMenuItems(
+        this.customUiService?.getCustomUIs?.(),
+      );
+    if (hasMissingBuiltinLayout) {
+      this.commitItems(items);
+      return;
+    }
     const target = this.settings();
     if (target) {
       delete target["windowsMenuItems"];
@@ -317,6 +338,7 @@ export class WindowsMenuInspectorComponent implements OnDestroy {
       delete w.customSettings["windowsMenuItems"];
     }
     this.notify()?.();
+    this.cdr.markForCheck();
   }
 }
 

@@ -1012,4 +1012,62 @@ public class DatabaseInitializerTest {
     assertTrue(preserved.getLayoutJson().contains("\"timeFontSize\":72"));
     assertFalse(preserved.getLayoutJson().contains("\"widgetType\":\"clock\""));
   }
+
+  @Test
+  public void
+      testBackfillDatabase_CleansDeletedDefaultLayoutsFromViewMenusWithoutTouchingSameName() {
+    initializer.resetToFactory(context);
+    SqliteRepository<CustomUI> uiRepo =
+        new SqliteRepository<>(context, "custom_uis", CustomUI.class);
+
+    // Simulate user previously deleting Practice (RC2) and Heat Results (RC2)
+    uiRepo.delete(CustomUI.PRACTICE_UI_ID);
+    context.markDefaultArtifactDeleted("custom_ui", CustomUI.PRACTICE_UI_ID);
+    uiRepo.delete(CustomUI.HEAT_RESULTS_UI_ID);
+    context.markDefaultArtifactDeleted("custom_ui", CustomUI.HEAT_RESULTS_UI_ID);
+
+    // User created a new layout named "Heat Results (RC2)" with a new UUID
+    uiRepo.save(
+        new CustomUI(
+            CustomUI.HEAT_RESULTS_UI_NAME,
+            false,
+            "{}",
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            "custom-heat-uuid",
+            null));
+
+    // Another layout's View menu references deleted Practice (RC2), builtin HEAT_RESULTS,
+    // and the new custom-heat-uuid layout
+    String customHostJson =
+        "{\"widgets\":[{\"id\":\"widget-menu-bar\",\"widgetType\":\"menu-bar\",\"customSettings\":{"
+            + "\"windowsMenuItems\":["
+            + "{\"id\":\"b_heat\",\"kind\":\"builtin\",\"action\":\"HEAT_RESULTS\",\"visible\":true},"
+            + "{\"id\":\"l_old_prac\",\"kind\":\"layout\",\"layoutId\":\""
+            + CustomUI.PRACTICE_UI_ID
+            + "\",\"visible\":true},"
+            + "{\"id\":\"l_new_heat\",\"kind\":\"layout\",\"layoutId\":\"custom-heat-uuid\",\"label\":\"Heat Results (RC2)\",\"visible\":true}"
+            + "]}}]}";
+    uiRepo.save(
+        new CustomUI(
+            "Custom Host", false, customHostJson, "[]", "{}", "{}", "{}", "{}", "host-1", null));
+
+    // Simulate older DB backfill version
+    context.setSystemInfo("backfill_version", "1.2.8");
+    initializer.backfillDatabase(context);
+
+    CustomUI updatedHost = uiRepo.findByEntityId("host-1");
+    assertNotNull(updatedHost);
+    assertFalse(updatedHost.getLayoutJson().contains(CustomUI.PRACTICE_UI_ID));
+    assertFalse(updatedHost.getLayoutJson().contains("HEAT_RESULTS"));
+    assertTrue(updatedHost.getLayoutJson().contains("custom-heat-uuid"));
+
+    CustomUI updatedDefault = uiRepo.findByEntityId(CustomUI.DEFAULT_UI_ID);
+    assertNotNull(updatedDefault);
+    assertFalse(updatedDefault.getLayoutJson().contains("HEAT_RESULTS"));
+    assertTrue(updatedDefault.getLayoutJson().contains("RACE_RESULTS"));
+  }
 }

@@ -415,4 +415,60 @@ describe("WindowsMenuInspectorComponent", () => {
       scrollWrapper.remove();
     }
   });
+
+  it("excludes deleted builtin layouts from defaults and builtinWindowOptions by entity_id while keeping same-name custom layouts", () => {
+    const existingWithoutHeatResults = mockCustomUiService
+      .getCustomUIs()
+      .filter((u: any) => u.entity_id !== "heat_results_ui_layout_rc2");
+    existingWithoutHeatResults.push({
+      entity_id: "user_heat_results_uuid",
+      name: "Heat Results (RC2)",
+      is_default: false,
+    });
+    mockCustomUiService.getCustomUIs.and.returnValue(
+      existingWithoutHeatResults,
+    );
+
+    const settings: Record<string, any> = {};
+    const widget: any = {
+      id: "menu",
+      widgetType: "menu-bar",
+      customSettings: settings,
+    };
+    const notifySpy = jasmine.createSpy("notify");
+
+    fixture.componentRef.setInput("settings", settings);
+    fixture.componentRef.setInput("widget", widget);
+    fixture.componentRef.setInput("notify", notifySpy);
+    fixture.detectChanges();
+
+    expect(
+      component.builtinWindowOptions.some(
+        (o) => o.value === "builtin:HEAT_RESULTS",
+      ),
+    ).toBeFalse();
+    expect(
+      component.availableLayouts.some(
+        (u) => u.entity_id === "user_heat_results_uuid",
+      ),
+    ).toBeTrue();
+    expect(
+      component.items.some((i) => i.action === "HEAT_RESULTS"),
+    ).toBeFalse();
+
+    // Resetting to defaults preserves the filtered list without re-adding HEAT_RESULTS
+    settings["windowsMenuItems"] = [];
+    component.resetToDefaults();
+    expect(
+      settings["windowsMenuItems"].some(
+        (i: any) => i.action === "HEAT_RESULTS",
+      ),
+    ).toBeFalse();
+    expect(
+      settings["windowsMenuItems"].some(
+        (i: any) => i.action === "RACE_RESULTS",
+      ),
+    ).toBeTrue();
+    expect(notifySpy).toHaveBeenCalled();
+  });
 });
