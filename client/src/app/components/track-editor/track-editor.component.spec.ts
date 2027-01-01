@@ -305,6 +305,27 @@ describe("TrackEditorComponent", () => {
     expect(component.lanes.length).toBe(2);
   });
 
+  it("should assign the 4 factory colors first and 4 complementary colors for lanes 5-8", () => {
+    component.lanes = [];
+    for (let i = 0; i < 8; i++) {
+      component.addLane();
+    }
+    expect(component.lanes.length).toBe(8);
+    expect(component.lanes.map((l) => l.background_color)).toEqual([
+      "#ef4444",
+      "#ffffff",
+      "#3b82f6",
+      "#fbbf24",
+      "#22c55e",
+      "#f97316",
+      "#a855f7",
+      "#06b6d4",
+    ]);
+    expect(
+      component.lanes.every((l) => l.foreground_color === "black"),
+    ).toBeTrue();
+  });
+
   it("should update lane properties", () => {
     component.updateLaneBackgroundColor(0, "#00ff00");
     expect(component.lanes[0].background_color).toBe("#00ff00");

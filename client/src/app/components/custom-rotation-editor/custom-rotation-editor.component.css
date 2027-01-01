@@ -45,93 +45,6 @@
   box-shadow: inset 0 15px 15px -15px rgba(0, 0, 0, 0.8);
 }
 
-.editor-panel::-webkit-scrollbar {
-  width: 8px;
-}
-
-.editor-panel::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.4);
-  border-radius: 4px;
-}
-
-.editor-panel::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.5);
-  border-radius: 4px;
-  border: 1px solid rgba(15, 23, 42, 0.2);
-}
-
-.editor-panel::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.8);
-}
-
-.input-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.input-group:has(.custom-select-container.open),
-.input-group:has(app-custom-select.open) {
-  position: relative;
-  z-index: 1000;
-}
-
-.input-group label {
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: #38bdf8;
-}
-
-.input-group input,
-.input-group select {
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  border-radius: 6px;
-  color: #f8fafc;
-  padding: 8px 12px;
-  font-size: 1rem;
-  font-family: inherit;
-  outline: none;
-  transition: all 0.2s ease-in-out;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.input-group select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background-color: rgba(15, 23, 42, 0.6);
-  background-image: url("data:image/svg+xml;base64,PHN2ZyBmaWxsPScjOTRhM2I4JyBoZWlnaHQ9JzI0JyB2aWV3Qm94PScwIDAgMjQgMjQnIHdpZHRoPScyNCcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJz48cGF0aCBkPSdNNyAxMGw1IDUgNS01eicvPjwvc3ZnPg==");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 20px 20px;
-  padding-right: 32px;
-  cursor: pointer;
-  color-scheme: dark;
-}
-
-
-
-.input-group input:focus,
-.input-group select:focus {
-  border-color: #38bdf8;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
-}
-
-.input-group.invalid label {
-  color: #ef4444;
-}
-
-.input-group.invalid input {
-  border-color: #ef4444;
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
-}
-
-
-
 /* Diagnostic Report Overlay */
 .equality-report-overlay {
   position: absolute;
@@ -325,13 +238,6 @@
 }
 
 /* CDK Drag & Drop Animation Styling */
-.cdk-drag-preview {
-  box-sizing: border-box;
-  border-radius: 50px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-  opacity: 0.9;
-}
-
 .heat-card.cdk-drag-preview {
   border-radius: 8px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
@@ -340,10 +246,6 @@
   background: rgba(15, 23, 42, 0.95);
   box-sizing: border-box;
   z-index: 9999;
-}
-
-.cdk-drag-placeholder {
-  opacity: 0.2;
 }
 
 .heat-card.cdk-drag-placeholder {
@@ -357,7 +259,6 @@
   transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
 }
 
-.cdk-drop-list-dragging .driver-item,
 .cdk-drop-list-dragging .heat-card {
   transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
 }
@@ -574,31 +475,13 @@
   box-sizing: border-box;
 }
 
-.sections-wrapper::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.4);
-  border-radius: 4px;
-}
-
-.sections-wrapper::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.5);
-  border-radius: 4px;
-}
-
-
 /* ==========================================================================
-   Heat grid layout: palette on the left, tabs + grid in the middle, checks
-   on the right. Type scale: box titles 15/700 caps, labels 12/600 caps,
-   body and inputs 14.
+   Heat grid layout: left general + heats, right summary checks.
    ========================================================================== */
 
-/* ---------- left column: track and drivers palette ---------- */
 .track-field {
   margin: 0 0 16px;
   flex-shrink: 0;
-}
-
-.editor-panel .track-field label {
-  color: #94a3b8;
 }
 
 .rot-box {
@@ -630,11 +513,6 @@
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: #fff;
-}
-
-.rot-box-count {
-  font-size: 12px;
-  color: #7c8aa0;
 }
 
 .rot-label {
@@ -731,9 +609,46 @@
 }
 
 .rotation-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 12px;
+  align-items: start;
+}
+
+@media (min-width: 1025px) {
+  .rotation-card-body:has(> .rotation-summary-aside .section-card:not(.card-open)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.rotation-card-main {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.rotation-summary-aside {
+  min-width: 0;
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+
+@media (max-width: 1400px) {
+  .rotation-card-body {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .rotation-card-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rotation-summary-aside {
+    position: static;
+  }
 }
 
 .rotation-heats-body {
@@ -766,6 +681,45 @@
   padding: 12px 14px 14px;
   background: rgba(2, 6, 23, 0.22);
   border-color: rgba(148, 163, 184, 0.16);
+}
+
+::ng-deep .section-card.rotation-card:has(.grid-wrap.compact-lanes) > .card-body {
+  padding: 6px 10px 12px;
+}
+
+.rotation-card-body:has(.grid-wrap.compact-lanes) ::ng-deep .section-card.rotation-sub-card > .card-body {
+  padding: 10px;
+}
+
+.rotation-card-body ::ng-deep .section-card.rotation-summary-card > .card-body {
+  padding: 10px;
+  max-height: calc(100vh - 185px);
+  overflow-y: auto;
+}
+
+.rotation-card-body ::ng-deep .section-card.rotation-summary-card > .card-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rotation-card-body ::ng-deep .section-card.rotation-summary-card > .card-body::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+  border-radius: 4px;
+}
+
+.rotation-card-body ::ng-deep .section-card.rotation-summary-card > .card-body::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.5);
+  border-radius: 4px;
+}
+
+@media (max-width: 1024px) {
+  .rotation-card-body ::ng-deep .section-card.rotation-summary-card > .card-body {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+.rotation-summary-aside .rot-box {
+  padding: 10px;
 }
 
 .preview-panel.read-only .rotation-card-body ::ng-deep .section-header.card-header {
@@ -1029,12 +983,12 @@
 .grid-row-cols {
   display: grid;
   grid-template-columns:
-    minmax(164px, 1.15fr)
+    minmax(144px, 1.1fr)
     repeat(var(--lanes), minmax(92px, 1fr))
-    56px;
+    48px;
   align-items: center;
-  column-gap: 8px;
-  padding: 0 10px;
+  column-gap: 6px;
+  padding: 0 8px;
 }
 
 .grid-head {
@@ -1049,7 +1003,101 @@
 
 .grid-wrap .grid-head,
 .grid-wrap .grid-body {
-  min-width: calc(164px + var(--lanes) * 92px + 56px + (var(--lanes) + 1) * 8px + 20px);
+  min-width: calc(144px + var(--lanes) * 92px + 48px + (var(--lanes) + 1) * 6px + 16px);
+}
+
+/* Compact mode for >4 lanes (e.g. 6-8 lane tracks): fits without horizontal scrolling */
+.grid-wrap.compact-lanes .grid-row-cols {
+  grid-template-columns:
+    minmax(88px, 1.1fr)
+    repeat(var(--lanes), minmax(38px, 1fr))
+    38px;
+  column-gap: 3px;
+  padding: 0 4px;
+}
+
+.grid-wrap.compact-lanes .grid-head,
+.grid-wrap.compact-lanes .grid-body {
+  box-sizing: border-box;
+  min-width: calc(88px + var(--lanes) * 38px + 38px + (var(--lanes) + 1) * 3px + 8px);
+}
+
+.grid-wrap.compact-lanes .heat-name {
+  gap: 5px;
+}
+
+.grid-wrap.compact-lanes .grp-bar {
+  width: 5px;
+}
+
+.grid-wrap.compact-lanes .heat-title-text {
+  font-size: 12.5px;
+}
+
+.grid-wrap.compact-lanes .heat-meta {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  font-size: 10.5px;
+}
+
+.grid-wrap.compact-lanes .heat-group-label {
+  font-size: 10.5px;
+}
+
+.grid-wrap.compact-lanes .heat-group-input {
+  width: 30px;
+  padding: 0 2px;
+  font-size: 11px;
+}
+
+.grid-wrap.compact-lanes .grid-cell {
+  position: relative;
+  justify-content: center;
+  padding: 0 2px;
+  font-size: 12px;
+}
+
+.grid-wrap.compact-lanes .lane-dot {
+  display: none;
+}
+
+.grid-wrap.compact-lanes .cell-driver-pill {
+  padding: 2px 3px;
+  gap: 0;
+}
+
+.grid-wrap.compact-lanes .cell-picker-btn {
+  position: absolute;
+  right: 1px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 20px;
+  margin-left: 0;
+  background: rgba(15, 23, 42, 0.9);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.grid-wrap.compact-lanes .grid-cell:hover .cell-picker-btn,
+.grid-wrap.compact-lanes .grid-cell:focus-within .cell-picker-btn,
+.grid-wrap.compact-lanes .grid-cell.picker-open .cell-picker-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.grid-wrap.compact-lanes .cell-picker-caret {
+  font-size: 13px;
+}
+
+.grid-wrap.compact-lanes .heat-acts {
+  gap: 2px;
+}
+
+.grid-wrap.compact-lanes .drag-handle-icon,
+.grid-wrap.compact-lanes .btn-remove .material-icons {
+  font-size: 16px;
 }
 
 .gh-cell {
@@ -1434,15 +1482,23 @@
   opacity: 0.3;
 }
 
-/* ---------- two-column checks row below the heat grid ---------- */
+/* ---------- checks column on the right of each rotation card ---------- */
 .rotation-checks-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
+  .rotation-checks-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+}
+
+@media (max-width: 720px) {
   .rotation-checks-row {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1633,6 +1689,9 @@
   color: #94a3b8;
   font: 400 12px/1.3 var(--app-font-family);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
   cursor: pointer;
 }
 
@@ -1666,13 +1725,20 @@
   align-items: center;
 }
 
+.rest-grid.compact-summary {
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+
 .rest-strip {
   display: flex;
-  gap: 3px;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .rest-strip i {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 1px;
   height: 10px;
   border-radius: 2px;
   background: rgba(148, 163, 184, 0.15);
@@ -1757,10 +1823,6 @@
   margin: 8px 0 0;
   font-size: 11px;
   color: #64748b;
-}
-
-.rotation-main .empty-state-container {
-  flex: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

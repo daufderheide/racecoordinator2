@@ -5546,6 +5546,7 @@
   "RE_ROT_DELETE": "Rotatie verwijderen",
   "RE_ROT_SITS_OUT": "Rust",
   "RE_ROT_DRIVER_N": "Rijder {{n}}",
+  "RE_ROT_DRIVER_SHORT": "R{{n}}",
   "RE_ROT_DRAG_HEAT": "Sleep om de heat te verplaatsen",
   "RE_ROT_REMOVE_HEAT": "Heat verwijderen",
   "RE_ROT_STEP_ENDS": "Trede {{step}} eindigt hier · de beste finishers gaan door naar trede {{next}}",

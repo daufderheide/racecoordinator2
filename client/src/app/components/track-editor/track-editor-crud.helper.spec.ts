@@ -78,7 +78,11 @@ describe("TrackEditorCrudHelper", () => {
       expect(fallback.name).toBe("FB");
       expect(fallback.lanes.length).toBe(2);
       expect(fallback.lanes[0].entity_id).toBe("fallback_1");
+      expect(fallback.lanes[0].foreground_color).toBe("black");
+      expect(fallback.lanes[0].background_color).toBe("#ef4444");
       expect(fallback.lanes[1].entity_id).toBe("fallback_2");
+      expect(fallback.lanes[1].foreground_color).toBe("black");
+      expect(fallback.lanes[1].background_color).toBe("#ffffff");
     });
   });
 

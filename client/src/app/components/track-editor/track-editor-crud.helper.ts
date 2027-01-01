@@ -1,6 +1,8 @@
 import { Lane } from "@app/models/lane";
 import { Track } from "@app/models/track";
 
+import { DEFAULT_LANE_COLORS } from "./track-lane.helper";
+
 export class TrackEditorCrudHelper {
   static generateUniqueTrackName(
     baseName: string,
@@ -75,8 +77,8 @@ export class TrackEditorCrudHelper {
       num_track_sections: 100,
       track_scale: 1.0,
       lanes: [
-        new Lane(idGenerator(), "#ef4444", "black", 100),
-        new Lane(idGenerator(), "#ffffff", "black", 100),
+        new Lane(idGenerator(), "black", DEFAULT_LANE_COLORS[0], 100),
+        new Lane(idGenerator(), "black", DEFAULT_LANE_COLORS[1], 100),
       ],
       has_digital_fuel: false,
     });
