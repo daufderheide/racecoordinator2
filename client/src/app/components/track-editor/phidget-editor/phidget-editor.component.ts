@@ -363,7 +363,14 @@ export class PhidgetEditorComponent implements OnInit, OnDestroy {
         selected.hubPort >= 0
           ? selected.hubPort
           : 0;
-      c.name = selected.name || "Phidget Device";
+      const currentName = (c.name || "").trim();
+      const isDefaultOrDeviceName =
+        !currentName ||
+        /^Phidget(\s+\d+|\s+Device)?$/i.test(currentName) ||
+        this.devices.some((d) => d.name === currentName);
+      if (isDefaultOrDeviceName) {
+        c.name = selected.name || "Phidget Device";
+      }
     }
     this.onConfigChange();
   }

@@ -5908,5 +5908,9 @@
   "UE_LABEL_CPS_PENALTY_AUDIO": "Geluid CPS / Pitstraf",
   "RD_ADD_LAP_SECTIONS_CPS_COMPLETED": "Voltooide Verplichte Stops",
   "RD_ADD_LAP_SECTIONS_WAIVE_PIT_PENALTY": "Pit- / CPS-straf kwijtschelden",
-  "RE_PIT_PREVIEW_BADGE": "Voorbeeld"
+  "RE_PIT_PREVIEW_BADGE": "Voorbeeld",
+  "TE_RENAME_INTERFACE": "Interface hernoemen",
+  "TE_RENAME_INTERFACE_TITLE": "Interface hernoemen",
+  "TE_RENAME_INTERFACE_MSG": "Voer een naam in voor deze interface:",
+  "TE_RENAME_INTERFACE_PLACEHOLDER": "Interfacenaam"
 }

@@ -66,6 +66,14 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
   }
 
   @Override
+  public String getInterfaceName() {
+    if (config != null && config.name != null && !config.name.trim().isEmpty()) {
+      return config.name.trim();
+    }
+    return super.getInterfaceName();
+  }
+
+  @Override
   protected String getCommPort() {
     return config.commPort;
   }

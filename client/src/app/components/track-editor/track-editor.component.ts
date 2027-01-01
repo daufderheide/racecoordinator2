@@ -231,6 +231,11 @@ export class TrackEditorComponent
   showLedStringDialog = false;
   requestingArduinoIndex = -1;
 
+  showRenameInterfaceDialog = false;
+  renamingInterfaceKind: Cards.TrackInterfaceKind | null = null;
+  renamingInterfaceIndex = -1;
+  renamingInterfaceInitialName = "";
+
   toggleSection(section: keyof TrackEditorSections, forcedState?: boolean) {
     this.sectionsExpanded[section] =
       typeof forcedState === "boolean"
@@ -443,6 +448,52 @@ export class TrackEditorComponent
     this.requestingArduinoIndex = -1;
   }
 
+  openRenameInterfaceDialog(
+    kind: Cards.TrackInterfaceKind,
+    index: number,
+  ): void {
+    if (!this.isEditMode) return;
+    const current = TrackInterfaceConfigsHelper.getInterfaceDisplayName(
+      this.interfaceLists,
+      kind,
+      index,
+    );
+    if (current === null) return;
+    this.renamingInterfaceKind = kind;
+    this.renamingInterfaceIndex = index;
+    this.renamingInterfaceInitialName = current;
+    this.showRenameInterfaceDialog = true;
+    if (!this.isDestroyed) this.cdr.detectChanges();
+  }
+
+  onRenameInterfaceConfirm(newName: string): void {
+    const kind = this.renamingInterfaceKind;
+    const index = this.renamingInterfaceIndex;
+    this.onRenameInterfaceCancel();
+    if (!kind || index < 0) return;
+    const lists = this.interfaceLists;
+    if (
+      !TrackInterfaceConfigsHelper.renameInterfaceConfig(
+        lists,
+        kind,
+        index,
+        newName,
+      )
+    ) {
+      return;
+    }
+    Object.assign(this, lists);
+    this.captureState();
+  }
+
+  onRenameInterfaceCancel(): void {
+    this.showRenameInterfaceDialog = false;
+    this.renamingInterfaceKind = null;
+    this.renamingInterfaceIndex = -1;
+    this.renamingInterfaceInitialName = "";
+    if (!this.isDestroyed) this.cdr.detectChanges();
+  }
+
   loadData() {
     TrackEditorPersistenceHelper.loadTracksData(this);
   }
@@ -489,18 +540,13 @@ export class TrackEditorComponent
   }
 
   private syncInterfaceConfigsFromTrack(track: Track) {
-    const res = TrackStateHelper.syncInterfaceConfigsFromTrack(track, {
-      arduinoConfigs: this.arduinoConfigs,
-      trackmateConfigs: this.trackmateConfigs,
-      phidgetConfigs: this.phidgetConfigs,
-      bartConfigs: this.bartConfigs,
-      dsConfigs: this.dsConfigs,
-    });
-    this.arduinoConfigs = res.arduinoConfigs;
-    this.trackmateConfigs = res.trackmateConfigs;
-    this.phidgetConfigs = res.phidgetConfigs;
-    this.bartConfigs = res.bartConfigs;
-    this.dsConfigs = res.dsConfigs;
+    Object.assign(
+      this,
+      TrackStateHelper.syncInterfaceConfigsFromTrack(
+        track,
+        this.interfaceLists,
+      ),
+    );
   }
 
   private ensureInterfaceConfigsValid() {
@@ -597,17 +643,7 @@ export class TrackEditorComponent
   }
 
   private generateId(): string {
-    if (
-      typeof crypto !== "undefined" &&
-      typeof crypto.randomUUID === "function"
-    ) {
-      return crypto.randomUUID();
-    }
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-      const r = (Math.random() * 16) | 0;
-      const v = c === "x" ? r : (r & 0x3) | 0x8;
-      return v.toString(16);
-    });
+    return TrackEditorUiHelper.generateId();
   }
 
   cloneTrack(track: Track): Track {
@@ -801,7 +837,13 @@ export class TrackEditorComponent
   removeLane(index: number) {
     this.lanes.splice(index, 1);
     this.lanes = [...this.lanes];
-    this.updateInterfaceConfigsOnLaneDeletion(index);
+    this.remapLaneConfigs(() =>
+      TrackLaneRemappingHelper.updateInterfaceConfigsOnLaneDeletion(
+        this.arduinoConfigs,
+        this.phidgetConfigs,
+        index,
+      ),
+    );
     this.captureState();
   }
 
@@ -813,34 +855,20 @@ export class TrackEditorComponent
     );
     if (result.changed) {
       this.lanes = result.lanes;
-      this.updateInterfaceConfigsOnLaneOrderChange(
-        event.previousIndex,
-        event.currentIndex,
+      this.remapLaneConfigs(() =>
+        TrackLaneRemappingHelper.updateInterfaceConfigsOnLaneOrderChange(
+          this.arduinoConfigs,
+          this.phidgetConfigs,
+          event.previousIndex,
+          event.currentIndex,
+        ),
       );
       this.captureState();
     }
   }
 
-  private updateInterfaceConfigsOnLaneOrderChange(
-    prevIndex: number,
-    currIndex: number,
-  ) {
-    TrackLaneRemappingHelper.updateInterfaceConfigsOnLaneOrderChange(
-      this.arduinoConfigs,
-      this.phidgetConfigs,
-      prevIndex,
-      currIndex,
-    );
-    this.arduinoConfigs = [...this.arduinoConfigs];
-    this.phidgetConfigs = [...this.phidgetConfigs];
-  }
-
-  private updateInterfaceConfigsOnLaneDeletion(deletedLaneIndex: number) {
-    TrackLaneRemappingHelper.updateInterfaceConfigsOnLaneDeletion(
-      this.arduinoConfigs,
-      this.phidgetConfigs,
-      deletedLaneIndex,
-    );
+  private remapLaneConfigs(apply: () => void) {
+    apply();
     this.arduinoConfigs = [...this.arduinoConfigs];
     this.phidgetConfigs = [...this.phidgetConfigs];
   }

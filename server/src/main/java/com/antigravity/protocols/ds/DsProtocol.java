@@ -60,6 +60,14 @@ public class DsProtocol extends AbstractSerialProtocol {
     return config;
   }
 
+  @Override
+  public String getInterfaceName() {
+    if (config != null && config.name != null && !config.name.trim().isEmpty()) {
+      return config.name.trim();
+    }
+    return super.getInterfaceName();
+  }
+
   public synchronized void updateConfig(DsConfig newConfig) {
     if (newConfig == null) {
       return;

@@ -356,4 +356,15 @@ public class DsProtocolTest {
 
     protocol.close();
   }
+
+  @Test
+  public void testGetInterfaceName_UsesConfiguredNameWhenPresent() {
+    DsConfig namedConfig = new DsConfig("  Main DS-300  ", "COM1", DsType.DS_300);
+    DsProtocol protocol = new DsProtocol(namedConfig, 4, serialConnection, null);
+    assertEquals("Main DS-300", protocol.getInterfaceName());
+
+    namedConfig.setName("   ");
+    protocol.setInterfaceIndex(4);
+    assertEquals("Interface 4", protocol.getInterfaceName());
+  }
 }

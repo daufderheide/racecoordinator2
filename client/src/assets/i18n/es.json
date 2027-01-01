@@ -5908,5 +5908,9 @@
   "UE_LABEL_CPS_PENALTY_AUDIO": "Sonido Penalización CPS",
   "RD_ADD_LAP_SECTIONS_CPS_COMPLETED": "Paradas Obligatorias Completadas",
   "RD_ADD_LAP_SECTIONS_WAIVE_PIT_PENALTY": "Anular Penalización de Boxes / CPS",
-  "RE_PIT_PREVIEW_BADGE": "Vista previa"
+  "RE_PIT_PREVIEW_BADGE": "Vista previa",
+  "TE_RENAME_INTERFACE": "Renombrar interfaz",
+  "TE_RENAME_INTERFACE_TITLE": "Renombrar interfaz",
+  "TE_RENAME_INTERFACE_MSG": "Introduzca un nombre para esta interfaz:",
+  "TE_RENAME_INTERFACE_PLACEHOLDER": "Nombre de la interfaz"
 }

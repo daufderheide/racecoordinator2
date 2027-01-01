@@ -351,6 +351,33 @@ describe("TrackStateHelper", () => {
       ];
       expect(TrackStateHelper.arePhidgetConfigsEqual(pc1, pc3)).toBeFalse();
     });
+
+    it("should detect name differences across all interface config types even if name was previously unset", () => {
+      expect(
+        TrackStateHelper.areArduinoConfigsEqual(
+          [{} as any],
+          [{ name: "Main Arduino" } as any],
+        ),
+      ).toBeFalse();
+      expect(
+        TrackStateHelper.areTrackmateConfigsEqual(
+          [{} as any],
+          [{ name: "Main Trackmate" } as any],
+        ),
+      ).toBeFalse();
+      expect(
+        TrackStateHelper.arePhidgetConfigsEqual(
+          [{} as any],
+          [{ name: "Main Phidget" } as any],
+        ),
+      ).toBeFalse();
+      expect(
+        TrackStateHelper.areDsConfigsEqual(
+          [{} as any],
+          [{ name: "Main DS" } as any],
+        ),
+      ).toBeFalse();
+    });
   });
 
   describe("syncInterfaceConfigsFromTrack", () => {

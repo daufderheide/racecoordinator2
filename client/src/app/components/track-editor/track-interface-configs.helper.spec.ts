@@ -74,6 +74,106 @@ describe("TrackInterfaceConfigsHelper", () => {
       const removed = TrackInterfaceConfigsHelper.removeDsConfig(added, 0);
       expect(removed.length).toBe(0);
     });
+
+    it("should pick non-colliding default names when adding after a removal or rename", () => {
+      const existing = [
+        {
+          ...TrackInterfaceConfigsHelper.createDefaultArduinoConfig(0),
+          name: "Arduino 2",
+        },
+      ];
+      const added = TrackInterfaceConfigsHelper.addArduinoConfig(existing);
+      expect(added[1].name).toBe("Arduino 3");
+    });
+
+    it("should get display names and rename any interface kind cleanly", () => {
+      const lists = {
+        arduinoConfigs: [{ name: "Arduino 1" } as any],
+        trackmateConfigs: [{ name: "Trackmate 1" } as any],
+        phidgetConfigs: [{ name: "Phidget 1" } as any],
+        bartConfigs: [{ name: "BART 1" } as any],
+        dsConfigs: [{ name: "DS 1" } as any],
+      };
+
+      expect(
+        TrackInterfaceConfigsHelper.getInterfaceDisplayName(
+          lists,
+          "phidget",
+          0,
+        ),
+      ).toBe("Phidget 1");
+      expect(
+        TrackInterfaceConfigsHelper.getInterfaceDisplayName(
+          lists,
+          "phidget",
+          9,
+        ),
+      ).toBeNull();
+
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "arduino",
+          0,
+          "  Main Arduino  ",
+        ),
+      ).toBeTrue();
+      expect(lists.arduinoConfigs[0].name).toBe("Main Arduino");
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "trackmate",
+          0,
+          "Club TM",
+        ),
+      ).toBeTrue();
+      expect(lists.trackmateConfigs[0].name).toBe("Club TM");
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "phidget",
+          0,
+          "Pit Phidget",
+        ),
+      ).toBeTrue();
+      expect(lists.phidgetConfigs[0].name).toBe("Pit Phidget");
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "bart",
+          0,
+          "BLE Gantry",
+        ),
+      ).toBeTrue();
+      expect(lists.bartConfigs[0].name).toBe("BLE Gantry");
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "ds",
+          0,
+          "Start DS",
+        ),
+      ).toBeTrue();
+      expect(lists.dsConfigs[0].name).toBe("Start DS");
+
+      // Blank or unchanged names return false
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "ds",
+          0,
+          "   ",
+        ),
+      ).toBeFalse();
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "ds",
+          0,
+          "Start DS",
+        ),
+      ).toBeFalse();
+    });
   });
 
   describe("buildInterfaceTabs", () => {

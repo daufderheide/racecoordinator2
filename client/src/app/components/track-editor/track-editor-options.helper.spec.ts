@@ -132,6 +132,32 @@ describe("trackNavOptions", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const o of options) expect(o.label.length).toBeGreaterThan(2);
   });
+
+  it("includes custom interface names in option search keywords", () => {
+    const customLists: TrackInterfaceLists = {
+      arduinoConfigs: [{ name: "Pit Lane Controller" } as any],
+      trackmateConfigs: [{ name: "Main Trackmate" } as any],
+      phidgetConfigs: [{ name: "Relay Phidget" } as any],
+      bartConfigs: [{ name: "BLE Gantry" } as any],
+      dsConfigs: [{ name: "Finish DS" } as any],
+    };
+    const options = trackNavOptions(customLists, t);
+    expect(
+      options.find((o) => o.id === "arduino-com-port-0")?.keywords,
+    ).toContain("Pit Lane Controller");
+    expect(
+      options.find((o) => o.sectionId === "interface-trackmate-0")?.keywords,
+    ).toContain("Main Trackmate");
+    expect(
+      options.find((o) => o.sectionId === "interface-phidget-0")?.keywords,
+    ).toContain("Relay Phidget");
+    expect(
+      options.find((o) => o.sectionId === "interface-bart-0")?.keywords,
+    ).toContain("BLE Gantry");
+    expect(
+      options.find((o) => o.sectionId === "interface-ds-0")?.keywords,
+    ).toContain("Finish DS");
+  });
 });
 
 describe("TrackEditorNav", () => {

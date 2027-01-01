@@ -5908,5 +5908,9 @@
   "UE_LABEL_CPS_PENALTY_AUDIO": "Ton: Boxen-/CPS-Strafe",
   "RD_ADD_LAP_SECTIONS_CPS_COMPLETED": "Absolvierte Pflichtstopps",
   "RD_ADD_LAP_SECTIONS_WAIVE_PIT_PENALTY": "Boxen-/CPS-Strafe erlassen",
-  "RE_PIT_PREVIEW_BADGE": "Vorschau"
+  "RE_PIT_PREVIEW_BADGE": "Vorschau",
+  "TE_RENAME_INTERFACE": "Schnittstelle umbenennen",
+  "TE_RENAME_INTERFACE_TITLE": "Schnittstelle umbenennen",
+  "TE_RENAME_INTERFACE_MSG": "Geben Sie einen Namen für diese Schnittstelle ein:",
+  "TE_RENAME_INTERFACE_PLACEHOLDER": "Schnittstellenname"
 }

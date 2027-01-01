@@ -9,6 +9,7 @@ import {
   createTrackEditorNav,
   dsSummary,
   expandInterfaceEditor,
+  interfaceCardTitle,
   navBackedSections,
   phidgetSummary,
   TRACK_CARD_ADD_INTERFACE,
@@ -57,6 +58,28 @@ describe("track-editor-cards.helper", () => {
 
     it("is empty with no interfaces", () => {
       expect(trackInterfaceCards(lists())).toEqual([]);
+    });
+
+    it("uses custom interface names when provided and falls back when blank", () => {
+      const customLists: TrackInterfaceLists = {
+        arduinoConfigs: [
+          { name: "  Main Arduino  " } as any,
+          { name: "   " } as any,
+        ],
+        trackmateConfigs: [{ name: "Club Trackmate" } as any],
+        phidgetConfigs: [{ name: "Pit Relay Phidget" } as any],
+        bartConfigs: [{ name: "Bluetooth Lap" } as any],
+        dsConfigs: [{ name: "Start Line DS" } as any],
+      };
+      expect(trackInterfaceCards(customLists)).toEqual([
+        { id: "interface-arduino-0", title: "Main Arduino" },
+        { id: "interface-arduino-1", title: "Arduino 2" },
+        { id: "interface-trackmate-0", title: "Club Trackmate" },
+        { id: "interface-phidget-0", title: "Pit Relay Phidget" },
+        { id: "interface-bart-0", title: "Bluetooth Lap" },
+        { id: "interface-ds-0", title: "Start Line DS" },
+      ]);
+      expect(interfaceCardTitle(undefined, "DS", 0)).toBe("DS 1");
     });
   });
 
@@ -156,10 +179,14 @@ describe("track-editor-cards.helper", () => {
   });
 
   describe("trackInterfaceSignature", () => {
-    it("changes when an interface is added", () => {
+    it("changes when an interface is added or renamed", () => {
       const a = trackInterfaceSignature(lists({ phidgetConfigs: 1 }));
-      expect(a).toBe("0,0,1,0,0");
       expect(trackInterfaceSignature(lists({ phidgetConfigs: 2 }))).not.toBe(a);
+      const renamed = trackInterfaceSignature({
+        ...lists(),
+        phidgetConfigs: [{ name: "Pit Board" } as any],
+      });
+      expect(renamed).not.toBe(a);
     });
   });
 

@@ -5908,5 +5908,9 @@
   "UE_LABEL_CPS_PENALTY_AUDIO": "Son Pénalité CPS / Stand",
   "RD_ADD_LAP_SECTIONS_CPS_COMPLETED": "Arrêts Obligatoires Effectués",
   "RD_ADD_LAP_SECTIONS_WAIVE_PIT_PENALTY": "Annuler la Pénalité Stand / CPS",
-  "RE_PIT_PREVIEW_BADGE": "Aperçu"
+  "RE_PIT_PREVIEW_BADGE": "Aperçu",
+  "TE_RENAME_INTERFACE": "Renommer l'interface",
+  "TE_RENAME_INTERFACE_TITLE": "Renommer l'interface",
+  "TE_RENAME_INTERFACE_MSG": "Entrez un nom pour cette interface :",
+  "TE_RENAME_INTERFACE_PLACEHOLDER": "Nom de l'interface"
 }

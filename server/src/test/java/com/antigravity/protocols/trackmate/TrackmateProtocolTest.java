@@ -1044,4 +1044,15 @@ public class TrackmateProtocolTest {
     assertTrue(
         "PIT_IN gate behavior must trigger immediately on first hit", listener.laneInPits[0]);
   }
+
+  @Test
+  public void testGetInterfaceName_UsesConfiguredNameWhenPresent() {
+    config.name = "  Club Trackmate  ";
+    protocol = new TestableTrackmateProtocol(config, 2, scheduler, serialConnection);
+    assertEquals("Club Trackmate", protocol.getInterfaceName());
+
+    config.name = "   ";
+    protocol.setInterfaceIndex(2);
+    assertEquals("Interface 2", protocol.getInterfaceName());
+  }
 }

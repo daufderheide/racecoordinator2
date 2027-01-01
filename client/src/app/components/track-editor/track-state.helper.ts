@@ -232,6 +232,9 @@ export class TrackStateHelper {
     for (let c = 0; c < acs1.length; c++) {
       const ac1 = acs1[c];
       const ac2 = acs2[c];
+      if ((ac1.name || "") !== (ac2.name || "")) {
+        return false;
+      }
 
       const keys = Object.keys(ac1) as (keyof ArduinoConfig)[];
       for (const key of keys) {
@@ -287,6 +290,9 @@ export class TrackStateHelper {
     for (let c = 0; c < tcs1.length; c++) {
       const tc1 = tcs1[c];
       const tc2 = tcs2[c];
+      if ((tc1.name || "") !== (tc2.name || "")) {
+        return false;
+      }
 
       const keys = Object.keys(tc1) as (keyof TrackmateConfig)[];
       for (const key of keys) {
@@ -317,6 +323,9 @@ export class TrackStateHelper {
     for (let c = 0; c < pcs1.length; c++) {
       const pc1 = pcs1[c];
       const pc2 = pcs2[c];
+      if ((pc1.name || "") !== (pc2.name || "")) {
+        return false;
+      }
 
       const keys = Object.keys(pc1) as (keyof PhidgetConfig)[];
       for (const key of keys) {
@@ -414,7 +423,7 @@ export class TrackStateHelper {
       const d1 = ds1[c];
       const d2 = ds2[c];
 
-      if (d1.name !== d2.name) return false;
+      if ((d1.name || "") !== (d2.name || "")) return false;
       if ((d1.commPort || "") !== (d2.commPort || "")) return false;
 
       const t1 =

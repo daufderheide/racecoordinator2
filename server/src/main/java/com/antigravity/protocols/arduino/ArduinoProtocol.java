@@ -491,11 +491,15 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
   @Override
   public String getInterfaceName() {
+    String label =
+        (config != null && config.name != null && !config.name.trim().isEmpty())
+            ? config.name.trim()
+            : "Arduino";
     String port =
         (config != null && config.commPort != null && !config.commPort.isEmpty())
             ? config.commPort
             : "COM";
-    return "Arduino (" + port + ")";
+    return label + " (" + port + ")";
   }
 
   @Override

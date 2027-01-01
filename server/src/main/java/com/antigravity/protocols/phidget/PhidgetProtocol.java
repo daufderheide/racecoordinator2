@@ -125,6 +125,14 @@ public class PhidgetProtocol extends DefaultProtocol {
     return config;
   }
 
+  @Override
+  public String getInterfaceName() {
+    if (config != null && config.name != null && !config.name.trim().isEmpty()) {
+      return config.name.trim();
+    }
+    return super.getInterfaceName();
+  }
+
   private boolean matchesDevice(com.phidget22.Phidget p) {
     if (config == null || config.serialNumber <= 0 || p == null) return false;
     try {

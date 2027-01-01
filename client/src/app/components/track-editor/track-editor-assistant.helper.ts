@@ -567,11 +567,16 @@ export function buildTrackUiTargets(
     const configs = host[parent.configListKey];
     if (Array.isArray(configs) && configs.length > 0) {
       activeParents.add(parent.id);
+      const customNames = configs
+        .map((c: any) => c?.name?.trim())
+        .filter(Boolean)
+        .join(" ");
       targets.push({
         id: parent.id,
         sectionId: parent.id,
         label: parent.shortLabel,
-        keywords: `${t(parent.labelKey)} ${parent.keywords}`,
+        keywords:
+          `${t(parent.labelKey)} ${parent.keywords} ${customNames}`.trim(),
       });
     }
   }

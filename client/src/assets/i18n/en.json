@@ -5908,5 +5908,9 @@
   "UE_LABEL_CPS_PENALTY_AUDIO": "CPS / Pit Penalty Sound",
   "RD_ADD_LAP_SECTIONS_CPS_COMPLETED": "Compulsory Stops Completed",
   "RD_ADD_LAP_SECTIONS_WAIVE_PIT_PENALTY": "Waive Pit / CPS Penalty",
-  "RE_PIT_PREVIEW_BADGE": "Preview"
+  "RE_PIT_PREVIEW_BADGE": "Preview",
+  "TE_RENAME_INTERFACE": "Rename interface",
+  "TE_RENAME_INTERFACE_TITLE": "Rename Interface",
+  "TE_RENAME_INTERFACE_MSG": "Enter a name for this interface:",
+  "TE_RENAME_INTERFACE_PLACEHOLDER": "Interface name"
 }

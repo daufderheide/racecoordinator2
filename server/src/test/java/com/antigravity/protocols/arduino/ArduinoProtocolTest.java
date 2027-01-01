@@ -3358,4 +3358,15 @@ public class ArduinoProtocolTest {
         serialConnection.allWrittenData.stream()
             .anyMatch(d -> d.length > 1 && d[0] == 0x45 && d[1] == 0x03));
   }
+
+  @Test
+  public void testGetInterfaceName_UsesConfiguredNameWhenPresent() {
+    config.commPort = "COM5";
+    config.name = "  Main Track Arduino  ";
+    protocol = new TestableArduinoProtocol(config, 2, scheduler, serialConnection);
+    assertEquals("Main Track Arduino (COM5)", protocol.getInterfaceName());
+
+    config.name = "   ";
+    assertEquals("Arduino (COM5)", protocol.getInterfaceName());
+  }
 }
