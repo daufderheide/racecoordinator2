@@ -1,11 +1,15 @@
 package com.antigravity.race;
 
+import com.antigravity.context.DatabaseContext;
+import com.antigravity.models.AudioConfig;
 import com.antigravity.models.Driver;
 import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.HeatScoring.FinishMethod;
+import com.antigravity.service.AssetService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -107,9 +111,46 @@ public final class PracticeSessions {
             && !hasTeam(participants));
   }
 
-  private static RaceParticipant lanePlaceholder(int laneIndex) {
+  private static AudioConfig defaultAudioOrNone(
+      Set<String> deletedAssetIds, String type, String defaultAssetId) {
+    if (deletedAssetIds != null && deletedAssetIds.contains(defaultAssetId)) {
+      return new AudioConfig("none", "", "");
+    }
+    return new AudioConfig(type, defaultAssetId, "");
+  }
+
+  private static RaceParticipant lanePlaceholder(int laneIndex, Set<String> deletedAssetIds) {
     String name = "Lane " + (laneIndex + 1);
-    return new RaceParticipant(new Driver(name, name, lanePlaceholderId(laneIndex), null));
+    String id = lanePlaceholderId(laneIndex);
+    if (deletedAssetIds == null || deletedAssetIds.isEmpty()) {
+      return new RaceParticipant(new Driver(name, name, id, null));
+    }
+    Driver driver =
+        new Driver.Builder()
+            .withName(name)
+            .withNickname(name)
+            .withEntityId(id)
+            .withLapAudio(defaultAudioOrNone(deletedAssetIds, "preset", "default_beep"))
+            .withBestLapAudio(defaultAudioOrNone(deletedAssetIds, "preset", "default_driveby"))
+            .withPenaltyAudio(defaultAudioOrNone(deletedAssetIds, "preset", "default_penalty"))
+            .withOverallBestLapAudio(
+                defaultAudioOrNone(deletedAssetIds, "preset", "default_record_lap"))
+            .withOverallLaneBestLapAudio(
+                defaultAudioOrNone(deletedAssetIds, "preset", "default_record_lane_lap"))
+            .withRaceBestLapAudio(
+                defaultAudioOrNone(deletedAssetIds, "preset", "default_best_race_lap"))
+            .withRaceLaneBestLapAudio(
+                defaultAudioOrNone(deletedAssetIds, "preset", "default_best_race_lane_lap"))
+            .withHeatBestLapAudio(
+                defaultAudioOrNone(deletedAssetIds, "preset", "default_best_heat_lap"))
+            .withNewRaceLeaderAudio(
+                defaultAudioOrNone(deletedAssetIds, "preset", "default_new_race_leader"))
+            .withNewHeatLeaderAudio(
+                defaultAudioOrNone(deletedAssetIds, "preset", "default_new_heat_leader"))
+            .withPitInAudio(defaultAudioOrNone(deletedAssetIds, "preset", "default_pit_in"))
+            .withFuelAudio(defaultAudioOrNone(deletedAssetIds, "audio_set", "default_fuel_level"))
+            .build();
+    return new RaceParticipant(driver);
   }
 
   private static String lanePlaceholderId(int laneIndex) {
@@ -124,6 +165,18 @@ public final class PracticeSessions {
       com.antigravity.models.Race model, // fqn-collision
       List<RaceParticipant> participants,
       int numLanes) {
+    prepareParticipants(model, participants, numLanes, null);
+  }
+
+  /**
+   * Puts a "Lane N" placeholder on every lane of an open practice, or of a practice started without
+   * drivers, before the heats are built, treating any deleted default audio assets as {@code none}.
+   */
+  public static void prepareParticipants(
+      com.antigravity.models.Race model, // fqn-collision
+      List<RaceParticipant> participants,
+      int numLanes,
+      DatabaseContext databaseContext) {
     if (model == null || !model.isPractice()) {
       return;
     }
@@ -134,9 +187,10 @@ public final class PracticeSessions {
         }
       }
     }
+    Set<String> deletedAssetIds = AssetService.getDeletedAssetIds(databaseContext);
     participants.clear();
     for (int lane = 0; lane < numLanes; lane++) {
-      participants.add(lanePlaceholder(lane));
+      participants.add(lanePlaceholder(lane, deletedAssetIds));
     }
   }
 
@@ -177,7 +231,8 @@ public final class PracticeSessions {
       }
       List<Heat> heats =
           HeatBuilder.buildHeats(race, realDrivers(participants), race.getCustomRotations());
-      fillEmptyLanes(heats, participants);
+      Set<String> deletedAssetIds = AssetService.getDeletedAssetIds(race.getDatabaseContext());
+      fillEmptyLanes(heats, participants, deletedAssetIds);
       return heats;
     }
     List<DriverHeatData> lanes = new ArrayList<>();
@@ -198,7 +253,8 @@ public final class PracticeSessions {
   }
 
   /** Lanes nobody drives get their "Lane N" placeholder, so they are live and count laps. */
-  private static void fillEmptyLanes(List<Heat> heats, List<RaceParticipant> participants) {
+  private static void fillEmptyLanes(
+      List<Heat> heats, List<RaceParticipant> participants, Set<String> deletedAssetIds) {
     for (Heat heat : heats) {
       for (DriverHeatData dhd : heat.getDrivers()) {
         if (dhd.getDriver() != null && !dhd.getDriver().isEmptyParticipant()) {
@@ -207,7 +263,7 @@ public final class PracticeSessions {
         RaceParticipant placeholder =
             findLanePlaceholder(participants, lanePlaceholderId(dhd.getLane()));
         if (placeholder == null) {
-          placeholder = lanePlaceholder(dhd.getLane());
+          placeholder = lanePlaceholder(dhd.getLane(), deletedAssetIds);
           addPlaceholder(participants, placeholder);
         }
         dhd.setDriver(placeholder);

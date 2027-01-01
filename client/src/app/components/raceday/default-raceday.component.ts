@@ -544,6 +544,7 @@ export class DefaultRacedayComponent
   protected isDragging: boolean = false;
   protected raceState: RaceState = RaceState.UNKNOWN_STATE;
   protected assets: any[] = [];
+  protected assetsLoaded: boolean = false;
   protected hasRacedInCurrentHeat: boolean = false;
   protected highlightedDrivers: Set<string> = new Set();
   private lapHighlightTimers: Map<string, any> = new Map();

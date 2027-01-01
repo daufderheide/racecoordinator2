@@ -260,6 +260,7 @@ export class RacedayInitSetupHelper {
 
     host.loadColumns();
     host.assets = host.dataService?.loadedAssets || [];
+    host.assetsLoaded = host.assets.length > 0;
 
     // Clear caches to ensure fresh data for new race
     RaceConverter.clearCache();
@@ -277,6 +278,7 @@ export class RacedayInitSetupHelper {
         host.dataService.assets$.subscribe((assets: any[]) => {
           if (assets && assets.length > 0) {
             host.assets = assets;
+            host.assetsLoaded = true;
             host.refreshCountdownLampUrls();
             if (!host.isDestroyed) {
               host.cdr.markForCheck();
@@ -293,6 +295,9 @@ export class RacedayInitSetupHelper {
             host.dataService.listAssets().subscribe({
               next: (assets: any[]) => {
                 host.assets = assets || [];
+                if (host.assets.length > 0) {
+                  host.assetsLoaded = true;
+                }
                 host.refreshCountdownLampUrls();
                 host.loadColumns();
                 host.preloadCountdownAudio();

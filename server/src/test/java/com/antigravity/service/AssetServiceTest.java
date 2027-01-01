@@ -368,4 +368,27 @@ public class AssetServiceTest {
     assertNotNull(fallback);
     assertEquals("mongo-rot-999", fallback.getModel().getEntityId());
   }
+
+  @Test
+  public void testSoftDeleteDefaultAsset_HidesFromQueriesAndDeletesPhysicalFile() throws Exception {
+    assetService.backfillDefaults();
+    AssetMessage driveby = assetService.getAssetById("default_driveby");
+    assertNotNull(driveby);
+    File physical = new File(assetsDir, "default_driveby_Lap_Driveby");
+    org.junit.Assert.assertTrue(physical.exists());
+
+    boolean deleted = assetService.deleteAsset("default_driveby");
+    org.junit.Assert.assertTrue(deleted);
+    org.junit.Assert.assertFalse(physical.exists());
+    assertNull(assetService.getAssetById("default_driveby"));
+    org.junit.Assert.assertTrue(assetService.isAssetDeleted("default_driveby"));
+    org.junit.Assert.assertTrue(assetService.isAssetDeleted("/assets/default_driveby_Lap_Driveby"));
+    org.junit.Assert.assertTrue(assetService.isAssetDeleted("driveby.wav"));
+    org.junit.Assert.assertFalse(assetService.isAssetDeleted("default_beep"));
+    org.junit.Assert.assertTrue(
+        AssetService.getDeletedAssetIds(databaseContext).contains("default_driveby"));
+    org.junit.Assert.assertFalse(
+        assetService.getAllAssets().stream()
+            .anyMatch(a -> "default_driveby".equals(a.getModel().getEntityId())));
+  }
 }

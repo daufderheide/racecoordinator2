@@ -269,4 +269,23 @@ public class AssetDefaultsInitializerTest {
     initializer.backfillDefaults();
     assertEquals("Custom/Drivers", assetService.getAssetById("default_black").getFolder());
   }
+
+  @Test
+  public void testBackfillDefaults_DoesNotResurrectSoftDeletedDefault() {
+    initializer.backfillDefaults();
+    assertNotNull(assetService.getAssetById("default_driveby"));
+    assertNotNull(assetService.getAssetById("default_countdown"));
+
+    assertTrue(assetService.deleteAsset("default_driveby"));
+    assertTrue(assetService.deleteAsset("default_countdown"));
+
+    // Re-running backfillDefaults must NOT resurrect soft-deleted defaults or their files
+    initializer.backfillDefaults();
+    org.junit.Assert.assertNull(assetService.getAssetById("default_driveby"));
+    org.junit.Assert.assertNull(assetService.getAssetById("default_countdown"));
+    assertTrue(assetService.isAssetDeleted("default_driveby"));
+    assertTrue(assetService.isAssetDeleted("default_countdown"));
+    File drivebyFile = new File(assetsDir, "default_driveby_Lap_Driveby");
+    org.junit.Assert.assertFalse(drivebyFile.exists());
+  }
 }

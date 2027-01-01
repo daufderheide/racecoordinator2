@@ -434,7 +434,7 @@ public class AssetDefaultsInitializer {
     return null;
   }
 
-  public static String getDefaultFilename(String nameOrId) {
+  private static DefaultAsset findMatchingDefaultAsset(String nameOrId) {
     if (nameOrId == null || nameOrId.trim().isEmpty()) {
       return null;
     }
@@ -442,49 +442,60 @@ public class AssetDefaultsInitializer {
     if (key.contains("/") || key.contains("\\")) {
       key = key.substring(Math.max(key.lastIndexOf('/'), key.lastIndexOf('\\')) + 1);
     }
-    for (DefaultAsset asset : DEFAULT_IMAGE_ASSETS) {
-      String safeName = asset.displayName.replaceAll("[^a-zA-Z0-9.-]", "_");
-      if (asset.id.equalsIgnoreCase(key)
-          || asset.filename.equalsIgnoreCase(key)
-          || asset.displayName.equalsIgnoreCase(key)
-          || asset.filename.equalsIgnoreCase(key + ".png")
-          || (asset.id + "_" + safeName).equalsIgnoreCase(key)) {
-        return asset.id + "_" + safeName;
-      }
+    DefaultAsset match = findInAssetList(DEFAULT_IMAGE_ASSETS, key, ".png");
+    if (match != null) {
+      return match;
     }
-    for (FuelDefaultAsset asset : DEFAULT_FUEL_IMAGE_ASSETS) {
-      String safeName = asset.displayName.replaceAll("[^a-zA-Z0-9.-]", "_");
-      if (asset.id.equalsIgnoreCase(key)
-          || asset.filename.equalsIgnoreCase(key)
-          || asset.displayName.equalsIgnoreCase(key)
-          || asset.filename.equalsIgnoreCase(key + ".png")
-          || (asset.id + "_" + safeName).equalsIgnoreCase(key)) {
-        return asset.id + "_" + safeName;
-      }
+    match = findInAssetList(DEFAULT_FUEL_IMAGE_ASSETS, key, ".png");
+    if (match != null) {
+      return match;
     }
-    for (DefaultAsset asset : DEFAULT_AUDIO_ASSETS) {
-      String safeName = asset.displayName.replaceAll("[^a-zA-Z0-9.-]", "_");
-      if (asset.id.equalsIgnoreCase(key)
-          || asset.filename.equalsIgnoreCase(key)
-          || asset.displayName.equalsIgnoreCase(key)
-          || asset.filename.equalsIgnoreCase(key + ".wav")
-          || (asset.id + "_" + safeName).equalsIgnoreCase(key)) {
-        return asset.id + "_" + safeName;
-      }
+    match = findInAssetList(DEFAULT_AUDIO_ASSETS, key, ".wav");
+    if (match != null) {
+      return match;
     }
 
     if (key.contains("helmet") || key.endsWith(".png")) {
-      if (key.contains("yellow")) return getDefaultFilename("default_black-yellow");
-      if (key.contains("red")) return getDefaultFilename("default_red-yellow");
-      if (key.contains("blue")) return getDefaultFilename("default_blue-white");
-      if (key.contains("green")) return getDefaultFilename("default_green-white");
-      if (key.contains("black")) return getDefaultFilename("default_black");
-      if (key.contains("white")) return getDefaultFilename("default_white-blue");
-      if (key.contains("orange")) return getDefaultFilename("default_red-orange");
-      if (key.contains("silver")) return getDefaultFilename("default_silver-green");
+      if (key.contains("yellow")) return getDefaultAssetById("default_black-yellow");
+      if (key.contains("red")) return getDefaultAssetById("default_red-yellow");
+      if (key.contains("blue")) return getDefaultAssetById("default_blue-white");
+      if (key.contains("green")) return getDefaultAssetById("default_green-white");
+      if (key.contains("black")) return getDefaultAssetById("default_black");
+      if (key.contains("white")) return getDefaultAssetById("default_white-blue");
+      if (key.contains("orange")) return getDefaultAssetById("default_red-orange");
+      if (key.contains("silver")) return getDefaultAssetById("default_silver-green");
     }
 
     return null;
+  }
+
+  private static DefaultAsset findInAssetList(
+      List<? extends DefaultAsset> assets, String key, String defaultExt) {
+    for (DefaultAsset asset : assets) {
+      String safeName = asset.displayName.replaceAll("[^a-zA-Z0-9.-]", "_");
+      if (asset.id.equalsIgnoreCase(key)
+          || asset.filename.equalsIgnoreCase(key)
+          || asset.displayName.equalsIgnoreCase(key)
+          || asset.filename.equalsIgnoreCase(key + defaultExt)
+          || (asset.id + "_" + safeName).equalsIgnoreCase(key)) {
+        return asset;
+      }
+    }
+    return null;
+  }
+
+  public static String getDefaultAssetId(String nameOrId) {
+    DefaultAsset asset = findMatchingDefaultAsset(nameOrId);
+    return asset != null ? asset.id : null;
+  }
+
+  public static String getDefaultFilename(String nameOrId) {
+    DefaultAsset asset = findMatchingDefaultAsset(nameOrId);
+    if (asset == null) {
+      return null;
+    }
+    String safeName = asset.displayName.replaceAll("[^a-zA-Z0-9.-]", "_");
+    return asset.id + "_" + safeName;
   }
 
   public static String resolveDefaultAssetUrl(String nameOrPath) {
@@ -513,7 +524,14 @@ public class AssetDefaultsInitializer {
     this.assetService = assetService;
   }
 
+  private boolean hasExistingOrDeletedAsset(String id) {
+    return assetService.isAssetDeleted(id) || assetService.getAssetById(id) != null;
+  }
+
   private boolean isAssetMissingOrFileMissing(String id, String displayName) {
+    if (assetService.isAssetDeleted(id)) {
+      return false;
+    }
     AssetMessage existing = assetService.getAssetById(id);
     if (existing == null) {
       return true;
@@ -555,7 +573,7 @@ public class AssetDefaultsInitializer {
   }
 
   private String initialDefaultFolder(String id) {
-    if (assetService.getAssetById(id) == null) {
+    if (!hasExistingOrDeletedAsset(id)) {
       return AssetFolderService.getDefaultFolderForAssetId(id);
     }
     return null;
@@ -587,7 +605,9 @@ public class AssetDefaultsInitializer {
         }
       } else {
         AssetMessage existing = assetService.getAssetById(asset.id);
-        audioUrls.put(asset.id, existing.getUrl());
+        if (existing != null) {
+          audioUrls.put(asset.id, existing.getUrl());
+        }
       }
     }
 
@@ -625,7 +645,7 @@ public class AssetDefaultsInitializer {
                 .build());
       }
     }
-    if (assetService.getAssetById("default_countdown") == null && !countdownEntries.isEmpty()) {
+    if (!hasExistingOrDeletedAsset("default_countdown") && !countdownEntries.isEmpty()) {
       try {
         assetService.saveAudioSet(
             "default_countdown",
@@ -665,8 +685,7 @@ public class AssetDefaultsInitializer {
                 .build());
       }
     }
-    if (assetService.getAssetById("default_seconds_left") == null
-        && !secondsLeftEntries.isEmpty()) {
+    if (!hasExistingOrDeletedAsset("default_seconds_left") && !secondsLeftEntries.isEmpty()) {
       try {
         assetService.saveAudioSet(
             "default_seconds_left",
@@ -706,7 +725,7 @@ public class AssetDefaultsInitializer {
               .setTriggerMode("remaining")
               .build());
     }
-    if (assetService.getAssetById("default_auto_start") == null && !autoStartEntries.isEmpty()) {
+    if (!hasExistingOrDeletedAsset("default_auto_start") && !autoStartEntries.isEmpty()) {
       try {
         assetService.saveAudioSet(
             "default_auto_start",
@@ -741,8 +760,7 @@ public class AssetDefaultsInitializer {
               .setTriggerMode("remaining")
               .build());
     }
-    if (assetService.getAssetById("default_auto_advance") == null
-        && !autoAdvanceEntries.isEmpty()) {
+    if (!hasExistingOrDeletedAsset("default_auto_advance") && !autoAdvanceEntries.isEmpty()) {
       try {
         assetService.saveAudioSet(
             "default_auto_advance",
@@ -775,7 +793,7 @@ public class AssetDefaultsInitializer {
               .setTriggerMode("remaining")
               .build());
     }
-    if (assetService.getAssetById("default_laps_left") == null && !lapsLeftEntries.isEmpty()) {
+    if (!hasExistingOrDeletedAsset("default_laps_left") && !lapsLeftEntries.isEmpty()) {
       try {
         assetService.saveAudioSet(
             "default_laps_left",
@@ -810,7 +828,7 @@ public class AssetDefaultsInitializer {
                 .build());
       }
     }
-    if (assetService.getAssetById("default_fuel_level") == null && !fuelEntries.isEmpty()) {
+    if (!hasExistingOrDeletedAsset("default_fuel_level") && !fuelEntries.isEmpty()) {
       try {
         assetService.saveAudioSet(
             "default_fuel_level",
@@ -844,16 +862,18 @@ public class AssetDefaultsInitializer {
         }
       } else {
         AssetMessage existing = assetService.getAssetById(asset.id);
-        fuelSetEntries.add(
-            SaveImageSetEntry.newBuilder()
-                .setUrl(existing.getUrl())
-                .setName(asset.displayName)
-                .setPercentage(asset.percentage)
-                .build());
+        if (existing != null) {
+          fuelSetEntries.add(
+              SaveImageSetEntry.newBuilder()
+                  .setUrl(existing.getUrl())
+                  .setName(asset.displayName)
+                  .setPercentage(asset.percentage)
+                  .build());
+        }
       }
     }
 
-    if (assetService.getAssetById("default_fuel_gauge") == null && !fuelSetEntries.isEmpty()) {
+    if (!hasExistingOrDeletedAsset("default_fuel_gauge") && !fuelSetEntries.isEmpty()) {
       try {
         assetService.saveImageSet(
             "default_fuel_gauge",
@@ -871,7 +891,7 @@ public class AssetDefaultsInitializer {
   private void backfillFuelGaugeStyles() {
     for (String[] style : FUEL_GAUGE_STYLES) {
       String setId = fuelStyleSetId(style[0]);
-      if (assetService.getAssetById(setId) != null) {
+      if (hasExistingOrDeletedAsset(setId)) {
         continue;
       }
       List<SaveImageSetEntry> entries = new ArrayList<>();

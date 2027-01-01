@@ -29,7 +29,10 @@ import java.sql.Statement;
 import java.text.CharacterIterator;
 import java.text.StringCharacterIterator;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -86,6 +89,117 @@ public class AssetService {
     return assets;
   }
 
+  private static boolean isDeletedNode(JsonNode node) {
+    return node != null && node.has("deleted") && node.get("deleted").asBoolean();
+  }
+
+  private static String normalizeAssetLookupKey(String idOrFilename) {
+    if (idOrFilename == null) {
+      return "";
+    }
+    String trimmed = idOrFilename.trim();
+    int downloadIdx = trimmed.indexOf("/api/assets/download/");
+    if (downloadIdx != -1) {
+      trimmed = trimmed.substring(downloadIdx + "/api/assets/download/".length());
+    } else {
+      int assetsIdx = trimmed.indexOf("/assets/");
+      if (assetsIdx != -1) {
+        trimmed = trimmed.substring(assetsIdx + "/assets/".length());
+      }
+    }
+    return trimmed;
+  }
+
+  /**
+   * Returns all soft-deleted asset IDs stored in the {@code assets} table. Safe to call with a null
+   * or uninitialized database context (returns an empty set).
+   */
+  public static Set<String> getDeletedAssetIds(DatabaseContext databaseContext) {
+    if (databaseContext == null || databaseContext.getConnection() == null) {
+      return Collections.emptySet();
+    }
+    databaseContext.ensureTable("assets");
+    Set<String> deletedIds = new HashSet<>();
+    String sql = "SELECT entity_id, json_data FROM assets";
+    try (PreparedStatement pstmt = databaseContext.getConnection().prepareStatement(sql);
+        ResultSet rs = pstmt.executeQuery()) {
+      while (rs.next()) {
+        String entityId = rs.getString("entity_id");
+        String json = rs.getString("json_data");
+        if (json != null && !json.trim().isEmpty()) {
+          JsonNode node = objectMapper.readTree(json);
+          if (isDeletedNode(node)) {
+            if (entityId != null && !entityId.trim().isEmpty()) {
+              deletedIds.add(entityId.trim());
+            }
+            String extracted = extractId(node);
+            if (!extracted.isEmpty()) {
+              deletedIds.add(extracted);
+            }
+          }
+        }
+      }
+    } catch (Exception e) {
+      logger.error("Error querying deleted asset IDs", e);
+    }
+    return deletedIds;
+  }
+
+  /**
+   * Returns true if {@code idOrFilename} refers to a soft-deleted asset (matching by entity ID,
+   * stored filename, or default asset alias).
+   */
+  public static boolean isAssetDeleted(DatabaseContext databaseContext, String idOrFilename) {
+    if (databaseContext == null || databaseContext.getConnection() == null) {
+      return false;
+    }
+    String key = normalizeAssetLookupKey(idOrFilename);
+    if (key.isEmpty()) {
+      return false;
+    }
+    String defaultId = AssetDefaultsInitializer.getDefaultAssetId(key);
+    databaseContext.ensureTable("assets");
+    String sql = "SELECT entity_id, json_data FROM assets";
+    try (PreparedStatement pstmt = databaseContext.getConnection().prepareStatement(sql);
+        ResultSet rs = pstmt.executeQuery()) {
+      while (rs.next()) {
+        String json = rs.getString("json_data");
+        if (json == null || json.trim().isEmpty()) {
+          continue;
+        }
+        JsonNode node = objectMapper.readTree(json);
+        if (!isDeletedNode(node)) {
+          continue;
+        }
+        String entityId = rs.getString("entity_id");
+        String extracted = extractId(node);
+        String filename = node.has("filename") ? node.get("filename").asText("") : "";
+        String url = node.has("url") ? node.get("url").asText("") : "";
+        String urlFilename = normalizeAssetLookupKey(url);
+        if (key.equalsIgnoreCase(entityId)
+            || key.equalsIgnoreCase(extracted)
+            || key.equalsIgnoreCase(filename)
+            || key.equalsIgnoreCase(urlFilename)
+            || (defaultId != null
+                && (defaultId.equalsIgnoreCase(entityId)
+                    || defaultId.equalsIgnoreCase(extracted)))) {
+          return true;
+        }
+        if (extracted.startsWith("default_")
+            && key.toLowerCase().startsWith((extracted + "_").toLowerCase())) {
+          return true;
+        }
+      }
+    } catch (Exception e) {
+      logger.error("Error checking whether asset is deleted: {}", idOrFilename, e);
+    }
+    return false;
+  }
+
+  public boolean isAssetDeleted(String idOrFilename) {
+    return isAssetDeleted(databaseContext, idOrFilename);
+  }
+
   public AssetMessage getAssetById(String id) {
     if (id == null || id.trim().isEmpty()) return null;
     databaseContext.ensureTable("assets");
@@ -96,7 +210,11 @@ public class AssetService {
         if (rs.next()) {
           String json = rs.getString("json_data");
           if (json != null && !json.trim().isEmpty()) {
-            return jsonToAsset(objectMapper.readTree(json));
+            JsonNode node = objectMapper.readTree(json);
+            if (!isDeletedNode(node)) {
+              return jsonToAsset(node);
+            }
+            return null;
           }
         }
       }
@@ -341,6 +459,9 @@ public class AssetService {
     boolean isDefault =
         node.has("is_default") && node.get("is_default").asBoolean() || id.startsWith("default_");
     if (isDefault) {
+      if (node.has("filename")) {
+        deletePhysicalFile(node.get("filename").asText());
+      }
       ((ObjectNode) node).put("deleted", true);
       saveAssetNode(id, node);
       return true;
@@ -646,7 +767,7 @@ public class AssetService {
     return builder.build();
   }
 
-  private String extractId(JsonNode node) {
+  private static String extractId(JsonNode node) {
     if (node.has("entity_id")
         && !node.get("entity_id").isNull()
         && !node.get("entity_id").asText().isEmpty()) {
@@ -780,6 +901,7 @@ public class AssetService {
         if (json != null && !json.trim().isEmpty()) {
           JsonNode tree = objectMapper.readTree(json);
           if (tree.isObject()
+              && !isDeletedNode(tree)
               && (!tree.has("hash") || tree.get("hash").asText().trim().isEmpty())) {
             ObjectNode objNode = (ObjectNode) tree;
             String filename = objNode.has("filename") ? objNode.get("filename").asText() : null;
