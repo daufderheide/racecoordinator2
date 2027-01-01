@@ -111,6 +111,176 @@ public class BugReportServiceTest {
   }
 
   @Test
+  public void testGetScrubbedLogs_PrependsRolledSessionLogsChronologicallyAndScrubs()
+      throws Exception {
+    File dir = tempFolder.newFolder("rolled_logs");
+    System.setProperty("app.data.dir", dir.getAbsolutePath());
+
+    File oldestRolled = new File(dir, "racecoordinator.2026-12-31_20-00-00_session.log");
+    File previousRolled = new File(dir, "racecoordinator.2026-12-31_21-59-24_session.log");
+    File activeLog = new File(dir, "racecoordinator.log");
+    File unrelatedLog = new File(dir, "other-app.log");
+
+    Files.write(
+        oldestRolled.toPath(),
+        "2026-12-31 20:00:01 INFO Oldest session /Users/alice/race.db\n"
+            .getBytes(StandardCharsets.UTF_8));
+    Files.write(
+        previousRolled.toPath(),
+        "2026-12-31 21:55:00 WARN Track call on D12 for driver@example.com\n"
+            .getBytes(StandardCharsets.UTF_8));
+    Files.write(
+        activeLog.toPath(),
+        "2026-12-31 22:00:35 INFO Paused state entered\n".getBytes(StandardCharsets.UTF_8));
+    Files.write(unrelatedLog.toPath(), "SHOULD_NOT_APPEAR\n".getBytes(StandardCharsets.UTF_8));
+
+    long now = System.currentTimeMillis();
+    oldestRolled.setLastModified(now - 20_000L);
+    previousRolled.setLastModified(now - 10_000L);
+    activeLog.setLastModified(now);
+
+    BugReportService service = new BugReportService();
+    ScrubbedLogsResult result = service.getScrubbedLogs();
+
+    assertTrue(result.available);
+    assertFalse(result.logs.contains("SHOULD_NOT_APPEAR"));
+    assertFalse(result.logs.contains("alice"));
+    assertFalse(result.logs.contains("driver@example.com"));
+    assertTrue(result.logs.contains("/Users/<redacted>/race.db"));
+    assertTrue(result.logs.contains("<redacted-email>"));
+
+    int idxOldest = result.logs.indexOf("--- Log file: " + oldestRolled.getName() + " ---");
+    int idxPrevious = result.logs.indexOf("--- Log file: " + previousRolled.getName() + " ---");
+    int idxActive = result.logs.indexOf("--- Log file: racecoordinator.log ---");
+    assertTrue(idxOldest >= 0);
+    assertTrue(idxPrevious > idxOldest);
+    assertTrue(idxActive > idxPrevious);
+    assertTrue(result.logs.indexOf("Paused state entered") > idxActive);
+  }
+
+  @Test
+  public void testGetScrubbedLogs_FallsBackToRolledLogWhenActiveLogIsMissing() throws Exception {
+    File dir = tempFolder.newFolder("missing_active");
+    System.setProperty("app.data.dir", dir.getAbsolutePath());
+
+    File rolled = new File(dir, "racecoordinator.2026-12-31_0.log");
+    Files.write(
+        rolled.toPath(), "2026-12-31 21:55:00 INFO Rolled line\n".getBytes(StandardCharsets.UTF_8));
+
+    BugReportService service = new BugReportService();
+    ScrubbedLogsResult result = service.getScrubbedLogs();
+
+    assertTrue(result.available);
+    assertTrue(result.logs.contains("--- Log file: racecoordinator.2026-12-31_0.log ---"));
+    assertTrue(result.logs.contains("Rolled line"));
+  }
+
+  @Test
+  public void testGetScrubbedLogs_SupportsOver1500LinesAndRespectsMaxLineCap() throws Exception {
+    File dir = tempFolder.newFolder("large_lines");
+    System.setProperty("app.data.dir", dir.getAbsolutePath());
+
+    File oldRolled = new File(dir, "racecoordinator.2026-12-31_20-00-00_session.log");
+    Files.write(oldRolled.toPath(), "OLD_ROLLED_LINE\n".getBytes(StandardCharsets.UTF_8));
+
+    int totalLines = BugReportService.MAX_LOG_LINES + 500;
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < totalLines; i++) {
+      sb.append("line-").append(i).append('\n');
+    }
+    File activeLog = new File(dir, "racecoordinator.log");
+    Files.write(activeLog.toPath(), sb.toString().getBytes(StandardCharsets.UTF_8));
+
+    BugReportService service = new BugReportService();
+    ScrubbedLogsResult result = service.getScrubbedLogs();
+
+    assertTrue(result.available);
+    assertEquals(BugReportService.MAX_LOG_LINES, result.lineCount);
+    assertFalse(result.logs.contains("OLD_ROLLED_LINE"));
+    assertFalse(result.logs.contains("line-499\n"));
+    assertTrue(result.logs.contains("line-500\n"));
+    assertTrue(result.logs.contains("line-" + (totalLines - 1)));
+  }
+
+  @Test
+  public void testGetScrubbedLogs_StopsPullingOlderFilesWhenCharLimitIsReached() throws Exception {
+    File dir = tempFolder.newFolder("char_cap");
+    System.setProperty("app.data.dir", dir.getAbsolutePath());
+
+    File olderRolled = new File(dir, "racecoordinator.2026-12-31_19-00-00_session.log");
+    File newerRolled = new File(dir, "racecoordinator.2026-12-31_20-00-00_session.log");
+    File activeLog = new File(dir, "racecoordinator.log");
+
+    StringBuilder padLine = new StringBuilder();
+    for (int i = 0; i < 400; i++) {
+      padLine.append('x');
+    }
+    String chunkLine = padLine.toString();
+
+    StringBuilder olderSb = new StringBuilder();
+    for (int i = 0; i < 3000; i++) {
+      olderSb.append("OLDER_").append(i).append('_').append(chunkLine).append('\n');
+    }
+    StringBuilder newerSb = new StringBuilder();
+    for (int i = 0; i < 3000; i++) {
+      newerSb.append("NEWER_").append(i).append('_').append(chunkLine).append('\n');
+    }
+    StringBuilder activeSb = new StringBuilder();
+    for (int i = 0; i < 3000; i++) {
+      activeSb.append("ACTIVE_").append(i).append('_').append(chunkLine).append('\n');
+    }
+
+    Files.write(olderRolled.toPath(), olderSb.toString().getBytes(StandardCharsets.UTF_8));
+    Files.write(newerRolled.toPath(), newerSb.toString().getBytes(StandardCharsets.UTF_8));
+    Files.write(activeLog.toPath(), activeSb.toString().getBytes(StandardCharsets.UTF_8));
+
+    long now = System.currentTimeMillis();
+    olderRolled.setLastModified(now - 20_000L);
+    newerRolled.setLastModified(now - 10_000L);
+    activeLog.setLastModified(now);
+
+    BugReportService service = new BugReportService();
+    ScrubbedLogsResult result = service.getScrubbedLogs();
+
+    assertTrue(result.available);
+    assertTrue(result.logs.length() <= BugReportService.MAX_LOG_CHARS);
+    assertTrue(result.logs.contains("ACTIVE_2999_"));
+    assertTrue(result.logs.contains("NEWER_2999_"));
+    assertFalse(result.logs.contains("OLDER_0_"));
+  }
+
+  @Test
+  public void testGetScrubbedLogs_CalculatesDurationAndTimestampsFromLogLines() throws Exception {
+    File dir = tempFolder.newFolder("duration_logs");
+    System.setProperty("app.data.dir", dir.getAbsolutePath());
+
+    File rolled = new File(dir, "racecoordinator.2026-12-31_21-55-00_session.log");
+    File active = new File(dir, "racecoordinator.log");
+
+    Files.write(
+        rolled.toPath(),
+        ("2026-12-31 21:55:00.100 [main] INFO  com.antigravity.App - Started\n"
+                + "non-timestamped continuation line\n")
+            .getBytes(StandardCharsets.UTF_8));
+    Files.write(
+        active.toPath(),
+        "2026-12-31 22:09:30.600 [Thread-1] INFO  com.antigravity.race.Race - Paused\n"
+            .getBytes(StandardCharsets.UTF_8));
+
+    long now = System.currentTimeMillis();
+    rolled.setLastModified(now - 10_000L);
+    active.setLastModified(now);
+
+    BugReportService service = new BugReportService();
+    ScrubbedLogsResult result = service.getScrubbedLogs();
+
+    assertTrue(result.available);
+    assertEquals(Long.valueOf(870L), result.durationSeconds);
+    assertTrue(result.startTimeEpochMs != null && result.endTimeEpochMs != null);
+    assertEquals(870_500L, result.endTimeEpochMs - result.startTimeEpochMs);
+  }
+
+  @Test
   public void testSubmitBugReport_PostsToRelayAndReturnsIssueInfo() {
     final String[] capturedUrl = new String[1];
     final String[] capturedBody = new String[1];

@@ -11,7 +11,7 @@ const LIMITS = {
   maxRequestBytes: 14 * 1024 * 1024, // 14 MB JSON body
   maxTitleLength: 256,
   maxBodyLength: 25_000,
-  maxLogsLength: 512 * 1024, // 512 KB scrubbed text
+  maxLogsLength: 2 * 1024 * 1024, // 2 MB scrubbed text (stored in R2)
   maxInlineLogsLength: 24_000, // Keep issue body well under GitHub's 65,536-char limit
   maxScreenshots: 5,
   maxScreenshotBytes: 4 * 1024 * 1024, // 4 MB decoded per image

@@ -15,8 +15,16 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Paths;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
@@ -37,8 +45,8 @@ public class BugReportService {
 
   public static final String DEFAULT_RELAY_URL =
       "https://rc2-bug-report-relay.daufderh.workers.dev";
-  public static final int MAX_LOG_LINES = 1500;
-  public static final int MAX_LOG_CHARS = 250 * 1024;
+  public static final int MAX_LOG_LINES = 25_000;
+  public static final int MAX_LOG_CHARS = 2 * 1024 * 1024;
 
   private static final Pattern MAC_HOME_PATTERN = Pattern.compile("(/Users/)([^/\\\\\\s:\"'<>]+)");
   private static final Pattern LINUX_HOME_PATTERN = Pattern.compile("(/home/)([^/\\\\\\s:\"'<>]+)");
@@ -55,6 +63,10 @@ public class BugReportService {
   private static final Pattern IPV4_PATTERN =
       Pattern.compile(
           "\\b(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\b");
+  private static final Pattern LOG_TIMESTAMP_PATTERN =
+      Pattern.compile("^(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3})\\b");
+  private static final DateTimeFormatter LOG_TIMESTAMP_FORMATTER =
+      DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
 
   public interface HttpTransport {
     HttpResponse postJson(String url, String jsonBody) throws IOException;
@@ -120,47 +132,258 @@ public class BugReportService {
     return new File("racecoordinator.log");
   }
 
+  private static final class LogChunk {
+    final File file;
+    final List<String> lines;
+
+    LogChunk(File file, List<String> lines) {
+      this.file = file;
+      this.lines = lines;
+    }
+  }
+
   public ScrubbedLogsResult getScrubbedLogs() {
     File logFile = getLogFile();
-    if (!logFile.exists() || !logFile.canRead()) {
+    boolean activeExists = logFile.exists() && logFile.canRead();
+    List<File> rolledFiles = findRolledLogFiles(logFile);
+    if (!activeExists && rolledFiles.isEmpty()) {
       return new ScrubbedLogsResult("", 0, false);
     }
 
-    Deque<String> tail = new ArrayDeque<String>(MAX_LOG_LINES);
-    try (BufferedReader reader =
-        new BufferedReader(
-            new InputStreamReader(new FileInputStream(logFile), StandardCharsets.UTF_8))) {
-      String line;
-      while ((line = reader.readLine()) != null) {
-        if (tail.size() >= MAX_LOG_LINES) {
-          tail.removeFirst();
+    int remainingLines = MAX_LOG_LINES;
+    int remainingChars = MAX_LOG_CHARS;
+    List<LogChunk> chunks = new ArrayList<LogChunk>();
+    boolean anyReadSucceeded = false;
+
+    if (activeExists) {
+      try {
+        List<String> activeLines = readTailLines(logFile, remainingLines, remainingChars, true);
+        anyReadSucceeded = true;
+        if (!activeLines.isEmpty()) {
+          chunks.add(new LogChunk(logFile, activeLines));
+          remainingLines -= activeLines.size();
+          remainingChars -= joinedLength(activeLines);
         }
-        tail.addLast(line);
+      } catch (IOException e) {
+        logger.warn("Failed to read log file for bug report: {}", logFile.getName(), e);
       }
-    } catch (IOException e) {
-      logger.warn("Failed to read log file for bug report", e);
-      return new ScrubbedLogsResult("", 0, false);
     }
 
+    if (appendRolledChunks(logFile, rolledFiles, chunks, remainingLines, remainingChars)) {
+      anyReadSucceeded = true;
+    }
+
+    if (!anyReadSucceeded) {
+      return new ScrubbedLogsResult("", 0, false);
+    }
+    if (chunks.isEmpty()) {
+      return new ScrubbedLogsResult("", 0, activeExists);
+    }
+
+    String joined = trimToMaxChars(joinLogChunks(logFile, chunks), MAX_LOG_CHARS);
+    String scrubbed = scrubLogText(joined);
+    int lineCount = scrubbed.isEmpty() ? 0 : scrubbed.split("\n", -1).length;
+    return buildScrubbedLogsResult(scrubbed, lineCount, true);
+  }
+
+  private static ScrubbedLogsResult buildScrubbedLogsResult(
+      String scrubbed, int lineCount, boolean available) {
+    LocalDateTime firstTimestamp = null;
+    LocalDateTime lastTimestamp = null;
+    if (scrubbed != null && !scrubbed.isEmpty()) {
+      String[] lines = scrubbed.split("\n", -1);
+      for (String line : lines) {
+        LocalDateTime parsed = parseLogTimestamp(line);
+        if (parsed != null) {
+          if (firstTimestamp == null) {
+            firstTimestamp = parsed;
+          }
+          lastTimestamp = parsed;
+        }
+      }
+    }
+
+    if (firstTimestamp == null || lastTimestamp == null) {
+      return new ScrubbedLogsResult(scrubbed, lineCount, available);
+    }
+
+    ZoneId zone = ZoneId.systemDefault();
+    long startEpochMs = firstTimestamp.atZone(zone).toInstant().toEpochMilli();
+    long endEpochMs = lastTimestamp.atZone(zone).toInstant().toEpochMilli();
+    long durationSeconds =
+        Math.max(0L, Duration.between(firstTimestamp, lastTimestamp).getSeconds());
+    return new ScrubbedLogsResult(
+        scrubbed, lineCount, available, durationSeconds, startEpochMs, endEpochMs);
+  }
+
+  private static LocalDateTime parseLogTimestamp(String line) {
+    if (line == null || line.length() < 23) {
+      return null;
+    }
+    Matcher matcher = LOG_TIMESTAMP_PATTERN.matcher(line);
+    if (!matcher.find()) {
+      return null;
+    }
+    try {
+      return LocalDateTime.parse(matcher.group(1), LOG_TIMESTAMP_FORMATTER);
+    } catch (DateTimeParseException e) {
+      return null;
+    }
+  }
+
+  private boolean appendRolledChunks(
+      File activeLogFile,
+      List<File> rolledFiles,
+      List<LogChunk> chunks,
+      int remainingLines,
+      int remainingChars) {
+    boolean anyReadSucceeded = false;
+    for (File rolledFile : rolledFiles) {
+      if (remainingLines <= 0 || remainingChars <= 0) {
+        break;
+      }
+      String rolledHeader = formatLogHeader(rolledFile);
+      boolean addingFirstRolledAlongsideActive =
+          chunks.size() == 1 && chunks.get(0).file.equals(activeLogFile);
+      int overheadLines = addingFirstRolledAlongsideActive ? 2 : 1;
+      int overheadChars = rolledHeader.length() + 1 + (chunks.isEmpty() ? 0 : 1);
+      if (addingFirstRolledAlongsideActive) {
+        overheadChars += formatLogHeader(activeLogFile).length() + 1;
+      }
+
+      int availLines = remainingLines - overheadLines;
+      int availChars = remainingChars - overheadChars;
+      if (availLines <= 0 || availChars <= 0) {
+        break;
+      }
+
+      try {
+        List<String> rolledLines = readTailLines(rolledFile, availLines, availChars, false);
+        anyReadSucceeded = true;
+        if (!rolledLines.isEmpty()) {
+          chunks.add(new LogChunk(rolledFile, rolledLines));
+          remainingLines -= (rolledLines.size() + overheadLines);
+          remainingChars -= (joinedLength(rolledLines) + overheadChars);
+        }
+      } catch (IOException e) {
+        logger.warn("Failed to read rolled log file for bug report: {}", rolledFile.getName(), e);
+      }
+    }
+    return anyReadSucceeded;
+  }
+
+  private static String joinLogChunks(File activeLogFile, List<LogChunk> newestFirstChunks) {
+    List<LogChunk> chronological = new ArrayList<LogChunk>(newestFirstChunks);
+    Collections.reverse(chronological);
+    boolean includeHeaders =
+        chronological.size() > 1 || !chronological.get(0).file.equals(activeLogFile);
     StringBuilder sb = new StringBuilder();
-    for (String line : tail) {
+    for (LogChunk chunk : chronological) {
       if (sb.length() > 0) {
         sb.append('\n');
       }
-      sb.append(line);
-    }
-    String joined = sb.toString();
-    if (joined.length() > MAX_LOG_CHARS) {
-      joined = joined.substring(joined.length() - MAX_LOG_CHARS);
-      int firstNewline = joined.indexOf('\n');
-      if (firstNewline >= 0) {
-        joined = joined.substring(firstNewline + 1);
+      if (includeHeaders) {
+        sb.append(formatLogHeader(chunk.file)).append('\n');
+      }
+      for (int i = 0; i < chunk.lines.size(); i++) {
+        if (i > 0) {
+          sb.append('\n');
+        }
+        sb.append(chunk.lines.get(i));
       }
     }
+    return sb.toString();
+  }
 
-    String scrubbed = scrubLogText(joined);
-    int lineCount = scrubbed.isEmpty() ? 0 : scrubbed.split("\n", -1).length;
-    return new ScrubbedLogsResult(scrubbed, lineCount, true);
+  private static String formatLogHeader(File file) {
+    return "--- Log file: " + file.getName() + " ---";
+  }
+
+  private static int joinedLength(List<String> lines) {
+    if (lines.isEmpty()) {
+      return 0;
+    }
+    int len = lines.size() - 1;
+    for (String line : lines) {
+      len += line.length();
+    }
+    return len;
+  }
+
+  private static List<File> findRolledLogFiles(final File activeLogFile) {
+    File parentDir = activeLogFile.getParentFile();
+    if (parentDir == null) {
+      parentDir = new File(".");
+    }
+    final String activeName = activeLogFile.getName();
+    File[] matches =
+        parentDir.listFiles(
+            file -> {
+              if (!file.isFile() || !file.canRead()) {
+                return false;
+              }
+              String name = file.getName();
+              return !name.equals(activeName)
+                  && name.startsWith("racecoordinator.")
+                  && name.endsWith(".log");
+            });
+    if (matches == null || matches.length == 0) {
+      return Collections.emptyList();
+    }
+    List<File> rolled = new ArrayList<File>(Arrays.asList(matches));
+    Collections.sort(
+        rolled,
+        new Comparator<File>() {
+          @Override
+          public int compare(File a, File b) {
+            int byTime = Long.compare(b.lastModified(), a.lastModified());
+            if (byTime != 0) {
+              return byTime;
+            }
+            return b.getName().compareTo(a.getName());
+          }
+        });
+    return rolled;
+  }
+
+  private static List<String> readTailLines(
+      File file, int maxLines, int maxChars, boolean allowOversizedSingleLine) throws IOException {
+    Deque<String> tail = new ArrayDeque<String>(Math.min(maxLines, 4096));
+    int currentChars = 0;
+    try (BufferedReader reader =
+        new BufferedReader(
+            new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+      String line;
+      while ((line = reader.readLine()) != null) {
+        if (tail.size() >= maxLines) {
+          String removed = tail.removeFirst();
+          currentChars -= removed.length() + (tail.isEmpty() ? 0 : 1);
+        }
+        int addedChars = line.length() + (tail.isEmpty() ? 0 : 1);
+        tail.addLast(line);
+        currentChars += addedChars;
+        while (currentChars > maxChars && tail.size() > 1) {
+          String removed = tail.removeFirst();
+          currentChars -= removed.length() + 1;
+        }
+      }
+    }
+    if (!allowOversizedSingleLine && tail.size() == 1 && currentChars > maxChars) {
+      return Collections.emptyList();
+    }
+    return new ArrayList<String>(tail);
+  }
+
+  private static String trimToMaxChars(String text, int maxChars) {
+    if (text == null || text.length() <= maxChars) {
+      return text;
+    }
+    String sliced = text.substring(text.length() - maxChars);
+    int firstNewline = sliced.indexOf('\n');
+    if (firstNewline >= 0) {
+      return sliced.substring(firstNewline + 1);
+    }
+    return sliced;
   }
 
   public static String scrubLogText(String raw) {
@@ -225,9 +448,7 @@ public class BugReportService {
       } else {
         logsToSend = getScrubbedLogs().logs;
       }
-      if (logsToSend.length() > MAX_LOG_CHARS) {
-        logsToSend = logsToSend.substring(logsToSend.length() - MAX_LOG_CHARS);
-      }
+      logsToSend = trimToMaxChars(logsToSend, MAX_LOG_CHARS);
     }
 
     Map<String, Object> relayPayload = new HashMap<String, Object>();
@@ -368,12 +589,34 @@ public class BugReportService {
     @JsonProperty("available")
     public boolean available;
 
+    @JsonProperty("durationSeconds")
+    public Long durationSeconds;
+
+    @JsonProperty("startTimeEpochMs")
+    public Long startTimeEpochMs;
+
+    @JsonProperty("endTimeEpochMs")
+    public Long endTimeEpochMs;
+
     public ScrubbedLogsResult() {}
 
     public ScrubbedLogsResult(String logs, int lineCount, boolean available) {
+      this(logs, lineCount, available, null, null, null);
+    }
+
+    public ScrubbedLogsResult(
+        String logs,
+        int lineCount,
+        boolean available,
+        Long durationSeconds,
+        Long startTimeEpochMs,
+        Long endTimeEpochMs) {
       this.logs = logs;
       this.lineCount = lineCount;
       this.available = available;
+      this.durationSeconds = durationSeconds;
+      this.startTimeEpochMs = startTimeEpochMs;
+      this.endTimeEpochMs = endTimeEpochMs;
     }
   }
 

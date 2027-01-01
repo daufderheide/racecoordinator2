@@ -106,6 +106,17 @@
   margin-top: 1px;
 }
 
+.bug-notice-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bug-log-coverage {
+  font-weight: 500;
+  color: #e0f2fe;
+}
+
 .bug-field {
   display: flex;
   flex-direction: column;
