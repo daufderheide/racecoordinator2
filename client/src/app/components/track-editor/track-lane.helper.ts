@@ -2,6 +2,17 @@ import { moveItemInArray } from "@angular/cdk/drag-drop";
 import { Lane } from "@app/models/lane";
 import { ArduinoConfig } from "@app/models/track";
 
+export const DEFAULT_LANE_COLORS: readonly string[] = [
+  "#ef4444", // Red
+  "#ffffff", // White
+  "#3b82f6", // Blue
+  "#fbbf24", // Yellow / Amber
+  "#22c55e", // Green
+  "#f97316", // Orange
+  "#a855f7", // Purple
+  "#06b6d4", // Cyan
+];
+
 export const TRACK_SCALE_OPTIONS = [
   { label: "1/87", value: 1 / 87 },
   { label: "1/64", value: 1 / 64 },
@@ -26,6 +37,40 @@ export class TrackLaneHelper {
       (opt) => Math.abs(opt.value - scale) < 0.0001,
     );
     return matched ? matched.value : scale;
+  }
+
+  /**
+   * Returns the default background color for the next lane added to a track.
+   * Uses the 4 factory default colors first, then 4 complementary constant colors
+   * for lanes 5–8, avoiding colors already present when possible.
+   */
+  static getDefaultLaneColor(existingLanes: readonly Lane[] = []): string {
+    const used = new Set(
+      existingLanes
+        .map((l) => l.background_color?.trim().toLowerCase())
+        .filter(Boolean),
+    );
+    const indexedColor =
+      DEFAULT_LANE_COLORS[existingLanes.length % DEFAULT_LANE_COLORS.length];
+    if (!used.has(indexedColor)) {
+      return indexedColor;
+    }
+    const unused = DEFAULT_LANE_COLORS.find((c) => !used.has(c));
+    return unused ?? indexedColor;
+  }
+
+  /** Creates a new default lane whose color matches its position in the track. */
+  static createNextDefaultLane(
+    id: string,
+    existingLanes: readonly Lane[] = [],
+    length: number = 100,
+  ): Lane {
+    return TrackLaneHelper.createDefaultLane(
+      id,
+      "black",
+      TrackLaneHelper.getDefaultLaneColor(existingLanes),
+      length,
+    );
   }
 
   static createDefaultLane(

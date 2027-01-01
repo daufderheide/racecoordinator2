@@ -8,6 +8,7 @@ import { AudioAssociation, AudioPriority } from "@app/services/audio.service";
 import {
   createTTSContext,
   dispatchLapAudio,
+  filterDeletedDriverAudio,
   getEffectiveDriver,
   isAudioConfigured,
   resolveLapAudio,
@@ -274,6 +275,14 @@ export class RacedayLapAudioHelper {
     return null;
   }
 
+  private static resolveEffectiveDriver(host: any, rawDriver: any): any {
+    if (!rawDriver) return rawDriver;
+    const activeOverrides =
+      RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host);
+    const effective = getEffectiveDriver(rawDriver, activeOverrides);
+    return filterDeletedDriverAudio(effective, host.assets, host.assetsLoaded);
+  }
+
   static resolveLapMilestoneCandidate(
     host: any,
     lap: any,
@@ -283,17 +292,19 @@ export class RacedayLapAudioHelper {
     association: AudioAssociation,
   ): LapAudioCandidate | null {
     if (!driver) return null;
-    const activeOverrides =
-      RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host);
+    const effectiveDriver = RacedayLapAudioHelper.resolveEffectiveDriver(
+      host,
+      driver,
+    );
     const isPractice = Boolean(host.race?.practice);
     const specialAudio = resolveLapAudio(
-      driver,
+      effectiveDriver,
       lap.recordTier,
       isBestLap,
       lap.isNewRaceLeader,
       lap.isNewHeatLeader,
       lap.isDrift,
-      activeOverrides,
+      undefined,
       isPractice,
     );
 
@@ -368,9 +379,10 @@ export class RacedayLapAudioHelper {
     specialAudioConfig?: any,
   ): void {
     if (!driver) return;
-    const activeOverrides =
-      RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host);
-    const effectiveDriver = getEffectiveDriver(driver, activeOverrides);
+    const effectiveDriver = RacedayLapAudioHelper.resolveEffectiveDriver(
+      host,
+      driver,
+    );
 
     let fallbackAudio: any;
     if (
@@ -508,9 +520,10 @@ export class RacedayLapAudioHelper {
           d.driver?.entity_id === driver?.entity_id ||
           d.laneIndex === lap.lane,
       );
-    const activeOverrides =
-      RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host);
-    const effectiveDriver = getEffectiveDriver(driver, activeOverrides);
+    const effectiveDriver = RacedayLapAudioHelper.resolveEffectiveDriver(
+      host,
+      driver,
+    );
 
     const association: AudioAssociation = {
       widgetType: "lane-view",
@@ -543,7 +556,7 @@ export class RacedayLapAudioHelper {
         ttsContext,
         association,
         lap.isDrift,
-        activeOverrides,
+        undefined,
         isPractice,
       );
     }
@@ -633,9 +646,10 @@ export class RacedayLapAudioHelper {
       driverData?.participant?.driver ||
       (driverData?.driver as any)?.driver ||
       driverData?.driver;
-    const activeOverrides =
-      RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host);
-    const driver = getEffectiveDriver(rawDriver, activeOverrides);
+    const driver = RacedayLapAudioHelper.resolveEffectiveDriver(
+      host,
+      rawDriver,
+    );
     const isBestLap = lap.lapTime === lap.bestLapTime;
     const ttsContext = createTTSContext(driver as any, driverData as any);
 

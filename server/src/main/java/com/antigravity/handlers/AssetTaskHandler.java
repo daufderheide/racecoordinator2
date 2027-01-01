@@ -104,6 +104,11 @@ public class AssetTaskHandler {
   public void downloadAsset(Context ctx) {
     String id = getPathParam(ctx, "id");
     AssetService service = getAssetService();
+    if (service.isAssetDeleted(id)) {
+      setStatus(ctx, 404);
+      setResult(ctx, "Asset not found");
+      return;
+    }
     AssetMessage asset = service.getAssetById(id);
     if (asset == null) {
       String defaultFilename = AssetDefaultsInitializer.getDefaultFilename(id);
@@ -348,6 +353,12 @@ public class AssetTaskHandler {
     if (filename.contains("..") || filename.contains("/") || filename.contains("\\")) {
       setStatus(ctx, 403);
       setResult(ctx, "Forbidden");
+      return;
+    }
+
+    if (getAssetService().isAssetDeleted(filename)) {
+      setStatus(ctx, 404);
+      setResult(ctx, "Not Found");
       return;
     }
 

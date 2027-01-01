@@ -4,12 +4,14 @@ import {
   dispatchLapAudio,
   ensureAudioAwake,
   estimateSpokenWordCount,
+  filterDeletedDriverAudio,
   getDefaultAudioName,
   getEffectiveDriver,
   getLapAudioConfig,
   globalAudioBufferCache,
   initGlobalAudioUnlocker,
   interpolate,
+  isAudioAssetAvailable,
   isGlobalAudioUnlocked,
   isMobileDevice,
   mockTTSContext,
@@ -2396,6 +2398,74 @@ describe("playSound Utility", () => {
           (window as any).AudioContext = originalAudioContext;
         }
       });
+    });
+  });
+
+  describe("isAudioAssetAvailable and filterDeletedDriverAudio", () => {
+    const activeAssets = [
+      {
+        model: { entityId: "default_beep" },
+        name: "Lap Beep",
+        url: "/assets/default_beep_Lap_Beep",
+      },
+      {
+        model: { entityId: "11111111-2222-3333-4444-555555555555" },
+        name: "Custom Sound",
+        url: "/assets/11111111-2222-3333-4444-555555555555_Custom_Sound",
+      },
+    ];
+
+    it("detects active and deleted assets by ID, asset URL, and external URL", () => {
+      expect(isAudioAssetAvailable("default_beep", activeAssets)).toBeTrue();
+      expect(
+        isAudioAssetAvailable("/assets/default_beep_Lap_Beep", activeAssets),
+      ).toBeTrue();
+      expect(
+        isAudioAssetAvailable(
+          "/api/assets/download/11111111-2222-3333-4444-555555555555",
+          activeAssets,
+        ),
+      ).toBeTrue();
+      expect(
+        isAudioAssetAvailable("default_driveby", activeAssets),
+      ).toBeFalse();
+      expect(
+        isAudioAssetAvailable(
+          "/assets/default_driveby_Lap_Driveby",
+          activeAssets,
+        ),
+      ).toBeFalse();
+      expect(
+        isAudioAssetAvailable(
+          "https://cdn.example.com/sound.wav",
+          activeAssets,
+        ),
+      ).toBeTrue();
+    });
+
+    it("leaves driver untouched when assetsLoaded is false", () => {
+      const driver = {
+        lapAudio: { type: "preset", url: "default_beep" },
+        bestLapAudio: { type: "preset", url: "default_driveby" },
+      };
+      expect(filterDeletedDriverAudio(driver, activeAssets, false)).toBe(
+        driver,
+      );
+    });
+
+    it("converts deleted preset/audio_set slots to type none when assetsLoaded is true", () => {
+      const driver = {
+        lapAudio: { type: "preset", url: "default_beep" },
+        bestLapAudio: { type: "preset", url: "default_driveby" },
+        driftLapAudio: { type: "tts", text: "Drift!" },
+      };
+      const filtered = filterDeletedDriverAudio(driver, activeAssets, true);
+      expect(filtered.lapAudio).toEqual({
+        type: "preset",
+        url: "default_beep",
+      });
+      expect(filtered.bestLapAudio).toEqual({ type: "none" });
+      expect(filtered.driftLapAudio).toEqual({ type: "tts", text: "Drift!" });
     });
   });
 });

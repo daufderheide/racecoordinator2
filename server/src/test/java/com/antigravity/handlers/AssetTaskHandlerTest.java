@@ -484,4 +484,30 @@ public class AssetTaskHandlerTest {
     handler.moveAssets(ctx);
     verify(assetService).moveAssets(java.util.Arrays.asList("a1", "a2"), "Track");
   }
+
+  @Test
+  public void testServeAsset_SoftDeletedDefaultReturns404() throws Exception {
+    AssetService assetService = handler.getAssetService();
+    when(assetService.isAssetDeleted("default_driveby_Lap_Driveby")).thenReturn(true);
+    org.mockito.Mockito.doReturn("default_driveby_Lap_Driveby")
+        .when(handler)
+        .getPathParam(ctx, "filename");
+
+    invoke(handler, "serveAsset", ctx);
+
+    verify(handler).setStatus(eq(ctx), eq(404));
+    verify(handler, org.mockito.Mockito.never()).setStream(eq(ctx), any());
+  }
+
+  @Test
+  public void testDownloadAsset_SoftDeletedDefaultReturns404() throws Exception {
+    AssetService assetService = handler.getAssetService();
+    when(assetService.isAssetDeleted("default_driveby")).thenReturn(true);
+    org.mockito.Mockito.doReturn("default_driveby").when(handler).getPathParam(ctx, "id");
+
+    handler.downloadAsset(ctx);
+
+    verify(handler).setStatus(eq(ctx), eq(404));
+    verify(handler, org.mockito.Mockito.never()).setStream(eq(ctx), any());
+  }
 }

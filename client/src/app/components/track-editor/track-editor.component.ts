@@ -789,7 +789,7 @@ export class TrackEditorComponent
   addLane() {
     this.lanes = [
       ...this.lanes,
-      TrackLaneHelper.createDefaultLane(this.generateId()),
+      TrackLaneHelper.createNextDefaultLane(this.generateId(), this.lanes),
     ];
     this.sectionsExpanded.lanes = true;
     this.captureState();

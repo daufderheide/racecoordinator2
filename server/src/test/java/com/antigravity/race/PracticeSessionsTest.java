@@ -21,7 +21,9 @@ import com.antigravity.race.states.Common;
 import com.antigravity.race.states.HeatOver;
 import com.antigravity.race.states.NotStarted;
 import com.antigravity.race.states.RaceOver;
+import com.antigravity.service.AssetService;
 import com.antigravity.service.ServerConfigService;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -29,10 +31,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 /** Practice in sessions: https://github.com/daufderheide/racecoordinator2/issues/471 */
 public class PracticeSessionsTest {
+
+  @Rule public TemporaryFolder tempFolder = new TemporaryFolder();
 
   @Before
   public void setUp() {
@@ -558,5 +564,57 @@ public class PracticeSessionsTest {
     Heat heat = race.getHeats().get(0);
     assertEquals("d1", laneDriverId(heat, 0));
     assertTrue(PracticeSessions.isLanePlaceholder(heat.getDrivers().get(3).getActualDriver()));
+  }
+
+  @Test
+  public void testOpenPracticeTreatsDeletedDefaultAudioAsNone() throws Exception {
+    String rootDir = tempFolder.newFolder("db_root").getAbsolutePath() + File.separator;
+    DatabaseContext dbContext = new DatabaseContext("practice_audio_db", null, rootDir);
+    try {
+      String assetsDir = tempFolder.newFolder("assets").getAbsolutePath();
+      AssetService assetService = new AssetService(dbContext, assetsDir);
+      assetService.backfillDefaults();
+      assertTrue(assetService.deleteAsset("default_driveby"));
+
+      List<Lane> lanes = new ArrayList<>();
+      lanes.add(new Lane("c0", "white", 100));
+      lanes.add(new Lane("c1", "white", 100));
+      Track track =
+          new Track.Builder().name("Practice Track").lanes(lanes).entityId("track1").build();
+      com.antigravity.models.Race model = // fqn-collision
+          new com.antigravity.models.Race.Builder() // fqn-collision
+              .withName("Practice")
+              .withTrackEntityId("track1")
+              .withHeatRotationType(HeatRotationType.SingleHeat)
+              .withHeatScoring(
+                  new HeatScoring(
+                      HeatScoring.FinishMethod.Timed,
+                      0,
+                      HeatScoring.HeatRanking.LAP_COUNT,
+                      HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME))
+              .withPractice(true)
+              .withEntityId("practice1")
+              .build();
+
+      Race race =
+          new Race.Builder()
+              .model(model)
+              .drivers(new ArrayList<>())
+              .track(track)
+              .databaseContext(dbContext)
+              .isDemoMode(true)
+              .build();
+
+      Driver lane1Driver = race.getCurrentHeat().getDrivers().get(0).getActualDriver();
+      assertTrue(PracticeSessions.isLanePlaceholder(lane1Driver));
+      assertEquals("none", lane1Driver.getBestLapAudio().getType());
+      assertEquals("", lane1Driver.getBestLapAudio().getUrl());
+      assertEquals("preset", lane1Driver.getLapAudio().getType());
+      assertEquals("default_beep", lane1Driver.getLapAudio().getUrl());
+    } finally {
+      if (dbContext.getConnection() != null) {
+        dbContext.getConnection().close();
+      }
+    }
   }
 }

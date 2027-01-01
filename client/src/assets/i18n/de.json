@@ -5546,6 +5546,7 @@
   "RE_ROT_DELETE": "Rotation löschen",
   "RE_ROT_SITS_OUT": "Pausiert",
   "RE_ROT_DRIVER_N": "Fahrer {{n}}",
+  "RE_ROT_DRIVER_SHORT": "F{{n}}",
   "RE_ROT_DRAG_HEAT": "Ziehen, um den Lauf zu verschieben",
   "RE_ROT_REMOVE_HEAT": "Lauf entfernen",
   "RE_ROT_STEP_ENDS": "Stufe {{step}} endet hier · die Besten steigen in Stufe {{next}} auf",

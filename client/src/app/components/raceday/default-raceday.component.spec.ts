@@ -15416,6 +15416,116 @@ describe("DefaultRacedayComponent", () => {
       });
     });
 
+    it("should treat deleted default_driveby as none in practice mode and fall back to lapAudio", () => {
+      const audioService = (component as any).audioService as AudioService;
+      const playCalloutSpy = spyOn(audioService, "playCallout").and.returnValue(
+        true,
+      );
+      const playSfxSpy = spyOn(audioService, "playSfx");
+
+      component["race"] = {
+        ...MOCK_RACES[0],
+        practice: true,
+        driver_audio_overrides: {},
+      } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
+      (component as any).assets = [
+        {
+          model: { entityId: "default_beep" },
+          name: "Lap Beep",
+          url: "/assets/default_beep_Lap_Beep",
+        },
+      ];
+      (component as any).assetsLoaded = true;
+
+      const placeholderDriver = {
+        entity_id: "practice_lane_1",
+        name: "Lane 1",
+        nickname: "Lane 1",
+        lapAudio: { type: "preset" as const, url: "default_beep" },
+        bestLapAudio: { type: "preset" as const, url: "default_driveby" },
+      };
+
+      const driverData = {
+        objectId: "hd-practice-1",
+        laneIndex: 0,
+        driver: placeholderDriver,
+      } as any;
+      (component as any).heat = {
+        heatDrivers: [driverData],
+      } as any;
+
+      const lap = {
+        objectId: "hd-practice-1",
+        lapNumber: 1,
+        lapTime: 7.5,
+        bestLapTime: 7.5,
+      };
+
+      (component as any).handleLapEvent(lap, driverData);
+
+      expect(playCalloutSpy).not.toHaveBeenCalled();
+      expect(playSfxSpy).toHaveBeenCalledTimes(1);
+      expect(playSfxSpy).toHaveBeenCalledWith("default_beep", {
+        widgetType: "lane-view",
+        laneIndex: 0,
+        driverId: "practice_lane_1",
+      });
+    });
+
+    it("should play no sound on practice best lap when both bestLapAudio and lapAudio assets are deleted", () => {
+      const audioService = (component as any).audioService as AudioService;
+      const playCalloutSpy = spyOn(audioService, "playCallout").and.returnValue(
+        true,
+      );
+      const playSfxSpy = spyOn(audioService, "playSfx");
+
+      component["race"] = {
+        ...MOCK_RACES[0],
+        practice: true,
+        driver_audio_overrides: {},
+      } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
+      (component as any).assets = [
+        {
+          model: { entityId: "default_black" },
+          type: "image",
+          name: "Helmet Black",
+          url: "/assets/default_black_Helmet_Black",
+        },
+      ];
+      (component as any).assetsLoaded = true;
+
+      const placeholderDriver = {
+        entity_id: "practice_lane_1",
+        name: "Lane 1",
+        nickname: "Lane 1",
+        lapAudio: { type: "preset" as const, url: "default_beep" },
+        bestLapAudio: { type: "preset" as const, url: "default_driveby" },
+      };
+
+      const driverData = {
+        objectId: "hd-practice-1",
+        laneIndex: 0,
+        driver: placeholderDriver,
+      } as any;
+      (component as any).heat = {
+        heatDrivers: [driverData],
+      } as any;
+
+      const lap = {
+        objectId: "hd-practice-1",
+        lapNumber: 1,
+        lapTime: 7.5,
+        bestLapTime: 7.5,
+      };
+
+      (component as any).handleLapEvent(lap, driverData);
+
+      expect(playCalloutSpy).not.toHaveBeenCalled();
+      expect(playSfxSpy).not.toHaveBeenCalled();
+    });
+
     it("should suppress yellow flag audio when min lap time audio plays and auto_yellow_on_min_lap_time is enabled", () => {
       const audioService = (component as any).audioService as AudioService;
       const playCalloutSpy = spyOn(audioService, "playCallout").and.returnValue(

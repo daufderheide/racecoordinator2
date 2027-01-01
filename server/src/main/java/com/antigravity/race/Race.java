@@ -279,7 +279,8 @@ public class Race implements ProtocolListener {
     if (builder.heats == null) {
       int numLanes = this.track.getLanes().size();
       // Practice without drivers (#471): every lane gets a "Lane N"
-      PracticeSessions.prepareParticipants(this.model, this.drivers, numLanes);
+      PracticeSessions.prepareParticipants(
+          this.model, this.drivers, numLanes, this.databaseContext);
       for (int i = 0; i < this.drivers.size(); i++) {
         this.drivers.get(i).setSeed(i + 1);
       }

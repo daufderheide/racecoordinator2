@@ -1,7 +1,7 @@
 import { Lane } from "@app/models/lane";
 import { ArduinoConfig } from "@app/models/track";
 
-import { TrackLaneHelper } from "./track-lane.helper";
+import { DEFAULT_LANE_COLORS, TrackLaneHelper } from "./track-lane.helper";
 
 describe("TrackLaneHelper", () => {
   describe("normalizeTrackScale", () => {
@@ -43,6 +43,48 @@ describe("TrackLaneHelper", () => {
       expect(lane.foreground_color).toBe("yellow");
       expect(lane.background_color).toBe("blue");
       expect(lane.length).toBe(45);
+    });
+  });
+
+  describe("getDefaultLaneColor & createNextDefaultLane", () => {
+    it("should define 8 distinct constant colors starting with the 4 factory defaults", () => {
+      expect(DEFAULT_LANE_COLORS.length).toBe(8);
+      expect(DEFAULT_LANE_COLORS.slice(0, 4)).toEqual([
+        "#ef4444",
+        "#ffffff",
+        "#3b82f6",
+        "#fbbf24",
+      ]);
+      expect(new Set(DEFAULT_LANE_COLORS).size).toBe(8);
+    });
+
+    it("should return all 8 distinct colors sequentially when building an 8-lane track from empty", () => {
+      const lanes: Lane[] = [];
+      for (let i = 0; i < 8; i++) {
+        lanes.push(TrackLaneHelper.createNextDefaultLane(`l-${i}`, lanes));
+      }
+      expect(lanes.map((l) => l.background_color)).toEqual([
+        ...DEFAULT_LANE_COLORS,
+      ]);
+      expect(lanes.every((l) => l.foreground_color === "black")).toBeTrue();
+    });
+
+    it("should pick an unused default color when an earlier default lane was removed", () => {
+      const existing = [
+        new Lane("l0", "black", "#ef4444", 100),
+        new Lane("l2", "black", "#3b82f6", 100),
+        new Lane("l3", "black", "#FBBF24", 100),
+      ];
+      expect(TrackLaneHelper.getDefaultLaneColor(existing)).toBe("#ffffff");
+    });
+
+    it("should wrap around cleanly after 8 lanes", () => {
+      const eightLanes = DEFAULT_LANE_COLORS.map(
+        (color, i) => new Lane(`l-${i}`, "black", color, 100),
+      );
+      expect(TrackLaneHelper.getDefaultLaneColor(eightLanes)).toBe(
+        DEFAULT_LANE_COLORS[0],
+      );
     });
   });
 

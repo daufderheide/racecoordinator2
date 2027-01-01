@@ -5546,6 +5546,7 @@
   "RE_ROT_DELETE": "Elimina rotazione",
   "RE_ROT_SITS_OUT": "A riposo",
   "RE_ROT_DRIVER_N": "Pilota {{n}}",
+  "RE_ROT_DRIVER_SHORT": "P{{n}}",
   "RE_ROT_DRAG_HEAT": "Trascina per spostare la manche",
   "RE_ROT_REMOVE_HEAT": "Rimuovi manche",
   "RE_ROT_STEP_ENDS": "Il gradino {{step}} finisce qui · i migliori salgono al gradino {{next}}",

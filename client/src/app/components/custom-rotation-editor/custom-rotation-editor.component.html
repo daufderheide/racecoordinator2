@@ -357,766 +357,801 @@
                 </button>
 
                 <div card-unlocked class="rotation-card-body">
-                  <!-- 1. General: description, driver count, heat actions -->
-                  <app-editor-section
-                    [sectionId]="cards.generalId(rotIdx)"
-                    variant="card"
-                    headingLevel="h3"
-                    icon="tune"
-                    customClass="rotation-sub-card"
-                    titleKey="RE_GENERAL_HEADER"
-                    [summary]="cards.generalSummary(rotation)"
-                    [expanded]="nav.isOpen(cards.generalId(rotIdx))"
-                    (toggle)="onSubCardToggle(cards.generalId(rotIdx), $event)"
-                  >
-                    <div card-unlocked>
-                      <div class="rotation-bar" data-testid="rotation-bar">
-                        <label
-                          class="rot-inline-field"
-                          [for]="'rotation-desc-input-' + rotIdx"
-                        >
-                          <span class="rot-label">{{
-                            "AM_LABEL_ROTATION_DESCRIPTION" | translate
-                          }}</span>
-                          <input
-                            [id]="'rotation-desc-input-' + rotIdx"
-                            type="text"
-                            class="rot-input rotation-desc-input"
-                            [disabled]="!isEditMode"
-                            [(ngModel)]="rotation.description"
-                            (ngModelChange)="onInputChange()"
-                            (focus)="onInputFocus()"
-                            (blur)="onInputBlur()"
-                            [placeholder]="
-                              'AM_ROTATION_DESCRIPTION_PLACEHOLDER' | translate
-                            "
-                            [title]="
-                              'AM_ROTATION_DESCRIPTION_TOOLTIP' | translate
-                            "
-                            [attr.aria-label]="
-                              'AM_ROTATION_DESCRIPTION_TOOLTIP' | translate
-                            "
-                            autocomplete="off"
-                            data-dashlane-ignore="true"
-                            data-1p-ignore="true"
-                            data-lpignore="true"
-                            data-bwignore="true"
-                            data-form-type="other"
-                            maxlength="100"
-                          />
-                        </label>
-                        <label
-                          class="rot-inline-field"
-                          [for]="'rotation-drivers-input-' + rotIdx"
-                        >
-                          <span class="rot-label">{{
-                            "AM_LABEL_NUM_DRIVERS" | translate
-                          }}</span>
-                          <input
-                            [id]="'rotation-drivers-input-' + rotIdx"
-                            type="number"
-                            class="rot-input drivers-count-input"
-                            [class.invalid]="
-                              isRotationDriverCountDuplicate(rotIdx)
-                            "
-                            [disabled]="!isEditMode"
-                            [(ngModel)]="rotation.numDrivers"
-                            (ngModelChange)="onNumDriversInputChange()"
-                            (change)="onNumDriversChange()"
-                            min="1"
-                          />
-                        </label>
-                        <label
-                          class="rot-inline-field"
-                          [for]="
-                            rotIdx === 0
-                              ? 'step-up-count-input'
-                              : 'step-up-count-input-' + rotIdx
-                          "
-                        >
-                          <span class="rot-label">{{
-                            "RE_STEP_UP" | translate
-                          }}</span>
-                          <input
-                            [id]="
+                  <div class="rotation-card-main">
+                    <!-- 1. General: description, driver count, heat actions -->
+                    <app-editor-section
+                      [sectionId]="cards.generalId(rotIdx)"
+                      variant="card"
+                      headingLevel="h3"
+                      icon="tune"
+                      customClass="rotation-sub-card"
+                      titleKey="RE_GENERAL_HEADER"
+                      [summary]="cards.generalSummary(rotation)"
+                      [expanded]="nav.isOpen(cards.generalId(rotIdx))"
+                      (toggle)="
+                        onSubCardToggle(cards.generalId(rotIdx), $event)
+                      "
+                    >
+                      <div card-unlocked>
+                        <div class="rotation-bar" data-testid="rotation-bar">
+                          <label
+                            class="rot-inline-field"
+                            [for]="'rotation-desc-input-' + rotIdx"
+                          >
+                            <span class="rot-label">{{
+                              "AM_LABEL_ROTATION_DESCRIPTION" | translate
+                            }}</span>
+                            <input
+                              [id]="'rotation-desc-input-' + rotIdx"
+                              type="text"
+                              class="rot-input rotation-desc-input"
+                              [disabled]="!isEditMode"
+                              [(ngModel)]="rotation.description"
+                              (ngModelChange)="onInputChange()"
+                              (focus)="onInputFocus()"
+                              (blur)="onInputBlur()"
+                              [placeholder]="
+                                'AM_ROTATION_DESCRIPTION_PLACEHOLDER'
+                                  | translate
+                              "
+                              [title]="
+                                'AM_ROTATION_DESCRIPTION_TOOLTIP' | translate
+                              "
+                              [attr.aria-label]="
+                                'AM_ROTATION_DESCRIPTION_TOOLTIP' | translate
+                              "
+                              autocomplete="off"
+                              data-dashlane-ignore="true"
+                              data-1p-ignore="true"
+                              data-lpignore="true"
+                              data-bwignore="true"
+                              data-form-type="other"
+                              maxlength="100"
+                            />
+                          </label>
+                          <label
+                            class="rot-inline-field"
+                            [for]="'rotation-drivers-input-' + rotIdx"
+                          >
+                            <span class="rot-label">{{
+                              "AM_LABEL_NUM_DRIVERS" | translate
+                            }}</span>
+                            <input
+                              [id]="'rotation-drivers-input-' + rotIdx"
+                              type="number"
+                              class="rot-input drivers-count-input"
+                              [class.invalid]="
+                                isRotationDriverCountDuplicate(rotIdx)
+                              "
+                              [disabled]="!isEditMode"
+                              [(ngModel)]="rotation.numDrivers"
+                              (ngModelChange)="onNumDriversInputChange()"
+                              (change)="onNumDriversChange()"
+                              min="1"
+                            />
+                          </label>
+                          <label
+                            class="rot-inline-field"
+                            [for]="
                               rotIdx === 0
                                 ? 'step-up-count-input'
                                 : 'step-up-count-input-' + rotIdx
                             "
-                            type="number"
-                            class="rot-input palette-count-input"
-                            data-testid="step-up-count-input"
-                            [disabled]="!isEditMode"
-                            [(ngModel)]="numStepUpDrivers"
-                            (change)="onNumStepUpDriversChange()"
-                            min="1"
-                            max="99"
-                            [title]="'RE_ROT_STEP_UP_COUNT' | translate"
-                            [attr.aria-label]="
-                              'RE_ROT_STEP_UP_COUNT' | translate
-                            "
-                          />
-                        </label>
-                        <span
-                          class="rot-count"
-                          data-testid="rotation-heat-count"
-                          >{{
-                            ((rotation.heats || []).length === 1
-                              ? "RE_ROT_ONE_HEAT"
-                              : "RE_SUM_HEATS"
-                            )
-                              | translate
-                                : { count: (rotation.heats || []).length }
-                          }}</span
-                        >
-                        @if (isRotationDriverCountDuplicate(rotIdx)) {
-                          <div
-                            class="rotation-duplicate-error"
-                            role="alert"
-                            [attr.data-testid]="
-                              'duplicate-drivers-error-' + rotIdx
-                            "
                           >
-                            <span class="material-icons">error</span>
-                            <span>{{
-                              "RE_ROT_DUPLICATE_DRIVER_COUNT_ERR"
-                                | translate: { count: rotation.numDrivers }
+                            <span class="rot-label">{{
+                              "RE_STEP_UP" | translate
                             }}</span>
-                          </div>
-                        }
-                        <div class="rot-actions">
-                          <div
-                            class="rot-fill-group"
-                            data-testid="fill-rotation-group"
-                          >
-                            <app-custom-select
+                            <input
                               [id]="
                                 rotIdx === 0
-                                  ? 'fill-rotation-select'
-                                  : 'fill-rotation-select-' + rotIdx
+                                  ? 'step-up-count-input'
+                                  : 'step-up-count-input-' + rotIdx
                               "
-                              class="fill-rotation-select"
+                              type="number"
+                              class="rot-input palette-count-input"
+                              data-testid="step-up-count-input"
                               [disabled]="!isEditMode"
-                              [extendToPageBottom]="true"
-                              [fitWidestOption]="true"
-                              [widestLabel]="longestFillRotationLabel()"
-                              [ngModel]="getFillRotationType(rotIdx)"
-                              (ngModelChange)="
-                                setFillRotationType(rotIdx, $event)
-                              "
-                              [title]="'RE_TOOLTIP_ROTATION' | translate"
+                              [(ngModel)]="numStepUpDrivers"
+                              (change)="onNumStepUpDriversChange()"
+                              min="1"
+                              max="99"
+                              [title]="'RE_ROT_STEP_UP_COUNT' | translate"
                               [attr.aria-label]="
-                                'RE_TOOLTIP_ROTATION' | translate
+                                'RE_ROT_STEP_UP_COUNT' | translate
+                              "
+                            />
+                          </label>
+                          <span
+                            class="rot-count"
+                            data-testid="rotation-heat-count"
+                            >{{
+                              ((rotation.heats || []).length === 1
+                                ? "RE_ROT_ONE_HEAT"
+                                : "RE_SUM_HEATS"
+                              )
+                                | translate
+                                  : { count: (rotation.heats || []).length }
+                            }}</span
+                          >
+                          @if (isRotationDriverCountDuplicate(rotIdx)) {
+                            <div
+                              class="rotation-duplicate-error"
+                              role="alert"
+                              [attr.data-testid]="
+                                'duplicate-drivers-error-' + rotIdx
                               "
                             >
-                              @for (
-                                opt of fillRotationOptions;
-                                track opt.value
-                              ) {
-                                <app-custom-option [value]="opt.value">
-                                  {{ opt.labelKey | translate }}
-                                </app-custom-option>
-                              }
-                            </app-custom-select>
+                              <span class="material-icons">error</span>
+                              <span>{{
+                                "RE_ROT_DUPLICATE_DRIVER_COUNT_ERR"
+                                  | translate: { count: rotation.numDrivers }
+                              }}</span>
+                            </div>
+                          }
+                          <div class="rot-actions">
+                            <div
+                              class="rot-fill-group"
+                              data-testid="fill-rotation-group"
+                            >
+                              <app-custom-select
+                                [id]="
+                                  rotIdx === 0
+                                    ? 'fill-rotation-select'
+                                    : 'fill-rotation-select-' + rotIdx
+                                "
+                                class="fill-rotation-select"
+                                [disabled]="!isEditMode"
+                                [extendToPageBottom]="true"
+                                [fitWidestOption]="true"
+                                [widestLabel]="longestFillRotationLabel()"
+                                [ngModel]="getFillRotationType(rotIdx)"
+                                (ngModelChange)="
+                                  setFillRotationType(rotIdx, $event)
+                                "
+                                [title]="'RE_TOOLTIP_ROTATION' | translate"
+                                [attr.aria-label]="
+                                  'RE_TOOLTIP_ROTATION' | translate
+                                "
+                              >
+                                @for (
+                                  opt of fillRotationOptions;
+                                  track opt.value
+                                ) {
+                                  <app-custom-option [value]="opt.value">
+                                    {{ opt.labelKey | translate }}
+                                  </app-custom-option>
+                                }
+                              </app-custom-select>
+                              <button
+                                type="button"
+                                [id]="
+                                  rotIdx === 0
+                                    ? 'fill-round-robin-btn'
+                                    : 'fill-round-robin-btn-' + rotIdx
+                                "
+                                class="rot-btn fill-rotation-btn"
+                                [disabled]="!isEditMode || isFillingRotation"
+                                [title]="'RE_ROT_FILL_TIP' | translate"
+                                (click)="fillRotation(rotation, rotIdx)"
+                              >
+                                <span class="material-icons">auto_fix_high</span
+                                >{{ "RE_ROT_FILL_BTN" | translate }}
+                              </button>
+                            </div>
                             <button
                               type="button"
                               [id]="
                                 rotIdx === 0
-                                  ? 'fill-round-robin-btn'
-                                  : 'fill-round-robin-btn-' + rotIdx
+                                  ? 'export-rotation-btn'
+                                  : 'export-rotation-btn-' + rotIdx
                               "
-                              class="rot-btn fill-rotation-btn"
-                              [disabled]="!isEditMode || isFillingRotation"
-                              [title]="'RE_ROT_FILL_TIP' | translate"
-                              (click)="fillRotation(rotation, rotIdx)"
+                              class="rot-btn export-rotation-card-btn view-interactive"
+                              [title]="
+                                'RE_ROT_EXPORT_TIP'
+                                  | translate: { count: rotation.numDrivers }
+                              "
+                              [attr.aria-label]="
+                                'RE_ROT_EXPORT_TIP'
+                                  | translate: { count: rotation.numDrivers }
+                              "
+                              (click)="exportSingleRotation(rotation)"
                             >
-                              <span class="material-icons">auto_fix_high</span
-                              >{{ "RE_ROT_FILL_BTN" | translate }}
+                              <span class="material-icons">upload</span
+                              >{{ "RE_ROT_EXPORT" | translate }}
                             </button>
                           </div>
-                          <button
-                            type="button"
-                            [id]="
-                              rotIdx === 0
-                                ? 'export-rotation-btn'
-                                : 'export-rotation-btn-' + rotIdx
-                            "
-                            class="rot-btn export-rotation-card-btn view-interactive"
-                            [title]="
-                              'RE_ROT_EXPORT_TIP'
-                                | translate: { count: rotation.numDrivers }
-                            "
-                            [attr.aria-label]="
-                              'RE_ROT_EXPORT_TIP'
-                                | translate: { count: rotation.numDrivers }
-                            "
-                            (click)="exportSingleRotation(rotation)"
-                          >
-                            <span class="material-icons">upload</span
-                            >{{ "RE_ROT_EXPORT" | translate }}
-                          </button>
                         </div>
                       </div>
-                    </div>
-                  </app-editor-section>
+                    </app-editor-section>
 
-                  <!-- 2. Heat List: driver/step-up pools, filter bar, and heat grid -->
-                  <app-editor-section
-                    [sectionId]="cards.heatsId(rotIdx)"
-                    variant="card"
-                    headingLevel="h3"
-                    icon="format_list_numbered"
-                    customClass="rotation-sub-card"
-                    titleKey="RD_WIN_HEAT_LIST"
-                    [summary]="cards.heatsSummary(rotation, internalNumLanes)"
-                    [expanded]="nav.isOpen(cards.heatsId(rotIdx))"
-                    (toggle)="onSubCardToggle(cards.heatsId(rotIdx), $event)"
-                  >
-                    <div card-unlocked class="rotation-heats-body">
-                      <app-heats-filter-bar
-                        class="view-interactive"
-                        [hasGroupFilter]="filters.hasGroupFilter(rotation)"
-                        [hasStepFilter]="filters.hasStepFilter(rotation)"
-                        [availableGroups]="filters.groups(rotation)"
-                        [availableSteps]="filters.steps(rotation)"
-                        [selectedGroup]="rotation.selectedGroup ?? null"
-                        [selectedStep]="rotation.selectedStep ?? null"
-                        [totalHeats]="(rotation.heats || []).length"
-                        [visibleHeats]="filters.heats(rotation).length"
-                        [showGroupDividers]="filters.showGroupDividers()"
-                        [showStepDividers]="filters.showStepDividers()"
-                        [showStepDividerToggle]="false"
-                        [hasSitOuts]="rotationHasSitOuts(rotation, rotIdx)"
-                        [sitOutsCollapsed]="
-                          areAllSitOutsCollapsed(rotation, rotIdx)
-                        "
-                        (toggleGroupDividers)="
-                          filters.toggleGroupDividers($event)
-                        "
-                        (toggleStepDividers)="
-                          filters.toggleStepDividers($event)
-                        "
-                        (toggleSitOuts)="toggleAllSitOuts(rotation, rotIdx)"
-                        (groupChange)="
-                          filters.setGroup(rotation, $event); grid.clear()
-                        "
-                        (stepChange)="
-                          filters.setStep(rotation, $event); grid.clear()
-                        "
-                        (clearFilters)="filters.clear(rotation)"
-                      />
+                    <!-- 2. Heat List: driver/step-up pools, filter bar, and heat grid -->
+                    <app-editor-section
+                      [sectionId]="cards.heatsId(rotIdx)"
+                      variant="card"
+                      headingLevel="h3"
+                      icon="format_list_numbered"
+                      customClass="rotation-sub-card"
+                      titleKey="RD_WIN_HEAT_LIST"
+                      [summary]="cards.heatsSummary(rotation, internalNumLanes)"
+                      [expanded]="nav.isOpen(cards.heatsId(rotIdx))"
+                      (toggle)="onSubCardToggle(cards.heatsId(rotIdx), $event)"
+                    >
+                      <div card-unlocked class="rotation-heats-body">
+                        <app-heats-filter-bar
+                          class="view-interactive"
+                          [hasGroupFilter]="filters.hasGroupFilter(rotation)"
+                          [hasStepFilter]="filters.hasStepFilter(rotation)"
+                          [availableGroups]="filters.groups(rotation)"
+                          [availableSteps]="filters.steps(rotation)"
+                          [selectedGroup]="rotation.selectedGroup ?? null"
+                          [selectedStep]="rotation.selectedStep ?? null"
+                          [totalHeats]="(rotation.heats || []).length"
+                          [visibleHeats]="filters.heats(rotation).length"
+                          [showGroupDividers]="filters.showGroupDividers()"
+                          [showStepDividers]="filters.showStepDividers()"
+                          [showStepDividerToggle]="false"
+                          [hasSitOuts]="rotationHasSitOuts(rotation, rotIdx)"
+                          [sitOutsCollapsed]="
+                            areAllSitOutsCollapsed(rotation, rotIdx)
+                          "
+                          (toggleGroupDividers)="
+                            filters.toggleGroupDividers($event)
+                          "
+                          (toggleStepDividers)="
+                            filters.toggleStepDividers($event)
+                          "
+                          (toggleSitOuts)="toggleAllSitOuts(rotation, rotIdx)"
+                          (groupChange)="
+                            filters.setGroup(rotation, $event); grid.clear()
+                          "
+                          (stepChange)="
+                            filters.setStep(rotation, $event); grid.clear()
+                          "
+                          (clearFilters)="filters.clear(rotation)"
+                        />
 
-                      @let lanes = laneColors();
-                      <div
-                        class="grid-wrap"
-                        [id]="
-                          rotIdx === 0
-                            ? 'rotation-grid'
-                            : 'rotation-grid-' + rotIdx
-                        "
-                        data-testid="rotation-grid"
-                        cdkScrollable
-                        [class.has-driver-highlight]="hasHighlightedDrivers()"
-                        [style.--lanes]="lanes.length"
-                      >
-                        <div class="grid-head grid-row-cols" role="row">
-                          <div class="gh-cell">{{ "RD_HEAT" | translate }}</div>
-                          @for (lane of lanes; track $index) {
-                            <div
-                              class="gh-cell gh-lane"
-                              [style.background]="lane.bg"
-                              [style.color]="lane.fg"
-                            >
-                              {{
-                                "DR_LABEL_LANE"
-                                  | translate: { lane: $index + 1 }
-                              }}
-                            </div>
-                          }
-                          <div class="gh-cell"></div>
-                        </div>
+                        @let lanes = laneColors();
+                        @let isCompactLanes = lanes.length > 4;
                         <div
-                          class="grid-body heats-grid"
-                          cdkDropList
-                          [cdkDropListData]="rotation.heats || []"
-                          [cdkDropListDisabled]="!isEditMode"
-                          (cdkDropListDropped)="dropHeat(rotation, $event)"
+                          class="grid-wrap"
+                          [id]="
+                            rotIdx === 0
+                              ? 'rotation-grid'
+                              : 'rotation-grid-' + rotIdx
+                          "
+                          data-testid="rotation-grid"
+                          cdkScrollable
+                          [class.compact-lanes]="isCompactLanes"
+                          [class.has-driver-highlight]="hasHighlightedDrivers()"
+                          [style.--lanes]="lanes.length"
                         >
-                          @for (
-                            heat of filters.heats(rotation);
-                            track fIdx;
-                            let fIdx = $index;
-                            let lastHeat = $last
-                          ) {
-                            @if (filters.divider(rotation, fIdx); as divider) {
-                              <app-heats-grid-divider [divider]="divider" />
-                            }
-                            @let hIdx = getHeatIndex(rotation, heat);
-                            <div
-                              class="heat-card"
-                              cdkDrag
-                              [cdkDragData]="heat"
-                              [cdkDragDisabled]="!isEditMode"
-                              cdkDragPreviewContainer="parent"
-                              [attr.data-testid]="'heat-row-' + hIdx"
-                              [class.is-step-boundary]="heat.isStepUpBoundary"
-                              [class.heat-has-highlight]="
-                                isHeatHighlighted(heat)
-                              "
-                              [class.heat-dimmed]="
-                                hasHighlightedDrivers() &&
-                                !isHeatHighlighted(heat)
-                              "
-                              [class.heat-error]="
-                                heatHasError(rotation, hIdx) ||
-                                heatHasGroupConflict(rotation, hIdx)
-                              "
-                            >
-                              <div class="heat-row grid-row-cols" role="row">
-                                <div class="heat-name">
-                                  <span
-                                    class="grp-bar"
-                                    [style.background]="groupColor(heat.group)"
-                                  ></span>
-                                  <div class="heat-name-text">
-                                    <div class="heat-title-row">
-                                      <span class="heat-title-text"
-                                        >{{ "RD_HEAT" | translate }}
-                                        {{ hIdx + 1 }}</span
-                                      >
-                                      @if (
-                                        heatHasStepUpInStepOne(rotation, hIdx)
-                                      ) {
-                                        <span
-                                          class="warning-icon"
-                                          data-testid="heat-step-up-warning"
-                                          [title]="
-                                            'RD_ERR_STEP_UP_IN_STEP_ONE'
-                                              | translate
-                                          "
-                                          ><span class="material-icons"
-                                            >warning</span
-                                          ></span
-                                        >
-                                      }
-                                      @if (
-                                        heatHasGroupConflict(rotation, hIdx)
-                                      ) {
-                                        <span
-                                          class="warning-icon"
-                                          title="Driver is assigned to multiple groups!"
-                                          ><span class="material-icons"
-                                            >warning</span
-                                          ></span
-                                        >
-                                      }
-                                      @if (
-                                        getHeatHighlightColors(heat);
-                                        as pips
-                                      ) {
-                                        @if (pips.length > 0) {
-                                          <span class="heat-highlight-pips">
-                                            @for (
-                                              pipColor of pips;
-                                              track pipColor
-                                            ) {
-                                              <span
-                                                class="heat-pip"
-                                                [style.background-color]="
-                                                  pipColor
-                                                "
-                                              ></span>
-                                            }
-                                          </span>
-                                        }
-                                      }
-                                    </div>
-                                    <small class="heat-meta">
-                                      @if (filters.hasStepFilter(rotation)) {
-                                        {{
-                                          "RD_STEP_LADDER_STEP"
-                                            | translate
-                                              : { step: heat.step || 1 }
-                                        }}
-                                        ·
-                                      }
-                                      @if (isEditMode) {
-                                        <label
-                                          class="heat-group-control"
-                                          (mousedown)="$event.stopPropagation()"
-                                          (pointerdown)="
-                                            $event.stopPropagation()
-                                          "
-                                          (click)="$event.stopPropagation()"
-                                        >
-                                          <span class="heat-group-label">{{
-                                            "RE_GROUPS_LABEL" | translate
-                                          }}</span>
-                                          <input
-                                            type="number"
-                                            class="heat-group-input"
-                                            min="1"
-                                            [attr.data-testid]="
-                                              'heat-group-input-' + hIdx
-                                            "
-                                            [value]="(heat.group || 0) + 1"
-                                            [title]="
-                                              'RE_GROUPS_LABEL' | translate
-                                            "
-                                            [attr.aria-label]="
-                                              'RE_GROUPS_LABEL' | translate
-                                            "
-                                            (change)="
-                                              onHeatGroupChange(
-                                                rotation,
-                                                heat,
-                                                $any($event.target).value
-                                              )
-                                            "
-                                          />
-                                        </label>
-                                      } @else {
-                                        {{
-                                          "DR_LABEL_GROUP"
-                                            | translate
-                                              : { group: (heat.group || 0) + 1 }
-                                        }}
-                                      }
-                                    </small>
-                                  </div>
-                                </div>
-                                @for (
-                                  lane of lanes;
-                                  track lIdx;
-                                  let lIdx = $index
-                                ) {
-                                  @let v = heat.driverIndices?.[lIdx] || 0;
-                                  <div
-                                    class="grid-cell"
-                                    role="gridcell"
-                                    [id]="
-                                      'rot-' +
-                                      rotIdx +
-                                      '-heat-' +
-                                      hIdx +
-                                      '-lane-' +
-                                      lIdx
-                                    "
-                                    [attr.data-testid]="
-                                      'cell-' + hIdx + '-' + lIdx
-                                    "
-                                    [attr.draggable]="isEditMode && v !== 0"
-                                    [class.empty]="v === 0"
-                                    [class.su]="v < 0"
-                                    [class.drop]="
-                                      isEditMode &&
-                                      activeRotationIdx === rotIdx &&
-                                      grid.isDropTarget(hIdx, lIdx)
-                                    "
-                                    [class.picker-open]="
-                                      isCellPickerOpen(rotIdx, hIdx, lIdx)
-                                    "
-                                    [class.hl]="isDriverHighlighted(v)"
-                                    [class.conflict]="
-                                      v > 0 &&
-                                      driverHasGroupConflict(rotation, v)
-                                    "
-                                    [style.--hl]="getDriverHighlightColor(v)"
-                                    [title]="
-                                      v === 0
-                                        ? ('RD_EMPTY_LANE' | translate)
-                                        : v < 0
-                                          ? ('RD_STEP_UP_N'
-                                            | translate: { n: -v })
-                                          : ('RE_ROT_DRIVER_N'
-                                            | translate: { n: v })
-                                    "
-                                    (click)="
-                                      onCellClick(rotIdx, hIdx, lIdx, $event)
-                                    "
-                                    (dblclick)="
-                                      isEditMode &&
-                                        removeFromHeat(rotation, heat, lIdx)
-                                    "
-                                    (dragstart)="
-                                      onCellDragStart(rotIdx, $event, {
-                                        heat: hIdx,
-                                        lane: lIdx,
-                                      })
-                                    "
-                                    (dragover)="
-                                      onCellDragOver(rotIdx, $event, {
-                                        heat: hIdx,
-                                        lane: lIdx,
-                                      })
-                                    "
-                                    (drop)="
-                                      onCellDrop(rotIdx, $event, {
-                                        heat: hIdx,
-                                        lane: lIdx,
-                                      })
-                                    "
-                                    (dragend)="grid.endDrag()"
-                                  >
-                                    @if (v === 0) {
-                                      <span class="cell-value">{{
-                                        "RD_EMPTY_LANE" | translate
-                                      }}</span>
-                                    } @else {
-                                      <span
-                                        class="cell-driver-pill view-interactive"
-                                        role="button"
-                                        [attr.data-testid]="
-                                          'cell-driver-' + hIdx + '-' + lIdx
-                                        "
-                                        [class.hl]="isDriverHighlighted(v)"
-                                        [style.--hl]="
-                                          getDriverHighlightColor(v)
-                                        "
-                                        [title]="
-                                          isDriverHighlighted(v)
-                                            ? ('RDS_REMOVE_HIGHLIGHT'
-                                              | translate)
-                                            : ('RDS_HIGHLIGHT_DRIVER'
-                                              | translate)
-                                        "
-                                        (click)="
-                                          onCellDriverClick(
-                                            rotIdx,
-                                            hIdx,
-                                            lIdx,
-                                            v,
-                                            $event
-                                          )
-                                        "
-                                      >
-                                        <span
-                                          class="lane-dot"
-                                          [style.background]="lane.bg"
-                                        ></span>
-                                        <span class="cell-value">
-                                          @if (v < 0) {
-                                            <span
-                                              class="material-icons cell-arrow"
-                                              >arrow_upward</span
-                                            >{{ -v }}
-                                          } @else {
-                                            {{
-                                              "RE_ROT_DRIVER_N"
-                                                | translate: { n: v }
-                                            }}
-                                          }
-                                        </span>
-                                      </span>
-                                    }
-                                    @if (isEditMode) {
-                                      <button
-                                        type="button"
-                                        class="cell-picker-btn"
-                                        [attr.data-testid]="
-                                          'cell-picker-btn-' + hIdx + '-' + lIdx
-                                        "
-                                        [title]="
-                                          'RE_ROT_ASSIGN_LANE' | translate
-                                        "
-                                        [attr.aria-label]="
-                                          'RE_ROT_ASSIGN_LANE' | translate
-                                        "
-                                        [attr.aria-expanded]="
-                                          isCellPickerOpen(rotIdx, hIdx, lIdx)
-                                        "
-                                        (click)="
-                                          onCellPickerButtonClick(
-                                            rotIdx,
-                                            hIdx,
-                                            lIdx,
-                                            $event
-                                          )
-                                        "
-                                      >
-                                        <span
-                                          class="material-icons cell-picker-caret"
-                                          aria-hidden="true"
-                                          >expand_more</span
-                                        >
-                                      </button>
-                                    }
-                                  </div>
-                                }
-                                <div class="heat-acts">
-                                  <span
-                                    class="material-icons drag-handle-icon"
-                                    [class.disabled]="!isEditMode"
-                                    cdkDragHandle
-                                    [cdkDragHandleDisabled]="!isEditMode"
-                                    [title]="'RE_ROT_DRAG_HEAT' | translate"
-                                    >drag_indicator</span
-                                  >
-                                  <button
-                                    type="button"
-                                    class="btn-remove"
-                                    [disabled]="!isEditMode"
-                                    [title]="'RE_ROT_REMOVE_HEAT' | translate"
-                                    (click)="removeHeat(rotation, hIdx)"
-                                  >
-                                    <span class="material-icons">delete</span>
-                                  </button>
-                                </div>
+                          <div class="grid-head grid-row-cols" role="row">
+                            <div class="gh-cell">
+                              {{ "RD_HEAT" | translate }}
+                            </div>
+                            @for (lane of lanes; track $index) {
+                              <div
+                                class="gh-cell gh-lane"
+                                [style.background]="lane.bg"
+                                [style.color]="lane.fg"
+                                [title]="
+                                  'DR_LABEL_LANE'
+                                    | translate: { lane: $index + 1 }
+                                "
+                              >
+                                {{
+                                  (isCompactLanes
+                                    ? "RE_ROT_LANE_SHORT"
+                                    : "DR_LABEL_LANE"
+                                  ) | translate: { lane: $index + 1 }
+                                }}
                               </div>
-                              @let sitOutDrivers =
-                                heatSitsOut(heat, rotation.numDrivers);
-                              @if (sitOutDrivers.length > 0) {
-                                @let sitOutCollapsed =
-                                  isHeatSitOutCollapsed(rotIdx, hIdx);
-                                <div
-                                  class="sits-out-row"
-                                  [class.is-collapsed]="sitOutCollapsed"
-                                  [attr.data-testid]="'sits-out-' + hIdx"
-                                >
-                                  <button
-                                    type="button"
-                                    class="sits-out-toggle view-interactive"
-                                    [attr.aria-expanded]="!sitOutCollapsed"
-                                    [title]="
-                                      (sitOutCollapsed
-                                        ? 'RD_EXPAND_SIT_OUTS'
-                                        : 'RD_COLLAPSE_SIT_OUTS'
-                                      ) | translate
-                                    "
-                                    (click)="toggleHeatSitOut(rotIdx, hIdx)"
-                                  >
+                            }
+                            <div class="gh-cell"></div>
+                          </div>
+                          <div
+                            class="grid-body heats-grid"
+                            cdkDropList
+                            [cdkDropListData]="rotation.heats || []"
+                            [cdkDropListDisabled]="!isEditMode"
+                            (cdkDropListDropped)="dropHeat(rotation, $event)"
+                          >
+                            @for (
+                              heat of filters.heats(rotation);
+                              track fIdx;
+                              let fIdx = $index;
+                              let lastHeat = $last
+                            ) {
+                              @if (
+                                filters.divider(rotation, fIdx);
+                                as divider
+                              ) {
+                                <app-heats-grid-divider [divider]="divider" />
+                              }
+                              @let hIdx = getHeatIndex(rotation, heat);
+                              <div
+                                class="heat-card"
+                                cdkDrag
+                                [cdkDragData]="heat"
+                                [cdkDragDisabled]="!isEditMode"
+                                cdkDragPreviewContainer="parent"
+                                [attr.data-testid]="'heat-row-' + hIdx"
+                                [class.is-step-boundary]="heat.isStepUpBoundary"
+                                [class.heat-has-highlight]="
+                                  isHeatHighlighted(heat)
+                                "
+                                [class.heat-dimmed]="
+                                  hasHighlightedDrivers() &&
+                                  !isHeatHighlighted(heat)
+                                "
+                                [class.heat-error]="
+                                  heatHasError(rotation, hIdx) ||
+                                  heatHasGroupConflict(rotation, hIdx)
+                                "
+                              >
+                                <div class="heat-row grid-row-cols" role="row">
+                                  <div class="heat-name">
                                     <span
-                                      class="material-icons sitout-chevron"
-                                      >{{
-                                        sitOutCollapsed
-                                          ? "chevron_right"
-                                          : "expand_more"
-                                      }}</span
+                                      class="grp-bar"
+                                      [style.background]="
+                                        groupColor(heat.group)
+                                      "
+                                    ></span>
+                                    <div class="heat-name-text">
+                                      <div class="heat-title-row">
+                                        <span class="heat-title-text"
+                                          >{{ "RD_HEAT" | translate }}
+                                          {{ hIdx + 1 }}</span
+                                        >
+                                        @if (
+                                          heatHasStepUpInStepOne(rotation, hIdx)
+                                        ) {
+                                          <span
+                                            class="warning-icon"
+                                            data-testid="heat-step-up-warning"
+                                            [title]="
+                                              'RD_ERR_STEP_UP_IN_STEP_ONE'
+                                                | translate
+                                            "
+                                            ><span class="material-icons"
+                                              >warning</span
+                                            ></span
+                                          >
+                                        }
+                                        @if (
+                                          heatHasGroupConflict(rotation, hIdx)
+                                        ) {
+                                          <span
+                                            class="warning-icon"
+                                            title="Driver is assigned to multiple groups!"
+                                            ><span class="material-icons"
+                                              >warning</span
+                                            ></span
+                                          >
+                                        }
+                                        @if (
+                                          getHeatHighlightColors(heat);
+                                          as pips
+                                        ) {
+                                          @if (pips.length > 0) {
+                                            <span class="heat-highlight-pips">
+                                              @for (
+                                                pipColor of pips;
+                                                track pipColor
+                                              ) {
+                                                <span
+                                                  class="heat-pip"
+                                                  [style.background-color]="
+                                                    pipColor
+                                                  "
+                                                ></span>
+                                              }
+                                            </span>
+                                          }
+                                        }
+                                      </div>
+                                      <small class="heat-meta">
+                                        @if (filters.hasStepFilter(rotation)) {
+                                          {{
+                                            "RD_STEP_LADDER_STEP"
+                                              | translate
+                                                : { step: heat.step || 1 }
+                                          }}
+                                          ·
+                                        }
+                                        @if (isEditMode) {
+                                          <label
+                                            class="heat-group-control"
+                                            (mousedown)="
+                                              $event.stopPropagation()
+                                            "
+                                            (pointerdown)="
+                                              $event.stopPropagation()
+                                            "
+                                            (click)="$event.stopPropagation()"
+                                          >
+                                            <span class="heat-group-label">{{
+                                              "RE_GROUPS_LABEL" | translate
+                                            }}</span>
+                                            <input
+                                              type="number"
+                                              class="heat-group-input"
+                                              min="1"
+                                              [attr.data-testid]="
+                                                'heat-group-input-' + hIdx
+                                              "
+                                              [value]="(heat.group || 0) + 1"
+                                              [title]="
+                                                'RE_GROUPS_LABEL' | translate
+                                              "
+                                              [attr.aria-label]="
+                                                'RE_GROUPS_LABEL' | translate
+                                              "
+                                              (change)="
+                                                onHeatGroupChange(
+                                                  rotation,
+                                                  heat,
+                                                  $any($event.target).value
+                                                )
+                                              "
+                                            />
+                                          </label>
+                                        } @else {
+                                          {{
+                                            "DR_LABEL_GROUP"
+                                              | translate
+                                                : {
+                                                    group:
+                                                      (heat.group || 0) + 1,
+                                                  }
+                                          }}
+                                        }
+                                      </small>
+                                    </div>
+                                  </div>
+                                  @for (
+                                    lane of lanes;
+                                    track lIdx;
+                                    let lIdx = $index
+                                  ) {
+                                    @let v = heat.driverIndices?.[lIdx] || 0;
+                                    <div
+                                      class="grid-cell"
+                                      role="gridcell"
+                                      [id]="
+                                        'rot-' +
+                                        rotIdx +
+                                        '-heat-' +
+                                        hIdx +
+                                        '-lane-' +
+                                        lIdx
+                                      "
+                                      [attr.data-testid]="
+                                        'cell-' + hIdx + '-' + lIdx
+                                      "
+                                      [attr.draggable]="isEditMode && v !== 0"
+                                      [class.empty]="v === 0"
+                                      [class.su]="v < 0"
+                                      [class.drop]="
+                                        isEditMode &&
+                                        activeRotationIdx === rotIdx &&
+                                        grid.isDropTarget(hIdx, lIdx)
+                                      "
+                                      [class.picker-open]="
+                                        isCellPickerOpen(rotIdx, hIdx, lIdx)
+                                      "
+                                      [class.hl]="isDriverHighlighted(v)"
+                                      [class.conflict]="
+                                        v > 0 &&
+                                        driverHasGroupConflict(rotation, v)
+                                      "
+                                      [style.--hl]="getDriverHighlightColor(v)"
+                                      [title]="
+                                        v === 0
+                                          ? ('RD_EMPTY_LANE' | translate)
+                                          : v < 0
+                                            ? ('RD_STEP_UP_N'
+                                              | translate: { n: -v })
+                                            : ('RE_ROT_DRIVER_N'
+                                              | translate: { n: v })
+                                      "
+                                      (click)="
+                                        onCellClick(rotIdx, hIdx, lIdx, $event)
+                                      "
+                                      (dblclick)="
+                                        isEditMode &&
+                                          removeFromHeat(rotation, heat, lIdx)
+                                      "
+                                      (dragstart)="
+                                        onCellDragStart(rotIdx, $event, {
+                                          heat: hIdx,
+                                          lane: lIdx,
+                                        })
+                                      "
+                                      (dragover)="
+                                        onCellDragOver(rotIdx, $event, {
+                                          heat: hIdx,
+                                          lane: lIdx,
+                                        })
+                                      "
+                                      (drop)="
+                                        onCellDrop(rotIdx, $event, {
+                                          heat: hIdx,
+                                          lane: lIdx,
+                                        })
+                                      "
+                                      (dragend)="grid.endDrag()"
                                     >
-                                    <span class="sits-out-label"
-                                      >{{ "RE_ROT_SITS_OUT" | translate }} ({{
-                                        sitOutDrivers.length
-                                      }}){{ sitOutCollapsed ? "" : ":" }}</span
-                                    >
-                                  </button>
-                                  @if (!sitOutCollapsed) {
-                                    <div class="sits-out">
-                                      @for (d of sitOutDrivers; track d) {
-                                        <div
-                                          class="sits-out-chip view-interactive"
-                                          [attr.draggable]="isEditMode"
+                                      @if (v === 0) {
+                                        <span class="cell-value">{{
+                                          isCompactLanes
+                                            ? "-"
+                                            : ("RD_EMPTY_LANE" | translate)
+                                        }}</span>
+                                      } @else {
+                                        <span
+                                          class="cell-driver-pill view-interactive"
                                           role="button"
                                           [attr.data-testid]="
-                                            'sits-out-driver-' + d
+                                            'cell-driver-' + hIdx + '-' + lIdx
                                           "
-                                          [class.hl]="isDriverHighlighted(d)"
+                                          [class.hl]="isDriverHighlighted(v)"
                                           [style.--hl]="
-                                            getDriverHighlightColor(d)
+                                            getDriverHighlightColor(v)
                                           "
                                           [title]="
-                                            isDriverHighlighted(d)
+                                            isDriverHighlighted(v)
                                               ? ('RDS_REMOVE_HIGHLIGHT'
                                                 | translate)
                                               : ('RDS_HIGHLIGHT_DRIVER'
                                                 | translate)
                                           "
                                           (click)="
-                                            toggleDriverHighlight(d, $event)
+                                            onCellDriverClick(
+                                              rotIdx,
+                                              hIdx,
+                                              lIdx,
+                                              v,
+                                              $event
+                                            )
                                           "
-                                          (dragstart)="
-                                            onPoolDragStart(rotIdx, $event, {
-                                              value: d,
-                                            })
-                                          "
-                                          (dragend)="grid.endDrag()"
                                         >
-                                          {{
-                                            "RE_ROT_DRIVER_N"
-                                              | translate: { n: d }
-                                          }}
-                                        </div>
+                                          <span
+                                            class="lane-dot"
+                                            [style.background]="lane.bg"
+                                          ></span>
+                                          <span class="cell-value">
+                                            @if (v < 0) {
+                                              <span
+                                                class="material-icons cell-arrow"
+                                                >arrow_upward</span
+                                              >{{ -v }}
+                                            } @else {
+                                              {{
+                                                (isCompactLanes
+                                                  ? "RE_ROT_DRIVER_SHORT"
+                                                  : "RE_ROT_DRIVER_N"
+                                                ) | translate: { n: v }
+                                              }}
+                                            }
+                                          </span>
+                                        </span>
+                                      }
+                                      @if (isEditMode) {
+                                        <button
+                                          type="button"
+                                          class="cell-picker-btn"
+                                          [attr.data-testid]="
+                                            'cell-picker-btn-' +
+                                            hIdx +
+                                            '-' +
+                                            lIdx
+                                          "
+                                          [title]="
+                                            'RE_ROT_ASSIGN_LANE' | translate
+                                          "
+                                          [attr.aria-label]="
+                                            'RE_ROT_ASSIGN_LANE' | translate
+                                          "
+                                          [attr.aria-expanded]="
+                                            isCellPickerOpen(rotIdx, hIdx, lIdx)
+                                          "
+                                          (click)="
+                                            onCellPickerButtonClick(
+                                              rotIdx,
+                                              hIdx,
+                                              lIdx,
+                                              $event
+                                            )
+                                          "
+                                        >
+                                          <span
+                                            class="material-icons cell-picker-caret"
+                                            aria-hidden="true"
+                                            >expand_more</span
+                                          >
+                                        </button>
                                       }
                                     </div>
                                   }
-                                </div>
-                              }
-                              @if (heat.isStepUpBoundary) {
-                                <div
-                                  class="step-cutline"
-                                  data-testid="step-cutline"
-                                >
-                                  <span class="material-icons"
-                                    >trending_up</span
-                                  >
-                                  {{
-                                    "RE_ROT_STEP_ENDS"
-                                      | translate
-                                        : {
-                                            step: heat.step || 1,
-                                            next: (heat.step || 1) + 1,
-                                          }
-                                  }}
-                                  @if (isEditMode) {
+                                  <div class="heat-acts">
+                                    <span
+                                      class="material-icons drag-handle-icon"
+                                      [class.disabled]="!isEditMode"
+                                      cdkDragHandle
+                                      [cdkDragHandleDisabled]="!isEditMode"
+                                      [title]="'RE_ROT_DRAG_HEAT' | translate"
+                                      >drag_indicator</span
+                                    >
                                     <button
                                       type="button"
-                                      class="cutline-remove"
+                                      class="btn-remove"
+                                      [disabled]="!isEditMode"
+                                      [title]="'RE_ROT_REMOVE_HEAT' | translate"
+                                      (click)="removeHeat(rotation, hIdx)"
+                                    >
+                                      <span class="material-icons">delete</span>
+                                    </button>
+                                  </div>
+                                </div>
+                                @let sitOutDrivers =
+                                  heatSitsOut(heat, rotation.numDrivers);
+                                @if (sitOutDrivers.length > 0) {
+                                  @let sitOutCollapsed =
+                                    isHeatSitOutCollapsed(rotIdx, hIdx);
+                                  <div
+                                    class="sits-out-row"
+                                    [class.is-collapsed]="sitOutCollapsed"
+                                    [attr.data-testid]="'sits-out-' + hIdx"
+                                  >
+                                    <button
+                                      type="button"
+                                      class="sits-out-toggle view-interactive"
+                                      [attr.aria-expanded]="!sitOutCollapsed"
+                                      [title]="
+                                        (sitOutCollapsed
+                                          ? 'RD_EXPAND_SIT_OUTS'
+                                          : 'RD_COLLAPSE_SIT_OUTS'
+                                        ) | translate
+                                      "
+                                      (click)="toggleHeatSitOut(rotIdx, hIdx)"
+                                    >
+                                      <span
+                                        class="material-icons sitout-chevron"
+                                        >{{
+                                          sitOutCollapsed
+                                            ? "chevron_right"
+                                            : "expand_more"
+                                        }}</span
+                                      >
+                                      <span class="sits-out-label"
+                                        >{{ "RE_ROT_SITS_OUT" | translate }} ({{
+                                          sitOutDrivers.length
+                                        }}){{
+                                          sitOutCollapsed ? "" : ":"
+                                        }}</span
+                                      >
+                                    </button>
+                                    @if (!sitOutCollapsed) {
+                                      <div class="sits-out">
+                                        @for (d of sitOutDrivers; track d) {
+                                          <div
+                                            class="sits-out-chip view-interactive"
+                                            [attr.draggable]="isEditMode"
+                                            role="button"
+                                            [attr.data-testid]="
+                                              'sits-out-driver-' + d
+                                            "
+                                            [class.hl]="isDriverHighlighted(d)"
+                                            [style.--hl]="
+                                              getDriverHighlightColor(d)
+                                            "
+                                            [title]="
+                                              isDriverHighlighted(d)
+                                                ? ('RDS_REMOVE_HIGHLIGHT'
+                                                  | translate)
+                                                : ('RDS_HIGHLIGHT_DRIVER'
+                                                  | translate)
+                                            "
+                                            (click)="
+                                              toggleDriverHighlight(d, $event)
+                                            "
+                                            (dragstart)="
+                                              onPoolDragStart(rotIdx, $event, {
+                                                value: d,
+                                              })
+                                            "
+                                            (dragend)="grid.endDrag()"
+                                          >
+                                            {{
+                                              "RE_ROT_DRIVER_N"
+                                                | translate: { n: d }
+                                            }}
+                                          </div>
+                                        }
+                                      </div>
+                                    }
+                                  </div>
+                                }
+                                @if (heat.isStepUpBoundary) {
+                                  <div
+                                    class="step-cutline"
+                                    data-testid="step-cutline"
+                                  >
+                                    <span class="material-icons"
+                                      >trending_up</span
+                                    >
+                                    {{
+                                      "RE_ROT_STEP_ENDS"
+                                        | translate
+                                          : {
+                                              step: heat.step || 1,
+                                              next: (heat.step || 1) + 1,
+                                            }
+                                    }}
+                                    @if (isEditMode) {
+                                      <button
+                                        type="button"
+                                        class="cutline-remove"
+                                        (click)="
+                                          toggleStepUpBoundary(rotation, heat)
+                                        "
+                                      >
+                                        <span class="material-icons">close</span
+                                        >{{ "RE_ROT_REMOVE" | translate }}
+                                      </button>
+                                    }
+                                  </div>
+                                } @else if (!lastHeat && isEditMode) {
+                                  <div class="step-gap">
+                                    <button
+                                      type="button"
+                                      class="boundary-badge"
+                                      [attr.aria-label]="
+                                        'RD_STEP_UP_BOUNDARY' | translate
+                                      "
                                       (click)="
                                         toggleStepUpBoundary(rotation, heat)
                                       "
                                     >
-                                      <span class="material-icons">close</span
-                                      >{{ "RE_ROT_REMOVE" | translate }}
+                                      + {{ "RE_ROT_END_STEP_HERE" | translate }}
                                     </button>
-                                  }
-                                </div>
-                              } @else if (!lastHeat && isEditMode) {
-                                <div class="step-gap">
-                                  <button
-                                    type="button"
-                                    class="boundary-badge"
-                                    [attr.aria-label]="
-                                      'RD_STEP_UP_BOUNDARY' | translate
-                                    "
-                                    (click)="
-                                      toggleStepUpBoundary(rotation, heat)
-                                    "
-                                  >
-                                    + {{ "RE_ROT_END_STEP_HERE" | translate }}
-                                  </button>
-                                </div>
-                              }
-                            </div>
-                          }
+                                  </div>
+                                }
+                              </div>
+                            }
+                          </div>
+                        </div>
+                        <div class="heats-footer-actions">
+                          <button
+                            type="button"
+                            [id]="
+                              rotIdx === 0
+                                ? 'add-heat-btn'
+                                : 'add-heat-btn-' + rotIdx
+                            "
+                            class="rot-btn add-heat-card-btn"
+                            [disabled]="!isEditMode"
+                            [title]="'AM_BTN_ADD_HEAT' | translate"
+                            (click)="addHeat(rotation)"
+                          >
+                            <span class="material-icons">add</span
+                            >{{ "RD_HEAT" | translate }}
+                          </button>
                         </div>
                       </div>
-                      <div class="heats-footer-actions">
-                        <button
-                          type="button"
-                          [id]="
-                            rotIdx === 0
-                              ? 'add-heat-btn'
-                              : 'add-heat-btn-' + rotIdx
-                          "
-                          class="rot-btn add-heat-card-btn"
-                          [disabled]="!isEditMode"
-                          [title]="'AM_BTN_ADD_HEAT' | translate"
-                          (click)="addHeat(rotation)"
-                        >
-                          <span class="material-icons">add</span
-                          >{{ "RD_HEAT" | translate }}
-                        </button>
-                      </div>
-                    </div>
-                  </app-editor-section>
+                    </app-editor-section>
+                  </div>
 
                   <!-- 3. Summary: lane balance and rest checks -->
                   @let rc = checks(rotation);
                   <app-editor-section
+                    class="rotation-summary-aside"
                     [sectionId]="cards.summaryId(rotIdx)"
                     variant="card"
                     headingLevel="h3"
                     icon="analytics"
-                    customClass="rotation-sub-card"
+                    customClass="rotation-sub-card rotation-summary-card"
                     titleKey="UE_INSPECTOR_HEAT_LIST_OPTION_SUMMARY"
                     [summary]="cards.checksSummary(isRotationEqual(rotation))"
                     [expanded]="nav.isOpen(cards.summaryId(rotIdx))"
@@ -1158,10 +1193,12 @@
                               }}
                             }
                           </div>
+                          @let isCompactSummary = laneColors().length > 4;
                           <div
                             class="balance-matrix"
                             [style.grid-template-columns]="
-                              '64px repeat(' +
+                              (isCompactSummary ? '44px' : '64px') +
+                              ' repeat(' +
                               laneColors().length +
                               ', minmax(0, 1fr))'
                             "
@@ -1187,13 +1224,19 @@
                                 [style.--hl]="
                                   getDriverHighlightColor(row.driver)
                                 "
+                                [title]="
+                                  'RE_ROT_DRIVER_N'
+                                    | translate: { n: row.driver }
+                                "
                                 (click)="
                                   toggleDriverHighlight(row.driver, $event)
                                 "
                               >
                                 {{
-                                  "RE_ROT_DRIVER_N"
-                                    | translate: { n: row.driver }
+                                  (isCompactSummary
+                                    ? "RE_ROT_DRIVER_SHORT"
+                                    : "RE_ROT_DRIVER_N"
+                                  ) | translate: { n: row.driver }
                                 }}
                               </button>
                               @for (c of row.counts; track $index) {
@@ -1222,7 +1265,10 @@
                               "RE_ROT_REST" | translate
                             }}</span>
                           </div>
-                          <div class="rest-grid">
+                          <div
+                            class="rest-grid"
+                            [class.compact-summary]="isCompactSummary"
+                          >
                             @for (strip of rc.rest; track strip.driver) {
                               <button
                                 type="button"
@@ -1231,13 +1277,19 @@
                                 [style.--hl]="
                                   getDriverHighlightColor(strip.driver)
                                 "
+                                [title]="
+                                  'RE_ROT_DRIVER_N'
+                                    | translate: { n: strip.driver }
+                                "
                                 (click)="
                                   toggleDriverHighlight(strip.driver, $event)
                                 "
                               >
                                 {{
-                                  "RE_ROT_DRIVER_N"
-                                    | translate: { n: strip.driver }
+                                  (isCompactSummary
+                                    ? "RE_ROT_DRIVER_SHORT"
+                                    : "RE_ROT_DRIVER_N"
+                                  ) | translate: { n: strip.driver }
                                 }}
                               </button>
                               <div

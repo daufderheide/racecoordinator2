@@ -3373,6 +3373,138 @@ describe("CustomRotationEditorComponent", () => {
       expect(component.nav.activeSectionId).toBeTruthy();
     });
 
+    it("positions the Summary card to the right of General and Heat List with vertical checks", () => {
+      const body = fixture.nativeElement.querySelector(
+        "#rotation-card-0 .rotation-card-body",
+      ) as HTMLElement;
+      const main = body.querySelector(".rotation-card-main") as HTMLElement;
+      const aside = body.querySelector(
+        "app-editor-section.rotation-summary-aside",
+      ) as HTMLElement;
+
+      expect(main).toBeTruthy();
+      expect(aside).toBeTruthy();
+      expect(main.querySelector("#rotation-general-0")).toBeTruthy();
+      expect(main.querySelector("#rotation-heats-0")).toBeTruthy();
+      expect(aside.querySelector("#rotation-summary-0")).toBeTruthy();
+
+      expect(getComputedStyle(body).display).toBe("grid");
+      expect(getComputedStyle(aside).position).toBe("sticky");
+
+      const mainRect = main.getBoundingClientRect();
+      const asideRect = aside.getBoundingClientRect();
+      expect(asideRect.left).toBeGreaterThanOrEqual(mainRect.right);
+      expect(Math.abs(asideRect.top - mainRect.top)).toBeLessThanOrEqual(1);
+
+      const balancePanel = aside.querySelector(
+        "#lane-balance-panel",
+      ) as HTMLElement;
+      const restPanel = aside.querySelector("#rest-panel") as HTMLElement;
+      expect(restPanel.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        balancePanel.getBoundingClientRect().bottom,
+      );
+    });
+
+    it("uses compact labels and fits 8 lanes without horizontal scroll at 1280px", () => {
+      mockTranslationService.translate.and.callFake(
+        (key: string, params?: Record<string, unknown>) => {
+          if (key === "RE_ROT_DRIVER_SHORT") return `D${params?.["n"] ?? ""}`;
+          if (key === "RE_ROT_LANE_SHORT") return `L${params?.["lane"] ?? ""}`;
+          if (key === "RE_ROT_DRIVER_N") return `Driver ${params?.["n"] ?? ""}`;
+          if (key === "DR_LABEL_LANE") return `Lane ${params?.["lane"] ?? ""}`;
+          if (key === "RD_HEAT") return "Heat";
+          if (key === "RE_GROUPS_LABEL") return "Group";
+          return key;
+        },
+      );
+
+      try {
+        const pageContainer = fixture.nativeElement.querySelector(
+          ".page-container",
+        ) as HTMLElement;
+        pageContainer.style.width = "1280px";
+
+        component.selectedTrack = {
+          entityId: "t-8",
+          name: "8 Lane Track",
+          lanes: Array.from({ length: 8 }, (_, i) => ({
+            backgroundColor: "#3b82f6",
+            foregroundColor: "#ffffff",
+            length: 100,
+            objectId: `l-${i}`,
+          })),
+        } as any;
+        component.internalNumLanes = 8;
+        component.internalRotations = [
+          {
+            numDrivers: 10,
+            isExpanded: true,
+            heats: [
+              { driverIndices: [1, 2, 3, 4, 5, 6, 7, 0], group: 0 },
+              { driverIndices: [8, 9, 10, 1, 2, 3, 4, 5], group: 0 },
+            ],
+          },
+        ];
+        component.syncNavCardStates();
+        fixture.detectChanges();
+
+        const gridWrap = fixture.nativeElement.querySelector(
+          "#rotation-grid",
+        ) as HTMLElement;
+        expect(gridWrap.classList.contains("compact-lanes")).toBeTrue();
+
+        const laneHeaders = Array.from(
+          gridWrap.querySelectorAll(".gh-lane"),
+        ) as HTMLElement[];
+        expect(laneHeaders.map((h) => h.textContent?.trim())).toEqual([
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7",
+          "L8",
+        ]);
+
+        expect(
+          fixture.nativeElement
+            .querySelector("[data-testid='cell-driver-0-0'] .cell-value")
+            ?.textContent?.trim(),
+        ).toBe("D1");
+        expect(
+          fixture.nativeElement
+            .querySelector("[data-testid='cell-0-0']")
+            ?.getAttribute("title"),
+        ).toBe("Driver 1");
+        expect(
+          fixture.nativeElement
+            .querySelector("[data-testid='cell-0-7'] .cell-value")
+            ?.textContent?.trim(),
+        ).toBe("-");
+
+        const restGrid = fixture.nativeElement.querySelector(
+          "#rest-panel .rest-grid",
+        ) as HTMLElement;
+        expect(restGrid.classList.contains("compact-summary")).toBeTrue();
+        expect(restGrid.querySelector(".mx-driver")?.textContent?.trim()).toBe(
+          "D1",
+        );
+
+        expect(gridWrap.scrollWidth).toBeLessThanOrEqual(gridWrap.clientWidth);
+
+        const cellValues = Array.from(
+          gridWrap.querySelectorAll(".cell-value"),
+        ) as HTMLElement[];
+        expect(cellValues.length).toBeGreaterThan(0);
+        for (const cv of cellValues) {
+          expect(cv.scrollWidth).toBeLessThanOrEqual(cv.clientWidth);
+        }
+      } finally {
+        mockTranslationService.translate.and.callFake((key: string) => key);
+      }
+    });
+
     it("keeps cellPicker open on zero-delta scroll jitter and closes on real scroll", () => {
       const scroller = fixture.nativeElement.querySelector(
         ".rotation-sections-wrapper",

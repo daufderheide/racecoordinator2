@@ -13,6 +13,8 @@ import type {
 } from "@app/services/audio.service";
 import { LoggerService } from "@app/services/logger.service";
 
+import { DEFAULT_AUDIO_URLS } from "./audio-defaults";
+
 export interface TTSLapData {
   lastLapTime?: number;
   bestLapTime?: number;
@@ -77,6 +79,138 @@ export function isAudioConfigured(
     return !!config.text && config.text.trim().length > 0;
   }
   return !!config.url && config.url.trim().length > 0;
+}
+
+const DRIVER_AUDIO_SLOT_KEYS = [
+  "lapAudio",
+  "bestLapAudio",
+  "penaltyAudio",
+  "falseStartAudio",
+  "overallBestLapAudio",
+  "overallLaneBestLapAudio",
+  "raceBestLapAudio",
+  "raceLaneBestLapAudio",
+  "heatBestLapAudio",
+  "newRaceLeaderAudio",
+  "newHeatLeaderAudio",
+  "pitInAudio",
+  "fuelAudio",
+  "driftLapAudio",
+] as const;
+
+function normalizeAssetPath(value: string): string {
+  const apiIndex = value.indexOf("/api/assets/download/");
+  if (apiIndex !== -1) {
+    return value.substring(apiIndex);
+  }
+  const assetsIndex = value.indexOf("/assets/");
+  if (assetsIndex !== -1) {
+    return value.substring(assetsIndex);
+  }
+  return value;
+}
+
+const UUID_REGEX =
+  /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+function isManagedAssetReference(trimmed: string): boolean {
+  return (
+    trimmed.startsWith("default_") ||
+    Boolean(DEFAULT_AUDIO_URLS[trimmed]) ||
+    UUID_REGEX.test(trimmed) ||
+    trimmed.includes("/assets/") ||
+    trimmed.includes("/api/assets/download/") ||
+    trimmed.startsWith("assets/") ||
+    trimmed.startsWith("api/assets/")
+  );
+}
+
+/**
+ * Returns true if the given audio URL or preset/asset ID refers to an active asset
+ * in `assets` (or is not a server-managed asset reference, such as an external URL).
+ */
+export function isAudioAssetAvailable(
+  urlOrId: string | undefined,
+  assets: any[] | undefined | null,
+): boolean {
+  if (!urlOrId || !urlOrId.trim()) return false;
+  const trimmed = urlOrId.trim();
+
+  if (!isManagedAssetReference(trimmed)) {
+    return true;
+  }
+
+  if (!Array.isArray(assets)) {
+    return false;
+  }
+
+  const normalized = normalizeAssetPath(trimmed);
+  let candidateId = normalized;
+  if (normalized.startsWith("/api/assets/download/")) {
+    candidateId = normalized.substring("/api/assets/download/".length);
+  } else if (normalized.startsWith("/assets/")) {
+    candidateId = normalized.substring("/assets/".length);
+  }
+
+  const mappedDefaultUrl = DEFAULT_AUDIO_URLS[candidateId];
+
+  return assets.some((a) => {
+    if (!a) return false;
+    const id = a.model?.entityId || a.entity_id || a._id || a.id;
+    if (
+      id &&
+      (id === trimmed ||
+        id === candidateId ||
+        (normalized.startsWith("/assets/") &&
+          (candidateId === id || candidateId.startsWith(`${id}_`))))
+    ) {
+      return true;
+    }
+    if (a.name && (a.name === trimmed || a.name === candidateId)) {
+      return true;
+    }
+    if (a.url) {
+      const normalizedAssetUrl = normalizeAssetPath(a.url);
+      if (
+        a.url === trimmed ||
+        normalizedAssetUrl === normalized ||
+        (mappedDefaultUrl && normalizedAssetUrl === mappedDefaultUrl)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  });
+}
+
+/**
+ * Returns a copy of `driver` where any preset/audio_set slot whose asset is not
+ * present in `assets` is treated as `{ type: "none" }`. No-op unless `assetsLoaded` is true.
+ */
+export function filterDeletedDriverAudio(
+  driver: any,
+  assets: any[] | undefined | null,
+  assetsLoaded?: boolean,
+): any {
+  if (!driver || !assetsLoaded) {
+    return driver;
+  }
+  let cloned: any = null;
+  for (const key of DRIVER_AUDIO_SLOT_KEYS) {
+    const config = driver[key];
+    if (
+      config &&
+      (config.type === "preset" || config.type === "audio_set") &&
+      config.url &&
+      !isAudioAssetAvailable(config.url, assets)
+    ) {
+      if (!cloned) {
+        cloned = { ...driver };
+      }
+      cloned[key] = { type: "none" };
+    }
+  }
+  return cloned || driver;
 }
 
 function extractDriverAudioOverrides(
@@ -477,7 +611,6 @@ export function dispatchLapAudio(
 
 import {
   DEFAULT_AUDIO_NAMES,
-  DEFAULT_AUDIO_URLS,
   getDefaultAudioName,
   resolveAudioUrl,
 } from "./audio-defaults";
