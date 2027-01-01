@@ -71,6 +71,7 @@ export class DriverHeatData {
   public pitStopElapsed: number = 0;
   public pitPenaltyStatus: string = "NONE";
   public cpsCompletedByWindow: number[] = [];
+  public stepUpLaneIndex: number = 0;
   public trackCalls: number = 0;
   public points: number = 0;
   public initialFuelLevel: number = 0;

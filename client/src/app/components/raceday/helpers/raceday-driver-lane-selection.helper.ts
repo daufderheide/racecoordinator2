@@ -108,6 +108,28 @@ export class RacedayDriverLaneSelectionHelper {
       );
       isFirstInSet = isFirst;
       setKey = `step-${stepNum}-group-${groupNum}`;
+      if (
+        isFirstInSet &&
+        typeof raceService.hasCompletedLaneChoiceSet === "function"
+      ) {
+        const stepHeats = heats.filter(
+          (h: any) => (h.group ?? 0) === groupNum && (h.step || 1) === stepNum,
+        );
+        const hasAdvancing = stepHeats.some((h: any) =>
+          (h.heatDrivers || []).some(
+            (d: any) =>
+              (d.stepUpLaneIndex && d.stepUpLaneIndex > 0) ||
+              (d.participant?.stepUpIndex && d.participant.stepUpIndex > 0),
+          ),
+        );
+        const completedSetKey =
+          stepNum > 1 && hasAdvancing
+            ? `advancing-group-${groupNum}-step-${stepNum}`
+            : `group-${groupNum}-step-${stepNum}`;
+        if (raceService.hasCompletedLaneChoiceSet(completedSetKey)) {
+          return false;
+        }
+      }
     } else {
       // Standard and group-only races assign lanes once at the start of the race.
       isFirstInSet = heatNum === 1;

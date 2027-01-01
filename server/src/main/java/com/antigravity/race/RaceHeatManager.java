@@ -391,6 +391,8 @@ public class RaceHeatManager {
       dhd.setObjectId(protoDhd.getObjectId());
       if (isStepUpProto) {
         dhd.setStepUpLaneIndex(p.getStepUpIndex());
+      } else if (protoDhd.getStepUpLaneIndex() > 0) {
+        dhd.setStepUpLaneIndex(protoDhd.getStepUpLaneIndex());
       } else if (oldHeat != null) {
         for (DriverHeatData oldDhd : oldHeat.getDrivers()) {
           if (oldDhd.getStepUpLaneIndex() > 0

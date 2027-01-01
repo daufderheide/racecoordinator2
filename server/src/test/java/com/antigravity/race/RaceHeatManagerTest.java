@@ -1478,4 +1478,110 @@ public class RaceHeatManagerTest {
         "Regenerated heat must preserve Team on participant", firstDhd.getDriver().hasTeam());
     assertEquals("The Boys", firstDhd.getDriver().getTeam().getName());
   }
+
+  @Test
+  public void testModifyHeats_PreservesStepUpLaneIndexWhenAdvancingDriverMovesLanes() {
+    com.antigravity.race.Race stepRace = createStepUpRace(4, 6, 2, HeatRotationType.RoundRobin);
+    try {
+      List<Heat> heats = stepRace.getHeats();
+      Heat step1Boundary = null;
+      for (Heat h : heats) {
+        if (h.getStep() == 1 && h.isStepUpBoundary()) {
+          step1Boundary = h;
+          break;
+        }
+      }
+      assertNotNull(step1Boundary);
+
+      // Mark all Step 1 heats as started and give laps so 2 drivers advance cleanly
+      List<RaceParticipant> step1Drivers = new ArrayList<>();
+      for (Heat h : heats) {
+        if (h.getStep() == 1) {
+          h.setStarted(true);
+          for (DriverHeatData dhd : h.getDrivers()) {
+            if (dhd.getDriver() != null
+                && !dhd.getDriver().isEmptyParticipant()
+                && !step1Drivers.contains(dhd.getDriver())) {
+              step1Drivers.add(dhd.getDriver());
+            }
+          }
+        }
+      }
+      assertTrue(step1Drivers.size() >= 2);
+      RaceParticipant firstAdv = step1Drivers.get(0);
+      RaceParticipant secondAdv = step1Drivers.get(1);
+      for (DriverHeatData dhd : step1Boundary.getDrivers()) {
+        if (firstAdv.equals(dhd.getDriver())) {
+          dhd.addLap(9.0, false, true);
+          dhd.addLap(9.0, false, true);
+          dhd.addLap(9.0, false, true);
+        } else if (secondAdv.equals(dhd.getDriver())) {
+          dhd.addLap(10.0, false, true);
+          dhd.addLap(10.0, false, true);
+        }
+      }
+
+      stepRace.getHeatManager().handleStepUpAdvancement(step1Boundary);
+
+      // Verify stepUpLaneIndex is 1 for firstAdv and 2 for secondAdv in Step 2 heats
+      Heat step2Heat1 =
+          heats.stream().filter(h -> h.getStep() == 2).findFirst().orElseThrow(AssertionError::new);
+      int firstOrigLane = -1;
+      int secondOrigLane = -1;
+      for (int l = 0; l < step2Heat1.getDrivers().size(); l++) {
+        DriverHeatData dhd = step2Heat1.getDrivers().get(l);
+        if (firstAdv.getObjectId().equals(dhd.getDriver().getObjectId())) {
+          assertEquals(1, dhd.getStepUpLaneIndex());
+          firstOrigLane = l;
+        } else if (secondAdv.getObjectId().equals(dhd.getDriver().getObjectId())) {
+          assertEquals(2, dhd.getStepUpLaneIndex());
+          secondOrigLane = l;
+        }
+      }
+      assertTrue(firstOrigLane >= 0 && secondOrigLane >= 0);
+
+      // Swap firstAdv and secondAdv lanes in Step 2 Heat 1 and send via ModifyHeatsRequest
+      ModifyHeatsRequest.Builder reqBuilder = ModifyHeatsRequest.newBuilder();
+      for (Heat h : heats) {
+        if (h == step2Heat1) {
+          List<DriverHeatData> swapped = new ArrayList<>(h.getDrivers());
+          DriverHeatData a = swapped.get(firstOrigLane);
+          DriverHeatData b = swapped.get(secondOrigLane);
+          swapped.set(firstOrigLane, b);
+          swapped.set(secondOrigLane, a);
+          Heat modHeat =
+              new Heat(h.getHeatNumber(), swapped, stepRace.getRaceModel().getHeatScoring(), false);
+          modHeat.setObjectId(h.getObjectId());
+          modHeat.setGroup(h.getGroup());
+          modHeat.setStep(h.getStep());
+          modHeat.setStepUpBoundary(h.isStepUpBoundary());
+          reqBuilder.addHeats(HeatConverter.toProto(modHeat, new HashSet<>()));
+        } else {
+          reqBuilder.addHeats(HeatConverter.toProto(h, new HashSet<>()));
+        }
+      }
+      for (RaceParticipant p : stepRace.getDrivers()) {
+        reqBuilder.addParticipants(RaceParticipantConverter.toProto(p, new HashSet<>()));
+      }
+
+      ModifyHeatsResponse resp = stepRace.getHeatManager().modifyHeats(reqBuilder.build());
+      assertTrue(resp.getErrorMessage(), resp.getSuccess());
+
+      Heat updatedStep2Heat1 =
+          stepRace.getHeats().stream()
+              .filter(h -> h.getStep() == 2)
+              .findFirst()
+              .orElseThrow(AssertionError::new);
+      assertEquals(
+          secondAdv.getObjectId(),
+          updatedStep2Heat1.getDrivers().get(firstOrigLane).getDriver().getObjectId());
+      assertEquals(2, updatedStep2Heat1.getDrivers().get(firstOrigLane).getStepUpLaneIndex());
+      assertEquals(
+          firstAdv.getObjectId(),
+          updatedStep2Heat1.getDrivers().get(secondOrigLane).getDriver().getObjectId());
+      assertEquals(1, updatedStep2Heat1.getDrivers().get(secondOrigLane).getStepUpLaneIndex());
+    } finally {
+      stepRace.stop();
+    }
+  }
 }

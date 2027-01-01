@@ -759,5 +759,44 @@ describe("ModifyHeatsService", () => {
       expect(service.isHeatLane(poolContainer)).toBeFalse();
       expect(service.getHeatLaneCoords(poolContainer)).toBeNull();
     });
+
+    it("should preserve stepUpLaneIndex when swapping advancing drivers in grid mode", () => {
+      const p1 = createTestParticipant(createTestDriver("d1", "Alice"));
+      const p2 = createTestParticipant(createTestDriver("d2", "Bob"));
+      const dhd1 = new DriverHeatData("dhd1", p1, 0);
+      dhd1.stepUpLaneIndex = 1;
+      const dhd2 = new DriverHeatData("dhd2", p2, 1);
+      dhd2.stepUpLaneIndex = 2;
+
+      const heat = new Heat("h1", 1, [dhd1, dhd2], [], false);
+      heat.step = 2;
+
+      const event: any = {
+        previousContainer: { id: "heat-0-lane-0" },
+        container: { id: "heat-0-lane-1" },
+        item: { data: p1 },
+      };
+      const context: DropContext = {
+        localHeats: [heat],
+        localParticipants: [p1, p2],
+        allDrivers: [],
+        allTeams: [],
+        isHeatStarted: () => false,
+        isParticipantInStartedHeat: () => false,
+      };
+
+      const res = service.handleDrop(event, context);
+      expect(res.actionTaken).toBeTrue();
+      const lane0 = res.updatedHeats[0].heatDrivers.find(
+        (d) => d.laneIndex === 0,
+      );
+      const lane1 = res.updatedHeats[0].heatDrivers.find(
+        (d) => d.laneIndex === 1,
+      );
+      expect(lane0?.participant.objectId).toBe(p2.objectId);
+      expect(lane0?.stepUpLaneIndex).toBe(2);
+      expect(lane1?.participant.objectId).toBe(p1.objectId);
+      expect(lane1?.stepUpLaneIndex).toBe(1);
+    });
   });
 });

@@ -1,3 +1,4 @@
+import { RaceParticipant } from "@app/models/race_participant";
 import { Heat } from "@app/race/heat";
 
 export interface CustomHeatConfig {
@@ -26,6 +27,9 @@ export interface LaneChoiceRotationOptions {
   isStepUp?: boolean;
   totalDriverCount?: number;
   stepUp?: number;
+  placeholders?: RaceParticipant[];
+  fillPlaceholders?: boolean;
+  stepUpOrderMap?: Map<string, number>;
 }
 
 export interface SimulatedHeatMeta {

@@ -238,5 +238,32 @@ describe("RaceService", () => {
       service.clear();
       expect(service.hasCompletedLaneChoiceGroup(1)).toBeFalse();
     });
+
+    it("should track completed lane choice sets by key and reset them on clear or race change", () => {
+      expect(
+        service.hasCompletedLaneChoiceSet("pending-group-0-step-2"),
+      ).toBeFalse();
+      expect(
+        service.getCompletedLaneChoiceSetPicks("pending-group-0-step-2"),
+      ).toBeUndefined();
+
+      service.recordLaneChoiceSetCompleted("pending-group-0-step-2", [
+        { slotId: "lane-2", participantKey: "rp3" },
+      ]);
+      expect(
+        service.hasCompletedLaneChoiceSet("pending-group-0-step-2"),
+      ).toBeTrue();
+      expect(
+        service.hasCompletedLaneChoiceSet("advancing-group-0-step-2"),
+      ).toBeFalse();
+      expect(
+        service.getCompletedLaneChoiceSetPicks("pending-group-0-step-2"),
+      ).toEqual([{ slotId: "lane-2", participantKey: "rp3" }]);
+
+      service.clear();
+      expect(
+        service.hasCompletedLaneChoiceSet("pending-group-0-step-2"),
+      ).toBeFalse();
+    });
   });
 });

@@ -86,26 +86,38 @@
           </button>
         </div>
       } @else {
-        @if (laneChoice.isMultiGroupMode()) {
+        @if (laneChoice.isMultiSetMode()) {
           <div class="lane-choice-groups-bar" id="lane-choice-groups-bar">
             <div class="groups-bar-left">
               <span class="groups-bar-label">
-                <span class="material-icons">folder_shared</span>
-                <span>{{ "RE_GROUPS_LABEL" | translate }}:</span>
+                <span class="material-icons">{{
+                  laneChoice.isMultiGroupMode() ? "folder_shared" : "stairs"
+                }}</span>
+                <span
+                  >{{
+                    (laneChoice.isMultiGroupMode()
+                      ? "RE_GROUPS_LABEL"
+                      : "RE_STEP_UP"
+                    ) | translate
+                  }}:</span
+                >
               </span>
               <div class="groups-bar-tabs">
-                @for (tab of laneChoice.groupTabs(); track tab.group) {
+                @for (tab of laneChoice.setTabs(); track tab.setKey) {
                   <button
                     type="button"
                     class="group-choice-tab"
-                    [id]="'lane-choice-group-tab-' + tab.group"
-                    [class.active]="tab.group === laneChoice.activeGroupIndex()"
+                    [id]="
+                      'lane-choice-group-tab-' +
+                      (laneChoice.isMultiGroupMode() ? tab.group : tab.setKey)
+                    "
+                    [class.active]="tab.setKey === laneChoice.activeSetKey()"
                     [class.done]="tab.isApplied"
                     [class.ready]="!tab.isApplied && tab.isComplete"
                     [class.needs-picks]="tab.needsPicks && !tab.isComplete"
                     [class.started]="tab.isStarted"
                     [disabled]="tab.isStarted"
-                    (click)="laneChoice.selectGroup(tab.group)"
+                    (click)="laneChoice.selectSet(tab.setKey)"
                   >
                     <span class="material-icons group-status-icon">
                       @if (tab.isStarted) {
@@ -152,7 +164,7 @@
                     | translate
                       : {
                           done: laneChoice.completedGroupCount(),
-                          total: laneChoice.groupTabs().length,
+                          total: laneChoice.setTabs().length,
                         }
                 }}
               </span>
@@ -225,9 +237,10 @@
                         }}</span>
                         <span class="preview-seed">
                           @if (
-                            driver.stepUpIndex != null && driver.stepUpIndex > 0
+                            laneChoice.getStepUpFinishOrder(driver);
+                            as finOrder
                           ) {
-                            Finisher #{{ driver.stepUpIndex }}
+                            Finisher #{{ finOrder }}
                           } @else {
                             Seed #{{ driver.seed }}
                           }
@@ -259,10 +272,11 @@
                       </div>
                       <div class="queue-driver-meta">
                         @if (
-                          driver.stepUpIndex != null && driver.stepUpIndex > 0
+                          laneChoice.getStepUpFinishOrder(driver);
+                          as finOrder
                         ) {
                           <span class="step-up-badge"
-                            >Step Finisher #{{ driver.stepUpIndex }}</span
+                            >Step Finisher #{{ finOrder }}</span
                           >
                         } @else if (driver.seed != null && driver.seed > 0) {
                           <span class="seed-badge"
@@ -340,10 +354,10 @@
                               }}</span>
                               <span class="preview-seed">
                                 @if (
-                                  picker.stepUpIndex != null &&
-                                  picker.stepUpIndex > 0
+                                  laneChoice.getStepUpFinishOrder(picker);
+                                  as finOrder
                                 ) {
-                                  Finisher #{{ picker.stepUpIndex }}
+                                  Finisher #{{ finOrder }}
                                 } @else {
                                   Seed #{{ picker.seed }}
                                 }
@@ -363,11 +377,11 @@
                             </div>
                             <div class="picker-meta">
                               @if (
-                                picker.stepUpIndex != null &&
-                                picker.stepUpIndex > 0
+                                laneChoice.getStepUpFinishOrder(picker);
+                                as finOrder
                               ) {
                                 <span class="step-up-badge">
-                                  Step Finisher #{{ picker.stepUpIndex }}
+                                  Step Finisher #{{ finOrder }}
                                 </span>
                               } @else if (
                                 picker.seed != null && picker.seed > 0
@@ -408,7 +422,7 @@
                   type="button"
                   id="lane-choice-reset-btn"
                   class="action-btn danger"
-                  [disabled]="laneChoice.assignedPicks.length === 0"
+                  [disabled]="!laneChoice.hasUserPicks()"
                   (click)="laneChoice.resetPicks()"
                 >
                   <span class="material-icons">restart_alt</span>
@@ -492,10 +506,10 @@
                                 }}</span>
                                 <span class="occupant-seed">
                                   @if (
-                                    occupant.stepUpIndex != null &&
-                                    occupant.stepUpIndex > 0
+                                    laneChoice.getStepUpFinishOrder(occupant);
+                                    as finOrder
                                   ) {
-                                    Finisher #{{ occupant.stepUpIndex }}
+                                    Finisher #{{ finOrder }}
                                   } @else {
                                     Seed #{{ occupant.seed }}
                                   }
@@ -587,10 +601,10 @@
                                   }}</span>
                                   <span class="occupant-seed">
                                     @if (
-                                      occupant.stepUpIndex != null &&
-                                      occupant.stepUpIndex > 0
+                                      laneChoice.getStepUpFinishOrder(occupant);
+                                      as finOrder
                                     ) {
-                                      Finisher #{{ occupant.stepUpIndex }}
+                                      Finisher #{{ finOrder }}
                                     } @else {
                                       Seed #{{ occupant.seed }}
                                     }

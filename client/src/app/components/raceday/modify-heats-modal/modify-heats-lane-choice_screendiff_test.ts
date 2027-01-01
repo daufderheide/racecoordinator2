@@ -433,3 +433,202 @@ test.describe("Modify Heats Lane Choice Visuals", () => {
     );
   });
 });
+
+function buildStepUpParticipant(
+  index: number,
+  name: string,
+  seed: number,
+): Record<string, unknown> {
+  return {
+    objectId: `rp${index}`,
+    seed,
+    driver: {
+      model: { entityId: `d${index}` },
+      name,
+      nickname: name,
+    },
+  };
+}
+
+function buildStepUpHeatDriver(
+  objectId: string,
+  laneIndex: number,
+  driverId: string,
+  extra?: {
+    isStepUp?: boolean;
+    stepUpIndex?: number;
+    stepUpLaneIndex?: number;
+  },
+): Record<string, unknown> {
+  if (extra?.isStepUp) {
+    return {
+      objectId,
+      laneIndex,
+      driverId,
+      driver: {
+        objectId: driverId,
+        isStepUp: true,
+        stepUpIndex: extra.stepUpIndex ?? 1,
+        driver: {
+          model: { entityId: driverId },
+          name: `Step-Up ${extra.stepUpIndex ?? 1}`,
+        },
+      },
+    };
+  }
+  return {
+    objectId,
+    laneIndex,
+    driverId,
+    stepUpLaneIndex: extra?.stepUpLaneIndex ?? 0,
+    driver: { objectId: driverId },
+  };
+}
+
+function buildStepUpRaceData(advancing: boolean): Record<string, unknown> {
+  const names = ["Alice", "Bob", "Charlie", "Dave", "Eve", "Frank"];
+  const step2HeatDrivers = advancing
+    ? [
+        buildStepUpHeatDriver("hd5", 0, "rp1"),
+        buildStepUpHeatDriver("hd6", 1, "rp6", { stepUpLaneIndex: 1 }),
+        buildStepUpHeatDriver("hd7", 2, "rp2"),
+        buildStepUpHeatDriver("hd8", 3, "rp4", { stepUpLaneIndex: 2 }),
+      ]
+    : [
+        buildStepUpHeatDriver("hd5", 0, "rp1"),
+        buildStepUpHeatDriver("hd6", 1, "rp2"),
+        buildStepUpHeatDriver("hd7", 2, "STEP_UP_0", {
+          isStepUp: true,
+          stepUpIndex: 1,
+        }),
+        buildStepUpHeatDriver("hd8", 3, "STEP_UP_1", {
+          isStepUp: true,
+          stepUpIndex: 2,
+        }),
+      ];
+
+  const heats = [
+    {
+      objectId: "h1",
+      heatNumber: 1,
+      group: 0,
+      step: 1,
+      started: advancing,
+      isStepUpBoundary: true,
+      heatDrivers: ["rp3", "rp4", "rp5", "rp6"].map((rpId, i) =>
+        buildStepUpHeatDriver(`hd${i + 1}`, i, rpId),
+      ),
+    },
+    {
+      objectId: "h2",
+      heatNumber: 2,
+      group: 0,
+      step: 2,
+      started: false,
+      isStepUpBoundary: true,
+      heatDrivers: step2HeatDrivers,
+    },
+  ];
+
+  return {
+    race: {
+      race: {
+        model: { entityId: "r-step-up" },
+        name: "Step-Up Lane Choice Race",
+        stepUp: 2,
+        track: {
+          model: { entityId: "t1" },
+          name: "Test Track",
+          lanes: [
+            buildLane("l1", "#ef4444", "#ffffff"),
+            buildLane("l2", "#ffffff", "#000000"),
+            buildLane("l3", "#3b82f6", "#ffffff"),
+            buildLane("l4", "#eab308", "#000000"),
+          ],
+        },
+      },
+      drivers: names.map((name, idx) =>
+        buildStepUpParticipant(idx + 1, name, idx + 1),
+      ),
+      heats,
+      currentHeat: advancing ? heats[1] : heats[0],
+      state: RaceState.NOT_STARTED,
+    },
+  };
+}
+
+async function setupStepUpLaneChoiceTest(
+  page: Page,
+  advancing: boolean,
+): Promise<void> {
+  await openModifyHeatsModal(page, buildStepUpRaceData(advancing));
+  await page.locator("#mode-lane-choice-btn").click();
+  await page
+    .locator(".lane-choice-view-container")
+    .waitFor({ state: "visible", timeout: 15000 });
+  await page
+    .locator("#lane-choice-groups-bar")
+    .waitFor({ state: "visible", timeout: 15000 });
+  await page
+    .locator(".heats-preview-panel")
+    .waitFor({ state: "visible", timeout: 15000 });
+}
+
+test.describe("Modify Heats Step-Up Lane Choice Visuals", () => {
+  test.beforeEach(async ({ page }) => {
+    await setupModifyHeatsMocks(page);
+  });
+
+  test("should show step-up switcher bar and allow picking assigned drivers upfront with step-up placeholders", async ({
+    page,
+  }) => {
+    await setupStepUpLaneChoiceTest(page, false);
+
+    const step2Tab = page.locator(
+      "#lane-choice-group-tab-pending-group-0-step-2",
+    );
+    await step2Tab.waitFor({ state: "visible", timeout: 15000 });
+    await step2Tab.click();
+    await page
+      .locator("#lane-choice-group-tab-pending-group-0-step-2.active")
+      .waitFor({ state: "visible", timeout: 15000 });
+
+    await page.locator("#slot-lane-2 .slot-select-btn").click();
+    await page.locator("#slot-lane-4 .slot-select-btn").click();
+
+    await page
+      .locator("#lane-choice-group-tab-pending-group-0-step-2.ready")
+      .waitFor({ state: "visible", timeout: 15000 });
+    await page
+      .locator(".spotlight-banner.complete")
+      .waitFor({ state: "visible", timeout: 15000 });
+
+    await TestSetupHelper.blurActiveElement(page);
+    await expect(page.locator(".lane-choice-view-container")).toHaveScreenshot(
+      "modify-heats-lane-choice-step-up-upfront.png",
+    );
+  });
+
+  test("should show pre-assigned drivers and step finishers in finish order when advancing step starts", async ({
+    page,
+  }) => {
+    await setupStepUpLaneChoiceTest(page, true);
+
+    await page
+      .locator("#lane-choice-group-tab-group-0-step-1.started")
+      .waitFor({ state: "visible", timeout: 15000 });
+    await page
+      .locator("#lane-choice-group-tab-advancing-group-0-step-2.active")
+      .waitFor({ state: "visible", timeout: 15000 });
+    await page
+      .locator("#clock-picker-card .step-up-badge", {
+        hasText: "Step Finisher #1",
+      })
+      .waitFor({ state: "visible", timeout: 15000 });
+
+    await TestSetupHelper.blurActiveElement(page);
+    await expect(page.locator(".lane-choice-view-container")).toHaveScreenshot(
+      "modify-heats-lane-choice-step-up-advancing.png",
+    );
+  });
+});

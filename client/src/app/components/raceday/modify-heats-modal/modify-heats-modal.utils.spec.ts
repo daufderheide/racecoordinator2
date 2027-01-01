@@ -1225,4 +1225,22 @@ describe("modify-heats-modal.utils", () => {
       );
     });
   });
+
+  describe("stepUpLaneIndex preservation", () => {
+    it("should preserve stepUpLaneIndex in cloneHeat and convertHeatsToProto", () => {
+      const p1 = createParticipantFromDriver(new Driver("d1", "Alice", ""));
+      p1.objectId = "rp1";
+      const dhd = new DriverHeatData("dhd1", p1, 0, p1.driver);
+      dhd.stepUpLaneIndex = 2;
+      const heat = new Heat("h5", 5, [dhd]);
+      heat.step = 2;
+
+      const cloned = cloneHeat(heat);
+      expect(cloned.heatDrivers[0].stepUpLaneIndex).toBe(2);
+
+      const mockTrack = { lanes: [{}, {}] } as any;
+      const protos = convertHeatsToProto([cloned], mockTrack, () => false);
+      expect((protos[0].heatDrivers![0] as any).stepUpLaneIndex).toBe(2);
+    });
+  });
 });

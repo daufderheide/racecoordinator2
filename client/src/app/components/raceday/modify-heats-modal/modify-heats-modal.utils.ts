@@ -161,6 +161,7 @@ export function cloneHeat(heat: Heat): Heat {
     );
     newDhd.reactionTime = dhd.reactionTime;
     newDhd.falseStarts = dhd.falseStarts;
+    newDhd.stepUpLaneIndex = dhd.stepUpLaneIndex || 0;
     newDhd.addLapTime(0, 0, 0, 0, 0, dhd.lapTimes.length, "", false);
     return newDhd;
   });
@@ -391,6 +392,7 @@ export function convertHeatsToProto(
         heatDrivers.push({
           objectId: dhd.objectId,
           driver: driverProto,
+          stepUpLaneIndex: dhd.stepUpLaneIndex || 0,
         });
       } else {
         heatDrivers.push({

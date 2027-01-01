@@ -242,6 +242,79 @@ describe("RacedayDriverLaneSelectionHelper", () => {
         queryParams: { returnUrl: "/raceday", laneChoice: "true" },
       });
     });
+
+    it("should skip auto-opening step 1 of a subsequent group if already completed upfront", () => {
+      mockRaceService.hasCompletedLaneChoiceSet = jasmine
+        .createSpy("hasCompletedLaneChoiceSet")
+        .and.callFake((key: string) => key === "group-1-step-1");
+      mockHost.race.group_options = { enabled: true };
+      mockHost.heats = [
+        {
+          heatNumber: 1,
+          objectId: "h1",
+          group: 0,
+          step: 1,
+          isStepUpBoundary: true,
+        },
+        {
+          heatNumber: 2,
+          objectId: "h2",
+          group: 1,
+          step: 1,
+          isStepUpBoundary: true,
+        },
+      ];
+      mockHost.heat = {
+        heatNumber: 2,
+        objectId: "h2",
+        group: 1,
+        step: 1,
+        started: false,
+        isStarted: () => false,
+      };
+
+      RacedayDriverLaneSelectionHelper.checkDriverLaneSelection(mockHost);
+      expect(mockHost.router.navigate).not.toHaveBeenCalled();
+    });
+
+    it("should still auto-open step 2 when only pending-group-0-step-2 was completed upfront", () => {
+      mockRaceService.hasCompletedLaneChoiceSet = jasmine
+        .createSpy("hasCompletedLaneChoiceSet")
+        .and.callFake((key: string) => key === "pending-group-0-step-2");
+      mockHost.heats = [
+        {
+          heatNumber: 1,
+          objectId: "h1",
+          group: 0,
+          step: 1,
+          isStepUpBoundary: true,
+        },
+        {
+          heatNumber: 2,
+          objectId: "h2",
+          group: 0,
+          step: 2,
+          heatDrivers: [{ stepUpLaneIndex: 1 }, { stepUpLaneIndex: 2 }],
+        },
+      ];
+      mockHost.heat = {
+        heatNumber: 2,
+        objectId: "h2",
+        group: 0,
+        step: 2,
+        started: false,
+        isStarted: () => false,
+        heatDrivers: [{ stepUpLaneIndex: 1 }, { stepUpLaneIndex: 2 }],
+      };
+
+      RacedayDriverLaneSelectionHelper.checkDriverLaneSelection(mockHost);
+      expect(mockRaceService.recordLaneChoiceOpened).toHaveBeenCalledWith(
+        "step-2-group-0",
+      );
+      expect(mockHost.router.navigate).toHaveBeenCalledWith(["/modify-heats"], {
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
+      });
+    });
   });
 
   describe("legacy string options fallback", () => {

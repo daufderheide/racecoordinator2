@@ -3812,6 +3812,74 @@ describe("ModifyHeatsModalComponent", () => {
         steps[2].onEnter?.();
         expect(component["laneChoice"].viewMode()).toBe("grid");
       });
+
+      it("should render step tabs and Step Finisher badges for advancing drivers in step-up lane choice", () => {
+        const stepRace = createMockRace(track, false);
+        Object.defineProperty(stepRace, "step_up", {
+          value: 1,
+          writable: true,
+        });
+
+        const s1 = createParticipantFromDriver(new Driver("d1", "Seed 1", ""));
+        s1.objectId = "rp1";
+        s1.seed = 1;
+        const s2 = createParticipantFromDriver(new Driver("d2", "Seed 2", ""));
+        s2.objectId = "rp2";
+        s2.seed = 2;
+        const s3 = createParticipantFromDriver(new Driver("d3", "Alice", ""));
+        s3.objectId = "rp3";
+        s3.seed = 5;
+        const s4 = createParticipantFromDriver(new Driver("d4", "Bob", ""));
+        s4.objectId = "rp4";
+        s4.seed = 4;
+
+        const h1 = new Heat(
+          "h1",
+          1,
+          [
+            new DriverHeatData("dhd1", s3, 0, s3.driver),
+            new DriverHeatData("dhd2", s4, 1, s4.driver),
+          ],
+          [],
+          true,
+        );
+        h1.step = 1;
+        h1.isStepUpBoundary = true;
+
+        const advDhd = new DriverHeatData("dhd4", s3, 1, s3.driver);
+        advDhd.stepUpLaneIndex = 1;
+        const h2 = new Heat(
+          "h2",
+          2,
+          [new DriverHeatData("dhd3", s1, 0, s1.driver), advDhd],
+          [],
+          false,
+        );
+        h2.step = 2;
+
+        fixture.componentRef.setInput("raceInput", stepRace);
+        fixture.componentRef.setInput("heatsInput", [h1, h2]);
+        fixture.componentRef.setInput("participantsInput", [s1, s2, s3, s4]);
+        fixture.componentRef.setInput("currentHeatNumberInput", 2);
+        fixture.componentRef.setInput("raceStateInput", RaceState.NOT_STARTED);
+        component.ngOnInit();
+        component["laneChoice"].setViewMode("laneChoice");
+        fixture.detectChanges();
+
+        const bar = fixture.debugElement.query(
+          By.css("#lane-choice-groups-bar"),
+        );
+        expect(bar).toBeTruthy();
+        expect(bar.nativeElement.textContent).toContain("RE_STEP_UP");
+
+        const queueList = fixture.debugElement.query(
+          By.css("#lane-choice-queue-list"),
+        );
+        expect(queueList.nativeElement.textContent).toContain("Seed #1");
+        expect(queueList.nativeElement.textContent).toContain(
+          "Step Finisher #1",
+        );
+      });
     });
 
     describe("Sit-outs row below heat lanes", () => {

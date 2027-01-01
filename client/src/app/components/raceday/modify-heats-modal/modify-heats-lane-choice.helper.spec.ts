@@ -184,6 +184,42 @@ describe("ModifyHeatsLaneChoiceHelper", () => {
         "su2",
       ]);
     });
+
+    it("should order advancing drivers by DriverHeatData.stepUpLaneIndex from heatsInSet when participant.stepUpIndex is 0", () => {
+      const directSeed4 = createDriver("p4", "David", 4);
+      const directSeed3 = createDriver("p3", "Charlie", 3);
+      const adv1st = createDriver("adv1", "Alice (1st in Step 1)", 8);
+      const adv2nd = createDriver("adv2", "Bob (2nd in Step 1)", 5);
+
+      const dhdDirect3 = new DriverHeatData("d1", directSeed3, 0);
+      const dhdDirect4 = new DriverHeatData("d2", directSeed4, 1);
+      const dhdAdv1 = new DriverHeatData("d3", adv1st, 2);
+      dhdAdv1.stepUpLaneIndex = 1;
+      const dhdAdv2 = new DriverHeatData("d4", adv2nd, 3);
+      dhdAdv2.stepUpLaneIndex = 2;
+
+      const step2Heat = new Heat("h5", 5, [
+        dhdAdv2,
+        dhdDirect4,
+        dhdAdv1,
+        dhdDirect3,
+      ]);
+      step2Heat.step = 2;
+
+      const ordered = ModifyHeatsLaneChoiceHelper.getSelectionOrder(
+        [adv2nd, directSeed4, adv1st, directSeed3],
+        true,
+        2,
+        [step2Heat],
+      );
+
+      expect(ordered.map((p) => p.objectId)).toEqual([
+        "p3",
+        "p4",
+        "adv1",
+        "adv2",
+      ]);
+    });
   });
 
   describe("simulateRotation and generateSlots", () => {
@@ -1207,6 +1243,229 @@ describe("ModifyHeatsLaneChoiceHelper", () => {
           (h) => !!h.started,
         ),
       ).toBeFalse();
+    });
+
+    it("should allow entering lane choice during step 1 when future step 2 heats have assigned drivers", () => {
+      const track = createTrack(4);
+      const stepRace = new Race(
+        "r-step-future",
+        "Step Race",
+        track,
+        "RoundRobin",
+      );
+      Object.defineProperty(stepRace, "step_up", {
+        value: 2,
+        writable: true,
+      });
+
+      const p1 = createDriver("p1", "Seed 1", 1);
+      const p2 = createDriver("p2", "Seed 2", 2);
+      const p3 = createDriver("p3", "Seed 3", 3);
+      const p4 = createDriver("p4", "Seed 4", 4);
+      const su1 = createDriver("STEP_UP_0", "Step-Up 1");
+      su1.isStepUp = true;
+      su1.stepUpIndex = 1;
+      const su2 = createDriver("STEP_UP_1", "Step-Up 2");
+      su2.isStepUp = true;
+      su2.stepUpIndex = 2;
+
+      const h1 = new Heat(
+        "h1",
+        1,
+        [new DriverHeatData("d1", p3, 0), new DriverHeatData("d2", p4, 1)],
+        [],
+        true,
+      );
+      h1.step = 1;
+      const h2 = new Heat(
+        "h2",
+        2,
+        [new DriverHeatData("d3", p4, 0), new DriverHeatData("d4", p3, 1)],
+        [],
+        false,
+      );
+      h2.step = 1;
+      h2.isStepUpBoundary = true;
+      const h3 = new Heat(
+        "h3",
+        3,
+        [
+          new DriverHeatData("d5", p1, 0),
+          new DriverHeatData("d6", p2, 1),
+          new DriverHeatData("d7", su1, 2),
+          new DriverHeatData("d8", su2, 3),
+        ],
+        [],
+        false,
+      );
+      h3.step = 2;
+
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          [h1, h2, h3],
+          stepRace,
+          2,
+          (h) => !!h.started,
+        ),
+      ).toBeTrue();
+    });
+  });
+
+  describe("step-up heat sets, slot matching, and placeholder filling", () => {
+    it("should identify all step-up sets and omit pending steps with zero assigned drivers", () => {
+      const p1 = createDriver("p1", "Seed 1", 1);
+      const p2 = createDriver("p2", "Seed 2", 2);
+      const p3 = createDriver("p3", "Seed 3", 3);
+      const su1 = createDriver("STEP_UP_0", "Step-Up 1");
+      su1.isStepUp = true;
+      su1.stepUpIndex = 1;
+
+      const h1 = new Heat(
+        "h1",
+        1,
+        [new DriverHeatData("d1", p3, 0)],
+        [],
+        false,
+      );
+      h1.step = 1;
+      h1.isStepUpBoundary = true;
+
+      const h2 = new Heat(
+        "h2",
+        2,
+        [new DriverHeatData("d2", p1, 0), new DriverHeatData("d3", su1, 1)],
+        [],
+        false,
+      );
+      h2.step = 2;
+      h2.isStepUpBoundary = true;
+
+      const h3 = new Heat(
+        "h3",
+        3,
+        [new DriverHeatData("d4", su1, 0)],
+        [],
+        false,
+      );
+      h3.step = 3; // Only placeholder, no assigned drivers -> omitted
+
+      const sets = ModifyHeatsLaneChoiceHelper.identifyAllStepUpHeatSets(
+        [h1, h2, h3],
+        (h) => !!h.started,
+      );
+      expect(sets.length).toBe(2);
+      expect(sets[0].setKey).toBe("group-0-step-1");
+      expect(sets[0].hasPendingPlaceholders).toBeFalse();
+      expect(sets[1].setKey).toBe("pending-group-0-step-2");
+      expect(sets[1].hasPendingPlaceholders).toBeTrue();
+      expect(sets[1].assignedDrivers.map((d) => d.objectId)).toEqual(["p1"]);
+      expect(sets[1].placeholders.length).toBe(1);
+      expect(p2.objectId).toBe("p2");
+    });
+
+    it("should match existing lane and sit-out slots for assigned drivers and preserve stepUpLaneIndex", () => {
+      const track = createTrack(4);
+      const race = new Race("r-step-match", "Step Match", track, "RoundRobin");
+      Object.defineProperty(race, "step_up", { value: 2, writable: true });
+
+      const d1 = createDriver("p1", "Seed 1", 1);
+      const d2 = createDriver("p2", "Seed 2", 2);
+      const d3 = createDriver("p3", "Seed 3", 3);
+      const adv1 = createDriver("adv1", "Adv 1", 8);
+      const adv2 = createDriver("adv2", "Adv 2", 6);
+
+      // 5 drivers on 4 lanes -> 1 sit-out!
+      const slots = ModifyHeatsLaneChoiceHelper.generateSlots(
+        track,
+        5,
+        "RoundRobin",
+      );
+      // Suppose at start of race: d1 picked lane-2, d2 picked lane-4, d3 picked sitout-1,
+      // and placeholders occupied lane-1 and lane-3
+      slots.find((s) => s.slotId === "lane-2")!.assignedParticipant = d1;
+      slots.find((s) => s.slotId === "lane-4")!.assignedParticipant = d2;
+      slots.find((s) => s.slotId === "sitout-1")!.assignedParticipant = d3;
+
+      const su1 = createDriver("STEP_UP_0", "Step-Up 1");
+      su1.isStepUp = true;
+      su1.stepUpIndex = 1;
+      const su2 = createDriver("STEP_UP_1", "Step-Up 2");
+      su2.isStepUp = true;
+      su2.stepUpIndex = 2;
+
+      const step2Heats = ModifyHeatsLaneChoiceHelper.generateHeatsFromPicks(
+        Array.from({ length: 5 }, (_, i) => {
+          const th = new Heat(`h${i + 1}`, i + 1, []);
+          th.step = 2;
+          return th;
+        }),
+        slots,
+        track,
+        "RoundRobin",
+        undefined,
+        1,
+        false,
+        { placeholders: [su1, su2], fillPlaceholders: true },
+      );
+
+      // Verify placeholders were placed into lane-1 and lane-3
+      expect(step2Heats[0].heatDrivers[0].participant.objectId).toBe(
+        "STEP_UP_0",
+      );
+      expect(step2Heats[0].heatDrivers[0].stepUpLaneIndex).toBe(1);
+      expect(step2Heats[0].heatDrivers[2].participant.objectId).toBe(
+        "STEP_UP_1",
+      );
+      expect(step2Heats[0].heatDrivers[2].stepUpLaneIndex).toBe(2);
+
+      // Simulate step-up advancement replacing STEP_UP_0 with adv1 and STEP_UP_1 with adv2
+      for (const h of step2Heats) {
+        for (const dhd of h.heatDrivers) {
+          if (dhd.stepUpLaneIndex === 1) {
+            (dhd as any).participant = adv1;
+          } else if (dhd.stepUpLaneIndex === 2) {
+            (dhd as any).participant = adv2;
+          }
+        }
+      }
+
+      const freshSlots = ModifyHeatsLaneChoiceHelper.generateSlots(
+        track,
+        5,
+        "RoundRobin",
+        undefined,
+        1,
+        false,
+        step2Heats,
+      );
+      const heatSet = {
+        group: 0,
+        step: 2,
+        heatsInSet: step2Heats,
+        heatIndices: [0, 1, 2, 3, 4],
+        participants: [d1, d2, d3, adv1, adv2],
+        isStepUp: true,
+        totalSteps: 2,
+      };
+      const { matched, unmatched } =
+        ModifyHeatsLaneChoiceHelper.matchExistingSlotsForAssignedDrivers(
+          [d1, d2, d3],
+          step2Heats,
+          freshSlots,
+          track,
+          race,
+          step2Heats,
+          heatSet,
+        );
+
+      expect(unmatched).toEqual([]);
+      expect(
+        matched.map((m) => [m.participant.objectId, m.slot.slotId]),
+      ).toEqual([
+        ["p1", "lane-2"],
+        ["p2", "lane-4"],
+        ["p3", "sitout-1"],
+      ]);
     });
   });
 });
