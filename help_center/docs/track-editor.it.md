@@ -147,11 +147,24 @@ La sezione **Configurazione Principale** di Arduino controlla scheda, porta seri
 
 - **Tipo Scheda (Board Type)**: **Arduino Uno** (14 pin digitali 2–13, 6 analogici A0–A5; 2–4 corsie) o **Arduino Mega** (54 digitali 2–53, 16 analogici A0–A15; 6–8 corsie o impianti avanzati).
 - **Porta COM**: Seleziona la porta seriale USB dell'Arduino con il relativo indicatore di stato in tempo reale (verde se connesso).
-- **Filtro Antirimbalzo / Debounce ($\mu\text{s}$)**: Tempo di filtro in microsecondi ($1\text{ ms} = 1000\,\mu\text{s}$): **100–500 $\mu\text{s}$** per sensori ottici/IR e **1000–5000 $\mu\text{s}$** per contatti meccanici o dead strip.
+- **Filtro Antirimbalzo / Debounce ($\mu\text{s}$)**: Filtro globale della scheda in microsecondi ($1\text{ ms} = 1000\,\mu\text{s}$; predefinito **$200\,\mu\text{s}$**, a passi di $4\,\mu\text{s}$ sotto $1\text{ ms}$). Una variazione di stato deve restare stabile per questa durata prima di essere inviata (diverso dal **Tempo Minimo sul Giro** nell'Editor Gare, che filtra i giri completi in secondi).
 - **Comportamento Box su Pin Giri**: Consente ai sensori di traguardo di avviare/terminare il rifornimento (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
 - **Sensori Normalmente Chiusi**: Attivare se i sensori ottici/IR restano ALTI a riposo e scendono a BASSO al passaggio; disattivare su dead strip o reed.
 - **Relè Normalmente Chiusi**: Attivare se il relè si eccita per togliere corrente e rimane a riposo per alimentare la pista.
 - **LED Analogici Attivi Bassi**: Attivare se i LED analogici (anodo comune) si accendono a livello BASSO (`0V`) anziché ALTO (`5V`).
+
+### Arduino — Valori Consigliati per Tipo di Sensore {: #arduino-debounce-guide }
+
+| Tipo di Sensore | Antirimbalzo Consigliato ($\mu\text{s}$) | Motivo e Regolazione |
+| :--- | :--- | :--- |
+| **IR / Ottico (Fototransistor)** | **200–500 $\mu\text{s}$** *(predef.: 200)* | Commutazione elettronica pulita senza rimbalzo meccanico; restare sotto `1000 µs` per non perdere auto veloci su fasci stretti. |
+| **Effetto Hall (Magnetico)** | **200–500 $\mu\text{s}$** | Uscita elettronica senza rimbalzi fisici; basta un filtro minimo contro i disturbi sui cavi. |
+| **Fotoresistenza / LDR** | **500–2000 $\mu\text{s}$** *(0,5–2 ms)* | Fronti più lenti e sfarfallio della luce ambiente possono causare oscillazioni vicino alla soglia. |
+| **Contatto Reed (Meccanico)** | **1000–5000 $\mu\text{s}$** *(partire da ~2000)* | Le lamelle metalliche vibrano (~0,5–2 ms) al passaggio del magnete; sotto `1000 µs` sono frequenti i doppi giri. |
+| **Dead Strip (Sezione Isolata)** | **2000–5000 $\mu\text{s}$** *(fino a 10000 se rumorosa)* | Le trecciole rimbalzano e generano archi sullo stacco di binario; abbinare al **Tempo Minimo sul Giro**. |
+
+!!! note "Protezione Pulsanti di Chiamata (20 ms + 1 s di pausa)"
+    Non occorre alzare il **Filtro Antirimbalzo** di Arduino solo per i pulsanti di chiamata (*Track Call*). Race Coordinator 2 richiede una **pressione continua di almeno 20 ms** su questi ingressi (Arduino, Phidget) più **1 secondo di blocco** dopo l'attivazione, ignorando disturbi EMI (~200 µs) senza bloccare una pressione reale subito dopo.
 
 ### Arduino — Pin Digitali e Analogici
 
@@ -273,7 +286,10 @@ La barra degli strumenti superiore dell'Editor dei Tracciati fornisce strumenti 
 - **Soluzione**: Attiva la casella **LED analogici attivi bassi (Active Low Analog LEDs)** nella configurazione dell'interfaccia (Arduino o Phidget).
 
 ### Doppi Giri o Giri Persi
-- **Soluzione**: Aumenta l'antirimbalzo (Debounce) se vengono contati doppi giri; riducilo se i modelli più veloci non vengono rilevati, e verifica l'allineamento delle fotocellule.
+- **Soluzione**: Regola l'antirimbalzo in base al sensore (`200–500 µs` IR/Hall, `500–2000 µs` LDR, `1000–5000 µs` reed, `2000–5000 µs` dead strip; o livello `2`–`3` su Trackmate). Riducilo se i modelli veloci non vengono letti e controlla l'allineamento delle fotocellule.
+
+### Pause Inattese / False Chiamate Pista
+- **Soluzione**: Race Coordinator 2 richiede **20 ms di pressione continua** sui pulsanti e applica **1 s di attesa** dopo l'attivazione. Se il Debounce di Arduino è a `0`, portalo almeno a **`200–1000 µs`**, separa i cavi dai binari di potenza e valuta un resistore pull-up esterno (`1–4,7 kΩ`) con condensatore da `0,1 µF` (vedi [Risoluzione Problemi](troubleshooting.it.md#sensor-problems)).
 
 ### Strisce LED FastLED Non Si Accendono
 - **Soluzione**: Assicurati che su Arduino sia installato lo **sketch ufficiale `v2.1.0.x`**, che il modello di LED e l'ordine dei colori siano corretti e che la massa (GND) dell'alimentatore a 5V sia collegata alla massa di Arduino.

@@ -147,11 +147,24 @@ La section **Configuration Principale** d'Arduino regroupe la carte, le port sé
 
 - **Type de Carte (Board Type)** : **Arduino Uno** (14 broches numériques 2–13, 6 analogiques A0–A5 ; 2–4 voies) ou **Arduino Mega** (54 numériques 2–53, 16 analogiques A0–A15 ; 6–8 voies ou montages avancés).
 - **Port COM** : Port série USB attribué à l'Arduino, accompagné de son voyant de connexion en direct.
-- **Antirebond / Debounce ($\mu\text{s}$)** : Durée de filtrage en microsecondes ($1\text{ ms} = 1000\,\mu\text{s}$) : **100–500 $\mu\text{s}$** pour capteurs optiques/IR et **1000–5000 $\mu\text{s}$** pour interrupteurs mécaniques ou dead strips.
+- **Antirebond / Debounce ($\mu\text{s}$)** : Filtrage global de la carte en microsecondes ($1\text{ ms} = 1000\,\mu\text{s}$ ; défaut **$200\,\mu\text{s}$**, par pas de $4\,\mu\text{s}$ sous $1\text{ ms}$). Un changement d'état doit rester stable pendant cette durée avant d'être transmis (distinct du **Temps Minimum au Tour** dans l'Éditeur de Course, qui filtre les tours en secondes).
 - **Comportement Stand sur Broche de Tour** : Permet aux capteurs de ligne de déclencher le ravitaillement (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
 - **Capteurs Normalement Fermés** : Activer lorsque les capteurs optiques/IR restent au niveau HAUT au repos et passent à BAS au passage ; désactiver sur dead strips ou reeds.
 - **Relais Normalement Fermés** : Activer si les relais s'excitent pour couper l'alimentation et reposent en laissant la piste alimentée.
 - **LEDs Analogiques Actives Basses** : Activer si les LEDs analogiques (anode commune) s'allument à l'état BAS (`0V`) au lieu de HAUT (`5V`).
+
+### Arduino — Valeurs Recommandées par Type de Capteur {: #arduino-debounce-guide }
+
+| Type de Capteur | Antirebond Recommandé ($\mu\text{s}$) | Explication & Réglage |
+| :--- | :--- | :--- |
+| **IR / Optique (Phototransistor)** | **200–500 $\mu\text{s}$** *(défaut : 200)* | Commutation électronique nette sans rebond mécanique ; restez sous `1000 µs` pour ne pas manquer les voitures rapides. |
+| **Effet Hall (Magnétique)** | **200–500 $\mu\text{s}$** | Sortie électronique sans rebond mécanique ; un filtrage minimal contre le bruit de câblage suffit. |
+| **Photorésistance / LDR** | **500–2000 $\mu\text{s}$** *(0,5–2 ms)* | Temps de réponse plus lent et scintillement ambiant pouvant créer des oscillations autour du seuil. |
+| **Interrupteur Reed (ILS)** | **1000–5000 $\mu\text{s}$** *(démarrer à ~2000)* | Les lames métalliques rebondissent ~0,5–2 ms au passage de l'aimant ; sous `1000 µs` les doubles comptages sont fréquents. |
+| **Dead Strip (Section Isolée)** | **2000–5000 $\mu\text{s}$** *(jusqu'à 10000 si bruit)* | Les tresses sautillent et amorcent sur la coupure de rail ; à associer au **Temps Minimum au Tour**. |
+
+!!! note "Protection des Boutons de Pause (Maintien 20 ms + 1 s de blocage)"
+    Inutile d'augmenter l'**Antirebond** Arduino uniquement pour les boutons de pause (*Track Call*). Race Coordinator 2 impose un **maintien continu de 20 ms** sur ces entrées (Arduino, Phidget) ainsi qu'une **temporisation de 1 s** après déclenchement : les pics parasites (~200 µs) sont ignorés sans bloquer un appui réel juste après.
 
 ### Arduino — Broches Numériques & Analogiques
 
@@ -273,7 +286,10 @@ La barre d'outils supérieure de l'Éditeur de Circuits propose les outils de ge
 - **Solution** : Cochez la case **LEDs analogiques actives basses (Active Low Analog LEDs)** dans la configuration de votre interface (Arduino ou Phidget).
 
 ### Tours Doubles ou Passages Manqués
-- **Solution** : Augmentez l'antirebond (Debounce) en cas de doubles comptages ; diminuez-le si des voitures très rapides ne sont pas détectées, et vérifiez l'alignement des cellules optiques.
+- **Solution** : Ajustez l'antirebond selon votre capteur (`200–500 µs` IR/Hall, `500–2000 µs` LDR, `1000–5000 µs` reed, `2000–5000 µs` dead strip ; ou niveau `2` à `3` sur Trackmate). Diminuez-le si des voitures très rapides ne sont pas détectées et vérifiez l'alignement des cellules.
+
+### Pauses Intempestives / Faux Appels de Piste
+- **Solution** : Race Coordinator 2 exige un **maintien de 20 ms** et applique **1 s de blocage** après déclenchement. Si l'antirebond Arduino vaut `0`, montez-le à **`200–1000 µs`**, éloignez les fils de boutons des câbles d'alimentation et ajoutez au besoin une résistance pull-up externe (`1–4,7 kΩ`) et un condensateur `0,1 µF` (voir [Dépannage](troubleshooting.fr.md#sensor-problems)).
 
 ### Bandeaux LED FastLED Éteints
 - **Solution** : Vérifiez que l'Arduino utilise le **sketch officiel `v2.1.0.x`**, que le type de LED et l'ordre des couleurs sont exacts, et que la masse (GND) de l'alimentation 5V externe est reliée à la masse de l'Arduino.

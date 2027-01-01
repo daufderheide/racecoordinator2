@@ -149,11 +149,24 @@ Der Bereich **Hauptkonfiguration** steuert Board-Typ, serielle Verbindung, Entpr
 
 - **Board-Typ (Board Type)**: **Arduino Uno** (14 digitale Pins 2–13, 6 analoge Eingänge A0–A5; 2–4 Spuren) oder **Arduino Mega** (54 digitale Pins 2–53, 16 analoge Eingänge A0–A15; 6–8 Spuren / komplexe Setups).
 - **COM-Port (Serial COM Port)**: Auswahl des USB-COM-Ports; der Live-Statuspunkt leuchtet bei aktiver Verbindung grün.
-- **Entprellzeit ($\mu\text{s}$)**: Eingangsentprellung in Mikrosekunden ($1\text{ ms} = 1000\,\mu\text{s}$): typisch **100–500 $\mu\text{s}$** für optische/IR-Sensoren und **1000–5000 $\mu\text{s}$** für mechanische Schalter oder Dead Strips.
+- **Entprellzeit ($\mu\text{s}$)**: Boardweite Eingangsentprellung in Mikrosekunden ($1\text{ ms} = 1000\,\mu\text{s}$; Standard **$200\,\mu\text{s}$**, unter $1\text{ ms}$ in $4\,\mu\text{s}$-Schritten). Ein Signalwechsel muss mindestens so lange stabil bleiben, bevor der Arduino ihn meldet (im Unterschied zur **Mindestrundenzeit** im Renn-Editor, die ganze Runden in Sekunden filtert).
 - **Rundenpin-Boxenverhalten (Lap Pin Pit Behavior)**: Lässt Start/Ziel-Sensoren bei Tankrennen als Boxenerkennung dienen (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
 - **Ruhestrom-Spursensoren (Normally Closed Sensors)**: Aktivieren bei Lichtschranken/IR-Sensoren (Ruhezustand High, bei Auslösung Low); bei Dead Strips oder Reed-Kontakten deaktivieren.
 - **Ruhestrom-Relais (Normally Closed Relays)**: Aktivieren, wenn das Relais zum Unterbrechen des Bahnstroms anzieht (Fail-Safe: Strom aktiv im Ruhezustand).
 - **Aktiv-Low Analoge LEDs (Active Low Analog LEDs)**: Aktivieren, wenn analoge LEDs (Startampel, Flaggen) bei LOW (`0V`) leuchten (Schaltungen mit gemeinsamer Anode).
+
+### Arduino — Empfohlene Entprellzeiten nach Rundensensor-Typ {: #arduino-debounce-guide }
+
+| Sensortyp | Empfohlene Entprellzeit ($\mu\text{s}$) | Hinweis |
+| :--- | :--- | :--- |
+| **IR / Optisch (Fototransistor)** | **200–500 $\mu\text{s}$** *(Standard: 200)* | Sauberes elektronisches Schalten ohne mechanisches Prellen; unter `1000 µs` halten, damit schnelle Fahrzeuge schmale Lichtschranken nicht verpassen. |
+| **Hall-Sensor (Magnetisch)** | **200–500 $\mu\text{s}$** | Elektronisches Digitalsignal ohne mechanisches Prellen; geringe Entprellung gegen Leitungsrauschen genügt. |
+| **Fotowiderstand / LDR** | **500–2000 $\mu\text{s}$** *(0,5–2 ms)* | Langsamere Flanken und Raumlichtflimmern können am Schwellwert zittern; etwas höhere Entprellzeit glättet Störungen. |
+| **Reedschalter (Mechanisch)** | **1000–5000 $\mu\text{s}$** *(Start ~2000)* | Metallzungen prellen ca. 0,5–2 ms beim Schließen/Öffnen; unter `1000 µs` drohen Doppelzählungen. |
+| **Dead Strip (Stromlose Schiene)** | **2000–5000 $\mu\text{s}$** *(bis 10000 bei Störungen)* | Schleifer/Litzen prellen und funken über die Trennstelle; mit **Mindestrundenzeit** im Renn-Editor kombinieren. |
+
+!!! note "Chaostasten-Schutz (20 ms Haltezeit + 1 s Sperrzeit)"
+    Sie müssen die Arduino-**Entprellzeit** nicht allein für Chaostasten hochsetzen. Race Coordinator 2 prüft bei Tastereingängen (Arduino, Phidget) auf eine **durchgehende Haltezeit von 20 ms** (plus **1 s Abklingzeit** nach Auslösung). Kurze EMV-Störimpulse (z. B. 200 µs) werden verworfen, ohne die 1-s-Sperrzeit zu verbrauchen.
 
 ### Arduino — Digitale & Analoge Pin-Zuweisungen
 
@@ -276,7 +289,10 @@ Die obere Symbolleiste des Strecken-Editors bietet wichtige Steuerungsfunktionen
 - **Lösung**: Aktivieren Sie die Option **Aktiv-Low Analoge LEDs (Active Low Analog LEDs)** in Ihrer Schnittstellenkonfiguration (Arduino oder Phidget).
 
 ### Doppelauslösungen oder verpasste Runden
-- **Lösung**: Entprellzeit (Debounce) erhöhen (bei Doppelauslösungen) bzw. verringern (bei verpassten Runden schneller Fahrzeuge) und Lichtschrankenausrichtung prüfen.
+- **Lösung**: Entprellzeit (Debounce) je nach Sensortyp anpassen (`200–500 µs` IR/Hall, `500–2000 µs` LDR, `1000–5000 µs` Reedschalter, `2000–5000 µs` Dead Strip bzw. Trackmate-Stufe `2` auf `3`), bei verpassten Runden schneller Fahrzeuge Entprellzeit verringern und Lichtschrankenausrichtung prüfen.
+
+### Unerwartete Chaostasten-Auslösungen / Zufällige Pausen
+- **Lösung**: Race Coordinator 2 verlangt **20 ms Haltezeit** auf Chaostasten-Eingängen und nutzt **1 s Sperrzeit** nach Auslösung. Falls die Arduino-Entprellzeit auf `0` steht, auf mindestens **`200–1000 µs`** erhöhen, Tasterleitungen getrennt von Bahnstrom führen und ggf. einen externen Pull-up (`1–4,7 kΩ`) plus `0,1 µF`-Kondensator nutzen (siehe [Fehlerbehebung](troubleshooting.de.md#sensor-problems)).
 
 ### FastLED RGB-Streifen leuchten nicht
 - **Lösung**: Sicherstellen, dass der offizielle **Race Coordinator 2 Sketch (`v2.1.0.x`)** geladen ist, LED-Typ und Farbreihenfolge stimmen und das externe 5V-Netzteil eine gemeinsame Masseverbindung (GND) mit dem Arduino hat.

@@ -60,6 +60,8 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
       ScheduledExecutorService statusScheduler) {
     super(numLanes, serialConnection, statusScheduler);
     this.config = config;
+    // Trackmate's 0x57 ('W') call-button signal is hardware-debounced with no release edge.
+    this.callButtonHoldMs = 0;
     logger.info("TrackmateProtocol initialized with {} lanes", numLanes);
   }
 

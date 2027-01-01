@@ -117,6 +117,22 @@ Cuando un microcontrolador se reinicia inesperadamente durante una carrera:
 - **Circuitos de Red Eléctrica Dedicados**:
     - Conecte la fuente de poder de la pista y el ordenador en tomas de corriente independientes o utilice un protector de sobretensión con filtro de línea.
 
+## Problemas de Sensores y Pulsadores {: #sensor-problems }
+
+### Vueltas Dobles, Pérdida de Vueltas y Ajuste de Antirrebote
+- **Funcionamiento**: En Arduino, el **Tiempo Antirrebote ($\mu\text{s}$)** se aplica a toda la placa (predeterminado **$200\,\mu\text{s}$**, $1\text{ ms} = 1000\,\mu\text{s}$), filtrando ruido y rebotes eléctricos en el pin (independiente del **Tiempo Mínimo de Vuelta** del Editor de Carreras).
+- **Valores recomendados por tipo de sensor**:
+  - **IR / Óptico (Fototransistor)**: **`200–500 µs`** (predeterminado `200 µs`; mantener bajo `1000 µs` para coches rápidos).
+  - **Efecto Hall**: **`200–500 µs`**.
+  - **Fotorresistor / LDR**: **`500–2000 µs`**.
+  - **Interruptor Reed**: **`1000–5000 µs`** (empezar en ~`2000 µs`).
+  - **Dead Strip**: **`2000–5000 µs`** (hasta `10000 µs` si hay chispas/ruido).
+  - **Trackmate (Niveles 1–4)**: `1–2` para ópticos/IR rápidos, `2–3` estándar, `3–4` para dead strips o reed.
+
+### Pausas Inesperadas / Falsos Track Call
+- **Protección en software**: Race Coordinator 2 exige una **pulsación continua de 20 ms** en entradas de botón (Arduino, Phidget) más **1 segundo de enfriamiento**, descartando picos EMI (~200 µs) sin consumir el bloqueo de 1 segundo.
+- **Solución**: Asegúrese de que el **Tiempo Antirrebote** no sea `0` (suba al menos a `200–500 µs` o `1000 µs+`), separe los cables del botón de la potencia de pista y considere añadir resistencia pull-up externa (`1–4,7 kΩ`) y condensador de `0,1 µF`.
+
 ## Problemas de Visualización
 
 

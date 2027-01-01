@@ -29,7 +29,7 @@ export class TrackInterfaceConfigsHelper {
       name: `Arduino ${count + 1}`,
       commPort: "",
       baudRate: 115200,
-      debounceUs: 3,
+      debounceUs: 200,
       hardwareType: 0,
       normallyClosedLaneSensors: true,
       normallyClosedRelays: true,

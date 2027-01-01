@@ -149,11 +149,26 @@ The Arduino **Main Configuration** expander controls board selection, serial con
 
 - **Board Type**: Select **Uno** (14 digital pins 2–13, 6 analog inputs A0–A5; ideal for 2–4 lanes) or **Mega** (54 digital pins 2–53, 16 analog inputs A0–A15; recommended for 6–8 lanes or extensive RGB/split setups).
 - **COM Port**: Select the USB serial COM port assigned to your Arduino. The live status badge next to the dropdown glows green when connected.
-- **Debounce Time ($\mu\text{s}$)**: Sets pin debounce timing in microseconds ($1\text{ ms} = 1000\,\mu\text{s}$) to ignore electrical noise—typically **100–500 $\mu\text{s}$** for optical/IR sensors and **1000–5000 $\mu\text{s}$** for mechanical switches or dead strips.
+- **Debounce Time ($\mu\text{s}$)**: Sets board-wide pin debounce timing in microseconds ($1\text{ ms} = 1000\,\mu\text{s}$; default **$200\,\mu\text{s}$**, quantized in $4\,\mu\text{s}$ steps under $1\text{ ms}$). An input transition must remain stable for at least this duration before the Arduino reports it, filtering electrical noise and mechanical switch bounce (distinct from **Minimum Lap Time** in the Race Editor, which filters whole laps in seconds).
 - **Lap Pin Pit Behavior**: Lets lane lap sensors perform dual duty for pit refueling without extra pit sensors (`None`, `Pit In`, `Pit Out`, or `Pit In/Out`).
 - **Normally Closed Sensors**: Check when optical/IR sensors hold logic HIGH idle and drop LOW when blocked by a car; uncheck for normally-open reed switches or dead strips.
 - **Normally Closed Relays**: Check when relays energize to cut track power and de-energize to deliver power (fail-safe power ON when idle/disconnected).
 - **Active Low Analog LEDs**: Check when common-anode analog LEDs (start lights, flags, heat leader) turn ON when driven LOW (`0V`) instead of HIGH (`5V`).
+
+### Arduino — Recommended Debounce by Lap Sensor Type {: #arduino-debounce-guide }
+
+Because **Debounce Time ($\mu\text{s}$)** applies to every read pin on that Arduino board, choose the lowest value that reliably suppresses noise and bounce for your sensor hardware:
+
+| Lap Sensor Type | Recommended Debounce ($\mu\text{s}$) | Why & Tuning Guidance |
+| :--- | :--- | :--- |
+| **IR / Optical (Phototransistor)** | **200–500 $\mu\text{s}$** *(default: 200)* | Clean solid-state switching with no mechanical bounce. Fast cars only break narrow optical beams for a few milliseconds, so keep this under `1000 µs` (`1 ms`) unless you see EMI double-triggers. |
+| **Hall-Effect (Magnetic)** | **200–500 $\mu\text{s}$** | Solid-state digital/comparator output with minimal electrical noise and no physical contact bounce. |
+| **Photoresistor / LDR (CdS Cell)** | **500–2000 $\mu\text{s}$** *(0.5–2 ms)* | Slower analog rise/fall times and ambient light flicker can cause chatter near the switching threshold; slightly higher debounce prevents extra edges. |
+| **Reed Switch (Mechanical)** | **1000–5000 $\mu\text{s}$** *(start at ~2000)* | Metal reed contacts physically vibrate ("bounce") for ~0.5–2 ms as magnets pass. Values below `1000 µs` often double-count; avoid going too high (> `5000 µs`) on high-speed lanes with short reeds. |
+| **Dead Strip (Rail Gap / Braid)** | **2000–5000 $\mu\text{s}$** *(up to 10000 if noisy)* | Guide braids chatter, skip, and arc across rail gaps. Use `2000–5000 µs` to suppress braid chatter, paired with **Minimum Lap Time** in Race Editor. |
+
+!!! note "Call Button Hold Protection (20 ms + 1 s Cooldown)"
+    You do **not** need to raise Arduino **Debounce Time** just to protect Track Call or Lane Call buttons. Race Coordinator 2 enforces a **20 ms minimum hold check** on raw call-button inputs (such as Arduino and Phidgets)—brief electrical spikes (e.g., 200 µs EMI glitches) and short contact bounces that release before 20 ms are ignored without consuming the **1-second post-trigger cooldown**. Real button presses typically hold for 50–150+ ms, so 20 ms feels instant while protecting against accidental pauses.
 
 ### Arduino — Digital & Analog Pin Assignments
 
@@ -309,8 +324,14 @@ The top toolbar of the Track Editor provides essential management tools:
 ### False Double Laps or Missed Triggers
 - **Symptom**: Cars trigger two laps on a single pass, or fast cars fail to register.
 - **Solution**:
-    - For double triggers: Increase the **Debounce** time (e.g. increase from $200\,\mu\text{s}$ to $500\,\mu\text{s}$ on Arduino, or increase debounce level from 2 to 3 on Trackmate).
-    - For missed laps: Decrease the debounce time, verify optical gantry alignment, and ensure phototransistor infrared emitters have adequate power.
+    - For double triggers: Increase **Debounce Time** based on your sensor type (e.g., `200–500 µs` for IR/optical or Hall-effect, `500–2000 µs` for LDRs, `1000–5000 µs` for reed switches, `2000–5000 µs` for dead strips on Arduino; or increase debounce level from `2` to `3` on Trackmate), and verify **Minimum Lap Time** in Race Editor.
+    - For missed laps: Decrease the debounce time (especially on fast IR/optical lanes), verify optical gantry alignment, and ensure phototransistor infrared emitters have adequate power.
+
+### Unexpected Track Calls / Random Pauses
+- **Symptom**: A race pauses unexpectedly with a yellow flag when no one pressed the Track Call button.
+- **Solution**:
+    - Race Coordinator 2 requires a **20 ms continuous hold** on call-button inputs to reject sub-millisecond EMI glitches, plus a **1-second cooldown** after triggers.
+    - If your Arduino **Debounce Time** is `0`, raise it to at least **`200–1000 µs`**, route call-button wires away from track power rails, and consider adding an external `1 kΩ–4.7 kΩ` pull-up resistor and `0.1 µF` capacitor (see [Troubleshooting: Sensor & Call Button Issues](troubleshooting.md#sensor-problems)).
 
 ### FastLED RGB LEDs Not Illuminating
 - **Symptom**: LED strips remain dark or display incorrect colors during start sequences.

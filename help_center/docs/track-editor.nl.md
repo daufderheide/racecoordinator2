@@ -147,11 +147,24 @@ De sectie **Hoofdconfiguratie** bundelt het bordtype, de seriële verbinding, on
 
 - **Bordtype (Board Type)**: **Arduino Uno** (14 digitale pinnen 2–13, 6 analoge ingangen A0–A5; 2–4 sporen) of **Arduino Mega** (54 digitale pinnen 2–53, 16 analoge A0–A15; 6–8 sporen of complexe setups).
 - **COM-Poort**: Selecteer de USB-COM-poort van uw Arduino (groen statuslampje bij verbinding).
-- **Debounce-Tijd ($\mu\text{s}$)**: Ontdendering in microseconden ($1\text{ ms} = 1000\,\mu\text{s}$): **100–500 $\mu\text{s}$** voor optische/IR-sensoren en **1000–5000 $\mu\text{s}$** voor mechanische contacten of dead strips.
+- **Debounce-Tijd ($\mu\text{s}$)**: Algemene pin-ontdendering voor het hele bord in microseconden ($1\text{ ms} = 1000\,\mu\text{s}$; standaard **$200\,\mu\text{s}$**, in stappen van $4\,\mu\text{s}$ onder $1\text{ ms}$). Een signaalwisseling moet minstens zo lang stabiel blijven voordat de Arduino deze doorgeeft (los van **Minimale Rondetijd** in de Race-Editor, die volledige ronden in seconden filtert).
 - **Pitstop-Gedrag op Rondepin**: Laat start/finish-sensoren pitstops registreren (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
 - **Normally Closed Sensoren**: Inschakelen als optische/IR-sensoren in rust HOOG zijn en LAAG worden bij passage; uitschakelen bij dead strips of reeds.
 - **Normally Closed Relais**: Inschakelen als relais bekrachtigen om stroom uit te schakelen en in rust stroom doorlaten.
 - **Actief-laag Analoge Leds**: Inschakelen als analoge leds (gemeenschappelijke anode) aangaan op LAAG (`0V`) in plaats van HOOG (`5V`).
+
+### Arduino — Aanbevolen Debounce per Type Rondesensor {: #arduino-debounce-guide }
+
+| Type Sensor | Aanbevolen Debounce ($\mu\text{s}$) | Uitleg & Afstelling |
+| :--- | :--- | :--- |
+| **IR / Optisch (Fototransistor)** | **200–500 $\mu\text{s}$** *(standaard: 200)* | Strakke elektronische schakeling zonder mechanisch denderen; blijf onder `1000 µs` zodat snelle auto's niet worden gemist. |
+| **Hall-Sensor (Magnetisch)** | **200–500 $\mu\text{s}$** | Elektronische uitgang zonder contactdender; minimale filtering tegen kabelstoring volstaat. |
+| **Fotoweerstand / LDR** | **500–2000 $\mu\text{s}$** *(0,5–2 ms)* | Tragere reactietijd en omgevingslicht kunnen rond het schakelpunt jitter geven. |
+| **Reedschakelaar (Mechanisch)** | **1000–5000 $\mu\text{s}$** *(start bij ~2000)* | Metalen contacten veren ~0,5–2 ms na bij het passeren van de magneet; onder `1000 µs` ontstaan vaak dubbeltellingen. |
+| **Dead Strip (Onderbroken Rail)** | **2000–5000 $\mu\text{s}$** *(tot 10000 bij storing)* | Sleepcontacten stuiteren en vonken over de onderbreking; combineer met **Minimale Rondetijd**. |
+
+!!! note "Baanknop-beveiliging (20 ms vasthouden + 1 s wachttijd)"
+    U hoeft de Arduino **Debounce-Tijd** niet te verhogen alleen voor baanknoppen (*Call Buttons*). Race Coordinator 2 vereist dat een baanknop minstens **20 ms onafgebroken** ingedrukt blijft (plus **1 seconde afkoeltijd** na activering), waardoor korte EMI-pieken (~200 µs) genegeerd worden zonder een echte druk daarna te blokkeren.
 
 ### Arduino — Digitale & Analoge Pinnen
 
@@ -273,7 +286,10 @@ De bovenste werkbalk van de Baan-Editor biedt essentiële beheertools:
 - **Oplossing**: Schakel de optie **Actief-laag analoge leds (Active Low Analog LEDs)** in uw interfaceconfiguratie (Arduino of Phidget) in.
 
 ### Dubbele Tellingen of Gemiste Ronden
-- **Oplossing**: Verhoog de ontdendering (Debounce) bij dubbeltellingen; verlaag deze bij gemiste ronden van snelle auto's en controleer de uitlijning van de fotocellen.
+- **Oplossing**: Pas de debounce aan op uw sensortype (`200–500 µs` IR/Hall, `500–2000 µs` LDR, `1000–5000 µs` reed, `2000–5000 µs` dead strip; of Trackmate-niveau `2` naar `3`). Verlaag de tijd bij gemiste snelle auto's en controleer de uitlijning.
+
+### Onverwachte Baanpauzes / Valse Track Calls
+- **Oplossing**: Race Coordinator 2 vereist **20 ms aanhouden** op knopingangen en heeft **1 s wachttijd** na activering. Staat Arduino Debounce op `0`, verhoog deze dan naar **`200–1000 µs`**, houd knopdraden weg van baanstroom en voeg zo nodig een externe pull-upweerstand (`1–4,7 kΩ`) met `0,1 µF`-condensator toe (zie [Probleemoplossing](troubleshooting.nl.md#sensor-problems)).
 
 ### FastLED RGB-Strips Gaan Niet Aan
 - **Oplossing**: Zorg dat de officiële **Race Coordinator 2 sketch (`v2.1.0.x`)** is geladen, controleer het LED-type en de kleurvolgorde, en controleer of de massa (GND) van de externe 5V-voeding verbonden is met de massa van de Arduino.

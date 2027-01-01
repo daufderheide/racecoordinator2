@@ -132,9 +132,27 @@ When a microcontroller resets unexpectedly during racing:
     - Plug the track DC power supply and the timing computer into separate AC outlets or use a quality surge protector / line conditioner to prevent motor noise from feeding back through the AC mains.
 
 
-## Sensor Problems
+## Sensor & Call Button Problems {: #sensor-problems }
 
-*Content coming soon.*
+### Double Laps, Missed Laps & Debounce Tuning
+- **Symptom**: Cars count two laps on a single pass, miss laps at high speed, or trigger phantom inputs while no car is in the lane.
+- **How Arduino Debounce Works**: On Arduino, **Debounce Time ($\mu\text{s}$)** applies globally to all read pins on that board (default **$200\,\mu\text{s}$**, $1\text{ ms} = 1000\,\mu\text{s}$). A pin change must remain stable for this duration before it is sent to Race Coordinator 2. (This is separate from **Minimum Lap Time** in Race Editor, which ignores whole laps faster than e.g. `1.5–3.0 s`.)
+- **Recommended Debounce by Lap Sensor Type**:
+  - **IR / Optical (Phototransistor)**: **`200–500 µs`** (default `200 µs`). Clean solid-state signal; keep under `1000 µs` so fast cars breaking a narrow light beam are never missed.
+  - **Hall-Effect (Magnetic)**: **`200–500 µs`**. Clean electronic output; low debounce is enough to suppress wiring noise.
+  - **Photoresistor / LDR**: **`500–2000 µs`**. Slower analog transitions and ambient light flicker can chatter near the threshold.
+  - **Reed Switch (Mechanical)**: **`1000–5000 µs`** (start around `2000 µs`). Physical reed contacts bounce for ~0.5–2 ms; values under `1000 µs` commonly double-count.
+  - **Dead Strip (Rail Gap)**: **`2000–5000 µs`** (up to `10000 µs` on noisy rails). Braid chatter and arcing create rapid pulses; combine with **Minimum Lap Time**.
+  - **Trackmate (Levels 1–4)**: Use `1–2` for fast optical/IR sensors, `2–3` for typical 1:32/1:24 racing, and `3–4` for dead strips or reed switches.
+
+### Unexpected Track Calls / Random Pauses
+- **Symptom**: A race pauses unexpectedly with a yellow caution flag when nobody pressed the Track Call button.
+- **How RC2 Protects Call Buttons**:
+  1. **20 ms Minimum Hold Check**: Race Coordinator 2 requires raw call-button inputs (Arduino, Phidget) to stay pressed (`LOW`) continuously for **20 ms** before triggering a Track Call or resuming. Sub-millisecond EMI spikes (such as ~200 µs glitches from motor brush noise or unshielded wires) and brief contact bounces that return idle before 20 ms are ignored—and rejected glitches do not consume the 1-second cooldown.
+  2. **1-Second Post-Trigger Cooldown**: After a valid press fires, additional edges on that button are ignored for `1000 ms` to block release bounce.
+- **Resolution**:
+  - Verify **Debounce Time ($\mu\text{s}$)** in **Track Editor → Arduino Configuration** is not set to `0`; raise it to at least `200–500 µs` (or `1000–5000 µs` if your lap sensors allow).
+  - Route call-button wires away from track power rails and add an external `1 kΩ–4.7 kΩ` pull-up resistor to `+5V` (plus an optional `0.1 µF` ceramic capacitor to `GND`) at the Arduino terminal block.
 
 ## Display Issues
 

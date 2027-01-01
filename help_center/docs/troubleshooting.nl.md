@@ -117,6 +117,22 @@ Wanneer een microcontroller tijdens de race onverwacht reset:
 - **Aparte Stroomgroepen**:
     - Sluit de baanvoeding en de timing-computer aan op afzonderlijke stopcontacten of gebruik een hoogwaardige overspanningsbeveiliging met netfilter.
 
+## Sensor- & Baanknopproblemen {: #sensor-problems }
+
+### Dubbele Tellingen, Gemiste Ronden & Debounce-Afstelling
+- **Werking**: Op Arduino geldt de **Debounce-Tijd ($\mu\text{s}$)** voor alle lees-pinnen van dat bord (standaard **$200\,\mu\text{s}$**, $1\text{ ms} = 1000\,\mu\text{s}$) en filtert elektrische ruis en contactdender (los van **Minimale Rondetijd** in de Race-Editor).
+- **Aanbevolen waarden per sensortype**:
+  - **IR / Optisch (Fototransistor)**: **`200–500 µs`** (standaard `200 µs`; blijf onder `1000 µs` voor snelle auto's).
+  - **Hall-Sensor**: **`200–500 µs`**.
+  - **Fotoweerstand / LDR**: **`500–2000 µs`**.
+  - **Reedschakelaar**: **`1000–5000 µs`** (start rond `2000 µs`).
+  - **Dead Strip**: **`2000–5000 µs`** (tot `10000 µs` bij veel vonkvorming).
+  - **Trackmate (Niveaus 1–4)**: `1–2` voor snelle IR-sensoren, `2–3` standaard, `3–4` voor dead strips of reedcontacten.
+
+### Onverwachte Baanpauzes / Valse Track Calls
+- **Softwarebeveiliging**: Race Coordinator 2 vereist dat knopingangen (Arduino, Phidget) minstens **20 ms onafgebroken** ingedrukt blijven (plus **1 seconde afkoeltijd** na activering), waardoor korte EMI-pieken (~200 µs) genegeerd worden zonder de 1-s-wachttijd te verbruiken.
+- **Oplossing**: Controleer dat **Debounce-Tijd** niet op `0` staat (minstens `200–500 µs` of `1000 µs+`), leg knopdraden weg van baanstroom en gebruik zo nodig een externe pull-up (`1–4,7 kΩ`) met `0,1 µF`-condensator.
+
 ## Weergaveproblemen
 
 

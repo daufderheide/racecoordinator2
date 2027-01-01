@@ -170,13 +170,26 @@ Page: `race-editor`
 Double or extra laps:
 - Raise Minimum Lap Time in Race Editor > General (Lap filters). Any lap faster than this is ignored. The factory races use 3 seconds. Set it a bit under your fastest real lap.
 - Auto Yellow on Min Lap Time can call a yellow when a too-fast lap happens.
-- Arduino: Track Editor > Interfaces > Debounce Time (microseconds) filters sensor noise. Under 1000 is normal. Trackmate has Debounce 1 to 4.
+- Arduino: Track Editor > Interfaces > Debounce Time (microseconds, default `200 µs`) filters pin noise and bounce. Recommended ranges by lap sensor type: **IR/Optical or Hall-effect** `200–500 µs`, **Photoresistor/LDR** `500–2000 µs`, **Reed Switch** `1000–5000 µs` (start ~`2000 µs`), **Dead Strip** `2000–5000 µs`. Trackmate uses Debounce levels `1–4` (`1–2` optical, `2–3` standard, `3–4` dead strip/reed).
 
 Laps not counting:
 - Check the interface is connected and the right COM Port is picked in Track Editor > Interfaces.
 - Check each lane's lap pin (Lap L1, Lap L2 and so on) on the Arduino.
 - If your sensors work the other way round, tick Normally Closed Lane Sensors (Arduino) or Normally Closed Sensors (Trackmate).
-- Make sure Minimum Lap Time is not longer than a real lap.
+- Make sure Minimum Lap Time is not longer than a real lap, and lower Debounce Time if fast cars miss narrow optical sensors.
+
+Page: `track-editor`
+
+### What Arduino Debounce Time should I use, and how are Call Buttons protected?
+
+Arduino Debounce Time (`µs`, default `200 µs`) applies to all read pins on that board and is separate from Minimum Lap Time (whole-lap filter in seconds):
+- **IR / Optical (Phototransistor)**: `200–500 µs` (keep under `1000 µs` so fast cars are not missed).
+- **Hall-Effect**: `200–500 µs`.
+- **Photoresistor / LDR**: `500–2000 µs` (smooths threshold jitter).
+- **Reed Switch**: `1000–5000 µs` (start around `2000 µs` to absorb reed bounce).
+- **Dead Strip**: `2000–5000 µs` (up to `10000 µs` if braids spark/chatter).
+
+You do not need a high Arduino Debounce Time just to protect Track Call buttons: RC2 enforces a **20 ms continuous hold check** on raw call-button inputs (Arduino, Phidget) before pausing or resuming, plus a **1-second cooldown** after triggers. Sub-millisecond EMI spikes are ignored without consuming the 1-second cooldown. If you still see random pauses, make sure Debounce Time is not `0`, route call-button wires away from track power, or add an external `1–4.7 kΩ` pull-up resistor and `0.1 µF` capacitor.
 
 Page: `track-editor`
 

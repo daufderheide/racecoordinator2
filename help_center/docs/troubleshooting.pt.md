@@ -117,6 +117,22 @@ Quando um microcontrolador reinicia inesperadamente durante uma prova:
 - **Circuitos Elétricos Independentes**:
     - Ligue a fonte de alimentação da pista e o computador em tomadas separadas ou utilize um protetor de surtos com filtro de linha de boa qualidade.
 
+## Problemas de Sensores e Botões de Chamada {: #sensor-problems }
+
+### Voltas Duplas, Voltas Perdidas e Ajuste de Antirressalto
+- **Como funciona**: No Arduino, o **Tempo Antirressalto ($\mu\text{s}$)** aplica-se a toda a placa (padrão **$200\,\mu\text{s}$**, $1\text{ ms} = 1000\,\mu\text{s}$), filtrando ruído elétrico e repique mecânico no pino (independente do **Tempo Mínimo de Volta** no Editor de Corridas).
+- **Valores recomendados por tipo de sensor**:
+  - **IR / Ótico (Fototransístor)**: **`200–500 µs`** (padrão `200 µs`; manter abaixo de `1000 µs` para carros rápidos).
+  - **Efeito Hall**: **`200–500 µs`**.
+  - **Fotorresistência / LDR**: **`500–2000 µs`**.
+  - **Interruptor Reed**: **`1000–5000 µs`** (começar em ~`2000 µs`).
+  - **Dead Strip**: **`2000–5000 µs`** (até `10000 µs` se houver muito ruído).
+  - **Trackmate (Níveis 1–4)**: `1–2` para óticos/IR rápidos, `2–3` padrão, `3–4` para dead strips ou reed.
+
+### Pausas Inesperadas / Falsos Track Calls
+- **Proteção por software**: O Race Coordinator 2 exige **20 ms contínuos** nas entradas de botão de chamada (Arduino, Phidget) mais **1 segundo de espera** após o disparo, ignorando picos EMI breves (~200 µs) sem consumir o bloqueio de 1 segundo.
+- **Solução**: Verifique se o **Tempo Antirressalto** não está em `0` (suba para `200–500 µs` ou `1000 µs+`), afaste os cabos dos carris de energia e considere usar uma resistência pull-up externa (`1–4,7 kΩ`) com condensador de `0,1 µF`.
+
 ## Problemas de Exibição
 
 

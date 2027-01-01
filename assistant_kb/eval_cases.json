@@ -676,5 +676,23 @@
     "topKbChunksInclude": ["Tech Inspection Flags"],
     "answerMustContainAny": ["Tech Inspection", "standings", "Best lap", "meatball"],
     "expectedNavigateTo": null
+  },
+  {
+    "id": "track-debounce-by-sensor-type",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "What Arduino debounce setting should I use for IR optical sensors vs dead strips or reed switches?",
+    "topKbChunksInclude": ["Debounce", "IR", "Dead Strip"],
+    "answerMustContainAny": ["200", "500", "1000", "2000", "5000"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "track-callbutton-hold-protection",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "My race randomly pauses from Track Call electrical noise. How does call button hold protection work?",
+    "topKbChunksInclude": ["20 ms", "Call Button"],
+    "answerMustContainAny": ["20 ms", "hold", "cooldown", "Debounce"],
+    "expectedNavigateTo": null
   }
 ]

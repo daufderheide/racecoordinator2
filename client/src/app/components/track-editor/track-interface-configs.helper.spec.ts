@@ -8,6 +8,7 @@ describe("TrackInterfaceConfigsHelper", () => {
       const config = TrackInterfaceConfigsHelper.createDefaultArduinoConfig(0);
       expect(config.name).toBe("Arduino 1");
       expect(config.baudRate).toBe(115200);
+      expect(config.debounceUs).toBe(200);
 
       const added = TrackInterfaceConfigsHelper.addArduinoConfig([]);
       expect(added.length).toBe(1);
