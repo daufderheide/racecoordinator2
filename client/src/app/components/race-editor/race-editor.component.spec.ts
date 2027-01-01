@@ -4957,6 +4957,33 @@ describe("RaceEditorComponent", () => {
         expect(component.updateRace).toHaveBeenCalledWith(false);
       });
 
+      it("should prompt discard confirmation and revert when toggling edit mode off with duplicate name", async () => {
+        component.allRaces = [
+          { entity_id: "r1", name: "Race 1" },
+          { entity_id: "r2", name: "Race 2" },
+        ];
+        component.selectRace(component.allRaces[0]);
+        component.isEditMode = true;
+        component.editingRace.name = "Race 2";
+        spyOn(component, "updateRace");
+
+        component.onToggleEditMode();
+        await Promise.resolve();
+
+        expect(component.showDiscardConfirm).toBeTrue();
+        expect(component.discardMessage).toContain(
+          "DISCARD_REASON_RACE_NAME_DUPLICATE",
+        );
+        expect(component.isEditMode).toBeTrue();
+        expect(component.updateRace).not.toHaveBeenCalled();
+
+        component.onConfirmDiscard();
+        await Promise.resolve();
+        expect(component.isEditMode).toBeFalse();
+        expect(component.editingRace.name).toBe("Race 1");
+        expect(component.isNavigationApproved).toBeFalse();
+      });
+
       it("should revert to original race and exit edit mode on confirm discard", () => {
         const orig = { entity_id: "r1", name: "Original Race" };
         component.originalRace = orig;

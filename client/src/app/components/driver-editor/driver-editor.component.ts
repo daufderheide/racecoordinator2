@@ -832,6 +832,7 @@ export class DriverEditorComponent
 
   onToggleEditMode() {
     if (!this.isEditMode) {
+      this.isNavigationApproved = false;
       this.isEditMode = true;
       this.focusNameInput();
       return;
@@ -844,7 +845,7 @@ export class DriverEditorComponent
 
     if (this.isDirtyState()) {
       if (!this.isConfigValid()) {
-        alert(this.translationService.translate("DE_ERROR_NAME_EXISTS"));
+        this.lifecycle.confirmDiscardForEditModeExit();
         return;
       }
       if (this.editingDriver) {

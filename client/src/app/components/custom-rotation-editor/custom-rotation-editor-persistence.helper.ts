@@ -96,6 +96,7 @@ export interface CustomRotationPersistenceHost {
   isDirtyState(): boolean;
   hasChanges(): boolean;
   confirmDiscard(): Promise<boolean>;
+  confirmDiscardForEditModeExit(): Promise<boolean>;
   syncRotationDriverCounts(): void;
 }
 
@@ -277,33 +278,42 @@ export function navigateToNewRotationSetHelper(
   if (host.router.navigate) {
     const q = host.route.snapshot?.queryParamMap;
     host.isReverting = true;
-    host.router.navigate(["/custom-rotation-editor"], {
-      queryParams: {
-        id: "new",
-        isNew: "true",
-        from: q?.get("from"),
-        returnUrl: q?.get("returnUrl"),
-      },
+    host.isNavigationApproved = true;
+    Promise.resolve(
+      host.router.navigate(["/custom-rotation-editor"], {
+        queryParams: {
+          id: "new",
+          isNew: "true",
+          from: q?.get("from"),
+          returnUrl: q?.get("returnUrl"),
+        },
+      }),
+    ).finally(() => {
+      host.isNavigationApproved = false;
     });
   }
 }
 
-/** Toggles View/Edit mode, saving dirty changes or locking clean edits cleanly. */
+/** Toggles View/Edit mode, saving dirty changes, confirming invalid discards, or locking clean edits. */
 export function toggleRotationEditModeHelper(
   host: CustomRotationPersistenceHost,
 ): void {
   if (!host.isEditMode) {
+    host.isNavigationApproved = false;
     host.isEditMode = true;
     host.focusNameInput();
     host.cdr.detectChanges();
     return;
   }
+  host.undoManager?.commitState?.();
   if (host.isSaving) {
     host.transitionToReadOnlyOnSave = true;
     return;
   }
-  if (host.isDirtyState()) {
+  const hasUnsavedDraft = host.isNew && !host.internalAssetId;
+  if (host.isDirtyState() || hasUnsavedDraft) {
     if (!host.isConfigValid()) {
+      host.confirmDiscardForEditModeExit();
       return;
     }
     host.transitionToReadOnlyOnSave = true;
@@ -312,6 +322,120 @@ export function toggleRotationEditModeHelper(
     host.isEditMode = false;
     host.cellPicker = null;
     host.grid.clear();
+    host.cdr.detectChanges();
+  }
+}
+
+/** Synchronizes local rotation state, matching track, and undo baseline without re-fetching tracks. */
+function syncRotationLocalStateHelper(
+  host: CustomRotationPersistenceHost,
+): void {
+  host.internalRotations.forEach((rot) => assignCustomRotationStepNumbers(rot));
+  const limits = calculateMaxDriverAndStepUp(host.internalRotations);
+  host.numVirtualDrivers = Math.max(10, limits.maxDriverId);
+  host.updateVirtualDriversList();
+  host.numStepUpDrivers = limits.maxStepUpId > 0 ? limits.maxStepUpId : 2;
+  host.updateStepUpDriversList();
+
+  if (host.tracks.length > 0) {
+    const match = host.tracks.find(
+      (t) => t.lanes?.length === host.internalNumLanes,
+    );
+    host.selectedTrack = match || host.tracks[0];
+    host.selectedTrackId =
+      (host.selectedTrack as any)?.entity_id ||
+      host.selectedTrack?.model?.entityId ||
+      "";
+    const trackLanes = host.selectedTrack?.lanes?.length || 4;
+    if (trackLanes !== host.internalNumLanes) {
+      host.internalNumLanes = trackLanes;
+      host.onNumLanesChange();
+    }
+  }
+
+  host.selectRotation(0);
+  host.syncNavCardStates();
+  host.undoManager.initialize({
+    assetName: host.internalAssetName,
+    selectedTrackId: host.selectedTrackId,
+    numLanes: host.internalNumLanes,
+    rotations: host.internalRotations,
+  });
+  host.validateAllRotationsLaneEquality();
+  host.updateDropListConnections();
+  host.cdr.detectChanges();
+}
+
+/** Reverts unsaved edits or discards an unsaved new custom rotation set, returning to View mode. */
+export function discardRotationChangesHelper(
+  host: CustomRotationPersistenceHost,
+  syncUrl: boolean = true,
+): void {
+  host.isEditMode = false;
+  host.cellPicker = null;
+  host.grid.clear();
+
+  if (host.internalAssetId) {
+    const savedSet = host.allSets.find(
+      (s) => s.entity_id === host.internalAssetId,
+    );
+    if (savedSet) {
+      applyRotationSetHelper(host, savedSet);
+      syncRotationLocalStateHelper(host);
+      return;
+    }
+    const initialState = host.undoManager?.getInitialState?.();
+    if (initialState) {
+      host.internalAssetName = initialState.assetName;
+      host.selectedTrackId = initialState.selectedTrackId;
+      host.internalNumLanes = initialState.numLanes;
+      host.internalRotations = deepCopy(initialState.rotations || []);
+      host.selectedTrack = host.tracks.find(
+        (t: any) => (t.entity_id || t.model?.entityId) === host.selectedTrackId,
+      );
+      host.undoManager.initialize({
+        assetName: host.internalAssetName,
+        selectedTrackId: host.selectedTrackId,
+        numLanes: host.internalNumLanes,
+        rotations: host.internalRotations,
+      });
+      host.syncNavCardStates();
+      host.validateAllRotationsLaneEquality();
+      host.updateDropListConnections();
+    }
+    host.cdr.detectChanges();
+    return;
+  }
+
+  host.isNew = false;
+  const nextSet = firstByName(host.allSets);
+  if (nextSet?.entity_id) {
+    applyRotationSetHelper(host, nextSet);
+    syncRotationLocalStateHelper(host);
+    if (syncUrl && host.router?.navigate) {
+      const q = host.route?.snapshot?.queryParamMap;
+      host.isReverting = true;
+      host.router.navigate(["/custom-rotation-editor"], {
+        queryParams: {
+          id: nextSet.entity_id,
+          from: q?.get("from"),
+          returnUrl: q?.get("returnUrl"),
+        },
+        replaceUrl: true,
+      });
+    }
+  } else {
+    host.internalAssetId = undefined;
+    host.internalAssetName = "";
+    host.internalNumLanes = host.numLanes();
+    host.internalRotations = [];
+    host.undoManager.initialize({
+      assetName: "",
+      selectedTrackId: host.selectedTrackId,
+      numLanes: host.internalNumLanes,
+      rotations: [],
+    });
+    host.syncNavCardStates();
     host.cdr.detectChanges();
   }
 }

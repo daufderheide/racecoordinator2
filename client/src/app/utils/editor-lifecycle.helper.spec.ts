@@ -335,5 +335,45 @@ describe("EditorLifecycleHelper", () => {
       const result = await promise;
       expect(result).toBeFalse();
     });
+
+    it("should reset isNavigationApproved after confirmDiscardForEditModeExit confirms", async () => {
+      helper = new EditorLifecycleHelper({
+        cdr: mockCdr,
+        undoManager: mockUndoManager,
+        hasChanges: () => true,
+        isSaveValid: () => false,
+        onRevert: revertSpy,
+      });
+
+      const promise = helper.confirmDiscardForEditModeExit();
+      expect(helper.showDiscardConfirm).toBeTrue();
+
+      helper.onConfirmDiscard();
+      const result = await promise;
+      expect(result).toBeTrue();
+      expect(revertSpy).toHaveBeenCalled();
+      expect(helper.isNavigationApproved).toBeFalse();
+    });
+
+    it("should share the open discard promise if confirmDiscard is called again while modal is visible", async () => {
+      helper = new EditorLifecycleHelper({
+        cdr: mockCdr,
+        undoManager: mockUndoManager,
+        hasChanges: () => true,
+        isSaveValid: () => false,
+      });
+
+      const firstPromise = helper.confirmDiscard();
+      const secondPromise = helper.confirmDiscard();
+      expect(helper.showDiscardConfirm).toBeTrue();
+
+      helper.onConfirmDiscard();
+      const [firstResult, secondResult] = await Promise.all([
+        firstPromise,
+        secondPromise,
+      ]);
+      expect(firstResult).toBeTrue();
+      expect(secondResult).toBeTrue();
+    });
   });
 });

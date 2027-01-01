@@ -535,6 +535,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   onToggleEditMode() {
     if (!this.isEditMode) {
+      this.isNavigationApproved = false;
       this.isEditMode = true;
       this.focusNameInput();
       return;
@@ -545,7 +546,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     }
     if (this.isDirtyState()) {
       if (!this.isConfigValid()) {
-        alert(this.translationService.translate("CE_ERROR_NAME_EXISTS"));
+        this.lifecycle.confirmDiscardForEditModeExit();
         return;
       }
       this.updateCar(false, false);

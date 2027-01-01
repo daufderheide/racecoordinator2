@@ -330,6 +330,7 @@ export class RaceEditorUiHelper {
         );
         return;
       }
+      component.isNavigationApproved = false;
       component.isEditMode = true;
       component.focusNameInput();
       return;
@@ -340,13 +341,7 @@ export class RaceEditorUiHelper {
     }
     if (component.isDirtyState()) {
       if (!component.isConfigValid()) {
-        if (component.isNameDuplicate()) {
-          alert(component.translationService.translate("RE_ERROR_NAME_EXISTS"));
-        } else {
-          alert(
-            component.translationService.translate("RE_ERROR_NAME_REQUIRED"),
-          );
-        }
+        component.lifecycle.confirmDiscardForEditModeExit();
         return;
       }
       component.updateRace(false);

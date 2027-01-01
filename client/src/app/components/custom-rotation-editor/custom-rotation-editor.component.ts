@@ -63,6 +63,7 @@ import {
   autoSaveRotationSetHelper,
   confirmDeleteRotationSetHelper,
   createRotationUndoManagerHelper,
+  discardRotationChangesHelper,
   fillRotationFromServerHelper,
   handlePendingSaveActionsHelper,
   handleRotationRouteChangeHelper,
@@ -284,6 +285,7 @@ export class CustomRotationEditorComponent
       cdr: this.cdr,
       translationService: this.translationService,
       getUnsavedReasons: () => this.getUnsavedReasons(),
+      undoManager: this.undoManager,
     });
   }
 
@@ -386,6 +388,10 @@ export class CustomRotationEditorComponent
   }
 
   onAddNewSet() {
+    if (this.isNew && !this.internalAssetId && !this.isDirtyState()) {
+      navigateToNewRotationSetHelper(this);
+      return;
+    }
     if (this.hasChanges()) {
       this.confirmDiscard().then((confirmed) => {
         if (confirmed) {
@@ -470,7 +476,8 @@ export class CustomRotationEditorComponent
   }
 
   isDirtyState = (): boolean => this.undoManager?.hasChanges() ?? false;
-  hasChanges = (): boolean => this.isDirtyState();
+  hasChanges = (): boolean =>
+    this.isDirtyState() || (this.isNew && !this.internalAssetId);
 
   getUnsavedReasons = (): string[] =>
     getRotationUnsavedReasons(
@@ -486,9 +493,12 @@ export class CustomRotationEditorComponent
     return this.lifecycle.discardMessage;
   }
   confirmDiscard = (): Promise<boolean> => this.lifecycle.confirmDiscard();
+  confirmDiscardForEditModeExit = (): Promise<boolean> =>
+    this.lifecycle.confirmDiscardForEditModeExit();
   onConfirmDiscard = (): void => {
+    const isEditModeExit = this.lifecycle.isEditModeExitActive;
     this.lifecycle.onConfirmDiscard(() => {
-      this.isEditMode = false;
+      discardRotationChangesHelper(this, isEditModeExit);
     });
   };
   onCancelDiscard = (): void => this.lifecycle.onCancelDiscard();

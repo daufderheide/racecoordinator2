@@ -1918,19 +1918,35 @@ describe("DriverEditorComponent", () => {
       expect(component.isEditMode).toBeFalse();
     });
 
-    it("should alert and stay in edit mode when onToggleEditMode is called with invalid changes", () => {
+    it("should prompt discard confirmation and revert on confirm when onToggleEditMode is called with invalid changes", async () => {
       const d1 = new Driver("d1", "Alice", "Ali");
       setupDriver(d1);
       component.isEditMode = true;
       component.editingDriver!.name = "";
-      spyOn(window, "alert");
       spyOn(component, "updateDriver");
 
       component.onToggleEditMode();
+      await Promise.resolve();
 
-      expect(window.alert).toHaveBeenCalled();
+      expect(component.showDiscardConfirm).toBeTrue();
+      expect(component.discardMessage).toContain(
+        "DISCARD_REASON_DRIVER_NAME_EMPTY",
+      );
       expect(component.isEditMode).toBeTrue();
       expect(component.updateDriver).not.toHaveBeenCalled();
+
+      component.onCancelDiscard();
+      await Promise.resolve();
+      expect(component.isEditMode).toBeTrue();
+      expect(component.editingDriver!.name).toBe("");
+
+      component.onToggleEditMode();
+      await Promise.resolve();
+      component.onConfirmDiscard();
+      await Promise.resolve();
+      expect(component.isEditMode).toBeFalse();
+      expect(component.editingDriver!.name).toBe("Alice");
+      expect(component.isNavigationApproved).toBeFalse();
     });
 
     it("should enter edit mode and create new driver when onAddNewDriver is called", () => {

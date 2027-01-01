@@ -524,6 +524,7 @@ export class TrackEditorComponent
 
   onToggleEditMode() {
     if (!this.isEditMode) {
+      this.isNavigationApproved = false;
       this.isEditMode = true;
       this.focusNameInput();
       return;
@@ -538,7 +539,9 @@ export class TrackEditorComponent
 
     if (this.isDirtyState()) {
       if (!this.isConfigValid()) {
-        alert(this.translationService.translate("TE_ERROR_NAME_EXISTS"));
+        this.lifecycle.confirmDiscardForEditModeExit(() =>
+          this.confirmDiscard(),
+        );
         return;
       }
       this.updateTrack(false, false);

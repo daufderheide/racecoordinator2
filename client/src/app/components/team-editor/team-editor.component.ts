@@ -527,6 +527,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   onToggleEditMode() {
     if (!this.isEditMode) {
+      this.isNavigationApproved = false;
       this.isEditMode = true;
       this.focusNameInput();
       return;
@@ -539,7 +540,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
     if (this.isDirtyState()) {
       if (!this.isConfigValid()) {
-        alert(this.translationService.translate("TEM_ERROR_NAME_EXISTS"));
+        this.lifecycle.confirmDiscardForEditModeExit();
         return;
       }
       this.updateTeam(false, false);

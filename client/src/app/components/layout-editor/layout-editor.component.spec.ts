@@ -447,18 +447,24 @@ describe("LayoutEditorComponent", () => {
       expect(component.isEditMode).toBeFalse();
     }));
 
-    it("should alert and remain in edit mode if layout name is empty or duplicate", () => {
-      spyOn(window, "alert");
+    it("should prompt discard confirmation and revert on confirm if layout name is empty or duplicate", async () => {
       component.onSelectLayoutById("custom_ui_1");
       component.onToggleEditMode();
 
       component.editingLayout!.name = "";
       component.captureState();
 
-      component.onToggleEditMode();
-      expect(window.alert).toHaveBeenCalledWith("Name invalid");
+      const togglePromise = component.onToggleEditMode();
+      await Promise.resolve();
+      expect(component.showDiscardConfirm).toBeTrue();
       expect(component.isEditMode).toBeTrue();
       expect(mockDataService.updateCustomUI).not.toHaveBeenCalled();
+
+      component.onConfirmDiscard();
+      await togglePromise;
+      expect(component.isEditMode).toBeFalse();
+      expect(component.editingLayout!.name).toBe("Custom Grand Prix");
+      expect(component.isNavigationApproved).toBeFalse();
     });
   });
 

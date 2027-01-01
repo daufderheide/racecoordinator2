@@ -52,7 +52,6 @@ import { TranslationService } from "@app/services/translation.service";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import {
   firstByName,
-  getNextSelectionAfterDelete,
   isEntityNameUnique,
   mapToSelectItems,
   showEmptyEditor,
@@ -81,6 +80,12 @@ import {
   toggleRaceRow,
 } from "./season-editor-cards.helper";
 import { SeasonEditorHelpHelper } from "./season-editor-help.helper";
+import {
+  confirmDeleteSeasonHelper,
+  performSaveSeasonHelper,
+  saveAsNewSeasonHelper,
+  startNewSeasonHelper,
+} from "./season-editor-persistence.helper";
 
 @Component({
   standalone: true,
@@ -134,11 +139,11 @@ export class SeasonEditorComponent
   set pendingDeactivate(val: ((value: boolean) => void) | null) {
     this.lifecycle.pendingDeactivate = val;
   }
-  private isReverting = false;
+  isReverting = false;
 
   isEditMode = false;
-  private isPreservingEditModeOnNavigation = false;
-  private transitionToReadOnlyOnSave = false;
+  isPreservingEditModeOnNavigation = false;
+  transitionToReadOnlyOnSave = false;
   private isSwitchingSelection = false;
   seasonSelectItems: { id: string; name: string }[] = [];
   selectedSeasonId = "";
@@ -182,19 +187,19 @@ export class SeasonEditorComponent
   }
 
   undoManager: UndoManager<Season>;
-  private subscriptions: Subscription[] = [];
+  subscriptions: Subscription[] = [];
   private eloRequestSeq = 0;
   private lastEloRacesSignature = "";
 
-  private dataService = inject(DataService);
+  dataService = inject(DataService);
   private eloRankingsService = inject(EloRankingsService, { optional: true });
-  private cdr = inject(ChangeDetectorRef);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
-  private logger = inject(LoggerService);
-  private navigationService = inject(NavigationService);
+  cdr = inject(ChangeDetectorRef);
+  router = inject(Router);
+  route = inject(ActivatedRoute);
+  logger = inject(LoggerService);
+  navigationService = inject(NavigationService);
   private settingsService = inject(SettingsService);
-  private translationService = inject(TranslationService);
+  translationService = inject(TranslationService);
   private assistantService = inject(AssistantService, { optional: true });
   readonly diffReview = new DiffReviewController();
   readonly assistantHelper = createSeasonAssistantHelper(this);
@@ -260,7 +265,11 @@ export class SeasonEditorComponent
   }
 
   get isDirty(): boolean {
-    return this.undoManager ? this.undoManager.hasChanges() : false;
+    const umChanges = this.undoManager ? this.undoManager.hasChanges() : false;
+    if (!this.editingSeason || !this.originalSeason) return umChanges;
+    return (
+      umChanges || !areSeasonsEqual(this.editingSeason, this.originalSeason)
+    );
   }
 
   isDirtyState(): boolean {
@@ -307,7 +316,14 @@ export class SeasonEditorComponent
   }
 
   onConfirmDiscard(): void {
-    this.lifecycle.onConfirmDiscard();
+    this.lifecycle.onConfirmDiscard(() => {
+      if (this.originalSeason) {
+        this.selectSeason(this.originalSeason);
+      } else if (this.existingSeasons.length > 0) {
+        this.selectSeason(firstByName(this.existingSeasons)!);
+      }
+      this.isEditMode = false;
+    });
   }
 
   onCancelDiscard(): void {
@@ -768,6 +784,7 @@ export class SeasonEditorComponent
 
   onToggleEditMode(): void {
     if (!this.isEditMode) {
+      this.isNavigationApproved = false;
       this.isEditMode = true;
       this.focusNameInput();
       return;
@@ -780,13 +797,7 @@ export class SeasonEditorComponent
 
     if (this.isDirty) {
       if (!this.isFormValid) {
-        if (this.isNameDuplicate) {
-          alert(this.translationService.translate("SE_NAME_EXISTS"));
-        } else if (!this.editingSeason.name?.trim()) {
-          alert(this.translationService.translate("SE_NAME_REQUIRED"));
-        } else {
-          alert(this.translationService.translate("SE_DROPS_INVALID"));
-        }
+        this.lifecycle.confirmDiscardForEditModeExit();
         return;
       }
       if (this.editingSeason && typeof this.editingSeason.name === "string") {
@@ -820,86 +831,11 @@ export class SeasonEditorComponent
   readonly showEmpty = () => showEmptyEditor(this, "selectedSeasonId");
 
   startNewSeason(): void {
-    this.isSaving = true;
-    const defaultName =
-      this.translationService.translate("SM_DEFAULT_SEASON_NAME") ||
-      "New Season";
-    const uniqueName = this.generateUniqueName(defaultName, false);
-    const newSeason: Season = {
-      name: uniqueName,
-      drops: 0,
-      races: [],
-    };
-
-    this.subscriptions.push(
-      this.dataService.createSeason(newSeason).subscribe({
-        next: (saved) => {
-          this.isSaving = false;
-          this.isEditMode = true;
-          this.isPreservingEditModeOnNavigation = true;
-          if (saved?.entity_id) {
-            this.navigationService.setLastEditedId("season", saved.entity_id);
-          }
-          this.existingSeasons.push(saved);
-          this.updateSeasonSelectItems();
-          this.selectSeason(saved);
-          this.defaultSeasonName = saved.name;
-          this.cdr.detectChanges();
-          this.focusNameInput();
-          this.router.navigate([], {
-            queryParams: { id: saved.entity_id },
-            queryParamsHandling: "merge",
-            replaceUrl: true,
-          });
-        },
-        error: (err) => {
-          this.logger.error("Failed to create season", err);
-          this.isSaving = false;
-          this.cdr.detectChanges();
-        },
-      }),
-    );
+    startNewSeasonHelper(this);
   }
 
   saveAsNew(): void {
-    if (!this.editingSeason || !this.isFormValid || this.isSaving) return;
-    this.isSaving = true;
-
-    const uniqueName = this.generateUniqueName(this.editingSeason.name, true);
-    const newCopy: Season = {
-      ...cloneSeason(this.editingSeason),
-      entity_id: undefined,
-      name: uniqueName,
-    };
-
-    this.subscriptions.push(
-      this.dataService.createSeason(newCopy).subscribe({
-        next: (saved) => {
-          this.isSaving = false;
-          this.isEditMode = true;
-          this.isPreservingEditModeOnNavigation = true;
-          if (saved?.entity_id) {
-            this.navigationService.setLastEditedId("season", saved.entity_id);
-          }
-          this.existingSeasons.push(saved);
-          this.updateSeasonSelectItems();
-          this.selectSeason(saved);
-          this.defaultSeasonName = saved.name;
-          this.cdr.detectChanges();
-          this.focusNameInput();
-          this.router.navigate([], {
-            queryParams: { id: saved?.entity_id },
-            queryParamsHandling: "merge",
-            replaceUrl: true,
-          });
-        },
-        error: (err) => {
-          this.logger.error("Failed to copy season", err);
-          this.isSaving = false;
-          this.cdr.detectChanges();
-        },
-      }),
-    );
+    saveAsNewSeasonHelper(this);
   }
 
   onDeleteSeason(): void {
@@ -913,42 +849,7 @@ export class SeasonEditorComponent
 
   onConfirmDelete(): void {
     this.showDeleteConfirm = false;
-    if (!this.editingSeason?.entity_id) return;
-    this.isSaving = true;
-    const idToDelete = this.editingSeason.entity_id;
-    this.subscriptions.push(
-      this.dataService.deleteSeason(idToDelete).subscribe({
-        next: () => {
-          this.isSaving = false;
-          this.isEditMode = false;
-          const nextSeason = getNextSelectionAfterDelete(
-            this.existingSeasons,
-            idToDelete,
-          );
-          this.existingSeasons = this.existingSeasons.filter(
-            (s) => s.entity_id !== idToDelete,
-          );
-          this.updateSeasonSelectItems();
-          if (nextSeason) {
-            this.selectSeason(nextSeason);
-            this.router.navigate([], {
-              relativeTo: this.route,
-              queryParams: { id: nextSeason.entity_id },
-              queryParamsHandling: "merge",
-              replaceUrl: true,
-            });
-          } else {
-            this.showEmpty();
-          }
-          this.cdr.detectChanges();
-        },
-        error: (err) => {
-          this.logger.error("Failed to delete season", err);
-          this.isSaving = false;
-          this.cdr.detectChanges();
-        },
-      }),
-    );
+    confirmDeleteSeasonHelper(this);
   }
 
   autoSaveSeason(): Promise<any> {
@@ -957,70 +858,7 @@ export class SeasonEditorComponent
   }
 
   performSaveSeason(): Promise<any> {
-    if (this.isSaving) return Promise.resolve();
-    this.isSaving = true;
-
-    const payload: Season = {
-      ...this.editingSeason,
-      name: this.editingSeason.name,
-      drops: Number(this.editingSeason.drops) || 0,
-    };
-
-    const op = payload.entity_id
-      ? this.dataService.updateSeason(payload.entity_id, payload)
-      : this.dataService.createSeason(payload);
-
-    return new Promise((resolve, reject) => {
-      this.subscriptions.push(
-        op.subscribe({
-          next: (savedSeason) => {
-            if (savedSeason) {
-              const isNew = !payload.entity_id;
-              if (savedSeason.entity_id) {
-                this.editingSeason.entity_id = savedSeason.entity_id;
-                this.navigationService.setLastEditedId(
-                  "season",
-                  savedSeason.entity_id,
-                );
-              }
-              this.undoManager.resetTracking(this.editingSeason);
-              const idx = this.existingSeasons.findIndex(
-                (s) => s.entity_id === savedSeason.entity_id,
-              );
-              if (idx !== -1) {
-                this.existingSeasons[idx] = savedSeason;
-              } else {
-                this.existingSeasons.push(savedSeason);
-              }
-              this.updateSeasonSelectItems();
-
-              if (isNew && savedSeason.entity_id) {
-                this.isReverting = true;
-                this.router.navigate([], {
-                  relativeTo: this.route,
-                  queryParams: { id: savedSeason.entity_id },
-                  queryParamsHandling: "merge",
-                  replaceUrl: true,
-                });
-              }
-            }
-            if (this.transitionToReadOnlyOnSave) {
-              this.isEditMode = false;
-              this.transitionToReadOnlyOnSave = false;
-            }
-            this.isSaving = false;
-            this.cdr.detectChanges();
-            resolve(savedSeason);
-          },
-          error: (err) => {
-            this.logger.error("Failed to auto-save season", err);
-            this.isSaving = false;
-            this.cdr.detectChanges();
-            reject(err);
-          },
-        }),
-      );
-    });
+    return performSaveSeasonHelper(this);
   }
 
   onSave(): void {

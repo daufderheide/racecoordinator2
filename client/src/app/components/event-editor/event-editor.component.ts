@@ -554,7 +554,11 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   isDirtyState(): boolean {
-    return this.undoManager ? this.undoManager.hasChanges() : false;
+    const umChanges = this.undoManager ? this.undoManager.hasChanges() : false;
+    if (!this.editingEvent || !this.originalEvent) return umChanges;
+    return (
+      umChanges || !this.areEventsEqual(this.editingEvent, this.originalEvent)
+    );
   }
 
   hasChanges(): boolean {
@@ -594,7 +598,14 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   onConfirmDiscard(): void {
-    this.lifecycle.onConfirmDiscard();
+    this.lifecycle.onConfirmDiscard(() => {
+      if (this.originalEvent) {
+        this.selectEvent(this.originalEvent);
+      } else if (this.existingEvents.length > 0) {
+        this.selectEvent(firstByName(this.existingEvents)!);
+      }
+      this.isEditMode = false;
+    });
   }
 
   onCancelDiscard(): void {
@@ -603,6 +614,7 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   onToggleEditMode(): void {
     if (!this.isEditMode) {
+      this.isNavigationApproved = false;
       this.isEditMode = true;
       this.focusNameInput();
       return;
@@ -615,13 +627,7 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
     if (this.isDirtyState()) {
       if (!this.isConfigValid()) {
-        if (this.isDuplicateName()) {
-          alert(this.translationService.translate("EE_ERR_DUPLICATE_NAME"));
-        } else if (!this.editingEvent.name?.trim()) {
-          alert(this.translationService.translate("EE_ERR_NAME_REQUIRED"));
-        } else {
-          alert(this.translationService.translate("EE_ERR_RACES_REQUIRED"));
-        }
+        this.lifecycle.confirmDiscardForEditModeExit();
         return;
       }
       if (this.editingEvent && typeof this.editingEvent.name === "string") {

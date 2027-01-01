@@ -929,6 +929,9 @@ export function handleUpgradeLegacyHeatView(comp: any): void {
 
 export async function handleToggleEditMode(comp: any): Promise<void> {
   if (!comp.isEditMode) {
+    if (comp.lifecycle) {
+      comp.lifecycle.isNavigationApproved = false;
+    }
     comp.isEditMode = true;
     restoreLastOrDefaultWidgetSelection(comp);
     if (comp.isWidgetLibraryVisible) {
@@ -948,7 +951,7 @@ export async function handleToggleEditMode(comp: any): Promise<void> {
   }
   if (comp.isDirtyState()) {
     if (!comp.isConfigValid()) {
-      alert(comp.translationService.translate("LE_ERROR_NAME_INVALID"));
+      await comp.lifecycle.confirmDiscardForEditModeExit();
       return;
     }
     comp.saveCurrentLayout();

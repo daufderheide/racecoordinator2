@@ -1904,6 +1904,33 @@ describe("TrackEditorComponent", () => {
       expect(component.updateTrack).toHaveBeenCalledWith(false, false);
     });
 
+    it("should prompt discard confirmation and revert when leaving edit mode with duplicate track name", async () => {
+      const track1 = new Track({ entity_id: "t1", name: "Track 1", lanes: [] });
+      const track2 = new Track({ entity_id: "t2", name: "Track 2", lanes: [] });
+      component.allTracks = [track1, track2];
+      component.selectTrack(track1);
+      component.isEditMode = true;
+      component.trackName = "Track 2";
+      spyOn(component, "updateTrack");
+
+      component.onToggleEditMode();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(component.showDiscardConfirm).toBeTrue();
+      expect(component.discardMessage).toContain(
+        "DISCARD_REASON_TRACK_NAME_DUPLICATE",
+      );
+      expect(component.isEditMode).toBeTrue();
+      expect(component.updateTrack).not.toHaveBeenCalled();
+
+      component.onConfirmDiscard();
+      await Promise.resolve();
+      expect(component.isEditMode).toBeFalse();
+      expect(component.trackName).toBe("Track 1");
+      expect(component.isNavigationApproved).toBeFalse();
+    });
+
     it("should start new track and set edit mode on onAddNewTrack", () => {
       spyOn(component, "startNewTrack").and.callThrough();
       component.isEditMode = false;

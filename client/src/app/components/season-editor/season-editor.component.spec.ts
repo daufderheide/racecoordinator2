@@ -1737,6 +1737,35 @@ describe("SeasonEditorComponent", () => {
       expect(component.isEditMode).toBeFalse();
     });
 
+    it("should prompt discard confirmation and revert when leaving edit mode with duplicate name", async () => {
+      fixture.detectChanges();
+      const s2: Season = {
+        entity_id: "s2",
+        name: "Second Season",
+        drops: 0,
+        races: [],
+      };
+      component.existingSeasons.push(s2);
+      const originalName = component.editingSeason.name;
+      component.isEditMode = true;
+      component.editingSeason.name = "Second Season";
+
+      component.onToggleEditMode();
+      await Promise.resolve();
+
+      expect(component.showDiscardConfirm).toBeTrue();
+      expect(component.discardMessage).toContain(
+        "DISCARD_REASON_SEASON_NAME_DUPLICATE",
+      );
+      expect(component.isEditMode).toBeTrue();
+
+      component.onConfirmDiscard();
+      await Promise.resolve();
+      expect(component.isEditMode).toBeFalse();
+      expect(component.editingSeason.name).toBe(originalName);
+      expect(component.isNavigationApproved).toBeFalse();
+    });
+
     it("should select season by id from dropdown when not in edit mode", () => {
       const router = TestBed.inject(Router);
       (router.navigate as jasmine.Spy).calls.reset();
