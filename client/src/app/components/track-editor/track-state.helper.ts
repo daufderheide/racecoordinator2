@@ -1,3 +1,5 @@
+import { ChangeDetectorRef } from "@angular/core";
+import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { Lane } from "@app/models/lane";
 import {
   ArduinoConfig,
@@ -12,6 +14,8 @@ import {
   TrackmateConfig,
 } from "@app/models/track";
 import { deepCopy } from "@app/utils/clone.utils";
+
+import { TrackLaneHelper } from "./track-lane.helper";
 
 export interface TrackSnapshotOptions {
   editingTrack?: Track;
@@ -34,7 +38,48 @@ export interface InterfaceConfigSet {
   dsConfigs: DsConfig[];
 }
 
+export interface TrackUndoHost extends InterfaceConfigSet {
+  editingTrack?: Track;
+  trackName: string;
+  numTrackSections: number;
+  trackScale: number;
+  lanes: Lane[];
+  readonly interfaceLists: InterfaceConfigSet;
+  cdr: ChangeDetectorRef;
+  cloneTrack(track: Track): Track;
+  areTracksEqual(a: Track, b: Track): boolean;
+  createSnapshot(): Track;
+}
+
 export class TrackStateHelper {
+  static createUndoManager(host: TrackUndoHost): UndoManager<Track> {
+    return new UndoManager<Track>(
+      {
+        clonner: (t) => host.cloneTrack(t),
+        equalizer: (a, b) => host.areTracksEqual(a, b),
+        applier: (t) => {
+          host.editingTrack = t;
+          if (host.editingTrack) {
+            host.trackName = host.editingTrack.name;
+            host.numTrackSections = host.editingTrack.num_track_sections;
+            host.trackScale = TrackLaneHelper.normalizeTrackScale(
+              host.editingTrack.track_scale,
+            );
+            host.lanes = [...host.editingTrack.lanes];
+            Object.assign(
+              host,
+              TrackStateHelper.syncInterfaceConfigsFromTrack(
+                host.editingTrack,
+                host.interfaceLists,
+              ),
+            );
+            host.cdr.detectChanges();
+          }
+        },
+      },
+      () => host.createSnapshot(),
+    );
+  }
   static cloneTrack(track: Track): Track {
     const lanesCopy = track.lanes.map(
       (l) =>

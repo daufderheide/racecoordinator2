@@ -20,6 +20,17 @@ import {
 } from "./track-editor-cards.helper";
 import { TrackEditorHelpEditors } from "./track-editor-help.helper";
 
+const INTERFACE_LIST_KEYS: Record<
+  TrackInterfaceKind,
+  keyof TrackInterfaceLists
+> = {
+  arduino: "arduinoConfigs",
+  trackmate: "trackmateConfigs",
+  phidget: "phidgetConfigs",
+  bart: "bartConfigs",
+  ds: "dsConfigs",
+};
+
 export interface InitializeInterfacesOptions {
   arduinoConfigs: ArduinoConfig[];
   trackmateConfigs: TrackmateConfig[];
@@ -236,6 +247,39 @@ export class TrackInterfaceConfigsHelper {
     return interfaceCardTitle(config, INTERFACE_FALLBACK_PREFIXES[kind], index);
   }
 
+  static applyInterfaceAction(
+    lists: TrackInterfaceLists,
+    kind: TrackInterfaceKind,
+    action: "add" | "remove" | "change",
+    numLanes: number,
+    index: number = -1,
+  ): Partial<TrackInterfaceLists> {
+    const key = INTERFACE_LIST_KEYS[kind];
+    if (action === "change") {
+      return { [key]: [...lists[key]] };
+    }
+    if (action === "remove") {
+      const copy = [...lists[key]];
+      copy.splice(index, 1);
+      return { [key]: copy };
+    }
+    const addHandlers: Record<TrackInterfaceKind, () => unknown[]> = {
+      arduino: () =>
+        TrackInterfaceConfigsHelper.addArduinoConfig(lists.arduinoConfigs),
+      trackmate: () =>
+        TrackInterfaceConfigsHelper.addTrackmateConfig(
+          lists.trackmateConfigs,
+          numLanes,
+        ),
+      phidget: () =>
+        TrackInterfaceConfigsHelper.addPhidgetConfig(lists.phidgetConfigs),
+      bart: () =>
+        TrackInterfaceConfigsHelper.addBartConfig(lists.bartConfigs, numLanes),
+      ds: () => TrackInterfaceConfigsHelper.addDsConfig(lists.dsConfigs),
+    };
+    return { [key]: addHandlers[kind]() };
+  }
+
   static renameInterfaceConfig(
     lists: TrackInterfaceLists,
     kind: TrackInterfaceKind,
@@ -248,23 +292,8 @@ export class TrackInterfaceConfigsHelper {
     const config = list[index];
     if (!config || config.name === trimmed) return false;
     config.name = trimmed;
-    switch (kind) {
-      case "arduino":
-        lists.arduinoConfigs = [...lists.arduinoConfigs];
-        break;
-      case "trackmate":
-        lists.trackmateConfigs = [...lists.trackmateConfigs];
-        break;
-      case "phidget":
-        lists.phidgetConfigs = [...lists.phidgetConfigs];
-        break;
-      case "bart":
-        lists.bartConfigs = [...lists.bartConfigs];
-        break;
-      case "ds":
-        lists.dsConfigs = [...lists.dsConfigs];
-        break;
-    }
+    const key = INTERFACE_LIST_KEYS[kind];
+    (lists[key] as { name?: string }[]) = [...list];
     return true;
   }
 
@@ -272,18 +301,7 @@ export class TrackInterfaceConfigsHelper {
     lists: TrackInterfaceLists,
     kind: TrackInterfaceKind,
   ): { name?: string }[] {
-    switch (kind) {
-      case "arduino":
-        return lists.arduinoConfigs;
-      case "trackmate":
-        return lists.trackmateConfigs;
-      case "phidget":
-        return lists.phidgetConfigs;
-      case "bart":
-        return lists.bartConfigs;
-      case "ds":
-        return lists.dsConfigs;
-    }
+    return lists[INTERFACE_LIST_KEYS[kind]];
   }
 
   static buildInterfaceTabs(

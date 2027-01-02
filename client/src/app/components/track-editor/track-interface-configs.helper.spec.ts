@@ -374,4 +374,57 @@ describe("TrackInterfaceConfigsHelper", () => {
       expect(mockLogger.debug).toHaveBeenCalled();
     });
   });
+
+  describe("applyInterfaceAction", () => {
+    const allKinds = [
+      { kind: "arduino" as const, key: "arduinoConfigs" as const },
+      { kind: "trackmate" as const, key: "trackmateConfigs" as const },
+      { kind: "phidget" as const, key: "phidgetConfigs" as const },
+      { kind: "bart" as const, key: "bartConfigs" as const },
+      { kind: "ds" as const, key: "dsConfigs" as const },
+    ];
+
+    it("should add, shallow-clone on change, and remove for every interface kind", () => {
+      for (const { kind, key } of allKinds) {
+        const lists = {
+          arduinoConfigs: [],
+          trackmateConfigs: [],
+          phidgetConfigs: [],
+          bartConfigs: [],
+          dsConfigs: [],
+        };
+
+        const addedPatch = TrackInterfaceConfigsHelper.applyInterfaceAction(
+          lists,
+          kind,
+          "add",
+          4,
+        );
+        const addedList = addedPatch[key]!;
+        expect(addedList.length).toBe(1);
+        if (kind === "trackmate" || kind === "bart") {
+          expect((addedList[0] as any).numLanes).toBe(4);
+        }
+
+        Object.assign(lists, addedPatch);
+        const changedPatch = TrackInterfaceConfigsHelper.applyInterfaceAction(
+          lists,
+          kind,
+          "change",
+          4,
+        );
+        expect(changedPatch[key]).not.toBe(lists[key]);
+        expect(changedPatch[key]!.length).toBe(1);
+
+        const removedPatch = TrackInterfaceConfigsHelper.applyInterfaceAction(
+          lists,
+          kind,
+          "remove",
+          4,
+          0,
+        );
+        expect(removedPatch[key]!.length).toBe(0);
+      }
+    });
+  });
 });

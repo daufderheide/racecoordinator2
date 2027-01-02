@@ -308,4 +308,40 @@ describe("TrackEditorPersistenceHelper", () => {
       expect(mockHost.loadData).not.toHaveBeenCalled();
     });
   });
+
+  describe("createLifecycle", () => {
+    it("should wire unsaved reasons, validity checks, and auto-save callback", async () => {
+      mockHost.getUnsavedReasons = jasmine
+        .createSpy("getUnsavedReasons")
+        .and.returnValue(["DISCARD_REASON_TRACK_NAME_EMPTY"]);
+      mockHost.updateTrack = jasmine
+        .createSpy("updateTrack")
+        .and.returnValue(Promise.resolve());
+      mockHost.hasChanges = jasmine
+        .createSpy("hasChanges")
+        .and.returnValue(false);
+      mockHost.isNameUnique = jasmine
+        .createSpy("isNameUnique")
+        .and.returnValue(true);
+
+      const lifecycle = TrackEditorPersistenceHelper.createLifecycle(mockHost);
+      expect(lifecycle.discardMessage).toContain(
+        "DISCARD_REASON_TRACK_NAME_EMPTY",
+      );
+      expect(mockHost.getUnsavedReasons).toHaveBeenCalled();
+
+      mockHost.trackName = "   ";
+      await lifecycle.scheduleAutoSave();
+      expect(mockHost.updateTrack).not.toHaveBeenCalled();
+
+      mockHost.trackName = "Circuit";
+      mockHost.isNameUnique.and.returnValue(false);
+      await lifecycle.scheduleAutoSave();
+      expect(mockHost.updateTrack).not.toHaveBeenCalled();
+
+      mockHost.isNameUnique.and.returnValue(true);
+      await lifecycle.scheduleAutoSave();
+      expect(mockHost.updateTrack).toHaveBeenCalledWith(false, true);
+    });
+  });
 });

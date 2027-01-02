@@ -62,6 +62,7 @@ import {
 import { TrackInterfaceConfigsHelper } from "@app/components/track-editor/track-interface-configs.helper";
 import {
   TRACK_SCALE_OPTIONS,
+  TrackColorDebouncer,
   TrackLaneHelper,
 } from "@app/components/track-editor/track-lane.helper";
 import { TrackLaneRemappingHelper } from "@app/components/track-editor/track-lane-remapping.helper";
@@ -252,11 +253,15 @@ export class TrackEditorComponent
       typeof forcedState === "boolean" ? forcedState : !this.nav.allOpen;
     for (const id of this.nav.sectionIds()) this.nav.setOpen(id, nextState);
     if (nextState) {
-      this.arduinoEditors?.forEach((e) => e.ensureSectionsExpanded());
-      this.bartEditors?.forEach((e) => e.ensureSectionsExpanded());
-      this.phidgetEditors?.forEach((e) => e.ensureSectionsExpanded());
-      this.trakmateEditors?.forEach((e) => e.ensureSectionsExpanded());
-      this.dsEditors?.forEach((e) => e.ensureSectionsExpanded());
+      for (const list of [
+        this.arduinoEditors,
+        this.bartEditors,
+        this.phidgetEditors,
+        this.trakmateEditors,
+        this.dsEditors,
+      ]) {
+        list?.forEach((e) => e.ensureSectionsExpanded());
+      }
     }
   }
 
@@ -301,39 +306,8 @@ export class TrackEditorComponent
     // Menu entries and search results also open the part of an interface's editor they point at.
     this.nav = new TrackEditorNav(this.translationService, this);
     this.sectionsExpanded = Cards.navBackedSections(this.nav);
-    this.undoManager = new UndoManager<Track>(
-      {
-        clonner: (t) => this.cloneTrack(t),
-        equalizer: (a, b) => this.areTracksEqual(a, b),
-        applier: (t) => {
-          this.editingTrack = t;
-          if (this.editingTrack) {
-            this.trackName = this.editingTrack.name;
-            this.numTrackSections = this.editingTrack.num_track_sections;
-            this.trackScale = this.normalizeTrackScale(
-              this.editingTrack.track_scale,
-            );
-            this.lanes = [...this.editingTrack.lanes];
-            this.syncInterfaceConfigsFromTrack(this.editingTrack);
-            this.cdr.detectChanges();
-          }
-        },
-      },
-      () => this.createSnapshot(),
-    );
-
-    this.lifecycle = new EditorLifecycleHelper({
-      cdr: this.cdr,
-      translationService: this.translationService,
-      getUnsavedReasons: () => this.getUnsavedReasons(),
-      undoManager: this.undoManager,
-      hasChanges: () => this.hasChanges(),
-      isSaveValid: () =>
-        Boolean(this.trackName?.trim() && this.isNameUnique(true)),
-      isSaving: () => this.isSaving,
-      onAutoSave: () => this.updateTrack(false, true),
-      logger: this.logger,
-    });
+    this.undoManager = TrackStateHelper.createUndoManager(this);
+    this.lifecycle = TrackEditorPersistenceHelper.createLifecycle(this);
   }
 
   ngOnInit() {
@@ -379,9 +353,7 @@ export class TrackEditorComponent
       next: () => this.logger.debug("Interface closed successfully"),
       error: (err) => this.logger.error("Error closing interface", err),
     });
-    if (this.colorDebounceTimer) {
-      clearTimeout(this.colorDebounceTimer);
-    }
+    this.colorDebouncer.clear();
   }
 
   @HostListener("window:resize")
@@ -873,30 +845,22 @@ export class TrackEditorComponent
     this.phidgetConfigs = [...this.phidgetConfigs];
   }
 
-  private colorDebounceTimer: any = null;
-
-  private scheduleColorStateCapture(): void {
-    this.isDirty = true;
-    if (this.colorDebounceTimer) {
-      clearTimeout(this.colorDebounceTimer);
-    }
-    this.colorDebounceTimer = setTimeout(() => {
-      this.colorDebounceTimer = null;
+  private readonly colorDebouncer = new TrackColorDebouncer(
+    400,
+    () => {
       this.lanes = [...this.lanes];
       this.captureState();
-    }, 400);
-    if (!this.isDestroyed) {
-      this.cdr.detectChanges();
-    }
-  }
+    },
+    () => {
+      this.isDirty = true;
+      if (!this.isDestroyed) {
+        this.cdr.detectChanges();
+      }
+    },
+  );
 
   flushPendingColorChange(): void {
-    if (this.colorDebounceTimer) {
-      clearTimeout(this.colorDebounceTimer);
-      this.colorDebounceTimer = null;
-      this.lanes = [...this.lanes];
-      this.captureState();
-    }
+    this.colorDebouncer.flush();
   }
 
   updateLaneBackgroundColor(index: number, color: string) {
@@ -907,7 +871,7 @@ export class TrackEditorComponent
       this.arduinoConfigs,
     );
     this.arduinoConfigs = [...(this.arduinoConfigs || [])];
-    this.scheduleColorStateCapture();
+    this.colorDebouncer.schedule();
   }
 
   updateLaneForegroundColor(index: number, color: string) {
@@ -916,7 +880,7 @@ export class TrackEditorComponent
       index,
       color,
     );
-    this.scheduleColorStateCapture();
+    this.colorDebouncer.schedule();
   }
 
   onTrackScaleChange(val: any) {
@@ -949,11 +913,33 @@ export class TrackEditorComponent
   readonly hardwareCount = (kind: HardwareTile["kind"]): number =>
     hardwareCountOf(this.interfaceLists, kind);
 
+  private applyInterfaceAction(
+    kind: Cards.TrackInterfaceKind,
+    action: "add" | "remove" | "change",
+    index?: number,
+  ): void {
+    Object.assign(
+      this,
+      TrackInterfaceConfigsHelper.applyInterfaceAction(
+        this.interfaceLists,
+        kind,
+        action,
+        this.lanes.length,
+        index,
+      ),
+    );
+    if (kind === "phidget" && action === "change") {
+      this.captureState();
+      if (!this.isDestroyed) {
+        this.cdr.detectChanges();
+      }
+      return;
+    }
+    this.onInterfaceListChanged();
+  }
+
   addHardware(kind: HardwareTile["kind"]): void {
-    if (kind === "arduino") this.addArduinoConfig();
-    else if (kind === "trackmate") this.addTrackmateConfig();
-    else if (kind === "phidget") this.addPhidgetConfig();
-    else this.addDsConfig();
+    this.applyInterfaceAction(kind, "add");
   }
 
   /** Lane colours, for the hardware drawings. */
@@ -961,115 +947,65 @@ export class TrackEditorComponent
     this.lanes.map((l) => l.background_color);
 
   addArduinoConfig() {
-    this.arduinoConfigs = TrackInterfaceConfigsHelper.addArduinoConfig(
-      this.arduinoConfigs,
-    );
-    this.onInterfaceListChanged();
+    this.applyInterfaceAction("arduino", "add");
   }
 
   removeArduinoConfig(index: number) {
-    this.arduinoConfigs = TrackInterfaceConfigsHelper.removeArduinoConfig(
-      this.arduinoConfigs,
-      index,
-    );
-    this.onInterfaceListChanged();
+    this.applyInterfaceAction("arduino", "remove", index);
   }
 
   addTrackmateConfig() {
-    this.trackmateConfigs = TrackInterfaceConfigsHelper.addTrackmateConfig(
-      this.trackmateConfigs,
-      this.lanes.length,
-    );
-    this.onInterfaceListChanged();
+    this.applyInterfaceAction("trackmate", "add");
   }
 
   removeTrackmateConfig(index: number) {
-    this.trackmateConfigs = TrackInterfaceConfigsHelper.removeTrackmateConfig(
-      this.trackmateConfigs,
-      index,
-    );
-    this.onInterfaceListChanged();
+    this.applyInterfaceAction("trackmate", "remove", index);
   }
 
-  // --- BART Configuration ---
-
   addBartConfig() {
-    this.bartConfigs = TrackInterfaceConfigsHelper.addBartConfig(
-      this.bartConfigs,
-      this.lanes.length,
-    );
-    this.onInterfaceListChanged();
+    this.applyInterfaceAction("bart", "add");
   }
 
   removeBartConfig(index: number) {
-    this.bartConfigs = TrackInterfaceConfigsHelper.removeBartConfig(
-      this.bartConfigs,
-      index,
-    );
-    this.onInterfaceListChanged();
+    this.applyInterfaceAction("bart", "remove", index);
   }
 
   onArduinoConfigChange() {
-    this.arduinoConfigs = [...this.arduinoConfigs];
-    this.onInterfaceListChanged();
+    this.applyInterfaceAction("arduino", "change");
   }
 
   onTrackmateConfigChange() {
-    this.trackmateConfigs = [...this.trackmateConfigs];
-    this.onInterfaceListChanged();
+    this.applyInterfaceAction("trackmate", "change");
   }
 
   onBartConfigChange() {
-    this.bartConfigs = [...this.bartConfigs];
-    this.onInterfaceListChanged();
+    this.applyInterfaceAction("bart", "change");
   }
 
-  // --- DS Configuration ---
-
   addDsConfig() {
-    this.dsConfigs = TrackInterfaceConfigsHelper.addDsConfig(this.dsConfigs);
-    this.onInterfaceListChanged();
+    this.applyInterfaceAction("ds", "add");
   }
 
   removeDsConfig(index: number) {
-    this.dsConfigs = TrackInterfaceConfigsHelper.removeDsConfig(
-      this.dsConfigs,
-      index,
-    );
-    this.onInterfaceListChanged();
+    this.applyInterfaceAction("ds", "remove", index);
   }
 
   onDsConfigChange() {
-    this.dsConfigs = [...this.dsConfigs];
-    this.onInterfaceListChanged();
+    this.applyInterfaceAction("ds", "change");
   }
 
-  // --- Phidget Configuration ---
-
   addPhidgetConfig() {
-    this.phidgetConfigs = TrackInterfaceConfigsHelper.addPhidgetConfig(
-      this.phidgetConfigs,
-    );
-    this.captureState();
-    this.initializeInterfaces();
+    this.applyInterfaceAction("phidget", "add");
   }
 
   removePhidgetConfig(index: number) {
-    this.phidgetConfigs = TrackInterfaceConfigsHelper.removePhidgetConfig(
-      this.phidgetConfigs,
-      index,
-    );
-    this.onInterfaceListChanged();
+    this.applyInterfaceAction("phidget", "remove", index);
   }
 
   onPhidgetDriverError = (): boolean => (this.driverMissingError = true);
 
   onPhidgetConfigChange() {
-    this.phidgetConfigs = [...this.phidgetConfigs];
-    this.captureState();
-    if (!this.isDestroyed) {
-      this.cdr.detectChanges();
-    }
+    this.applyInterfaceAction("phidget", "change");
   }
 
   saveAsNew() {

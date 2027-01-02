@@ -439,4 +439,71 @@ describe("TrackStateHelper", () => {
       expect(configs[0].voltageConfigs).toEqual({});
     });
   });
+
+  describe("createUndoManager", () => {
+    it("should initialize, track snapshots, and apply undo changes to host", () => {
+      const initial = createMockTrack({
+        name: "Initial Track",
+        num_track_sections: 100,
+        track_scale: 1 / 32,
+      });
+      const host: any = {
+        editingTrack: initial,
+        trackName: initial.name,
+        numTrackSections: initial.num_track_sections,
+        trackScale: initial.track_scale,
+        lanes: [...initial.lanes],
+        arduinoConfigs: [...(initial.arduino_configs || [])],
+        trackmateConfigs: [...(initial.trackmate_configs || [])],
+        phidgetConfigs: [...(initial.phidget_configs || [])],
+        bartConfigs: [...(initial.bart_configs || [])],
+        dsConfigs: [...(initial.ds_configs || [])],
+        get interfaceLists() {
+          return {
+            arduinoConfigs: host.arduinoConfigs,
+            trackmateConfigs: host.trackmateConfigs,
+            phidgetConfigs: host.phidgetConfigs,
+            bartConfigs: host.bartConfigs,
+            dsConfigs: host.dsConfigs,
+          };
+        },
+        cdr: { detectChanges: jasmine.createSpy("detectChanges") },
+        cloneTrack: (t: Track) => TrackStateHelper.cloneTrack(t),
+        areTracksEqual: (a: Track, b: Track) =>
+          TrackStateHelper.areTracksEqual(a, b),
+        createSnapshot: () =>
+          TrackStateHelper.createSnapshot({
+            editingTrack: host.editingTrack,
+            trackName: host.trackName,
+            numTrackSections: host.numTrackSections,
+            trackScale: host.trackScale,
+            lanes: host.lanes,
+            arduinoConfigs: host.arduinoConfigs,
+            trackmateConfigs: host.trackmateConfigs,
+            phidgetConfigs: host.phidgetConfigs,
+            bartConfigs: host.bartConfigs,
+            dsConfigs: host.dsConfigs,
+          }),
+      };
+
+      const undoManager = TrackStateHelper.createUndoManager(host);
+      undoManager.initialize(host.createSnapshot());
+
+      host.trackName = "Renamed Track";
+      host.numTrackSections = 200;
+      host.trackScale = 1 / 24;
+      host.arduinoConfigs = [];
+      undoManager.captureState();
+      expect(undoManager.canUndo()).toBeTrue();
+
+      undoManager.undo();
+      expect(host.trackName).toBe("Initial Track");
+      expect(host.numTrackSections).toBe(100);
+      expect(host.trackScale).toBeCloseTo(1 / 32);
+      expect(host.arduinoConfigs.length).toBe(1);
+      expect(host.cdr.detectChanges).toHaveBeenCalled();
+
+      undoManager.destroy();
+    });
+  });
 });
