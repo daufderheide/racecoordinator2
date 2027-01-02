@@ -1,9 +1,11 @@
 package com.antigravity.race;
 
+import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.Season;
 import com.antigravity.models.SeasonRaceRecord;
 import com.antigravity.models.SeasonStandingDetail;
 import com.antigravity.models.SeasonStandingItem;
+import com.antigravity.service.DriverRenamePropagator;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -13,10 +15,22 @@ import java.util.Map;
 public class SeasonStandingsCalculator {
 
   public static List<SeasonStandingItem> calculateStandings(Season season) {
+    DatabaseContext dbCtx = null;
+    try {
+      dbCtx = ClientSubscriptionManager.getInstance().getDatabaseContext();
+    } catch (Exception ignored) {
+    }
+    return calculateStandings(season, dbCtx);
+  }
+
+  public static List<SeasonStandingItem> calculateStandings(
+      Season season, DatabaseContext databaseContext) {
     if (season == null || season.getRaces() == null || season.getRaces().isEmpty()) {
       return new ArrayList<>();
     }
 
+    Map<String, String> currentDriverNames =
+        DriverRenamePropagator.loadDriverDisplayNames(databaseContext);
     List<SeasonRaceRecord> races = new ArrayList<>(season.getRaces());
     // Sort races by date run (oldest to most recent)
     races.sort(Comparator.comparingLong(SeasonRaceRecord::getTimestamp));
@@ -26,8 +40,13 @@ public class SeasonStandingsCalculator {
     for (SeasonRaceRecord race : races) {
       if (race.getDriverResults() == null) continue;
       for (SeasonRaceRecord.SeasonDriverResult res : race.getDriverResults()) {
+        String resolvedName =
+            currentDriverNames.getOrDefault(res.getDriverId(), res.getDriverName());
         DriverEntry entry =
-            driverMap.computeIfAbsent(res.getDriverId(), k -> new DriverEntry(res.getDriverName()));
+            driverMap.computeIfAbsent(res.getDriverId(), k -> new DriverEntry(resolvedName));
+        if (resolvedName != null && !resolvedName.trim().isEmpty()) {
+          entry.driverName = resolvedName;
+        }
         entry.scores.add(
             new SeasonStandingDetail(
                 race.getRaceId(),

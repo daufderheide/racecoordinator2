@@ -563,6 +563,7 @@ public class Race implements ProtocolListener {
       return;
     }
     String id = updatedDriver.getEntityId();
+    Driver previousDriver = findDriverById(id);
     if (drivers != null) {
       synchronized (this.drivers) {
         for (RaceParticipant rp : drivers) {
@@ -588,6 +589,29 @@ public class Race implements ProtocolListener {
     if (currentHeat != null) {
       updateHeatDrivers(currentHeat, id, updatedDriver);
     }
+    if (previousDriver != null && recordsManager != null) {
+      recordsManager.updateDriverNames(previousDriver, updatedDriver);
+    }
+  }
+
+  private Driver findDriverById(String id) {
+    if (drivers != null) {
+      synchronized (this.drivers) {
+        for (RaceParticipant rp : drivers) {
+          if (rp.getDriver() != null && id.equals(rp.getDriver().getEntityId())) {
+            return rp.getDriver();
+          }
+          if (rp.getTeamDrivers() != null) {
+            for (Driver td : rp.getTeamDrivers()) {
+              if (td != null && id.equals(td.getEntityId())) {
+                return td;
+              }
+            }
+          }
+        }
+      }
+    }
+    return null;
   }
 
   private void updateHeatDrivers(Heat heat, String id, Driver updatedDriver) {
@@ -599,10 +623,19 @@ public class Race implements ProtocolListener {
         if (dhd.getActualDriver() != null && id.equals(dhd.getActualDriver().getEntityId())) {
           dhd.setActualDriver(updatedDriver);
         }
-        if (dhd.getDriver() != null
-            && dhd.getDriver().getDriver() != null
-            && id.equals(dhd.getDriver().getDriver().getEntityId())) {
-          dhd.getDriver().setDriver(updatedDriver);
+        if (dhd.getDriver() != null) {
+          if (dhd.getDriver().getDriver() != null
+              && id.equals(dhd.getDriver().getDriver().getEntityId())) {
+            dhd.getDriver().setDriver(updatedDriver);
+          }
+          if (dhd.getDriver().getTeamDrivers() != null) {
+            for (int i = 0; i < dhd.getDriver().getTeamDrivers().size(); i++) {
+              Driver td = dhd.getDriver().getTeamDrivers().get(i);
+              if (td != null && id.equals(td.getEntityId())) {
+                dhd.getDriver().getTeamDrivers().set(i, updatedDriver);
+              }
+            }
+          }
         }
       }
     }

@@ -72,6 +72,7 @@ public final class DriverRatings {
     private long afterTimestamp;
     private boolean includeHistory;
     private boolean anyDemoScope;
+    private Map<String, String> driverDisplayNames = new HashMap<>();
 
     public Options withStartRating(double v) {
       startRating = v;
@@ -187,6 +188,16 @@ public final class DriverRatings {
       return this;
     }
 
+    /** Overrides driver display names using current database entries keyed by entity_id. */
+    public Options withDriverDisplayNames(Map<String, String> v) {
+      driverDisplayNames = v != null ? new HashMap<>(v) : new HashMap<>();
+      return this;
+    }
+
+    public Map<String, String> getDriverDisplayNames() {
+      return driverDisplayNames;
+    }
+
     public long getAfterTimestamp() {
       return afterTimestamp;
     }
@@ -209,6 +220,7 @@ public final class DriverRatings {
       copy.afterTimestamp = afterTimestamp;
       copy.includeHistory = includeHistory;
       copy.anyDemoScope = anyDemoScope;
+      copy.driverDisplayNames = new HashMap<>(driverDisplayNames);
       return copy;
     }
 
@@ -764,11 +776,11 @@ public final class DriverRatings {
         }
       } else if (p.getTeamDrivers() != null) {
         for (Driver d : p.getTeamDrivers()) {
-          if (isRated(d)) rated.add(driver(d));
+          if (isRated(d)) rated.add(driver(d, o));
         }
       }
     } else if (isRated(p.getDriver())) {
-      rated.add(driver(p.getDriver()));
+      rated.add(driver(p.getDriver(), o));
     }
     return rated;
   }
@@ -870,8 +882,13 @@ public final class DriverRatings {
     return ratings.computeIfAbsent(x.key(), key -> new Rating(x.kind, x.id, x.name, o.startRating));
   }
 
-  private static Rated driver(Driver d) {
-    return new Rated(KIND_DRIVER, d.getEntityId(), nameOrId(d.getDisplayName(), d.getEntityId()));
+  private static Rated driver(Driver d, Options o) {
+    String current =
+        o != null && o.driverDisplayNames != null
+            ? o.driverDisplayNames.get(d.getEntityId())
+            : null;
+    String display = (current != null && !current.trim().isEmpty()) ? current : d.getDisplayName();
+    return new Rated(KIND_DRIVER, d.getEntityId(), nameOrId(display, d.getEntityId()));
   }
 
   private static boolean isRated(Driver d) {

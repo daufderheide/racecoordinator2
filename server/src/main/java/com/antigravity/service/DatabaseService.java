@@ -470,6 +470,8 @@ public class DatabaseService {
   public com.antigravity.race.Race buildRuntimeRaceFromHistory( // fqn-collision
       DatabaseContext context, RaceHistoryRecord record) {
     if (record == null) return null;
+    DriverRenamePropagator.hydrateHistoryDriverNames(
+        record, DriverRenamePropagator.loadDriversById(context));
     Track trackToUse = record.getTrack();
     if (record.getModel() != null && record.getModel().getTrackEntityId() != null) {
       Track dbTrack = getTrack(context, record.getModel().getTrackEntityId());

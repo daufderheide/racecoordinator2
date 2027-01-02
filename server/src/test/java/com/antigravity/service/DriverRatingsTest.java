@@ -563,4 +563,20 @@ public class DriverRatingsTest {
     assertNull(of(out, lane2.getEntityId()));
     assertNull(of(out, lane4.getEntityId()));
   }
+
+  @Test
+  public void testDriverDisplayNamesOverrideHistoricalSnapshots() {
+    Driver oldAnn = new Driver("Ann", "OldAnn", "d1", null);
+    Driver oldBob = new Driver("Bob", "OldBob", "d2", null);
+    Map<String, String> currentNames = new HashMap<>();
+    currentNames.put("d1", "RocketAnn");
+
+    List<DriverRatings.Rating> out =
+        DriverRatings.compute(
+            Collections.singletonList(race("r1", 10L, solo(oldAnn, 1), solo(oldBob, 2))),
+            plain().withDriverDisplayNames(currentNames));
+
+    assertEquals("RocketAnn", of(out, "d1").getName());
+    assertEquals("OldBob", of(out, "d2").getName());
+  }
 }

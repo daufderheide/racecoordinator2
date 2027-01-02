@@ -13,10 +13,12 @@ import com.antigravity.models.Season;
 import com.antigravity.models.SeasonStandingItem;
 import com.antigravity.models.Team;
 import com.antigravity.models.Track;
+import com.antigravity.proto.RaceData;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.SeasonStandingsCalculator;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.DatabaseService;
+import com.antigravity.service.DriverRenamePropagator;
 import com.antigravity.util.GlobalIds;
 import com.antigravity.util.NameNormalizer;
 import com.antigravity.util.SeasonPointsCalculator;
@@ -24,6 +26,7 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +34,7 @@ import org.slf4j.LoggerFactory;
 public class DatabaseTaskHandler {
 
   private static final Logger logger = LoggerFactory.getLogger(DatabaseTaskHandler.class);
+  private final DatabaseContext databaseContext;
   private final SqliteRepository<Driver> driverRepository;
   private final SqliteRepository<Team> teamRepository;
   private final SqliteRepository<Track> trackRepository;
@@ -61,6 +65,7 @@ public class DatabaseTaskHandler {
   }
 
   public DatabaseTaskHandler(DatabaseContext databaseContext, Javalin app) {
+    this.databaseContext = databaseContext;
     this.driverRepository = new SqliteRepository<>(databaseContext, "drivers", Driver.class);
     this.teamRepository = new SqliteRepository<>(databaseContext, "teams", Team.class);
     this.trackRepository = new SqliteRepository<>(databaseContext, "tracks", Track.class);
@@ -204,6 +209,9 @@ public class DatabaseTaskHandler {
         return;
       }
 
+      Driver previousDriver =
+          allDrivers.stream().filter(d -> id.equals(d.getEntityId())).findFirst().orElse(null);
+
       driver =
           Driver.Builder.from(driver)
               .withName(updateDriverName)
@@ -212,10 +220,15 @@ public class DatabaseTaskHandler {
               .withId(null)
               .build();
       driverRepository.replace(id, driver);
+      DriverRenamePropagator.propagate(databaseContext, previousDriver, driver);
       com.antigravity.race.Race activeRace = // fqn-collision
           ClientSubscriptionManager.getInstance().getRace();
       if (activeRace != null) {
         activeRace.updateDriver(driver);
+        RaceData snapshot = activeRace.createSnapshot();
+        if (snapshot != null) {
+          ClientSubscriptionManager.getInstance().broadcast(snapshot);
+        }
       }
       ctx.json(driver);
     } catch (Exception e) {
@@ -594,6 +607,14 @@ public class DatabaseTaskHandler {
   public void getSeasons(Context ctx) {
     try {
       List<Season> seasons = seasonRepository.findAll();
+      Map<String, Driver> driversById = DriverRenamePropagator.loadDriversById(databaseContext);
+      if (!driversById.isEmpty()) {
+        List<Season> hydrated = new ArrayList<>(seasons.size());
+        for (Season s : seasons) {
+          hydrated.add(DriverRenamePropagator.hydrateSeasonDriverNames(s, driversById));
+        }
+        seasons = hydrated;
+      }
       ctx.json(seasons);
     } catch (Exception e) {
       logger.error("Error getting seasons", e);
@@ -606,7 +627,8 @@ public class DatabaseTaskHandler {
       String id = ctx.pathParam("id");
       Season season = seasonRepository.findByEntityId(id);
       if (season != null) {
-        ctx.json(season);
+        Map<String, Driver> driversById = DriverRenamePropagator.loadDriversById(databaseContext);
+        ctx.json(DriverRenamePropagator.hydrateSeasonDriverNames(season, driversById));
       } else {
         ctx.status(404).result("Season not found");
       }

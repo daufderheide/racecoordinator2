@@ -10,6 +10,7 @@ import com.antigravity.proto.RaceData;
 import com.antigravity.proto.RecordData;
 import com.antigravity.proto.RecordEntry;
 import com.antigravity.service.DatabaseService;
+import com.antigravity.service.DriverRenamePropagator;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -1076,6 +1077,100 @@ public class RaceRecords {
     }
 
     return RecordTier.RECORD_TIER_NONE;
+  }
+
+  public void updateDriverNames(Driver previousDriver, Driver updatedDriver) {
+    if (previousDriver == null || updatedDriver == null) {
+      return;
+    }
+    String newName = nonNull(updatedDriver.getName());
+    String newNick = nonNull(updatedDriver.getNickname());
+    if (DriverRenamePropagator.matchesHolder(
+        overallFastestLapHolder, overallFastestLapHolderNickname, previousDriver)) {
+      overallFastestLapHolder = newName;
+      overallFastestLapHolderNickname = newNick;
+    }
+    if (DriverRenamePropagator.matchesHolder(
+        overallHighestScoreHolder, overallHighestScoreHolderNickname, previousDriver)) {
+      overallHighestScoreHolder = newName;
+      overallHighestScoreHolderNickname = newNick;
+    }
+    if (DriverRenamePropagator.matchesHolder(
+        baselineOverallFastestLapHolder, baselineOverallFastestLapHolderNickname, previousDriver)) {
+      baselineOverallFastestLapHolder = newName;
+      baselineOverallFastestLapHolderNickname = newNick;
+    }
+    if (DriverRenamePropagator.matchesHolder(
+        baselineOverallHighestScoreHolder,
+        baselineOverallHighestScoreHolderNickname,
+        previousDriver)) {
+      baselineOverallHighestScoreHolder = newName;
+      baselineOverallHighestScoreHolderNickname = newNick;
+    }
+    if (DriverRenamePropagator.matchesHolder(
+        raceFastestLapHolder, raceFastestLapHolderNickname, previousDriver)) {
+      raceFastestLapHolder = newName;
+      raceFastestLapHolderNickname = newNick;
+    }
+    if (DriverRenamePropagator.matchesHolder(
+        raceHighestScoreHolder, raceHighestScoreHolderNickname, previousDriver)) {
+      raceHighestScoreHolder = newName;
+      raceHighestScoreHolderNickname = newNick;
+    }
+    if (DriverRenamePropagator.matchesHolder(
+        heatFastestLapHolder, heatFastestLapHolderNickname, previousDriver)) {
+      heatFastestLapHolder = newName;
+      heatFastestLapHolderNickname = newNick;
+    }
+    updateLaneRecordNames(
+        overallLaneFastestLapHolders,
+        overallLaneFastestLapHolderNicknames,
+        previousDriver,
+        newName,
+        newNick);
+    updateLaneRecordNames(
+        overallLaneHighestScoreHolders,
+        overallLaneHighestScoreHolderNicknames,
+        previousDriver,
+        newName,
+        newNick);
+    updateLaneRecordNames(
+        baselineOverallLaneFastestLapHolders,
+        baselineOverallLaneFastestLapHolderNicknames,
+        previousDriver,
+        newName,
+        newNick);
+    updateLaneRecordNames(
+        baselineOverallLaneHighestScoreHolders,
+        baselineOverallLaneHighestScoreHolderNicknames,
+        previousDriver,
+        newName,
+        newNick);
+    updateLaneRecordNames(
+        raceLaneFastestLapHolders,
+        raceLaneFastestLapHolderNicknames,
+        previousDriver,
+        newName,
+        newNick);
+    updateLaneRecordNames(
+        raceLaneHighestScoreHolders,
+        raceLaneHighestScoreHolderNicknames,
+        previousDriver,
+        newName,
+        newNick);
+  }
+
+  private void updateLaneRecordNames(
+      List<String> holders, List<String> nicknames, Driver prev, String newName, String newNick) {
+    int count = Math.max(holders.size(), nicknames.size());
+    for (int i = 0; i < count; i++) {
+      String hName = i < holders.size() ? holders.get(i) : "";
+      String hNick = i < nicknames.size() ? nicknames.get(i) : "";
+      if (DriverRenamePropagator.matchesHolder(hName, hNick, prev)) {
+        if (i < holders.size()) holders.set(i, newName);
+        if (i < nicknames.size()) nicknames.set(i, newNick);
+      }
+    }
   }
 
   private String nonNull(String s) {

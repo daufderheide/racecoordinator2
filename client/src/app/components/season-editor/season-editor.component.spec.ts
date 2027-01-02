@@ -1080,15 +1080,20 @@ describe("SeasonEditorComponent", () => {
         },
       },
       drivers: [
-        { driver: { entity_id: "d1", name: "Driver 1" }, rank: 1 },
+        {
+          driver: { entity_id: "d1", name: "Driver 1", nickname: "D1" },
+          rank: 1,
+        },
         { driver: { entity_id: "d2", name: "Driver 2" }, rank: 2 },
       ],
     };
 
     const record = buildRaceRecordFromHistory(historyItem);
     expect(record.driver_results.length).toBe(2);
+    expect(record.driver_results[0].driver_name).toBe("D1");
     expect(record.driver_results[0].overall_points).toBe(25);
     expect(record.driver_results[0].total_points).toBe(25);
+    expect(record.driver_results[1].driver_name).toBe("Driver 2");
     expect(record.driver_results[1].overall_points).toBe(18);
     expect(record.driver_results[1].total_points).toBe(18);
   });

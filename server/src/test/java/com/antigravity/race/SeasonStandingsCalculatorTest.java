@@ -4,11 +4,16 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import com.antigravity.context.DatabaseContext;
+import com.antigravity.models.Driver;
 import com.antigravity.models.Season;
 import com.antigravity.models.SeasonRaceRecord;
 import com.antigravity.models.SeasonRaceRecord.SeasonDriverResult;
 import com.antigravity.models.SeasonStandingDetail;
 import com.antigravity.models.SeasonStandingItem;
+import com.antigravity.repository.SqliteRepository;
+import java.io.File;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -220,5 +225,36 @@ public class SeasonStandingsCalculatorTest {
     assertEquals(3.14, detail.getHeatPoints(), 0.001);
     assertEquals(1.23, detail.getHeatBonusPoints(), 0.001);
     assertEquals(32.38, detail.getTotalPoints(), 0.001);
+  }
+
+  @Test
+  public void testStandingsResolveCurrentDriverDisplayNameFromDatabase() throws Exception {
+    File tempDir = Files.createTempDirectory("season_standings_driver_name").toFile();
+    tempDir.deleteOnExit();
+    DatabaseContext dbCtx = new DatabaseContext("test_db", null, tempDir.getAbsolutePath());
+    try {
+      new SqliteRepository<>(dbCtx, "drivers", Driver.class)
+          .save(new Driver("Alice", "Rocket", "d1", null));
+
+      SeasonDriverResult staleResult = new SeasonDriverResult("d1", "OldNick", 1, 25.0, 0.0, 25.0);
+      Season season =
+          new Season(
+              "Season",
+              0,
+              Collections.singletonList(
+                  new SeasonRaceRecord(
+                      "r1", "Race 1", 1000L, Collections.singletonList(staleResult))),
+              "s1",
+              null);
+
+      List<SeasonStandingItem> standings =
+          SeasonStandingsCalculator.calculateStandings(season, dbCtx);
+      assertEquals(1, standings.size());
+      assertEquals("Rocket", standings.get(0).getDriverName());
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
   }
 }

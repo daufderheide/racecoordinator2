@@ -240,7 +240,9 @@ export function extractDriverResultsFromHistory(item: any): any[] {
 
     item.drivers.forEach((d: any, idx: number) => {
       const driverName =
+        d.actualDriver?.nickname ||
         d.actualDriver?.name ||
+        d.driver?.nickname ||
         d.driver?.name ||
         d.driver_name ||
         d.name ||

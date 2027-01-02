@@ -435,6 +435,25 @@ public class RaceTest {
       assertEquals("Driver One Updated", dhd.getActualDriver().getName());
       assertEquals("none", dhd.getActualDriver().getLapAudio().getType());
       assertEquals("Driver One Updated", dhd.getDriver().getDriver().getName());
+
+      // Also verify RaceRecords holder names/nicknames update when the driver is renamed.
+      dhd.addLap(3.25, false, true);
+      race.getRecordsManager().onLap(dhd, 3.25, 0);
+      assertEquals(
+          "D1 Updated", race.getRecordData().getCurrent().getHeatFastestLap().getHolderNickname());
+
+      Driver renamedAgain =
+          new Driver.Builder()
+              .withEntityId("driver_1")
+              .withName("Driver One Renamed")
+              .withNickname("Rocket")
+              .build();
+      race.updateDriver(renamedAgain);
+      assertEquals(
+          "Rocket", race.getRecordData().getCurrent().getHeatFastestLap().getHolderNickname());
+      assertEquals(
+          "Driver One Renamed",
+          race.getRecordData().getCurrent().getHeatFastestLap().getHolderName());
     }
 
     @Test

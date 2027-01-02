@@ -539,29 +539,31 @@ public class RacePredictionService {
       RacePredictionRecord record,
       com.antigravity.race.Race activeRace, // fqn-collision
       boolean isDemo) {
-    if (record == null || activeRace == null || activeRace.getDrivers() == null) {
+    if (record == null) {
       return;
     }
-    String activeId =
-        activeRace.getRaceModel() != null ? activeRace.getRaceModel().getEntityId() : null;
-    if (activeId != null && record.getRaceId() != null && !activeId.equals(record.getRaceId())) {
-      return;
-    }
-    Map<String, String> displayNames = new HashMap<>();
-    for (RaceParticipant rp : new ArrayList<>(activeRace.getDrivers())) {
-      if (rp == null || PredictionEngine.isParticipantEmpty(rp)) {
-        continue;
-      }
-      String pid = PredictionEngine.getParticipantId(rp);
-      if (pid == null || pid.isEmpty()) {
-        continue;
-      }
-      String display =
-          rp.getTeam() != null && rp.getTeam().getName() != null
-              ? rp.getTeam().getName()
-              : (rp.getDriver() != null ? rp.getDriver().getDisplayName() : null);
-      if (display != null && !display.trim().isEmpty()) {
-        displayNames.put(pid, display);
+    Map<String, String> displayNames =
+        new HashMap<>(DriverRenamePropagator.loadDriverDisplayNames(context));
+    if (activeRace != null && activeRace.getDrivers() != null) {
+      String activeId =
+          activeRace.getRaceModel() != null ? activeRace.getRaceModel().getEntityId() : null;
+      if (activeId == null || record.getRaceId() == null || activeId.equals(record.getRaceId())) {
+        for (RaceParticipant rp : new ArrayList<>(activeRace.getDrivers())) {
+          if (rp == null || PredictionEngine.isParticipantEmpty(rp)) {
+            continue;
+          }
+          String pid = PredictionEngine.getParticipantId(rp);
+          if (pid == null || pid.isEmpty()) {
+            continue;
+          }
+          String display =
+              rp.getTeam() != null && rp.getTeam().getName() != null
+                  ? rp.getTeam().getName()
+                  : (rp.getDriver() != null ? rp.getDriver().getDisplayName() : null);
+          if (display != null && !display.trim().isEmpty()) {
+            displayNames.put(pid, display);
+          }
+        }
       }
     }
     if (displayNames.isEmpty()) {

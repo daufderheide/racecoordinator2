@@ -143,6 +143,18 @@ public final class CarStatistics {
    * a car, or without a value for the chosen group (e.g. no class), is left out.
    */
   public static List<Row> compute(List<RaceHistoryRecord> history, String groupBy, Filters f) {
+    return compute(history, groupBy, f, null);
+  }
+
+  /**
+   * Groups every heat that ran with a car, resolving current driver display names from {@code
+   * currentDrivers} when provided.
+   */
+  public static List<Row> compute(
+      List<RaceHistoryRecord> history,
+      String groupBy,
+      Filters f,
+      Map<String, Driver> currentDrivers) {
     String group = groupBy == null || groupBy.isEmpty() ? GROUP_CAR : groupBy;
     Filters filters = f == null ? Filters.none() : f;
     Map<String, Row> rows = new LinkedHashMap<>();
@@ -162,7 +174,7 @@ public final class CarStatistics {
         for (DriverHeatData dhd : heat.getDrivers()) {
           Car car = dhd != null ? dhd.getCar() : null;
           if (car == null || !matches(car, dhd, filters)) continue;
-          String[] keyLabel = groupKey(group, car, dhd, track);
+          String[] keyLabel = groupKey(group, car, dhd, track, currentDrivers);
           if (keyLabel == null) continue;
           List<Double> laps = validLaps(dhd, minLap);
           Row row = rows.computeIfAbsent(keyLabel[0], k -> new Row(k, keyLabel[1]));
@@ -172,7 +184,7 @@ public final class CarStatistics {
           }
           row.raceIds.add(raceKey);
           row.heats++;
-          addLaps(row, laps, driverName(dhd));
+          addLaps(row, laps, driverName(dhd, currentDrivers));
         }
       }
     }
@@ -195,7 +207,8 @@ public final class CarStatistics {
   }
 
   /** The group's key and label, or null when the heat has no value for it. */
-  private static String[] groupKey(String group, Car car, DriverHeatData dhd, Track track) {
+  private static String[] groupKey(
+      String group, Car car, DriverHeatData dhd, Track track, Map<String, Driver> currentDrivers) {
     switch (group) {
       case GROUP_CAR:
         String id = car.getEntityId() != null ? car.getEntityId() : car.getName();
@@ -206,7 +219,7 @@ public final class CarStatistics {
       case GROUP_DRIVER:
         Driver d = driverOf(dhd);
         if (d == null || d.getEntityId() == null) return null;
-        return new String[] {d.getEntityId(), driverName(dhd)};
+        return new String[] {d.getEntityId(), driverName(dhd, currentDrivers)};
       default:
         String value = fieldValue(group, car);
         if (value.isEmpty()) return null;
@@ -287,9 +300,18 @@ public final class CarStatistics {
     return p != null ? p.getDriver() : null;
   }
 
-  private static String driverName(DriverHeatData dhd) {
+  private static String driverName(DriverHeatData dhd, Map<String, Driver> currentDrivers) {
     Driver d = driverOf(dhd);
     if (d == null) return "";
+    if (currentDrivers != null && d.getEntityId() != null) {
+      Driver current = currentDrivers.get(d.getEntityId());
+      if (current != null) {
+        String currentDisplay = trim(current.getDisplayName());
+        if (!currentDisplay.isEmpty()) {
+          return currentDisplay;
+        }
+      }
+    }
     String nick = trim(d.getNickname());
     return nick.isEmpty() ? trim(d.getName()) : nick;
   }

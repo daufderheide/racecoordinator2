@@ -10,20 +10,34 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.antigravity.context.DatabaseContext;
+import com.antigravity.models.Car;
 import com.antigravity.models.Driver;
 import com.antigravity.models.DriverTrackStats;
 import com.antigravity.models.Event;
+import com.antigravity.models.GlobalStatistics;
 import com.antigravity.models.Race;
+import com.antigravity.models.RaceHistoryRecord;
 import com.antigravity.models.RacePredictionRecord;
 import com.antigravity.models.Season;
+import com.antigravity.models.SeasonRaceRecord;
+import com.antigravity.models.SeasonStandingItem;
 import com.antigravity.models.Team;
 import com.antigravity.models.Track;
+import com.antigravity.race.DriverHeatData;
+import com.antigravity.race.Heat;
+import com.antigravity.race.RaceParticipant;
+import com.antigravity.repository.SqliteRepository;
+import com.antigravity.service.CarStatistics;
 import com.antigravity.service.DatabaseService;
+import com.antigravity.service.DriverRatings;
 import com.antigravity.util.GlobalIds;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.javalin.Javalin;
+import java.io.File;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import org.junit.Test;
 
@@ -793,5 +807,109 @@ public class DatabaseTaskHandlerTest {
         dbCtx.getConnection().close();
       }
     }
+  }
+
+  @Test
+  public void testUpdateDriverPropagatesNicknameToSeasonsHistoryAndStats() throws Exception {
+    File rootDir = tempFolder.newFolder("db_rename_prop");
+    DatabaseContext dbCtx = new DatabaseContext("test_rename", null, rootDir.getAbsolutePath());
+    try {
+      Javalin mockJavalin = mock(Javalin.class);
+      DatabaseTaskHandler handler = new DatabaseTaskHandler(dbCtx, mockJavalin);
+      HistoryPredictionTaskHandler histHandler =
+          new HistoryPredictionTaskHandler(dbCtx, mockJavalin);
+
+      Driver d1 = new Driver("Alice Smith", "Ali", "d1", null);
+      Driver d2 = new Driver("Bob Jones", "Bobby", "d2", null);
+      SqliteRepository<Driver> driverRepo = new SqliteRepository<>(dbCtx, "drivers", Driver.class);
+      driverRepo.save(d1);
+      driverRepo.save(d2);
+
+      // Seed Season
+      SeasonRaceRecord sr =
+          new SeasonRaceRecord(
+              "r1",
+              "Cup",
+              1000L,
+              Arrays.asList(
+                  new SeasonRaceRecord.SeasonDriverResult("d1", "Ali", 1, 25.0, 0.0, 25.0),
+                  new SeasonRaceRecord.SeasonDriverResult("d2", "Bobby", 2, 18.0, 0.0, 18.0)));
+      Season season = new Season("Championship", 0, Collections.singletonList(sr), "s1", null);
+      new SqliteRepository<>(dbCtx, "seasons", Season.class).save(season);
+
+      // Seed Race History & GlobalStatistics
+      seedRenameTestStatsAndHistory(dbCtx, d1, d2);
+
+      // Update Driver d1 nickname from "Ali" -> "Rocket"
+      io.javalin.http.Context ctxUpdate = mock(io.javalin.http.Context.class);
+      when(ctxUpdate.pathParam("id")).thenReturn("d1");
+      when(ctxUpdate.body())
+          .thenReturn("{\"name\":\"Alice Smith\",\"nickname\":\"Rocket\",\"entity_id\":\"d1\"}");
+      invoke(handler, "updateDriver", ctxUpdate);
+
+      // Verify Season Standings endpoint returns "Rocket"
+      io.javalin.http.Context ctxStandings = mock(io.javalin.http.Context.class);
+      when(ctxStandings.pathParam("id")).thenReturn("s1");
+      handler.getSeasonStandings(ctxStandings);
+      org.mockito.ArgumentCaptor<List> standingsCaptor =
+          org.mockito.ArgumentCaptor.forClass(List.class);
+      org.mockito.Mockito.verify(ctxStandings).json(standingsCaptor.capture());
+      SeasonStandingItem leader = (SeasonStandingItem) standingsCaptor.getValue().get(0);
+      assertEquals("Rocket", leader.getDriverName());
+
+      // Verify ELO ratings endpoint returns "Rocket"
+      io.javalin.http.Context ctxRatings = mock(io.javalin.http.Context.class);
+      histHandler.getDriverRatings(ctxRatings);
+      org.mockito.ArgumentCaptor<List> ratingsCaptor =
+          org.mockito.ArgumentCaptor.forClass(List.class);
+      org.mockito.Mockito.verify(ctxRatings).json(ratingsCaptor.capture());
+      DriverRatings.Rating topRating = (DriverRatings.Rating) ratingsCaptor.getValue().get(0);
+      assertEquals("Rocket", topRating.getName());
+
+      // Verify Car stats endpoint returns "Rocket"
+      io.javalin.http.Context ctxCarStats = mock(io.javalin.http.Context.class);
+      when(ctxCarStats.queryParam("groupBy")).thenReturn("driver");
+      histHandler.getCarStatistics(ctxCarStats);
+      org.mockito.ArgumentCaptor<List> carStatsCaptor =
+          org.mockito.ArgumentCaptor.forClass(List.class);
+      org.mockito.Mockito.verify(ctxCarStats).json(carStatsCaptor.capture());
+      CarStatistics.Row carRow = (CarStatistics.Row) carStatsCaptor.getValue().get(0);
+      assertEquals("Rocket", carRow.getLabel());
+      assertEquals("Rocket", carRow.getBestLapDriver());
+
+      // Verify GlobalStatistics updated
+      GlobalStatistics updatedGs =
+          DatabaseService.getInstance().getGlobalStatistics(dbCtx, "race1", false);
+      assertEquals("Rocket", updatedGs.getFastestLapDriverNickname());
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
+
+  private void seedRenameTestStatsAndHistory(DatabaseContext dbCtx, Driver d1, Driver d2) {
+    RaceParticipant rp1 = new RaceParticipant(d1);
+    rp1.setRank(1);
+    RaceParticipant rp2 = new RaceParticipant(d2);
+    rp2.setRank(2);
+    DriverHeatData dhd1 = new DriverHeatData(rp1, d1);
+    dhd1.setCar(new Car.Builder().withEntityId("c1").withName("Car 1").build());
+    dhd1.addLap(3.5, false, true);
+    Heat heat = new Heat(1, new ArrayList<>(Collections.singletonList(dhd1)), false);
+    RaceHistoryRecord hist = new RaceHistoryRecord();
+    hist.setId("h1");
+    hist.setOriginalEntityId("race1");
+    hist.setTimestamp(1000L);
+    hist.setModel(new Race.Builder().withEntityId("race1").withName("Cup").build());
+    hist.setDrivers(new ArrayList<>(Arrays.asList(rp1, rp2)));
+    hist.setHeats(new ArrayList<>(Collections.singletonList(heat)));
+    new SqliteRepository<>(dbCtx, "race_history", RaceHistoryRecord.class).save(hist);
+
+    GlobalStatistics gs = new GlobalStatistics("race1");
+    gs.setFastestLapTime(3.5);
+    gs.setFastestLapDriverName("Alice Smith");
+    gs.setFastestLapDriverNickname("Ali");
+    new SqliteRepository<>(dbCtx, "global_statistics", GlobalStatistics.class).save(gs);
   }
 }
