@@ -90,6 +90,12 @@ export class LaneGridExpandHelper {
     const { targetBounds, offsetInCellX, offsetInCellY } =
       LaneGridGeometryHelper.computeMasterGeometry(session, masterCell, ratios);
 
+    const effectiveShowHeader = LaneGridTemplateHelper.isTemplateSession(
+      session,
+    )
+      ? (master.customSettings?.["showHeader"] ?? showHeader)
+      : showHeader;
+
     const updatedMaster: AbsoluteWidgetNode = {
       ...master,
       x: targetBounds.x,
@@ -105,7 +111,7 @@ export class LaneGridExpandHelper {
         gridDirection: session.direction,
         gridType: "heat",
         expandToMatchLaneCount: true,
-        showHeader,
+        showHeader: effectiveShowHeader,
         headerPlacement: session.headerPlacement ?? "individual",
         headerHeight,
         isHeaderWidget: false,
@@ -129,7 +135,7 @@ export class LaneGridExpandHelper {
       clonedSettings["targetIndex"] = k;
       clonedSettings["gridLane"] = k;
       clonedSettings["gridMasterId"] = master.id;
-      clonedSettings["showHeader"] = showHeader;
+      clonedSettings["showHeader"] = effectiveShowHeader;
       clonedSettings["isHeaderWidget"] = false;
 
       const clonedWidget: AbsoluteWidgetNode = {

@@ -364,6 +364,27 @@ describe("CarEditorComponent", () => {
       expect(dataService.updateCar).not.toHaveBeenCalled();
     });
 
+    it("prompts discard confirmation and reverts when leaving edit mode with a duplicate name", async () => {
+      component.onToggleEditMode();
+      component.editingCar!.name = "Audi R8 LMS";
+
+      component.onToggleEditMode();
+      await Promise.resolve();
+
+      expect(component.showDiscardConfirm).toBeTrue();
+      expect(component.discardMessage).toContain(
+        "DISCARD_REASON_CAR_NAME_DUPLICATE",
+      );
+      expect(component.isEditMode).toBeTrue();
+      expect(dataService.updateCar).not.toHaveBeenCalled();
+
+      component.onConfirmDiscard();
+      await Promise.resolve();
+      expect(component.isEditMode).toBeFalse();
+      expect(component.editingCar!.name).toBe("Porsche 911 RSR #92");
+      expect(component.isNavigationApproved).toBeFalse();
+    });
+
     it("does not switch cars while editing", () => {
       component.onToggleEditMode();
       component.onSelectCarById("c2");

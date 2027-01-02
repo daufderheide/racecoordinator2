@@ -254,4 +254,13 @@ describe("TrackEditorUiHelper", () => {
       expect(res).toBeFalse();
     });
   });
+
+  describe("generateId", () => {
+    it("should return a non-empty unique identifier", () => {
+      const id1 = TrackEditorUiHelper.generateId();
+      const id2 = TrackEditorUiHelper.generateId();
+      expect(id1.length).toBeGreaterThan(0);
+      expect(id1).not.toBe(id2);
+    });
+  });
 });

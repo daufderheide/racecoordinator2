@@ -67,7 +67,8 @@ Di seguito la descrizione dettagliata delle icone disponibili:
 
 ### Rigenera Batterie {: #regenerate }
 - **Icona**: `sync` (frecce rotanti)
-- **Descrizione**: Ricalcola e rigenera le rotazioni e le assegnazioni delle corsie.
+- **Descrizione**: Disponibile nella barra degli strumenti di **Modifica Manches** (`Griglia completa`). Ricalcola le rotazioni e le assegnazioni delle corsie per le manche non ancora iniziate in base all'elenco attuale dei partecipanti, **preservando tutte le manche fino all'ultima già iniziata**.
+    - **Protezione delle manche iniziate o in corso**: Qualsiasi manche già disputata, con conto alla rovescia avviato, in corso, in pausa o terminata è bloccata per proteggere giri registrati, risultati e classifiche. La rigenerazione riesce solo se ogni manche già iniziata mantiene esattamente le stesse assegnazioni pilota-corsia e resta in programma. Se la rigenerazione dovesse modificare o rimuovere una manche già iniziata, RC2 la blocca e mostra l'elenco delle manche interessate con il pulsante **Maggiori informazioni** per confrontare i cambi corsia per corsia. Vedere [Modifica e rigenerazione delle manche](raceday-operation.it.md#modifying-heats).
 
 ### Controllo Corsie {: #lane-check }
 - **Icona**: `check` (spunta / bilancia)

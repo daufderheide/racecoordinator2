@@ -569,6 +569,100 @@ public class DefaultProtocolTest {
   }
 
   @Test
+  public void testHandleCallButton_ShortGlitchCancelledBeforeHoldTime() {
+    protocol.connected = true;
+    protocol.simulateHeartbeat();
+    protocol.open();
+    assertEquals(20, protocol.getCallButtonHoldMs());
+
+    // Initial idle HIGH
+    protocol.handleCallButton(-1, 1, 12);
+    // Transient LOW glitch
+    protocol.handleCallButton(-1, 0, 12);
+    assertEquals(0, listener.callButtonCount);
+
+    // Glitch returns HIGH after 1ms (well before 20ms hold time)
+    protocol.advanceTime(1);
+    protocol.handleCallButton(-1, 1, 12);
+
+    // Even after 20ms elapses and scheduler ticks, the cancelled glitch must not trigger
+    protocol.advanceTime(25);
+    scheduler.tick();
+    assertEquals(0, listener.callButtonCount);
+
+    // Rejected glitch must not consume the 1000ms cooldown; a real press right after succeeds
+    protocol.handleCallButton(-1, 0, 12);
+    protocol.advanceTime(20);
+    scheduler.tick();
+    assertEquals(1, listener.callButtonCount);
+  }
+
+  @Test
+  public void testHandleCallButton_HoldTimeBoundary() {
+    protocol.connected = true;
+    protocol.simulateHeartbeat();
+    protocol.open();
+    protocol.handleCallButton(-1, 1, 12);
+    protocol.handleCallButton(-1, 0, 12);
+
+    // At 19ms (< 20ms), tick must not fire yet
+    protocol.advanceTime(19);
+    scheduler.tick();
+    assertEquals(0, listener.callButtonCount);
+
+    // At 20ms (>= 20ms), tick confirms and fires
+    protocol.advanceTime(1);
+    scheduler.tick();
+    assertEquals(1, listener.callButtonCount);
+  }
+
+  @Test
+  public void testHandleCallButton_ContactBounceThenSustainedHold_TriggersOnce() {
+    protocol.connected = true;
+    protocol.simulateHeartbeat();
+    protocol.open();
+    protocol.handleCallButton(-1, 1, 12);
+
+    // Contact bounce: 0 -> 1 -> 0 within 2ms, then held at 0
+    protocol.handleCallButton(-1, 0, 12);
+    protocol.advanceTime(1);
+    protocol.handleCallButton(-1, 1, 12);
+    protocol.advanceTime(1);
+    protocol.handleCallButton(-1, 0, 12);
+
+    protocol.advanceTime(19);
+    scheduler.tick();
+    assertEquals(0, listener.callButtonCount);
+
+    protocol.advanceTime(1);
+    scheduler.tick();
+    assertEquals(1, listener.callButtonCount);
+  }
+
+  @Test
+  public void testHandleCallButton_CloseCancelsPendingPress() {
+    protocol.open();
+    protocol.handleCallButton(-1, 1, 12);
+    protocol.handleCallButton(-1, 0, 12);
+
+    protocol.close();
+    protocol.advanceTime(25);
+    scheduler.tick();
+    assertEquals(0, listener.callButtonCount);
+  }
+
+  @Test
+  public void testHandleCallButton_ZeroHoldTriggersImmediately() {
+    protocol.open();
+    protocol.setCallButtonHoldMs(0);
+    assertEquals(0, protocol.getCallButtonHoldMs());
+
+    protocol.handleCallButton(-1, 1, 12);
+    protocol.handleCallButton(-1, 0, 12);
+    assertEquals(1, listener.callButtonCount);
+  }
+
+  @Test
   public void testEvaluateAnalogLeds_StartingState_YellowFlagOff() {
     protocol.setRaceState(RaceState.STARTING, RaceFlag.RED, 5.0);
     assertFalse(protocol.isGreenFlagOn);

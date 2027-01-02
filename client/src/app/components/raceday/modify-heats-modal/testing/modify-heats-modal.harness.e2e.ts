@@ -73,6 +73,11 @@ export class ModifyHeatsModalHarnessE2e implements ModifyHeatsModalHarnessBase {
     await this.locator.locator(this.base.selectors.redoBtn).click();
   }
 
+  async clickRegenerate(): Promise<void> {
+    await this.waitForLoaderToBeHidden();
+    await this.locator.locator(this.base.selectors.regenerateBtn).click();
+  }
+
   async clickLaneCheck(): Promise<void> {
     await this.waitForLoaderToBeHidden();
     await this.locator.locator(this.base.selectors.laneCheckBtn).click();

@@ -8,10 +8,18 @@ import com.antigravity.mocks.MockProtocolListener;
 import com.antigravity.mocks.MockRandom;
 import com.antigravity.mocks.MockScheduler;
 import com.antigravity.proto.DemoConfig;
+import com.antigravity.proto.InterfaceEvent;
+import com.antigravity.proto.InterfaceStatus;
+import com.antigravity.protocols.CarData;
 import com.antigravity.protocols.CarLocation;
 import com.antigravity.protocols.PartialTime;
+import com.antigravity.protocols.ProtocolListener;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -1021,5 +1029,178 @@ public class DemoTest {
     assertEquals(1, fuelListener.laps.size());
     assertEquals(2, fuelListener.carData.size());
     assertEquals(5.5, fuelListener.laps.get(0), 0.001);
+  }
+
+  @Test
+  public void testCallbacksDoNotHoldDemoLock() {
+    DemoConfig customConfig =
+        DemoConfig.newBuilder()
+            .setMinLapTimeMs(1000)
+            .setMaxLapTimeMs(1000)
+            .setMinReactionTimeMs(100)
+            .setMaxReactionTimeMs(100)
+            .setNumSegments(2)
+            .setMinLapsBetweenPits(0)
+            .setMaxLapsBetweenPits(0)
+            .setMinRefuelTimeMs(500)
+            .setMaxRefuelTimeMs(500)
+            .setMinPitEntryOffsetMs(200)
+            .setMaxPitEntryOffsetMs(200)
+            .build();
+    TestableDemo lockCheckDemo =
+        new TestableDemo(1, scheduler, new MockRandom(), true, customConfig);
+    AtomicBoolean heldLockInLap = new AtomicBoolean(false);
+    AtomicBoolean heldLockInSegment = new AtomicBoolean(false);
+    AtomicBoolean heldLockInCarData = new AtomicBoolean(false);
+    AtomicInteger lapCount = new AtomicInteger(0);
+    AtomicInteger segmentCount = new AtomicInteger(0);
+    AtomicInteger carDataCount = new AtomicInteger(0);
+
+    lockCheckDemo.setListener(
+        new MockProtocolListener() {
+          @Override
+          public void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {
+            if (Thread.holdsLock(lockCheckDemo)) {
+              heldLockInLap.set(true);
+            }
+            lapCount.incrementAndGet();
+          }
+
+          @Override
+          public void onSegment(int lane, double time, int interfaceId, int interfaceIndex) {
+            if (Thread.holdsLock(lockCheckDemo)) {
+              heldLockInSegment.set(true);
+            }
+            segmentCount.incrementAndGet();
+          }
+
+          @Override
+          public void onCarData(CarData carData) {
+            if (Thread.holdsLock(lockCheckDemo)) {
+              heldLockInCarData.set(true);
+            }
+            carDataCount.incrementAndGet();
+          }
+        });
+
+    lockCheckDemo.startTimer();
+    lockCheckDemo.advanceTime(150);
+    scheduler.tick();
+    lockCheckDemo.advanceTime(1600);
+    scheduler.tick();
+    lockCheckDemo.simulateRefueling(0, true);
+    lockCheckDemo.simulateRefueling(0, false);
+    lockCheckDemo.advanceTime(1200);
+    lockCheckDemo.simulateLap(0);
+
+    assertTrue(lapCount.get() >= 2);
+    assertTrue(segmentCount.get() >= 2);
+    assertTrue(carDataCount.get() >= 4);
+    assertFalse("onLap must not hold Demo lock", heldLockInLap.get());
+    assertFalse("onSegment must not hold Demo lock", heldLockInSegment.get());
+    assertFalse("onCarData must not hold Demo lock", heldLockInCarData.get());
+  }
+
+  @Test
+  public void testLapGeneratorIgnoresTickAfterStopTimer() {
+    demo.startTimer();
+    demo.stopTimer();
+    demo.advanceTime(500);
+    scheduler.tick();
+    assertEquals(0, listener.laps.size());
+  }
+
+  @Test
+  public void testNoDeadlockBetweenDemoLapCallbacksAndStopTimer() throws Exception {
+    DemoConfig fastConfig =
+        DemoConfig.newBuilder()
+            .setMinLapTimeMs(10)
+            .setMaxLapTimeMs(15)
+            .setMinReactionTimeMs(5)
+            .setMaxReactionTimeMs(10)
+            .setNumSegments(2)
+            .build();
+    Demo concurrentDemo = new Demo(4, false, fastConfig);
+    Object externalRaceLock = new Object();
+    AtomicBoolean running = new AtomicBoolean(true);
+    CountDownLatch startedLatch = new CountDownLatch(1);
+
+    concurrentDemo.setListener(
+        new ProtocolListener() {
+          @Override
+          public void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {
+            synchronized (externalRaceLock) {
+              startedLatch.countDown();
+            }
+          }
+
+          @Override
+          public void onSegment(int lane, double time, int interfaceId, int interfaceIndex) {
+            synchronized (externalRaceLock) {
+              // Acquire Race-like lock inside callback
+            }
+          }
+
+          @Override
+          public void onCarData(CarData carData) {
+            synchronized (externalRaceLock) {
+              // Acquire Race-like lock inside callback
+            }
+          }
+
+          @Override
+          public void onCallbutton(int lane, int interfaceIndex) {}
+
+          @Override
+          public void onInterfaceStatus(InterfaceStatus status, int interfaceIndex) {}
+
+          @Override
+          public void onInterfaceEvent(InterfaceEvent event) {}
+
+          @Override
+          public void onLapSensor(int lane, boolean active, int interfaceIndex) {}
+
+          @Override
+          public void onStartTimer(int interfaceIndex) {}
+
+          @Override
+          public void onPauseTimer(int interfaceIndex) {}
+
+          @Override
+          public void onEndHeat(int interfaceIndex) {}
+
+          @Override
+          public void onAbort(int interfaceIndex) {}
+        });
+
+    Thread controllerThread =
+        new Thread(
+            () -> {
+              for (int i = 0; i < 40 && running.get(); i++) {
+                synchronized (externalRaceLock) {
+                  concurrentDemo.startTimer();
+                }
+                try {
+                  Thread.sleep(5);
+                } catch (InterruptedException e) {
+                  Thread.currentThread().interrupt();
+                  break;
+                }
+                synchronized (externalRaceLock) {
+                  concurrentDemo.stopTimer();
+                }
+              }
+            },
+            "TestRaceController");
+
+    try {
+      controllerThread.start();
+      assertTrue("Expected Demo laps to run concurrently", startedLatch.await(3, TimeUnit.SECONDS));
+      controllerThread.join(5000);
+      assertFalse("Controller thread deadlocked", controllerThread.isAlive());
+    } finally {
+      running.set(false);
+      concurrentDemo.close();
+    }
   }
 }

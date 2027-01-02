@@ -10,80 +10,30 @@ import {
   GroupHeatSetStatus,
   LaneChoiceSlot,
   ModifyHeatsLaneChoiceHelper,
+  StepUpHeatSetStatus,
 } from "./modify-heats-lane-choice.helper";
-import { assignStepNumbers } from "./modify-heats-modal.utils";
+import {
+  AssignedPick,
+  GroupPickSnapshot,
+  LaneChoiceControllerDeps,
+  LaneChoiceGroupTab,
+  LaneChoiceSnapshot,
+  ModifyHeatsLaneChoiceSetsHelper,
+  SavedLaneChoicePick,
+  SetDraftState,
+} from "./modify-heats-lane-choice-sets.helper";
+import {
+  assignStepNumbers,
+  isStepUpParticipant,
+} from "./modify-heats-modal.utils";
 
-export interface SavedLaneChoicePick {
-  slotId: string;
-  participantKey: string;
-}
-
-export interface LaneChoiceControllerDeps {
-  getLocalHeats: () => Heat[];
-  getRace: () => Race | undefined;
-  getTrack: () => Track | undefined;
-  getCurrentHeatNumber?: () => number;
-  isHeatStarted: (h: Heat) => boolean;
-  getCustomGroupName?: (groupIdx: number) => string;
-  getDefaultGroupLabel?: (groupIdx: number) => string;
-  hasCompletedGroup?: (groupIdx: number) => boolean;
-  getCompletedGroupPicks?: (
-    groupIdx: number,
-  ) => SavedLaneChoicePick[] | undefined;
-  recordCompletedGroup?: (
-    groupIdx: number,
-    picks: SavedLaneChoicePick[],
-  ) => void;
-}
-
-export interface LaneChoiceGroupTab {
-  group: number;
-  label: string;
-  heatsCount: number;
-  participantsCount: number;
-  pickedCount: number;
-  isStarted: boolean;
-  isComplete: boolean;
-  isApplied: boolean;
-  needsPicks: boolean;
-}
-
-interface GroupDraftState {
-  group: number;
-  heatSet: ActiveHeatSetInfo;
-  isStarted: boolean;
-  isApplied: boolean;
-  selectionQueue: RaceParticipant[];
-  slots: LaneChoiceSlot[];
-  assignedPicks: {
-    participant: RaceParticipant;
-    slot: LaneChoiceSlot;
-    isAutoSelected?: boolean;
-  }[];
-  currentPickerIndex: number;
-  previewHeats: Heat[];
-}
-
-export interface GroupPickSnapshot {
-  currentPickerIndex: number;
-  isApplied: boolean;
-  assignedPicks: {
-    participant: RaceParticipant;
-    slotId: string;
-    isAutoSelected?: boolean;
-  }[];
-}
-
-export interface LaneChoiceSnapshot {
-  activeGroup?: number | null;
-  currentPickerIndex: number;
-  assignedPicks: {
-    participant: RaceParticipant;
-    slotId: string;
-    isAutoSelected?: boolean;
-  }[];
-  groupDrafts?: Record<number, GroupPickSnapshot>;
-}
+export {
+  GroupPickSnapshot,
+  LaneChoiceControllerDeps,
+  LaneChoiceGroupTab,
+  LaneChoiceSnapshot,
+  SavedLaneChoicePick,
+};
 
 export class ModifyHeatsLaneChoiceController {
   viewMode = signal<"grid" | "laneChoice">("grid");
@@ -93,14 +43,16 @@ export class ModifyHeatsLaneChoiceController {
   currentPickerIndex = signal<number>(0);
   previewHeats = signal<Heat[]>([]);
   isMultiGroupMode = signal<boolean>(false);
+  isMultiStepMode = signal<boolean>(false);
+  isMultiSetMode = computed(
+    () => this.isMultiGroupMode() || this.isMultiStepMode(),
+  );
+  activeSetKey = signal<string | null>(null);
   activeGroupIndex = signal<number | null>(null);
-  groupTabs = signal<LaneChoiceGroupTab[]>([]);
-  assignedPicks: {
-    participant: RaceParticipant;
-    slot: LaneChoiceSlot;
-    isAutoSelected?: boolean;
-  }[] = [];
-  private groupStates = new Map<number, GroupDraftState>();
+  setTabs = signal<LaneChoiceGroupTab[]>([]);
+  groupTabs = computed(() => (this.isMultiGroupMode() ? this.setTabs() : []));
+  assignedPicks: AssignedPick[] = [];
+  private setStates = new Map<string, SetDraftState>();
   undoManager: UndoManager<LaneChoiceSnapshot>;
 
   currentPicker = computed(() => {
@@ -123,107 +75,52 @@ export class ModifyHeatsLaneChoiceController {
   );
 
   completedGroupCount = computed(
-    () => this.groupTabs().filter((t) => t.isApplied).length,
+    () => this.setTabs().filter((t) => t.isApplied).length,
   );
 
   hasRemainingUnstartedGroups = computed(() =>
-    this.groupTabs().some((t) => !t.isStarted && !t.isApplied),
+    this.setTabs().some((t) => !t.isStarted && !t.isApplied),
   );
 
   constructor(private deps: LaneChoiceControllerDeps) {
     this.undoManager = new UndoManager<LaneChoiceSnapshot>(
       {
-        clonner: (state) => {
-          const clonedDrafts: Record<number, GroupPickSnapshot> | undefined =
-            state.groupDrafts ? {} : undefined;
-          if (state.groupDrafts && clonedDrafts) {
-            for (const key of Object.keys(state.groupDrafts)) {
-              const g = Number(key);
-              const d = state.groupDrafts[g];
-              clonedDrafts[g] = {
-                currentPickerIndex: d.currentPickerIndex,
-                isApplied: d.isApplied,
-                assignedPicks: d.assignedPicks.map((p) => ({ ...p })),
-              };
-            }
-          }
-          return {
-            activeGroup: state.activeGroup,
-            currentPickerIndex: state.currentPickerIndex,
-            assignedPicks: state.assignedPicks.map((p) => ({ ...p })),
-            groupDrafts: clonedDrafts,
-          };
-        },
-        equalizer: (a, b) => this.areSnapshotsEqual(a, b),
-        applier: (state) => {
-          this.applySnapshot(state);
-        },
+        clonner: (state) =>
+          ModifyHeatsLaneChoiceSetsHelper.cloneSnapshot(state),
+        equalizer: (a, b) =>
+          ModifyHeatsLaneChoiceSetsHelper.areSnapshotsEqual(a, b),
+        applier: (state) => this.applySnapshot(state),
       },
       () => this.getSnapshot(),
     );
   }
 
-  private areSnapshotsEqual(
-    a: LaneChoiceSnapshot,
-    b: LaneChoiceSnapshot,
-  ): boolean {
-    if (a.groupDrafts && b.groupDrafts) {
-      if (a.activeGroup !== b.activeGroup) return false;
-      const keysA = Object.keys(a.groupDrafts);
-      const keysB = Object.keys(b.groupDrafts);
-      if (keysA.length !== keysB.length) return false;
-      return keysA.every((k) => {
-        const g = Number(k);
-        const da = a.groupDrafts![g];
-        const db = b.groupDrafts![g];
-        return (
-          !!db &&
-          da.currentPickerIndex === db.currentPickerIndex &&
-          da.isApplied === db.isApplied &&
-          da.assignedPicks.length === db.assignedPicks.length &&
-          da.assignedPicks.every(
-            (p, i) =>
-              p.slotId === db.assignedPicks[i]?.slotId &&
-              p.participant === db.assignedPicks[i]?.participant,
-          )
-        );
-      });
-    }
-    return (
-      a.currentPickerIndex === b.currentPickerIndex &&
-      a.assignedPicks.length === b.assignedPicks.length &&
-      a.assignedPicks.every(
-        (p, i) =>
-          p.slotId === b.assignedPicks[i]?.slotId &&
-          p.participant === b.assignedPicks[i]?.participant,
-      )
-    );
-  }
-
   private getSnapshot(): LaneChoiceSnapshot {
-    if (this.isMultiGroupMode()) {
+    if (this.setStates.size > 0) {
       this.syncActiveDraftFromSignals();
-      const groupDrafts: Record<number, GroupPickSnapshot> = {};
-      for (const [grp, draft] of this.groupStates.entries()) {
-        groupDrafts[grp] = {
+      const setDrafts: Record<string, GroupPickSnapshot> = {};
+      for (const [key, draft] of this.setStates.entries()) {
+        setDrafts[key] = {
           currentPickerIndex: draft.currentPickerIndex,
           isApplied: draft.isApplied,
           assignedPicks: draft.assignedPicks.map((p) => ({
             participant: p.participant,
             slotId: p.slot.slotId,
             isAutoSelected: p.isAutoSelected,
+            isPreAssigned: p.isPreAssigned,
           })),
         };
       }
       return {
-        activeGroup: this.activeGroupIndex(),
+        activeSetKey: this.activeSetKey(),
         currentPickerIndex: this.currentPickerIndex(),
         assignedPicks: this.assignedPicks.map((p) => ({
           participant: p.participant,
           slotId: p.slot.slotId,
           isAutoSelected: p.isAutoSelected,
+          isPreAssigned: p.isPreAssigned,
         })),
-        groupDrafts,
+        setDrafts,
       };
     }
 
@@ -233,18 +130,19 @@ export class ModifyHeatsLaneChoiceController {
         participant: p.participant,
         slotId: p.slot.slotId,
         isAutoSelected: p.isAutoSelected,
+        isPreAssigned: p.isPreAssigned,
       })),
     };
   }
 
   private applySnapshot(state: LaneChoiceSnapshot): void {
-    if (this.isMultiGroupMode() && state.groupDrafts) {
-      const currentActive = this.activeGroupIndex();
+    if (this.setStates.size > 0 && state.setDrafts) {
+      const currentActive = this.activeSetKey();
       let currentChanged = false;
-      let firstChangedGroup: number | null = null;
+      let firstChangedKey: string | null = null;
 
-      for (const [grp, draft] of this.groupStates.entries()) {
-        const snap = state.groupDrafts[grp];
+      for (const [key, draft] of this.setStates.entries()) {
+        const snap = state.setDrafts[key];
         if (!snap) continue;
         const hadChanges =
           draft.currentPickerIndex !== snap.currentPickerIndex ||
@@ -256,90 +154,50 @@ export class ModifyHeatsLaneChoiceController {
               p.participant !== snap.assignedPicks[i]?.participant,
           );
         if (hadChanges) {
-          if (grp === currentActive) {
+          if (key === currentActive) {
             currentChanged = true;
-          } else if (firstChangedGroup === null) {
-            firstChangedGroup = grp;
+          } else if (firstChangedKey === null) {
+            firstChangedKey = key;
           }
         }
-        this.applyPickSnapshotToSlots(draft, snap);
+        draft.assignedPicks =
+          ModifyHeatsLaneChoiceSetsHelper.reconstructPicksIntoSlots(
+            draft.slots,
+            snap.assignedPicks,
+          );
+        draft.currentPickerIndex = snap.currentPickerIndex;
         draft.isApplied = snap.isApplied;
         draft.previewHeats = this.generatePreviewHeatsForSet(
           draft.heatSet,
           draft.slots,
+          draft.hasPendingPlaceholders &&
+            draft.currentPickerIndex >= draft.selectionQueue.length,
         );
       }
 
-      const targetGroup = currentChanged
+      const targetKey = currentChanged
         ? currentActive
-        : firstChangedGroup !== null
-          ? firstChangedGroup
-          : state.activeGroup != null && this.groupStates.has(state.activeGroup)
-            ? state.activeGroup
+        : firstChangedKey !== null
+          ? firstChangedKey
+          : state.activeSetKey != null && this.setStates.has(state.activeSetKey)
+            ? state.activeSetKey
             : currentActive;
-      if (targetGroup != null) {
-        this.activateGroupDraft(targetGroup);
+      if (targetKey != null) {
+        this.activateSetDraft(targetKey);
       }
-      this.refreshGroupTabs();
+      this.refreshSetTabs();
       return;
     }
 
     const slots = this.laneChoiceSlots();
-    const reconstructed = this.reconstructPicksIntoSlots(
-      slots,
-      state.assignedPicks,
-    );
-    this.assignedPicks = reconstructed;
+    this.assignedPicks =
+      ModifyHeatsLaneChoiceSetsHelper.reconstructPicksIntoSlots(
+        slots,
+        state.assignedPicks,
+      );
     this.currentPickerIndex.set(state.currentPickerIndex);
     this.laneChoiceSlots.set([...slots]);
     this.updatePreviewHeats();
-  }
-
-  private applyPickSnapshotToSlots(
-    draft: GroupDraftState,
-    snap: GroupPickSnapshot,
-  ): void {
-    draft.assignedPicks = this.reconstructPicksIntoSlots(
-      draft.slots,
-      snap.assignedPicks,
-    );
-    draft.currentPickerIndex = snap.currentPickerIndex;
-  }
-
-  private reconstructPicksIntoSlots(
-    slots: LaneChoiceSlot[],
-    picks: {
-      participant: RaceParticipant;
-      slotId: string;
-      isAutoSelected?: boolean;
-    }[],
-  ): {
-    participant: RaceParticipant;
-    slot: LaneChoiceSlot;
-    isAutoSelected?: boolean;
-  }[] {
-    for (const slot of slots) {
-      slot.assignedParticipant = null;
-    }
-
-    const reconstructed: {
-      participant: RaceParticipant;
-      slot: LaneChoiceSlot;
-      isAutoSelected?: boolean;
-    }[] = [];
-
-    for (const pick of picks) {
-      const slot = slots.find((s) => s.slotId === pick.slotId);
-      if (slot) {
-        slot.assignedParticipant = pick.participant;
-        reconstructed.push({
-          participant: pick.participant,
-          slot,
-          isAutoSelected: pick.isAutoSelected,
-        });
-      }
-    }
-    return reconstructed;
   }
 
   isLaneChoiceEligible(): boolean {
@@ -352,8 +210,19 @@ export class ModifyHeatsLaneChoiceController {
   }
 
   enforceEligibility(): void {
-    if (this.viewMode() === "laneChoice" && !this.isLaneChoiceEligible()) {
-      this.setViewMode("grid");
+    if (this.viewMode() === "laneChoice") {
+      if (!this.isLaneChoiceEligible()) {
+        this.setViewMode("grid");
+      } else if (this.isMultiStepMode() || this.setStates.size > 0) {
+        const activeKey = this.activeSetKey();
+        const activeDraft = activeKey ? this.setStates.get(activeKey) : null;
+        if (
+          activeDraft &&
+          activeDraft.heatSet.heatsInSet.some((h) => this.deps.isHeatStarted(h))
+        ) {
+          this.initLaneChoiceState();
+        }
+      }
     }
   }
 
@@ -384,8 +253,12 @@ export class ModifyHeatsLaneChoiceController {
 
     const isStepUp =
       (race?.step_up || 0) > 0 ||
-      race?.heat_rotation_type === "Custom" ||
-      localHeats.some((h) => (h.step || 0) > 1 || !!h.isStepUpBoundary);
+      localHeats.some(
+        (h) =>
+          !!h.isStepUpBoundary ||
+          (h.step || 0) > 1 ||
+          h.heatDrivers?.some((d) => isStepUpParticipant(d.participant)),
+      );
     const isGroupRace = Boolean(race?.group_options?.enabled);
 
     if (isGroupRace && !isStepUp) {
@@ -399,10 +272,18 @@ export class ModifyHeatsLaneChoiceController {
       }
     }
 
-    this.isMultiGroupMode.set(false);
-    this.groupStates.clear();
-    this.activeGroupIndex.set(null);
-    this.groupTabs.set([]);
+    if (isStepUp) {
+      const stepSets = ModifyHeatsLaneChoiceHelper.identifyAllStepUpHeatSets(
+        localHeats,
+        this.deps.isHeatStarted,
+      );
+      if (stepSets.length > 0) {
+        this.initStepUpSetsState(stepSets, race, track);
+        return;
+      }
+    }
+
+    this.resetMultiSetSignals();
 
     const activeSet = ModifyHeatsLaneChoiceHelper.identifyActiveHeatSet(
       localHeats,
@@ -419,6 +300,7 @@ export class ModifyHeatsLaneChoiceController {
       activeSet.participants,
       activeSet.isStepUp,
       activeSet.step,
+      activeSet.heatsInSet,
     );
     this.selectionQueue.set(queue);
 
@@ -428,7 +310,7 @@ export class ModifyHeatsLaneChoiceController {
 
     const slots = ModifyHeatsLaneChoiceHelper.generateSlotsForSet(
       track,
-      queue.length,
+      queue.length + (activeSet.placeholders?.length || 0),
       race,
       activeSet,
       localHeats,
@@ -449,108 +331,95 @@ export class ModifyHeatsLaneChoiceController {
     race: Race | undefined,
     track: Track | undefined,
   ): void {
-    const hasUnstarted = groupSets.some((g) => !g.isStarted);
-    if (!hasUnstarted) {
-      this.isMultiGroupMode.set(false);
-      this.groupStates.clear();
-      this.activeGroupIndex.set(null);
-      this.groupTabs.set([]);
+    if (!groupSets.some((g) => !g.isStarted)) {
+      this.resetMultiSetSignals();
       this.activeHeatSet.set(null);
       this.clearWorkingState();
       return;
     }
 
     this.isMultiGroupMode.set(true);
-    this.groupStates.clear();
+    this.isMultiStepMode.set(false);
+    this.setStates.clear();
 
-    if (!track) {
+    if (!track) return;
+
+    for (const gs of groupSets) {
+      const draft = ModifyHeatsLaneChoiceSetsHelper.buildMultiGroupDraft(
+        gs,
+        track,
+        race,
+        this.deps,
+      );
+      this.setStates.set(draft.setKey, draft);
+    }
+
+    this.finalizeMultiSetInit();
+  }
+
+  private initStepUpSetsState(
+    stepSets: StepUpHeatSetStatus[],
+    race: Race | undefined,
+    track: Track | undefined,
+  ): void {
+    if (!stepSets.some((s) => !s.isStarted)) {
+      this.resetMultiSetSignals();
+      this.activeHeatSet.set(null);
+      this.clearWorkingState();
       return;
     }
 
-    for (const gs of groupSets) {
-      const queue = ModifyHeatsLaneChoiceHelper.getSelectionOrder(
-        gs.heatSet.participants,
-        false,
-        1,
-      );
-      const slots = ModifyHeatsLaneChoiceHelper.generateSlotsForSet(
+    this.isMultiGroupMode.set(false);
+    this.isMultiStepMode.set(stepSets.length > 1);
+    this.setStates.clear();
+
+    if (!track) return;
+
+    for (const ss of stepSets) {
+      const draft = ModifyHeatsLaneChoiceSetsHelper.buildStepUpSetDraft(
+        ss,
         track,
-        queue.length,
         race,
-        gs.heatSet,
-        this.deps.getLocalHeats(),
+        this.deps,
       );
+      this.setStates.set(draft.setKey, draft);
+    }
 
-      const isCompletedInService = Boolean(
-        this.deps.hasCompletedGroup?.(gs.group),
-      );
-      const isApplied = gs.isStarted || isCompletedInService;
+    this.finalizeMultiSetInit();
+  }
 
-      const assignedPicks: {
-        participant: RaceParticipant;
-        slot: LaneChoiceSlot;
-        isAutoSelected?: boolean;
-      }[] = [];
-      let currentPickerIndex = 0;
-
-      if (isApplied && !gs.isStarted) {
-        const savedPicks = this.deps.getCompletedGroupPicks?.(gs.group);
-        if (savedPicks && savedPicks.length > 0) {
-          for (const pick of savedPicks) {
-            const slot = slots.find((s) => s.slotId === pick.slotId);
-            const participant = queue.find(
-              (p) => this.getParticipantKey(p) === pick.participantKey,
-            );
-            if (slot && participant) {
-              slot.assignedParticipant = participant;
-              assignedPicks.push({ participant, slot });
-            }
-          }
-          if (assignedPicks.length === queue.length) {
-            currentPickerIndex = queue.length;
-          } else {
-            for (const s of slots) {
-              s.assignedParticipant = null;
-            }
-            assignedPicks.length = 0;
-          }
+  private finalizeMultiSetInit(): void {
+    let firstPending: SetDraftState | undefined;
+    let firstUnstarted: SetDraftState | undefined;
+    for (const draft of this.setStates.values()) {
+      if (!draft.isStarted) {
+        if (!firstUnstarted) firstUnstarted = draft;
+        if (!draft.isApplied && !firstPending) {
+          firstPending = draft;
+          break;
         }
       }
-
-      const previewHeats =
-        isApplied && assignedPicks.length === 0
-          ? gs.heatSet.heatsInSet
-          : this.generatePreviewHeatsForSet(gs.heatSet, slots);
-
-      this.groupStates.set(gs.group, {
-        group: gs.group,
-        heatSet: gs.heatSet,
-        isStarted: gs.isStarted,
-        isApplied,
-        selectionQueue: queue,
-        slots,
-        assignedPicks,
-        currentPickerIndex,
-        previewHeats,
-      });
+    }
+    const initial = firstPending || firstUnstarted;
+    if (initial) {
+      this.activateSetDraft(initial.setKey);
     }
 
-    const firstPending =
-      groupSets.find((gs) => {
-        const draft = this.groupStates.get(gs.group);
-        return draft && !draft.isStarted && !draft.isApplied;
-      }) || groupSets.find((gs) => !gs.isStarted);
-
-    if (firstPending) {
-      this.activateGroupDraft(firstPending.group);
-    }
-
-    this.refreshGroupTabs();
+    this.refreshSetTabs();
     this.undoManager.initialize(this.getSnapshot());
 
     if (!this.isAllPicksComplete()) {
       this.checkAutoSelect();
     }
+  }
+
+  private resetMultiSetSignals(): void {
+    this.isMultiGroupMode.set(false);
+    this.isMultiStepMode.set(false);
+    this.setStates.clear();
+    this.activeSetKey.set(null);
+    this.activeGroupIndex.set(null);
+    this.setTabs.set([]);
   }
 
   private clearWorkingState(): void {
@@ -563,39 +432,45 @@ export class ModifyHeatsLaneChoiceController {
 
   selectGroup(groupIdx: number): void {
     if (!this.isMultiGroupMode()) return;
-    if (this.activeGroupIndex() === groupIdx) return;
+    this.selectSet(`group-${groupIdx}`);
+  }
 
-    const target = this.groupStates.get(groupIdx);
+  selectSet(setKey: string): void {
+    if (!this.isMultiSetMode()) return;
+    if (this.activeSetKey() === setKey) return;
+
+    const target = this.setStates.get(setKey);
     if (!target || target.isStarted) return;
 
     this.syncActiveDraftFromSignals();
-    this.activateGroupDraft(groupIdx);
+    this.activateSetDraft(setKey);
     if (!this.isAllPicksComplete()) {
       this.checkAutoSelect();
     }
-    this.refreshGroupTabs();
+    this.refreshSetTabs();
   }
 
   selectNextIncompleteGroup(): boolean {
-    if (!this.isMultiGroupMode()) return false;
+    if (!this.isMultiSetMode()) return false;
     this.syncActiveDraftFromSignals();
-    for (const draft of this.groupStates.values()) {
+    for (const draft of this.setStates.values()) {
       if (!draft.isStarted && !draft.isApplied) {
-        this.activateGroupDraft(draft.group);
+        this.activateSetDraft(draft.setKey);
         if (!this.isAllPicksComplete()) {
           this.checkAutoSelect();
         }
-        this.refreshGroupTabs();
+        this.refreshSetTabs();
         return true;
       }
     }
     return false;
   }
 
-  private activateGroupDraft(groupIdx: number): void {
-    const draft = this.groupStates.get(groupIdx);
+  private activateSetDraft(setKey: string): void {
+    const draft = this.setStates.get(setKey);
     if (!draft) return;
-    this.activeGroupIndex.set(groupIdx);
+    this.activeSetKey.set(setKey);
+    this.activeGroupIndex.set(this.isMultiGroupMode() ? draft.group : null);
     this.activeHeatSet.set(draft.heatSet);
     this.selectionQueue.set(draft.selectionQueue);
     this.laneChoiceSlots.set([...draft.slots]);
@@ -605,9 +480,9 @@ export class ModifyHeatsLaneChoiceController {
   }
 
   private syncActiveDraftFromSignals(): void {
-    const activeGroup = this.activeGroupIndex();
-    if (activeGroup === null) return;
-    const draft = this.groupStates.get(activeGroup);
+    const activeKey = this.activeSetKey();
+    if (activeKey === null) return;
+    const draft = this.setStates.get(activeKey);
     if (!draft) return;
     draft.slots = this.laneChoiceSlots();
     draft.assignedPicks = [...this.assignedPicks];
@@ -615,21 +490,23 @@ export class ModifyHeatsLaneChoiceController {
     draft.previewHeats = this.previewHeats();
   }
 
-  private refreshGroupTabs(): void {
-    if (!this.isMultiGroupMode()) {
-      this.groupTabs.set([]);
+  private refreshSetTabs(): void {
+    if (!this.isMultiSetMode()) {
+      this.setTabs.set([]);
       return;
     }
     this.syncActiveDraftFromSignals();
     const tabs: LaneChoiceGroupTab[] = [];
-    for (const draft of this.groupStates.values()) {
+    for (const draft of this.setStates.values()) {
       const participantsCount = draft.selectionQueue.length;
       const pickedCount = draft.assignedPicks.length;
       const isComplete =
         participantsCount > 0 && draft.currentPickerIndex >= participantsCount;
       tabs.push({
+        setKey: draft.setKey,
         group: draft.group,
-        label: this.resolveGroupLabel(draft.group),
+        step: draft.step,
+        label: this.resolveSetLabel(draft),
         heatsCount: draft.heatSet.heatsInSet.length,
         participantsCount,
         pickedCount,
@@ -639,7 +516,21 @@ export class ModifyHeatsLaneChoiceController {
         needsPicks: !draft.isStarted && !draft.isApplied,
       });
     }
-    this.groupTabs.set(tabs);
+    this.setTabs.set(tabs);
+  }
+
+  private resolveSetLabel(draft: SetDraftState): string {
+    if (this.isMultiGroupMode()) {
+      return this.resolveGroupLabel(draft.group);
+    }
+    const isGroupRace = Boolean(this.deps.getRace()?.group_options?.enabled);
+    const hasGroup = isGroupRace || draft.group > 0;
+    const stepLabel =
+      this.deps.getDefaultStepLabel?.(draft.step) || `Step ${draft.step}`;
+    if (hasGroup) {
+      return `${this.resolveGroupLabel(draft.group)} - ${stepLabel}`;
+    }
+    return stepLabel;
   }
 
   private resolveGroupLabel(groupIdx: number): string {
@@ -650,7 +541,25 @@ export class ModifyHeatsLaneChoiceController {
   }
 
   private getParticipantKey(p: RaceParticipant): string {
-    return p.objectId || p.driver?.entity_id || p.team?.entity_id || "";
+    return ModifyHeatsLaneChoiceHelper.getParticipantKey(p);
+  }
+
+  getStepUpFinishOrder(p: RaceParticipant | null | undefined): number {
+    if (!p) return 0;
+    const key = this.getParticipantKey(p);
+    const mapOrder = key
+      ? this.activeHeatSet()?.stepUpOrderMap?.get(key)
+      : undefined;
+    if (mapOrder && mapOrder > 0) {
+      return mapOrder;
+    }
+    return p.stepUpIndex != null && p.stepUpIndex > 0 ? p.stepUpIndex : 0;
+  }
+
+  hasUserPicks(): boolean {
+    return this.assignedPicks.some(
+      (p) => !p.isPreAssigned && !p.isAutoSelected,
+    );
   }
 
   isCurrentPicker(p: RaceParticipant | null | undefined): boolean {
@@ -684,21 +593,23 @@ export class ModifyHeatsLaneChoiceController {
     }
 
     slot.assignedParticipant = current;
-    this.assignedPicks.push({ participant: current, slot, isAutoSelected });
+    this.assignedPicks.push({
+      participant: current,
+      slot,
+      isAutoSelected,
+      isPreAssigned: false,
+    });
     this.currentPickerIndex.update((idx) => idx + 1);
     this.laneChoiceSlots.set([...this.laneChoiceSlots()]);
 
-    if (this.isMultiGroupMode()) {
-      const activeGroup = this.activeGroupIndex();
-      const draft =
-        activeGroup !== null ? this.groupStates.get(activeGroup) : undefined;
-      if (draft) {
-        draft.isApplied = false;
-      }
+    const activeKey = this.activeSetKey();
+    const draft = activeKey ? this.setStates.get(activeKey) : undefined;
+    if (draft) {
+      draft.isApplied = false;
     }
 
     this.updatePreviewHeats();
-    this.refreshGroupTabs();
+    this.refreshSetTabs();
     if (!this.isAllPicksComplete()) {
       this.checkAutoSelect();
     }
@@ -746,26 +657,30 @@ export class ModifyHeatsLaneChoiceController {
   }
 
   resetPicks(): void {
-    const activeGroup = this.activeGroupIndex();
-    const draft =
-      this.isMultiGroupMode() && activeGroup !== null
-        ? this.groupStates.get(activeGroup)
-        : undefined;
+    const activeKey = this.activeSetKey();
+    const draft = activeKey ? this.setStates.get(activeKey) : undefined;
 
-    if (this.assignedPicks.length === 0 && !draft?.isApplied) {
+    if (!this.hasUserPicks() && !draft?.isApplied) {
       return;
     }
+
+    const preAssignedPicks = this.assignedPicks.filter((p) => p.isPreAssigned);
+    const preAssignedSlotIds = new Set(
+      preAssignedPicks.map((p) => p.slot.slotId),
+    );
     for (const s of this.laneChoiceSlots()) {
-      s.assignedParticipant = null;
+      if (!preAssignedSlotIds.has(s.slotId)) {
+        s.assignedParticipant = null;
+      }
     }
-    this.assignedPicks = [];
-    this.currentPickerIndex.set(0);
+    this.assignedPicks = [...preAssignedPicks];
+    this.currentPickerIndex.set(preAssignedPicks.length);
     this.laneChoiceSlots.set([...this.laneChoiceSlots()]);
     if (draft) {
       draft.isApplied = false;
     }
     this.updatePreviewHeats();
-    this.refreshGroupTabs();
+    this.refreshSetTabs();
     this.undoManager.captureState();
   }
 
@@ -774,7 +689,7 @@ export class ModifyHeatsLaneChoiceController {
     isStepUpEnabled: boolean,
     stepUp?: number,
   ): boolean {
-    if (!this.isMultiGroupMode()) {
+    if (this.setStates.size === 0) {
       return this.applyPicks(localHeats, isStepUpEnabled, stepUp);
     }
 
@@ -785,9 +700,9 @@ export class ModifyHeatsLaneChoiceController {
     this.syncActiveDraftFromSignals();
     let anyApplied = false;
     let activeAlreadyApplied = false;
-    const activeGroup = this.activeGroupIndex();
+    const activeKey = this.activeSetKey();
 
-    for (const draft of this.groupStates.values()) {
+    for (const draft of this.setStates.values()) {
       if (draft.isStarted) continue;
       const isComplete =
         draft.selectionQueue.length > 0 &&
@@ -795,19 +710,13 @@ export class ModifyHeatsLaneChoiceController {
       if (!isComplete) continue;
 
       if (!draft.isApplied) {
-        const applied = this.applyDraftToHeats(localHeats, draft);
-        if (applied) {
+        if (this.applyDraftToHeats(localHeats, draft)) {
           draft.isApplied = true;
-          this.deps.recordCompletedGroup?.(
-            draft.group,
-            draft.assignedPicks.map((p) => ({
-              slotId: p.slot.slotId,
-              participantKey: this.getParticipantKey(p.participant),
-            })),
-          );
+          this.recordDraftCompleted(draft);
           anyApplied = true;
+          this.resyncSetHeatIndices(localHeats);
         }
-      } else if (draft.group === activeGroup) {
+      } else if (draft.setKey === activeKey) {
         activeAlreadyApplied = true;
       }
     }
@@ -820,21 +729,41 @@ export class ModifyHeatsLaneChoiceController {
       localHeats.forEach((h, idx) => {
         h.heatNumber = idx + 1;
       });
-      this.resyncGroupHeatIndices(localHeats);
+      if (isStepUpEnabled) {
+        assignStepNumbers(localHeats, stepUp);
+      }
+      this.resyncSetHeatIndices(localHeats);
     }
 
-    this.refreshGroupTabs();
+    this.refreshSetTabs();
     return true;
   }
 
-  private resyncGroupHeatIndices(localHeats: Heat[]): void {
-    for (const draft of this.groupStates.values()) {
+  private recordDraftCompleted(draft: SetDraftState): void {
+    const savedPicks = draft.assignedPicks.map((p) => ({
+      slotId: p.slot.slotId,
+      participantKey: this.getParticipantKey(p.participant),
+    }));
+    if (this.isMultiGroupMode()) {
+      this.deps.recordCompletedGroup?.(draft.group, savedPicks);
+    } else {
+      this.deps.recordCompletedSet?.(draft.setKey, savedPicks);
+    }
+  }
+
+  private resyncSetHeatIndices(localHeats: Heat[]): void {
+    const isStepUp = this.isMultiStepMode() || this.activeHeatSet()?.isStepUp;
+    for (const draft of this.setStates.values()) {
       const heatIndices: number[] = [];
       const heatsInSet: Heat[] = [];
       for (let i = 0; i < localHeats.length; i++) {
-        if ((localHeats[i].group || 0) === draft.group) {
+        const h = localHeats[i];
+        const matches = isStepUp
+          ? (h.group || 0) === draft.group && (h.step || 1) === draft.step
+          : (h.group || 0) === draft.group;
+        if (matches) {
           heatIndices.push(i);
-          heatsInSet.push(localHeats[i]);
+          heatsInSet.push(h);
         }
       }
       draft.heatSet = {
@@ -843,9 +772,9 @@ export class ModifyHeatsLaneChoiceController {
         heatsInSet,
       };
     }
-    const activeGroup = this.activeGroupIndex();
-    if (activeGroup !== null) {
-      const activeDraft = this.groupStates.get(activeGroup);
+    const activeKey = this.activeSetKey();
+    if (activeKey !== null) {
+      const activeDraft = this.setStates.get(activeKey);
       if (activeDraft) {
         this.activeHeatSet.set(activeDraft.heatSet);
       }
@@ -875,33 +804,22 @@ export class ModifyHeatsLaneChoiceController {
       assignStepNumbers(localHeats, stepUp);
     }
 
-    if (this.isMultiGroupMode()) {
-      const activeGroup = this.activeGroupIndex();
-      const draft =
-        activeGroup !== null ? this.groupStates.get(activeGroup) : undefined;
-      if (draft) {
-        draft.isApplied = true;
-        this.deps.recordCompletedGroup?.(
-          draft.group,
-          draft.assignedPicks.map((p) => ({
-            slotId: p.slot.slotId,
-            participantKey: this.getParticipantKey(p.participant),
-          })),
-        );
-      }
-      this.resyncGroupHeatIndices(localHeats);
-      this.refreshGroupTabs();
+    const activeKey = this.activeSetKey();
+    const draft = activeKey ? this.setStates.get(activeKey) : undefined;
+    if (draft) {
+      draft.isApplied = true;
+      this.recordDraftCompleted(draft);
+      this.resyncSetHeatIndices(localHeats);
+      this.refreshSetTabs();
     }
     return true;
   }
 
-  private applyDraftToHeats(
-    localHeats: Heat[],
-    draft: GroupDraftState,
-  ): boolean {
+  private applyDraftToHeats(localHeats: Heat[], draft: SetDraftState): boolean {
     const generated = this.generatePreviewHeatsForSet(
       draft.heatSet,
       draft.slots,
+      draft.hasPendingPlaceholders,
     );
     if (!generated || generated.length === 0) {
       return false;
@@ -954,9 +872,17 @@ export class ModifyHeatsLaneChoiceController {
     if (!activeSet) {
       return;
     }
+    const activeKey = this.activeSetKey();
+    const draft = activeKey ? this.setStates.get(activeKey) : undefined;
+    const fillPlaceholders = Boolean(
+      (draft?.hasPendingPlaceholders ||
+        (!draft && (activeSet.placeholders?.length || 0) > 0)) &&
+      this.isAllPicksComplete(),
+    );
     const generated = this.generatePreviewHeatsForSet(
       activeSet,
       this.laneChoiceSlots(),
+      fillPlaceholders,
     );
     this.previewHeats.set(generated);
   }
@@ -964,6 +890,7 @@ export class ModifyHeatsLaneChoiceController {
   private generatePreviewHeatsForSet(
     activeSet: ActiveHeatSetInfo,
     slots: LaneChoiceSlot[],
+    fillPlaceholders = false,
   ): Heat[] {
     const race = this.deps.getRace();
     const track = this.deps.getTrack();
@@ -977,6 +904,7 @@ export class ModifyHeatsLaneChoiceController {
       track,
       race,
       this.deps.getLocalHeats(),
+      fillPlaceholders,
     );
   }
 

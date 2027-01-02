@@ -1072,4 +1072,16 @@ public class PhidgetProtocolTest {
     spyProto.setPinState(true, 0, false);
     verify(spyProto).setOutputChannelPhysicalState(0, true);
   }
+
+  @Test
+  public void testGetInterfaceName_UsesConfiguredNameWhenPresent() {
+    PhidgetConfig namedConfig = new PhidgetConfig();
+    namedConfig.name = "  Pit Relay Phidget  ";
+    PhidgetProtocol proto = new PhidgetProtocol(namedConfig, 2, null);
+    assertEquals("Pit Relay Phidget", proto.getInterfaceName());
+
+    namedConfig.name = "   ";
+    proto.setInterfaceIndex(1);
+    assertEquals("Interface 1", proto.getInterfaceName());
+  }
 }

@@ -1105,4 +1105,337 @@ describe("ModifyHeatsLaneChoiceController", () => {
       expect(guardedController.viewMode()).toBe("grid");
     });
   });
+
+  describe("step-up upfront and per-step advancing lane choice (#1502)", () => {
+    function createStepUpSetup(options?: {
+      step1Started?: boolean;
+      completedSets?: Map<string, { slotId: string; participantKey: string }[]>;
+      step2SteppedUp?: boolean;
+    }) {
+      const lanes = [
+        new Lane("l1", "#ffffff", "#ff0000", 100),
+        new Lane("l2", "#000000", "#ffffff", 100),
+        new Lane("l3", "#ffffff", "#0000ff", 100),
+        new Lane("l4", "#000000", "#ffff00", 100),
+      ];
+      const track4 = new Track({
+        entity_id: "track-4",
+        name: "Four Lane",
+        lanes,
+      });
+      const stepRace = new Race("r-su", "Step-Up Race", track4, "RoundRobin");
+      Object.defineProperty(stepRace, "step_up", { value: 2, writable: true });
+
+      const makeP = (id: string, name: string, seed: number) => {
+        const p = createParticipantFromDriver(new Driver(id, name, name));
+        p.objectId = id;
+        p.seed = seed;
+        return p;
+      };
+      const makeStepUp = (idx: number) => {
+        const p = createParticipantFromDriver(
+          new Driver(`STEP_UP_${idx - 1}`, `Step-Up ${idx}`, `Step-Up ${idx}`),
+        );
+        p.objectId = `STEP_UP_${idx - 1}`;
+        p.isStepUp = true;
+        p.stepUpIndex = idx;
+        return p;
+      };
+
+      const s1 = makeP("p1", "Seed 1", 1);
+      const s2 = makeP("p2", "Seed 2", 2);
+      const s3 = makeP("p3", "Seed 3", 3);
+      const s4 = makeP("p4", "Seed 4", 4);
+      const s5 = makeP("p5", "Alice", 5);
+      const s6 = makeP("p6", "Bob", 6);
+      const s7 = makeP("p7", "Charlie", 7);
+      const s8 = makeP("p8", "Dave", 8);
+
+      const su1 = makeStepUp(1);
+      const su2 = makeStepUp(2);
+
+      // Step 1: 4 heats with s5..s8
+      const step1Heats = [0, 1, 2, 3].map((i) => {
+        const ps = [s5, s6, s7, s8];
+        const dhds = [0, 1, 2, 3].map((l) => {
+          const dhd = new DriverHeatData(
+            `s1-h${i}-l${l}`,
+            ps[(i + l) % 4],
+            l,
+            ps[(i + l) % 4].driver,
+          );
+          return dhd;
+        });
+        const h = new Heat(
+          `h${i + 1}`,
+          i + 1,
+          dhds,
+          [],
+          !!options?.step1Started,
+        );
+        h.step = 1;
+        h.isStepUpBoundary = i === 3;
+        return h;
+      });
+
+      // Step 2: s3, s4 plus either [su1, su2] or [s8 (1st in step 1!), s6 (2nd in step 1!)]
+      // Default placement puts s3 in Lane 1 (0), su1/adv1 in Lane 2 (1), s4 in Lane 3 (2), su2/adv2 in Lane 4 (3)
+      const step2Heats = [0, 1, 2, 3].map((i) => {
+        const adv1 = options?.step2SteppedUp ? s8 : su1;
+        const adv2 = options?.step2SteppedUp ? s6 : su2;
+        const order = [s3, adv1, s4, adv2];
+        const dhds = [0, 1, 2, 3].map((l) => {
+          const p = order[(l + (4 - (i % 4))) % 4];
+          const dhd = new DriverHeatData(`s2-h${i}-l${l}`, p, l, p.driver);
+          if (p === adv1) dhd.stepUpLaneIndex = 1;
+          if (p === adv2) dhd.stepUpLaneIndex = 2;
+          return dhd;
+        });
+        const h = new Heat(`h${i + 5}`, i + 5, dhds, [], false);
+        h.step = 2;
+        h.isStepUpBoundary = i === 3;
+        return h;
+      });
+
+      // Step 3: s1, s2 plus [su1, su2]
+      const step3Heats = [0, 1, 2, 3].map((i) => {
+        const order = [s1, s2, su1, su2];
+        const dhds = [0, 1, 2, 3].map((l) => {
+          const p = order[(l + (4 - (i % 4))) % 4];
+          const dhd = new DriverHeatData(`s3-h${i}-l${l}`, p, l, p.driver);
+          if (p === su1) dhd.stepUpLaneIndex = 1;
+          if (p === su2) dhd.stepUpLaneIndex = 2;
+          return dhd;
+        });
+        const h = new Heat(`h${i + 9}`, i + 9, dhds, [], false);
+        h.step = 3;
+        return h;
+      });
+
+      const heats = [...step1Heats, ...step2Heats, ...step3Heats];
+      const completed =
+        options?.completedSets ??
+        new Map<string, { slotId: string; participantKey: string }[]>();
+
+      const suController = new ModifyHeatsLaneChoiceController({
+        getLocalHeats: () => heats,
+        getRace: () => stepRace,
+        getTrack: () => track4,
+        isHeatStarted: (h) => !!h.started,
+        getDefaultStepLabel: (step) => `Step ${step}`,
+        hasCompletedSet: (key) => completed.has(key),
+        getCompletedSetPicks: (key) => completed.get(key),
+        recordCompletedSet: (key, picks) => completed.set(key, picks),
+      });
+
+      return { suController, heats, completed, s1, s2, s3, s4, s5, s6, s7, s8 };
+    }
+
+    it("should allow picking assigned drivers across all steps upfront at the start of the race", () => {
+      const { suController, heats, completed } = createStepUpSetup();
+      suController.setViewMode("laneChoice");
+
+      expect(suController.isMultiGroupMode()).toBeFalse();
+      expect(suController.isMultiStepMode()).toBeTrue();
+      expect(suController.isMultiSetMode()).toBeTrue();
+      expect(suController.setTabs().length).toBe(3);
+      expect(suController.setTabs().map((t) => t.label)).toEqual([
+        "Step 1",
+        "Step 2",
+        "Step 3",
+      ]);
+
+      // Switch to Step 2 upfront: only direct-assigned drivers (s3, s4) pick by seed
+      suController.selectSet("pending-group-0-step-2");
+      expect(suController.selectionQueue().map((p) => p.objectId)).toEqual([
+        "p3",
+        "p4",
+      ]);
+      expect(suController.laneChoiceSlots().length).toBe(4);
+      expect(suController.isAllPicksComplete()).toBeFalse();
+
+      // Seed 3 picks Lane 2, Seed 4 picks Lane 4 (no premature auto-select since 3 slots left)
+      const s2Slots = suController.laneChoiceSlots();
+      suController.selectSlot(s2Slots.find((s) => s.slotId === "lane-2")!);
+      expect(suController.isAllPicksComplete()).toBeFalse();
+      suController.selectSlot(s2Slots.find((s) => s.slotId === "lane-4")!);
+      expect(suController.isAllPicksComplete()).toBeTrue();
+
+      // Preview heats fill unassigned Lane 1 and Lane 3 with Step-Up 1 & Step-Up 2
+      const preview = suController.previewHeats();
+      expect(preview.length).toBe(4);
+      expect(preview[0].heatDrivers[0].participant.objectId).toBe("STEP_UP_0");
+      expect(preview[0].heatDrivers[1].participant.objectId).toBe("p3");
+      expect(preview[0].heatDrivers[2].participant.objectId).toBe("STEP_UP_1");
+      expect(preview[0].heatDrivers[3].participant.objectId).toBe("p4");
+
+      expect(suController.applyCompleteGroups(heats, true, 2)).toBeTrue();
+      expect(completed.has("pending-group-0-step-2")).toBeTrue();
+      expect(heats[4].heatDrivers[1].participant.objectId).toBe("p3");
+      expect(heats[4].heatDrivers[3].participant.objectId).toBe("p4");
+      expect(heats[4].heatDrivers[0].participant.objectId).toBe("STEP_UP_0");
+      expect(heats[4].heatDrivers[2].participant.objectId).toBe("STEP_UP_1");
+    });
+
+    it("should pre-assign direct drivers and queue stepping-up drivers by previous finish order at step start", () => {
+      const completed = new Map<
+        string,
+        { slotId: string; participantKey: string }[]
+      >();
+      completed.set("pending-group-0-step-3", [
+        { slotId: "lane-1", participantKey: "p1" },
+        { slotId: "lane-2", participantKey: "p2" },
+      ]);
+
+      const { suController, heats } = createStepUpSetup({
+        step1Started: true,
+        step2SteppedUp: true,
+        completedSets: completed,
+      });
+      suController.setViewMode("laneChoice");
+
+      // Step 1 is locked (Started), Step 2 is active (Needs Picks), Step 3 is already Done!
+      const tabs = suController.setTabs();
+      expect(tabs[0].isStarted).toBeTrue();
+      expect(tabs[1].needsPicks).toBeTrue();
+      expect(tabs[2].isApplied).toBeTrue();
+      expect(suController.activeSetKey()).toBe("advancing-group-0-step-2");
+
+      // Queue: Seed 3 (Lane 1, pre-assigned), Seed 4 (Lane 3, pre-assigned),
+      // then Dave (p8, seed 8, 1st in Step 1!), then Bob (p6, seed 6, 2nd in Step 1!)
+      expect(suController.selectionQueue().map((p) => p.objectId)).toEqual([
+        "p3",
+        "p4",
+        "p8",
+        "p6",
+      ]);
+      expect(suController.currentPickerIndex()).toBe(2);
+      expect(suController.currentPicker()?.objectId).toBe("p8");
+      expect(
+        suController.getStepUpFinishOrder(suController.currentPicker()),
+      ).toBe(1);
+      expect(suController.hasUserPicks()).toBeFalse();
+
+      const slots = suController.laneChoiceSlots();
+      expect(
+        slots.find((s) => s.slotId === "lane-1")?.assignedParticipant?.objectId,
+      ).toBe("p3");
+      expect(
+        slots.find((s) => s.slotId === "lane-3")?.assignedParticipant?.objectId,
+      ).toBe("p4");
+      expect(
+        slots.find((s) => s.slotId === "lane-2")?.assignedParticipant,
+      ).toBeNull();
+      expect(
+        slots.find((s) => s.slotId === "lane-4")?.assignedParticipant,
+      ).toBeNull();
+
+      // Dave (1st in Step 1) picks Lane 4 -> Bob (2nd in Step 1) auto-selects Lane 2
+      suController.selectSlot(slots.find((s) => s.slotId === "lane-4")!);
+      expect(suController.isAllPicksComplete()).toBeTrue();
+      expect(
+        slots.find((s) => s.slotId === "lane-2")?.assignedParticipant?.objectId,
+      ).toBe("p6");
+      expect(suController.hasUserPicks()).toBeTrue();
+
+      // Reset picks preserves Seed 3 & Seed 4 and returns Dave to On the Clock!
+      suController.resetPicks();
+      expect(suController.currentPickerIndex()).toBe(2);
+      expect(suController.currentPicker()?.objectId).toBe("p8");
+      expect(
+        slots.find((s) => s.slotId === "lane-1")?.assignedParticipant?.objectId,
+      ).toBe("p3");
+      expect(
+        slots.find((s) => s.slotId === "lane-3")?.assignedParticipant?.objectId,
+      ).toBe("p4");
+      expect(
+        slots.find((s) => s.slotId === "lane-2")?.assignedParticipant,
+      ).toBeNull();
+      expect(
+        slots.find((s) => s.slotId === "lane-4")?.assignedParticipant,
+      ).toBeNull();
+
+      // Pick again and apply
+      suController.selectSlot(slots.find((s) => s.slotId === "lane-4")!);
+      expect(suController.applyCompleteGroups(heats, true, 2)).toBeTrue();
+      expect(suController.hasRemainingUnstartedGroups()).toBeFalse();
+
+      // Verify Heat 5 (Step 2 Heat 1): L1=p3, L2=p6 (Bob, idx 2), L3=p4, L4=p8 (Dave, idx 1)
+      expect(heats[4].heatDrivers.map((d) => d.participant.objectId)).toEqual([
+        "p3",
+        "p6",
+        "p4",
+        "p8",
+      ]);
+      expect(heats[4].heatDrivers.map((d) => d.stepUpLaneIndex)).toEqual([
+        0, 2, 0, 1,
+      ]);
+    });
+
+    it("should NOT activate step-up mode for a non-step-up Custom rotation group race", () => {
+      const customGroupRace = new Race(
+        "r-custom-grp",
+        "Custom Group Race",
+        mockTrack,
+        "Custom",
+      );
+      Object.defineProperty(customGroupRace, "group_options", {
+        value: new GroupOptions(true, 2, false, true, false, true, 0, [
+          "Pro",
+          "Novice",
+        ]),
+        writable: true,
+      });
+
+      const dE = new Driver("dE", "Eve", "Eve");
+      const dF = new Driver("dF", "Frank", "Frank");
+      const pE = createParticipantFromDriver(dE);
+      pE.seed = 1;
+      const pF = createParticipantFromDriver(dF);
+      pF.seed = 2;
+
+      const h1 = new Heat(
+        "h1",
+        1,
+        [
+          new DriverHeatData("d1", participants[0], 0, participants[0].driver),
+          new DriverHeatData("d2", participants[1], 1, participants[1].driver),
+        ],
+        [],
+        false,
+      );
+      h1.group = 0;
+      h1.step = 1;
+
+      const h2 = new Heat(
+        "h2",
+        2,
+        [
+          new DriverHeatData("d3", pE, 0, pE.driver),
+          new DriverHeatData("d4", pF, 1, pF.driver),
+        ],
+        [],
+        false,
+      );
+      h2.group = 1;
+      h2.step = 1;
+
+      const customGrpController = new ModifyHeatsLaneChoiceController({
+        getLocalHeats: () => [h1, h2],
+        getRace: () => customGroupRace,
+        getTrack: () => mockTrack,
+        isHeatStarted: (h) => !!h.started,
+        getCustomGroupName: (idx) =>
+          customGroupRace.group_options.names[idx] || "",
+      });
+
+      customGrpController.setViewMode("laneChoice");
+      expect(customGrpController.isMultiGroupMode()).toBeTrue();
+      expect(customGrpController.isMultiStepMode()).toBeFalse();
+      expect(customGrpController.groupTabs().map((t) => t.label)).toEqual([
+        "Pro",
+        "Novice",
+      ]);
+    });
+  });
 });

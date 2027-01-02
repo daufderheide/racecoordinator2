@@ -447,18 +447,24 @@ describe("LayoutEditorComponent", () => {
       expect(component.isEditMode).toBeFalse();
     }));
 
-    it("should alert and remain in edit mode if layout name is empty or duplicate", () => {
-      spyOn(window, "alert");
+    it("should prompt discard confirmation and revert on confirm if layout name is empty or duplicate", async () => {
       component.onSelectLayoutById("custom_ui_1");
       component.onToggleEditMode();
 
       component.editingLayout!.name = "";
       component.captureState();
 
-      component.onToggleEditMode();
-      expect(window.alert).toHaveBeenCalledWith("Name invalid");
+      const togglePromise = component.onToggleEditMode();
+      await Promise.resolve();
+      expect(component.showDiscardConfirm).toBeTrue();
       expect(component.isEditMode).toBeTrue();
       expect(mockDataService.updateCustomUI).not.toHaveBeenCalled();
+
+      component.onConfirmDiscard();
+      await togglePromise;
+      expect(component.isEditMode).toBeFalse();
+      expect(component.editingLayout!.name).toBe("Custom Grand Prix");
+      expect(component.isNavigationApproved).toBeFalse();
     });
   });
 
@@ -3784,6 +3790,106 @@ describe("LayoutEditorComponent", () => {
 
       expect(component.isEditMode).toBeTrue();
       expect(component.getPreviewCanvasHeight()).toBe(1080);
+    });
+
+    it("should allow resizing template grid row background height without squeezing sibling content widgets", () => {
+      const pitch = 690;
+      const gridBounds = { x: 40, y: 122, width: 1840, height: 2 * pitch };
+      const common = {
+        gridId: "grid-heat-cards",
+        gridTotalLanes: 2,
+        gridDirection: "vertical",
+        cellLayout: "template",
+        mirrorRows: true,
+        gridBounds,
+      };
+      const templateLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        dynamicHeight: true,
+        widgets: [
+          {
+            id: "w-hr-card-bg",
+            widgetType: "label",
+            x: 40,
+            y: 122,
+            width: 1840,
+            height: 670,
+            zIndex: 103,
+            customSettings: {
+              ...common,
+              decorative: true,
+              gridLane: 0,
+              targetIndex: 0,
+              cellWidthRatio: 1,
+              cellHeightRatio: 670 / 690,
+              cellOffsetXRatio: 0,
+              cellOffsetYRatio: 0,
+            },
+          },
+          {
+            id: "w-hr-card-bg_grid_lane_1",
+            widgetType: "label",
+            x: 40,
+            y: 812,
+            width: 1840,
+            height: 670,
+            zIndex: 103,
+            customSettings: {
+              ...common,
+              decorative: true,
+              gridLane: 1,
+              targetIndex: 1,
+              gridMasterId: "w-hr-card-bg",
+              cellWidthRatio: 1,
+              cellHeightRatio: 670 / 690,
+              cellOffsetXRatio: 0,
+              cellOffsetYRatio: 0,
+            },
+          },
+          {
+            id: "w-hr-card-bar",
+            widgetType: "lap-bar-chart",
+            x: 64,
+            y: 274,
+            width: 1792,
+            height: 210,
+            zIndex: 105,
+            customSettings: {
+              ...common,
+              gridLane: 0,
+              targetIndex: 0,
+              cellWidthRatio: 1792 / 1840,
+              cellHeightRatio: 210 / 690,
+              cellOffsetXRatio: 24 / 1840,
+              cellOffsetYRatio: 152 / 690,
+            },
+          },
+        ],
+      };
+
+      component.editingLayout!.layoutJson = JSON.stringify(templateLayout);
+      component.syncRacedayPreview(templateLayout as any);
+      component.onToggleEditMode();
+      component.onWidgetSelected("w-hr-card-bg");
+      fixture.detectChanges();
+
+      expect(
+        component.isWidgetHeightAutoCalculated(component.currentSelectedWidget),
+      ).toBeFalse();
+
+      component.onWidgetHeightChange(420);
+      const updated = component.getLayoutWidgets();
+      const updatedBg0 = updated.find((w: any) => w.id === "w-hr-card-bg");
+      const updatedBg1 = updated.find(
+        (w: any) => w.id === "w-hr-card-bg_grid_lane_1",
+      );
+      const updatedBar = updated.find((w: any) => w.id === "w-hr-card-bar");
+
+      expect(updatedBg0.height).toBe(420);
+      expect(updatedBg1.height).toBe(420);
+      expect(updatedBar.y).toBe(274);
+      expect(updatedBar.height).toBe(210);
     });
 
     it("should trim layout name on blur and save", async () => {

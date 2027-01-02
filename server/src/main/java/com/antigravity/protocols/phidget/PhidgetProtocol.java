@@ -114,6 +114,7 @@ public class PhidgetProtocol extends DefaultProtocol {
   private final Map<Integer, DigitalOutput> analogLedOutputs = new HashMap<>();
   private DigitalOutput mainRelayOutput;
   private com.phidget22.Manager keepAliveManager;
+  private final Object inputDispatchLock = new Object();
 
   public PhidgetProtocol(PhidgetConfig config, int numLanes, ProtocolListener listener) {
     super(numLanes);
@@ -123,6 +124,14 @@ public class PhidgetProtocol extends DefaultProtocol {
 
   public PhidgetConfig getConfig() {
     return config;
+  }
+
+  @Override
+  public String getInterfaceName() {
+    if (config != null && config.name != null && !config.name.trim().isEmpty()) {
+      return config.name.trim();
+    }
+    return super.getInterfaceName();
   }
 
   private boolean matchesDevice(com.phidget22.Phidget p) {
@@ -810,67 +819,68 @@ public class PhidgetProtocol extends DefaultProtocol {
 
   // --- Input Event Dispatching ---
 
-  private synchronized void handleDigitalInputStateChange(
-      int channel, int behavior, boolean state) {
-    if (listener == null) return;
+  private void handleDigitalInputStateChange(int channel, int behavior, boolean state) {
+    synchronized (inputDispatchLock) {
+      if (listener == null) return;
 
-    int sensorState = state ? 0 : 1;
-    int wantState = isNormallyClosedLaneSensors() ? 1 : 0;
+      int sensorState = state ? 0 : 1;
+      int wantState = isNormallyClosedLaneSensors() ? 1 : 0;
 
-    if (behavior >= PinBehavior.BEHAVIOR_LAP_BASE_VALUE
-        && behavior < PinBehavior.BEHAVIOR_LAP_BASE_VALUE + 64) {
-      int lane = behavior - PinBehavior.BEHAVIOR_LAP_BASE_VALUE;
-      if (lane >= 0 && lane < getNumLanes()) {
-        if (listener != null) {
-          listener.onLapSensor(lane, sensorState == wantState, getInterfaceIndex());
+      if (behavior >= PinBehavior.BEHAVIOR_LAP_BASE_VALUE
+          && behavior < PinBehavior.BEHAVIOR_LAP_BASE_VALUE + 64) {
+        int lane = behavior - PinBehavior.BEHAVIOR_LAP_BASE_VALUE;
+        if (lane >= 0 && lane < getNumLanes()) {
+          if (listener != null) {
+            listener.onLapSensor(lane, sensorState == wantState, getInterfaceIndex());
+          }
+          if (sensorState == wantState) {
+            addHardwareTimeDeltaNanos(lane, System.nanoTime());
+          }
+          handleLapCounter(lane, sensorState, channel);
         }
-        if (sensorState == wantState) {
-          addHardwareTimeDeltaNanos(lane, System.nanoTime());
+      } else if (behavior >= PinBehavior.BEHAVIOR_SEGMENT_BASE_VALUE
+          && behavior < PinBehavior.BEHAVIOR_SEGMENT_BASE_VALUE + 64) {
+        int lane = behavior - PinBehavior.BEHAVIOR_SEGMENT_BASE_VALUE;
+        if (lane >= 0 && lane < getNumLanes()) {
+          if (sensorState == wantState) {
+            addHardwareTimeDeltaNanos(lane, System.nanoTime());
+          }
+          handleSegmentCounter(lane, sensorState, channel);
         }
-        handleLapCounter(lane, sensorState, channel);
-      }
-    } else if (behavior >= PinBehavior.BEHAVIOR_SEGMENT_BASE_VALUE
-        && behavior < PinBehavior.BEHAVIOR_SEGMENT_BASE_VALUE + 64) {
-      int lane = behavior - PinBehavior.BEHAVIOR_SEGMENT_BASE_VALUE;
-      if (lane >= 0 && lane < getNumLanes()) {
-        if (sensorState == wantState) {
-          addHardwareTimeDeltaNanos(lane, System.nanoTime());
+      } else if (behavior == PinBehavior.BEHAVIOR_CALL_BUTTON_VALUE) {
+        handleCallButton(-1, sensorState, channel);
+      } else if (behavior >= PinBehavior.BEHAVIOR_CALL_BUTTON_BASE_VALUE
+          && behavior < PinBehavior.BEHAVIOR_CALL_BUTTON_BASE_VALUE + 64) {
+        int lane = behavior - PinBehavior.BEHAVIOR_CALL_BUTTON_BASE_VALUE;
+        if (lane >= 0 && lane < getNumLanes()) {
+          handleCallButton(lane, sensorState, channel);
         }
-        handleSegmentCounter(lane, sensorState, channel);
+      } else if (behavior >= PinBehavior.BEHAVIOR_PIT_IN_BASE_VALUE
+          && behavior < PinBehavior.BEHAVIOR_PIT_IN_BASE_VALUE + 64) {
+        int lane = behavior - PinBehavior.BEHAVIOR_PIT_IN_BASE_VALUE;
+        handlePitIn(lane, sensorState);
+      } else if (behavior >= PinBehavior.BEHAVIOR_PIT_OUT_BASE_VALUE
+          && behavior < PinBehavior.BEHAVIOR_PIT_OUT_BASE_VALUE + 64) {
+        int lane = behavior - PinBehavior.BEHAVIOR_PIT_OUT_BASE_VALUE;
+        handlePitOut(lane, sensorState);
+      } else if (behavior >= PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE
+          && behavior < PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE + 64) {
+        int lane = behavior - PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE;
+        handlePitInOut(lane, sensorState);
       }
-    } else if (behavior == PinBehavior.BEHAVIOR_CALL_BUTTON_VALUE) {
-      handleCallButton(-1, sensorState, channel);
-    } else if (behavior >= PinBehavior.BEHAVIOR_CALL_BUTTON_BASE_VALUE
-        && behavior < PinBehavior.BEHAVIOR_CALL_BUTTON_BASE_VALUE + 64) {
-      int lane = behavior - PinBehavior.BEHAVIOR_CALL_BUTTON_BASE_VALUE;
-      if (lane >= 0 && lane < getNumLanes()) {
-        handleCallButton(lane, sensorState, channel);
-      }
-    } else if (behavior >= PinBehavior.BEHAVIOR_PIT_IN_BASE_VALUE
-        && behavior < PinBehavior.BEHAVIOR_PIT_IN_BASE_VALUE + 64) {
-      int lane = behavior - PinBehavior.BEHAVIOR_PIT_IN_BASE_VALUE;
-      handlePitIn(lane, sensorState);
-    } else if (behavior >= PinBehavior.BEHAVIOR_PIT_OUT_BASE_VALUE
-        && behavior < PinBehavior.BEHAVIOR_PIT_OUT_BASE_VALUE + 64) {
-      int lane = behavior - PinBehavior.BEHAVIOR_PIT_OUT_BASE_VALUE;
-      handlePitOut(lane, sensorState);
-    } else if (behavior >= PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE
-        && behavior < PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE + 64) {
-      int lane = behavior - PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE;
-      handlePitInOut(lane, sensorState);
+
+      InterfaceEvent event =
+          InterfaceEvent.newBuilder()
+              .setDigitalPin(
+                  InterfaceDigitalPinEvent.newBuilder()
+                      .setInterfaceIndex(getInterfaceIndex())
+                      .setPin(channel)
+                      .setIsDigital(true)
+                      .setState(state ? 1 : 0)
+                      .build())
+              .build();
+      listener.onInterfaceEvent(event);
     }
-
-    InterfaceEvent event =
-        InterfaceEvent.newBuilder()
-            .setDigitalPin(
-                InterfaceDigitalPinEvent.newBuilder()
-                    .setInterfaceIndex(getInterfaceIndex())
-                    .setPin(channel)
-                    .setIsDigital(true)
-                    .setState(state ? 1 : 0)
-                    .build())
-            .build();
-    listener.onInterfaceEvent(event);
   }
 
   private void handleAnalogInputStateChange(int channel, int behavior, double voltageRatio) {

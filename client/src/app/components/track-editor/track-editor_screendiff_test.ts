@@ -177,4 +177,83 @@ test.describe("Track Editor Visuals", () => {
       { animations: "disabled" },
     );
   });
+
+  test("should display interface card header with rename button", async ({
+    page,
+  }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/track-editor?id=t1"),
+    );
+
+    await enterEditMode(page);
+
+    const header = page.locator("#interface-arduino-0-header");
+    await header.scrollIntoViewIfNeeded();
+    await expect(header).toBeVisible();
+
+    await expect(header).toHaveScreenshot(
+      "track-editor-interface-card-header.png",
+      { animations: "disabled" },
+    );
+  });
+
+  test("should display rename interface dialog when triggered", async ({
+    page,
+  }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/track-editor?id=t1"),
+    );
+
+    await enterEditMode(page);
+
+    const renameBtn = page.locator("#interface-arduino-rename-0");
+    await renameBtn.scrollIntoViewIfNeeded();
+    await renameBtn.click();
+
+    const modalContent = page.locator(
+      "#rename-interface-dialog .modal-content",
+    );
+    await modalContent.waitFor({ state: "visible" });
+    await TestSetupHelper.blurActiveElement(page);
+
+    await expect(modalContent).toHaveScreenshot(
+      "track-editor-rename-interface-dialog.png",
+      { animations: "disabled" },
+    );
+  });
+
+  test("should display renamed interface in section navigation menu", async ({
+    page,
+  }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/track-editor?id=t1"),
+    );
+
+    await enterEditMode(page);
+
+    const renameBtn = page.locator("#interface-arduino-rename-0");
+    await renameBtn.scrollIntoViewIfNeeded();
+    await renameBtn.click();
+
+    const dialogInput = page.locator("#rename-interface-dialog input");
+    await dialogInput.waitFor({ state: "visible" });
+    await dialogInput.fill("Main Loop Arduino");
+    await page.locator("#rename-interface-dialog .btn-confirm").click();
+    await page
+      .locator("#interface-arduino-0 .card-title")
+      .filter({ hasText: "Main Loop Arduino" })
+      .waitFor({ state: "visible" });
+    await TestSetupHelper.blurActiveElement(page);
+
+    await expect(page.locator("#track-editor-nav")).toHaveScreenshot(
+      "track-editor-renamed-interface-nav.png",
+      { animations: "disabled" },
+    );
+  });
 });

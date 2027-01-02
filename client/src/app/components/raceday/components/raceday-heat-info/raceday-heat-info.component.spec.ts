@@ -117,7 +117,7 @@ describe("RacedayHeatInfoComponent", () => {
 
     expect(await harness.getLabel()).toBe("RD_HEAT:");
     expect((await harness.getHeatStatus()).trim()).toBe(
-      "3 of 6 - RE_GROUPS_LABEL: 3",
+      "3 of 6 - RE_GROUPS_LABEL 3",
     );
   });
 

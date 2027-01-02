@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import org.junit.Test;
 
 public class CarStatisticsTest {
@@ -178,6 +179,21 @@ public class CarStatisticsTest {
     assertTrue(CarStatistics.compute(null, "car", null).isEmpty());
     assertTrue(CarStatistics.compute(twoRaces(), "nonsense", null).isEmpty());
     assertEquals(2, CarStatistics.compute(twoRaces(), null, null).size());
+  }
+
+  @Test
+  public void usesCurrentDriverDisplayNamesWhenProvided() {
+    Driver renamedAnn = new Driver("Ann", "Rocket", "d1", null);
+    Map<String, Driver> currentDrivers = Collections.singletonMap("d1", renamedAnn);
+
+    List<CarStatistics.Row> byCar =
+        CarStatistics.compute(twoRaces(), "car", CarStatistics.Filters.none(), currentDrivers);
+    assertEquals("Rocket", row(byCar, "c1").getBestLapDriver());
+
+    List<CarStatistics.Row> byDriver =
+        CarStatistics.compute(twoRaces(), "driver", CarStatistics.Filters.none(), currentDrivers);
+    assertEquals("Rocket", row(byDriver, "d1").getLabel());
+    assertEquals("Rocket", row(byDriver, "d1").getBestLapDriver());
   }
 
   private static List<String> keys(List<CarStatistics.Row> rows) {

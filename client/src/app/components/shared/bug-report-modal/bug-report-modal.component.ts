@@ -51,6 +51,9 @@ export class BugReportModalComponent implements OnDestroy {
   includeLogs = true;
   scrubbedLogs = "";
   logLineCount = 0;
+  logDurationSeconds: number | null = null;
+  logStartTimeEpochMs: number | null = null;
+  logEndTimeEpochMs: number | null = null;
   logsAvailable = false;
   logsLoading = false;
   showLogsPreview = false;
@@ -107,6 +110,9 @@ export class BugReportModalComponent implements OnDestroy {
     this.includeLogs = prefill?.includeLogs ?? true;
     this.scrubbedLogs = "";
     this.logLineCount = 0;
+    this.logDurationSeconds = null;
+    this.logStartTimeEpochMs = null;
+    this.logEndTimeEpochMs = null;
     this.logsAvailable = false;
     this.logsLoading = true;
     this.showLogsPreview = false;
@@ -164,6 +170,16 @@ export class BugReportModalComponent implements OnDestroy {
           this.logsAvailable = !!res?.available;
           this.scrubbedLogs = res?.logs || "";
           this.logLineCount = res?.lineCount || 0;
+          this.logDurationSeconds =
+            typeof res?.durationSeconds === "number"
+              ? res.durationSeconds
+              : null;
+          this.logStartTimeEpochMs =
+            typeof res?.startTimeEpochMs === "number"
+              ? res.startTimeEpochMs
+              : null;
+          this.logEndTimeEpochMs =
+            typeof res?.endTimeEpochMs === "number" ? res.endTimeEpochMs : null;
           this.cdr.detectChanges();
         },
         error: () => {
@@ -171,6 +187,9 @@ export class BugReportModalComponent implements OnDestroy {
           this.logsAvailable = false;
           this.scrubbedLogs = "";
           this.logLineCount = 0;
+          this.logDurationSeconds = null;
+          this.logStartTimeEpochMs = null;
+          this.logEndTimeEpochMs = null;
           this.cdr.detectChanges();
         },
       }),
@@ -379,6 +398,101 @@ export class BugReportModalComponent implements OnDestroy {
 
   toggleLogsPreview(): void {
     this.showLogsPreview = !this.showLogsPreview;
+  }
+
+  get logCoverageSummary(): string {
+    if (
+      !this.includeLogs ||
+      !this.logsAvailable ||
+      this.logDurationSeconds === null ||
+      this.logStartTimeEpochMs === null
+    ) {
+      return "";
+    }
+
+    const locale = this.translationService.getCurrentLanguageValue?.() || "en";
+    const startTime = this.formatLogStartTime(
+      this.logStartTimeEpochMs,
+      this.logEndTimeEpochMs,
+      locale,
+    );
+
+    if (this.logDurationSeconds < 60) {
+      return this.translationService.translate(
+        "BUG_REPORT_LOG_COVERAGE_UNDER_MIN",
+        { startTime },
+      );
+    }
+
+    const duration = this.formatLogDuration(this.logDurationSeconds, locale);
+    return this.translationService.translate("BUG_REPORT_LOG_COVERAGE", {
+      duration,
+      startTime,
+    });
+  }
+
+  private formatLogStartTime(
+    startMs: number,
+    endMs: number | null,
+    locale: string,
+  ): string {
+    const startDate = new Date(startMs);
+    const compareDate = new Date(endMs ?? Date.now());
+    const sameCalendarDay =
+      startDate.toDateString() === compareDate.toDateString();
+    return new Intl.DateTimeFormat(
+      locale,
+      sameCalendarDay
+        ? { timeStyle: "short" }
+        : { dateStyle: "short", timeStyle: "short" },
+    ).format(startDate);
+  }
+
+  private formatLogDuration(durationSeconds: number, locale: string): string {
+    const totalMinutes = Math.max(1, Math.round(durationSeconds / 60));
+    const days = Math.floor(totalMinutes / 1440);
+    const hours = Math.floor((totalMinutes % 1440) / 60);
+    const minutes = totalMinutes % 60;
+
+    const parts: { days?: number; hours?: number; minutes?: number } = {};
+    if (days > 0) parts.days = days;
+    if (hours > 0) parts.hours = hours;
+    if (minutes > 0 || (days === 0 && hours === 0)) parts.minutes = minutes;
+
+    const DurationFormatCtor = (
+      Intl as unknown as {
+        DurationFormat?: new (
+          loc: string,
+          opts: { style: "long" | "short" | "narrow" | "digital" },
+        ) => { format: (d: typeof parts) => string };
+      }
+    ).DurationFormat;
+
+    if (typeof DurationFormatCtor === "function") {
+      try {
+        return new DurationFormatCtor(locale, { style: "long" }).format(parts);
+      } catch {
+        // Fall through to localized fallback if locale/formatter fails
+      }
+    }
+
+    const tokens: string[] = [];
+    if (days > 0) {
+      tokens.push(
+        `${days}${this.translationService.translate("BUG_REPORT_DURATION_DAY_SHORT")}`,
+      );
+    }
+    if (hours > 0) {
+      tokens.push(
+        `${hours}${this.translationService.translate("BUG_REPORT_DURATION_HOUR_SHORT")}`,
+      );
+    }
+    if (minutes > 0 || tokens.length === 0) {
+      tokens.push(
+        `${minutes}${this.translationService.translate("BUG_REPORT_DURATION_MIN_SHORT")}`,
+      );
+    }
+    return tokens.join(" ");
   }
 
   get canSubmit(): boolean {

@@ -22,8 +22,21 @@ message RegenerateHeatsRequest {
   repeated RaceParticipant participants = 1;
 }
 
+message RegenerateLaneConflict {
+  int32 lane = 1;
+  string current_driver = 2;
+  string regenerated_driver = 3;
+}
+
+message RegenerateHeatConflict {
+  int32 heat_number = 1;
+  bool heat_removed = 2;
+  repeated RegenerateLaneConflict lane_conflicts = 3;
+}
+
 message RegenerateHeatsResponse {
   bool success = 1;
   string error_message = 2;
   repeated Heat heats = 3;
+  repeated RegenerateHeatConflict conflicts = 4;
 }

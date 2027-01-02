@@ -82,5 +82,6 @@ message DriverHeatData {
   double pit_stop_elapsed = 55;
   string pit_penalty_status = 56;
   repeated int32 cps_completed_by_window = 57;
+  int32 step_up_lane_index = 58;
 }
 

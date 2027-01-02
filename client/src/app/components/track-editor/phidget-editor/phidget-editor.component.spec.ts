@@ -256,6 +256,17 @@ describe("PhidgetEditorComponent", () => {
     );
   });
 
+  it("should preserve custom interface name when selecting a Phidget device, and update default names", () => {
+    component.config().name = "Phidget 1";
+    component.onDeviceSelectChange("67890_false_0");
+    expect(component.config().name).toBe("PhidgetInterfaceKit 0/0/4 (67890)");
+
+    component.config().name = "Pit Relay Board";
+    component.onDeviceSelectChange("12345_false_0");
+    expect(component.config().name).toBe("Pit Relay Board");
+    expect(component.config().serialNumber).toBe(12345);
+  });
+
   it("should update status and status badge element class on interface status events", () => {
     eventsSubject.next({
       status: {

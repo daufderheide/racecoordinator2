@@ -12,7 +12,24 @@ import {
 import { PinBehavior } from "@app/proto/antigravity";
 import { LoggerService } from "@app/services/logger.service";
 
+import {
+  INTERFACE_FALLBACK_PREFIXES,
+  interfaceCardTitle,
+  TrackInterfaceKind,
+  TrackInterfaceLists,
+} from "./track-editor-cards.helper";
 import { TrackEditorHelpEditors } from "./track-editor-help.helper";
+
+const INTERFACE_LIST_KEYS: Record<
+  TrackInterfaceKind,
+  keyof TrackInterfaceLists
+> = {
+  arduino: "arduinoConfigs",
+  trackmate: "trackmateConfigs",
+  phidget: "phidgetConfigs",
+  bart: "bartConfigs",
+  ds: "dsConfigs",
+};
 
 export interface InitializeInterfacesOptions {
   arduinoConfigs: ArduinoConfig[];
@@ -24,12 +41,28 @@ export interface InitializeInterfacesOptions {
 }
 
 export class TrackInterfaceConfigsHelper {
+  static nextDefaultInterfaceName(
+    configs: { name?: string }[],
+    prefix: string,
+  ): string {
+    const used = new Set(
+      configs
+        .map((c) => c?.name?.trim().toLowerCase())
+        .filter((n): n is string => Boolean(n)),
+    );
+    let n = configs.length + 1;
+    while (used.has(`${prefix} ${n}`.toLowerCase())) {
+      n++;
+    }
+    return `${prefix} ${n}`;
+  }
+
   static createDefaultArduinoConfig(count: number): ArduinoConfig {
     return {
       name: `Arduino ${count + 1}`,
       commPort: "",
       baudRate: 115200,
-      debounceUs: 3,
+      debounceUs: 200,
       hardwareType: 0,
       normallyClosedLaneSensors: true,
       normallyClosedRelays: true,
@@ -44,10 +77,14 @@ export class TrackInterfaceConfigsHelper {
   }
 
   static addArduinoConfig(configs: ArduinoConfig[]): ArduinoConfig[] {
-    return [
-      ...configs,
-      TrackInterfaceConfigsHelper.createDefaultArduinoConfig(configs.length),
-    ];
+    const config = TrackInterfaceConfigsHelper.createDefaultArduinoConfig(
+      configs.length,
+    );
+    config.name = TrackInterfaceConfigsHelper.nextDefaultInterfaceName(
+      configs,
+      "Arduino",
+    );
+    return [...configs, config];
   }
 
   static removeArduinoConfig(
@@ -83,13 +120,15 @@ export class TrackInterfaceConfigsHelper {
     configs: TrackmateConfig[],
     numLanes: number,
   ): TrackmateConfig[] {
-    return [
-      ...configs,
-      TrackInterfaceConfigsHelper.createDefaultTrackmateConfig(
-        configs.length,
-        numLanes,
-      ),
-    ];
+    const config = TrackInterfaceConfigsHelper.createDefaultTrackmateConfig(
+      configs.length,
+      numLanes,
+    );
+    config.name = TrackInterfaceConfigsHelper.nextDefaultInterfaceName(
+      configs,
+      "Trackmate",
+    );
+    return [...configs, config];
   }
 
   static removeTrackmateConfig(
@@ -116,13 +155,15 @@ export class TrackInterfaceConfigsHelper {
   }
 
   static addBartConfig(configs: BartConfig[], numLanes: number): BartConfig[] {
-    return [
-      ...configs,
-      TrackInterfaceConfigsHelper.createDefaultBartConfig(
-        configs.length,
-        numLanes,
-      ),
-    ];
+    const config = TrackInterfaceConfigsHelper.createDefaultBartConfig(
+      configs.length,
+      numLanes,
+    );
+    config.name = TrackInterfaceConfigsHelper.nextDefaultInterfaceName(
+      configs,
+      "BART",
+    );
+    return [...configs, config];
   }
 
   static removeBartConfig(configs: BartConfig[], index: number): BartConfig[] {
@@ -149,10 +190,14 @@ export class TrackInterfaceConfigsHelper {
   }
 
   static addPhidgetConfig(configs: PhidgetConfig[]): PhidgetConfig[] {
-    return [
-      ...configs,
-      TrackInterfaceConfigsHelper.createDefaultPhidgetConfig(configs.length),
-    ];
+    const config = TrackInterfaceConfigsHelper.createDefaultPhidgetConfig(
+      configs.length,
+    );
+    config.name = TrackInterfaceConfigsHelper.nextDefaultInterfaceName(
+      configs,
+      "Phidget",
+    );
+    return [...configs, config];
   }
 
   static removePhidgetConfig(
@@ -174,16 +219,89 @@ export class TrackInterfaceConfigsHelper {
   }
 
   static addDsConfig(configs: DsConfig[]): DsConfig[] {
-    return [
-      ...configs,
-      TrackInterfaceConfigsHelper.createDefaultDsConfig(configs.length),
-    ];
+    const config = TrackInterfaceConfigsHelper.createDefaultDsConfig(
+      configs.length,
+    );
+    config.name = TrackInterfaceConfigsHelper.nextDefaultInterfaceName(
+      configs,
+      "DS",
+    );
+    return [...configs, config];
   }
 
   static removeDsConfig(configs: DsConfig[], index: number): DsConfig[] {
     const copy = [...configs];
     copy.splice(index, 1);
     return copy;
+  }
+
+  static getInterfaceDisplayName(
+    lists: TrackInterfaceLists,
+    kind: TrackInterfaceKind,
+    index: number,
+  ): string | null {
+    const config = TrackInterfaceConfigsHelper.getConfigList(lists, kind)[
+      index
+    ];
+    if (!config) return null;
+    return interfaceCardTitle(config, INTERFACE_FALLBACK_PREFIXES[kind], index);
+  }
+
+  static applyInterfaceAction(
+    lists: TrackInterfaceLists,
+    kind: TrackInterfaceKind,
+    action: "add" | "remove" | "change",
+    numLanes: number,
+    index: number = -1,
+  ): Partial<TrackInterfaceLists> {
+    const key = INTERFACE_LIST_KEYS[kind];
+    if (action === "change") {
+      return { [key]: [...lists[key]] };
+    }
+    if (action === "remove") {
+      const copy = [...lists[key]];
+      copy.splice(index, 1);
+      return { [key]: copy };
+    }
+    const addHandlers: Record<TrackInterfaceKind, () => unknown[]> = {
+      arduino: () =>
+        TrackInterfaceConfigsHelper.addArduinoConfig(lists.arduinoConfigs),
+      trackmate: () =>
+        TrackInterfaceConfigsHelper.addTrackmateConfig(
+          lists.trackmateConfigs,
+          numLanes,
+        ),
+      phidget: () =>
+        TrackInterfaceConfigsHelper.addPhidgetConfig(lists.phidgetConfigs),
+      bart: () =>
+        TrackInterfaceConfigsHelper.addBartConfig(lists.bartConfigs, numLanes),
+      ds: () => TrackInterfaceConfigsHelper.addDsConfig(lists.dsConfigs),
+    };
+    return { [key]: addHandlers[kind]() };
+  }
+
+  static renameInterfaceConfig(
+    lists: TrackInterfaceLists,
+    kind: TrackInterfaceKind,
+    index: number,
+    newName: string,
+  ): boolean {
+    const trimmed = (newName || "").trim();
+    if (!trimmed) return false;
+    const list = TrackInterfaceConfigsHelper.getConfigList(lists, kind);
+    const config = list[index];
+    if (!config || config.name === trimmed) return false;
+    config.name = trimmed;
+    const key = INTERFACE_LIST_KEYS[kind];
+    (lists[key] as { name?: string }[]) = [...list];
+    return true;
+  }
+
+  private static getConfigList(
+    lists: TrackInterfaceLists,
+    kind: TrackInterfaceKind,
+  ): { name?: string }[] {
+    return lists[INTERFACE_LIST_KEYS[kind]];
   }
 
   static buildInterfaceTabs(

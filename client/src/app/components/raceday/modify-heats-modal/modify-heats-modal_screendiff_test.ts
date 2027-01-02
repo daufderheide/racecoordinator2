@@ -1,5 +1,9 @@
 import { expect, Page, test } from "@playwright/test";
-import { HeatRotationType, RaceState } from "@app/proto/antigravity";
+import {
+  HeatRotationType,
+  RaceState,
+  RegenerateHeatsResponse,
+} from "@app/proto/antigravity";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 import { ModifyHeatsModalHarnessE2e } from "./testing/modify-heats-modal.harness.e2e";
@@ -279,6 +283,68 @@ async function setupLaneCheckTest(
       };
 
   return openModifyHeatsModal(page, raceData);
+}
+
+async function setupRegenerateConflictsTest(
+  page: Page,
+  locale: "en" | "fr" = "en",
+) {
+  await page.route("**/api/regenerate-heats", async (route) => {
+    const buffer = RegenerateHeatsResponse.encode({
+      success: false,
+      errorMessage: "RD_ERR_REGENERATE_STARTED_HEATS",
+      conflicts: [
+        {
+          heatNumber: 1,
+          heatRemoved: false,
+          laneConflicts: [
+            {
+              lane: 1,
+              currentDriver: "Charlie",
+              regeneratedDriver: "Dave",
+            },
+            {
+              lane: 2,
+              currentDriver: "",
+              regeneratedDriver: "Charlie",
+            },
+          ],
+        },
+        {
+          heatNumber: 2,
+          heatRemoved: false,
+          laneConflicts: [
+            {
+              lane: 1,
+              currentDriver: "Dave",
+              regeneratedDriver: "Alice",
+            },
+          ],
+        },
+        {
+          heatNumber: 3,
+          heatRemoved: true,
+          laneConflicts: [],
+        },
+      ],
+    }).finish();
+    await route.fulfill({
+      status: 200,
+      contentType: "application/octet-stream",
+      body: Buffer.from(buffer),
+    });
+  });
+
+  const modalHarness = await openModifyHeatsModal(
+    page,
+    buildInitialModifyHeatsRaceData(),
+    locale,
+  );
+  await modalHarness.clickRegenerate();
+  const conflictModal = page.locator(".regenerate-conflicts-modal");
+  await conflictModal.waitFor({ state: "visible", timeout: 15000 });
+  await TestSetupHelper.blurActiveElement(page);
+  return conflictModal;
 }
 
 test.describe("Modify Heats Modal Visuals", () => {
@@ -1081,6 +1147,45 @@ test.describe("Modify Heats Modal Visuals", () => {
     await TestSetupHelper.blurActiveElement(page);
     await expect(reportModal).toHaveScreenshot(
       "modify-heats-lane-check-equal.png",
+    );
+  });
+
+  test("should show regenerate conflicts dialog listing affected started heats", async ({
+    page,
+  }) => {
+    const conflictModal = await setupRegenerateConflictsTest(page, "en");
+    await expect(conflictModal).toHaveScreenshot(
+      "modify-heats-regenerate-conflicts.png",
+    );
+  });
+
+  test("should show regenerate conflicts dialog with expanded lane details", async ({
+    page,
+  }) => {
+    const conflictModal = await setupRegenerateConflictsTest(page, "en");
+    await conflictModal.locator(".btn-details-toggle").click();
+    await conflictModal
+      .locator(".conflict-lane-list")
+      .first()
+      .waitFor({ state: "visible", timeout: 5000 });
+    await TestSetupHelper.blurActiveElement(page);
+    await expect(conflictModal).toHaveScreenshot(
+      "modify-heats-regenerate-conflicts-expanded.png",
+    );
+  });
+
+  test("should show regenerate conflicts dialog with expanded lane details in French stress locale", async ({
+    page,
+  }) => {
+    const conflictModal = await setupRegenerateConflictsTest(page, "fr");
+    await conflictModal.locator(".btn-details-toggle").click();
+    await conflictModal
+      .locator(".conflict-lane-list")
+      .first()
+      .waitFor({ state: "visible", timeout: 5000 });
+    await TestSetupHelper.blurActiveElement(page);
+    await expect(conflictModal).toHaveScreenshot(
+      "modify-heats-regenerate-conflicts-expanded-fr.png",
     );
   });
 });

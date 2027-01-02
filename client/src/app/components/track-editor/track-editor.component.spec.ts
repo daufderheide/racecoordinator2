@@ -1904,6 +1904,33 @@ describe("TrackEditorComponent", () => {
       expect(component.updateTrack).toHaveBeenCalledWith(false, false);
     });
 
+    it("should prompt discard confirmation and revert when leaving edit mode with duplicate track name", async () => {
+      const track1 = new Track({ entity_id: "t1", name: "Track 1", lanes: [] });
+      const track2 = new Track({ entity_id: "t2", name: "Track 2", lanes: [] });
+      component.allTracks = [track1, track2];
+      component.selectTrack(track1);
+      component.isEditMode = true;
+      component.trackName = "Track 2";
+      spyOn(component, "updateTrack");
+
+      component.onToggleEditMode();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(component.showDiscardConfirm).toBeTrue();
+      expect(component.discardMessage).toContain(
+        "DISCARD_REASON_TRACK_NAME_DUPLICATE",
+      );
+      expect(component.isEditMode).toBeTrue();
+      expect(component.updateTrack).not.toHaveBeenCalled();
+
+      component.onConfirmDiscard();
+      await Promise.resolve();
+      expect(component.isEditMode).toBeFalse();
+      expect(component.trackName).toBe("Track 1");
+      expect(component.isNavigationApproved).toBeFalse();
+    });
+
     it("should start new track and set edit mode on onAddNewTrack", () => {
       spyOn(component, "startNewTrack").and.callThrough();
       component.isEditMode = false;
@@ -2092,6 +2119,288 @@ describe("TrackEditorComponent", () => {
       expect(dataService.updateTrack.calls.mostRecent().args[1].name).toBe(
         "Spa Francorchamps",
       );
+    });
+  });
+
+  describe("interface renaming", () => {
+    it("should rename any interface type, update card title & nav, support undo/redo, and mark dirty", () => {
+      component.isEditMode = true;
+      component.arduinoConfigs = [
+        {
+          name: "Arduino 1",
+          commPort: "COM1",
+          digitalIds: [],
+          analogIds: [],
+          ledStrings: [],
+        } as any,
+      ];
+      component.trackmateConfigs = [
+        { name: "Trackmate 1", commPort: "COM2" } as any,
+      ];
+      component.phidgetConfigs = [
+        { name: "Phidget 1", serialNumber: 123 } as any,
+      ];
+      component.bartConfigs = [{ name: "BART 1", deviceName: "BART-A" } as any];
+      component.dsConfigs = [{ name: "DS 1", commPort: "COM4" } as any];
+      component.undoManager.initialize(component.createSnapshot());
+      component.isDirty = false;
+      fixture.detectChanges();
+
+      const cases: Array<{
+        kind: "arduino" | "trackmate" | "phidget" | "bart" | "ds";
+        newName: string;
+        getName: () => string;
+        cardSelector: string;
+        navId: string;
+      }> = [
+        {
+          kind: "arduino",
+          newName: "  Start/Finish Arduino  ",
+          getName: () => component.arduinoConfigs[0].name,
+          cardSelector: "#interface-arduino-0 .card-title",
+          navId: "interface-arduino-0",
+        },
+        {
+          kind: "trackmate",
+          newName: "Infield Trackmate",
+          getName: () => component.trackmateConfigs[0].name,
+          cardSelector: "#interface-trackmate-0 .card-title",
+          navId: "interface-trackmate-0",
+        },
+        {
+          kind: "phidget",
+          newName: "Pit Relay Phidget",
+          getName: () => component.phidgetConfigs[0].name,
+          cardSelector: "#interface-phidget-0 .card-title",
+          navId: "interface-phidget-0",
+        },
+        {
+          kind: "bart",
+          newName: "Gantry BART",
+          getName: () => component.bartConfigs[0].name,
+          cardSelector: "#interface-bart-0 .card-title",
+          navId: "interface-bart-0",
+        },
+        {
+          kind: "ds",
+          newName: "Main DS-300",
+          getName: () => component.dsConfigs[0].name,
+          cardSelector: "#interface-ds-0 .card-title",
+          navId: "interface-ds-0",
+        },
+      ];
+
+      for (const tc of cases) {
+        dataService.updateTrack.calls.reset();
+        component.openRenameInterfaceDialog(tc.kind, 0);
+        expect(component.showRenameInterfaceDialog).toBeTrue();
+        component.onRenameInterfaceConfirm(tc.newName);
+        fixture.detectChanges();
+
+        const trimmed = tc.newName.trim();
+        expect(tc.getName()).toBe(trimmed);
+        expect(component.showRenameInterfaceDialog).toBeFalse();
+        expect(dataService.updateTrack).toHaveBeenCalled();
+
+        const titleEl = fixture.nativeElement.querySelector(tc.cardSelector);
+        expect(titleEl?.textContent).toContain(trimmed);
+
+        const navLabels = component.nav.groups
+          .flatMap((g) => g.items)
+          .filter((item) => item.id === tc.navId)
+          .map((item) => item.label);
+        expect(navLabels).toEqual([trimmed]);
+      }
+
+      // When auto-save is deferred, renaming marks the editor dirty
+      spyOn(component, "autoSaveTrack").and.returnValue(Promise.resolve());
+      component.openRenameInterfaceDialog("arduino", 0);
+      component.onRenameInterfaceConfirm("Deferred Arduino");
+      expect(component.isDirtyState()).toBeTrue();
+
+      // Undo restores the previous Arduino name (and before that DS name)
+      component.undo();
+      fixture.detectChanges();
+      expect(component.arduinoConfigs[0].name).toBe("Start/Finish Arduino");
+
+      // Redo reapplies the Arduino rename
+      component.redo();
+      fixture.detectChanges();
+      expect(component.arduinoConfigs[0].name).toBe("Deferred Arduino");
+    });
+
+    it("should open rename dialog from template buttons for all interface types without collapsing cards, handle cancel, and preserve names on saveAsNew", () => {
+      component.isEditMode = true;
+      component.arduinoConfigs = [
+        {
+          name: "Arduino 1",
+          commPort: "COM1",
+          digitalIds: [],
+          analogIds: [],
+          ledStrings: [],
+        } as any,
+      ];
+      component.trackmateConfigs = [
+        { name: "Trackmate 1", commPort: "COM2" } as any,
+      ];
+      component.phidgetConfigs = [
+        { name: "Phidget 1", serialNumber: 123 } as any,
+      ];
+      component.bartConfigs = [{ name: "BART 1", deviceName: "BART-A" } as any];
+      component.dsConfigs = [{ name: "DS 1", commPort: "COM4" } as any];
+      component.undoManager.initialize(component.createSnapshot());
+      component.isDirty = false;
+      fixture.detectChanges();
+
+      const cases: Array<{
+        kind: "arduino" | "trackmate" | "phidget" | "bart" | "ds";
+        buttonId: string;
+        sectionId: string;
+        expectedInitial: string;
+        newName: string;
+        payloadKey:
+          | "arduino_configs"
+          | "trackmate_configs"
+          | "phidget_configs"
+          | "bart_configs"
+          | "ds_configs";
+      }> = [
+        {
+          kind: "arduino",
+          buttonId: "#interface-arduino-rename-0",
+          sectionId: "interface-arduino-0",
+          expectedInitial: "Arduino 1",
+          newName: "Track Arduino",
+          payloadKey: "arduino_configs",
+        },
+        {
+          kind: "trackmate",
+          buttonId: "#interface-trackmate-rename-0",
+          sectionId: "interface-trackmate-0",
+          expectedInitial: "Trackmate 1",
+          newName: "Track TM",
+          payloadKey: "trackmate_configs",
+        },
+        {
+          kind: "phidget",
+          buttonId: "#interface-phidget-rename-0",
+          sectionId: "interface-phidget-0",
+          expectedInitial: "Phidget 1",
+          newName: "Track Phidget",
+          payloadKey: "phidget_configs",
+        },
+        {
+          kind: "bart",
+          buttonId: "#interface-bart-rename-0",
+          sectionId: "interface-bart-0",
+          expectedInitial: "BART 1",
+          newName: "Track BART",
+          payloadKey: "bart_configs",
+        },
+        {
+          kind: "ds",
+          buttonId: "#interface-ds-rename-0",
+          sectionId: "interface-ds-0",
+          expectedInitial: "DS 1",
+          newName: "Track DS",
+          payloadKey: "ds_configs",
+        },
+      ];
+
+      for (const tc of cases) {
+        component.nav.setOpen(tc.sectionId, true);
+        fixture.detectChanges();
+
+        const btn = fixture.nativeElement.querySelector(
+          tc.buttonId,
+        ) as HTMLButtonElement;
+        expect(btn).withContext(tc.buttonId).toBeTruthy();
+        expect(btn.disabled).withContext(tc.buttonId).toBeFalse();
+
+        btn.click();
+        fixture.detectChanges();
+
+        expect(component.showRenameInterfaceDialog).toBeTrue();
+        expect(component.renamingInterfaceInitialName).toBe(tc.expectedInitial);
+        // Clicking header-action rename must not collapse the card
+        expect(component.nav.isOpen(tc.sectionId)).toBeTrue();
+
+        const dialogInput = fixture.nativeElement.querySelector(
+          "#rename-interface-dialog input",
+        ) as HTMLInputElement;
+        expect(dialogInput).toBeTruthy();
+
+        // Cancel leaves name untouched and does not trigger save
+        dataService.updateTrack.calls.reset();
+        const cancelBtn = fixture.nativeElement.querySelector(
+          "#rename-interface-dialog .btn-cancel",
+        ) as HTMLButtonElement;
+        cancelBtn.click();
+        fixture.detectChanges();
+        expect(component.showRenameInterfaceDialog).toBeFalse();
+        expect(dataService.updateTrack).not.toHaveBeenCalled();
+
+        // Re-open, enter new name, and confirm via DOM
+        btn.click();
+        fixture.detectChanges();
+        const inputEl = fixture.nativeElement.querySelector(
+          "#rename-interface-dialog input",
+        ) as HTMLInputElement;
+        inputEl.value = tc.newName;
+        inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+        fixture.detectChanges();
+
+        const confirmBtn = fixture.nativeElement.querySelector(
+          "#rename-interface-dialog .btn-confirm",
+        ) as HTMLButtonElement;
+        confirmBtn.click();
+        fixture.detectChanges();
+
+        expect(component.showRenameInterfaceDialog).toBeFalse();
+        expect(dataService.updateTrack).toHaveBeenCalled();
+        const savedPayload = dataService.updateTrack.calls.mostRecent().args[1];
+        expect(savedPayload[tc.payloadKey][0].name).toBe(tc.newName);
+      }
+
+      // saveAsNew preserves all renamed interface names in createTrack payload
+      dataService.createTrack.calls.reset();
+      component.saveAsNew();
+      expect(dataService.createTrack).toHaveBeenCalled();
+      const createdPayload = dataService.createTrack.calls.mostRecent().args[0];
+      expect(createdPayload.arduino_configs[0].name).toBe("Track Arduino");
+      expect(createdPayload.trackmate_configs[0].name).toBe("Track TM");
+      expect(createdPayload.phidget_configs[0].name).toBe("Track Phidget");
+      expect(createdPayload.bart_configs[0].name).toBe("Track BART");
+      expect(createdPayload.ds_configs[0].name).toBe("Track DS");
+    });
+
+    it("should ignore blank names and not open rename dialog in read-only mode", () => {
+      component.isEditMode = false;
+      component.arduinoConfigs = [
+        {
+          name: "Arduino 1",
+          commPort: "COM1",
+          digitalIds: [],
+          analogIds: [],
+          ledStrings: [],
+        } as any,
+      ];
+      fixture.detectChanges();
+
+      const renameBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+        "#interface-arduino-rename-0",
+      );
+      expect(renameBtn).toBeTruthy();
+      expect(renameBtn.disabled).toBeTrue();
+
+      component.openRenameInterfaceDialog("arduino", 0);
+      expect(component.showRenameInterfaceDialog).toBeFalse();
+
+      component.isEditMode = true;
+      component.openRenameInterfaceDialog("arduino", 0);
+      expect(component.showRenameInterfaceDialog).toBeTrue();
+      component.onRenameInterfaceConfirm("   ");
+      expect(component.arduinoConfigs[0].name).toBe("Arduino 1");
     });
   });
 });

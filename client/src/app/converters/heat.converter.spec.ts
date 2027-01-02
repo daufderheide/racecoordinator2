@@ -635,4 +635,34 @@ describe("HeatConverter", () => {
     expect(hd.dnfTime).toBe(12.5);
     expect(hd.totalTime).toBe(17.5);
   });
+
+  it("should map stepUpLaneIndex from proto", () => {
+    const proto: IHeat = {
+      objectId: "heat_su_idx",
+      heatNumber: 5,
+      step: 2,
+      heatDrivers: [
+        {
+          objectId: "hd_su1",
+          driver: {
+            objectId: "p1",
+            driver: { name: "Driver 1" },
+          },
+          stepUpLaneIndex: 1,
+        } as any,
+        {
+          objectId: "hd_su2",
+          driver: {
+            objectId: "p2",
+            driver: { name: "Driver 2" },
+          },
+          step_up_lane_index: 2,
+        } as any,
+      ],
+    };
+
+    const heat = HeatConverter.fromProto(proto);
+    expect(heat.heatDrivers[0]!.stepUpLaneIndex).toBe(1);
+    expect(heat.heatDrivers[1]!.stepUpLaneIndex).toBe(2);
+  });
 });

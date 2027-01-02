@@ -168,6 +168,7 @@ public class ResultIdsTest {
     assertFalse(ResultIds.isRealEntity("  "));
     assertFalse(ResultIds.isRealEntity(Driver.EMPTY_DRIVER_ID));
     assertFalse(ResultIds.isRealEntity(Driver.STEP_UP_DRIVER_ID_PREFIX + "0"));
+    assertFalse(ResultIds.isRealEntity(Driver.LANE_PLACEHOLDER_ID_PREFIX + "1"));
     assertFalse(ResultIds.isRealEntity("club-abc"));
     assertFalse(ResultIds.isRealEntity("sync:1:2"));
   }

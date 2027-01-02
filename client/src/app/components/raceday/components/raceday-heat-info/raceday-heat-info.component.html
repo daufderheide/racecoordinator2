@@ -61,7 +61,7 @@
         @if (customGroupName()) {
           - {{ customGroupName() }}
         } @else {
-          - {{ "RE_GROUPS_LABEL" | translate }}: {{ heat()!.group + 1 }}
+          - {{ "RE_GROUPS_LABEL" | translate }} {{ heat()!.group + 1 }}
         }
       }
     </span>

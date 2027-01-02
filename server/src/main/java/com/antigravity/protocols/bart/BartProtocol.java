@@ -53,6 +53,14 @@ public class BartProtocol extends DefaultProtocol implements ConnectionDataListe
   }
 
   @Override
+  public String getInterfaceName() {
+    if (config != null && config.name != null && !config.name.trim().isEmpty()) {
+      return config.name.trim();
+    }
+    return super.getInterfaceName();
+  }
+
+  @Override
   public synchronized boolean open() {
     if (connection != null && connection.isOpen()) {
       logger.info("BartProtocol connection already open");

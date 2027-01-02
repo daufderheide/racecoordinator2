@@ -82,6 +82,26 @@ export interface TrackPersistenceHost {
 }
 
 export class TrackEditorPersistenceHelper {
+  static createLifecycle(
+    host: TrackPersistenceHost & {
+      getUnsavedReasons(): string[];
+      updateTrack(isSaveAsNew?: boolean, isAutoSave?: boolean): Promise<any>;
+    },
+  ): EditorLifecycleHelper {
+    return new EditorLifecycleHelper({
+      cdr: host.cdr,
+      translationService: host.translationService,
+      getUnsavedReasons: () => host.getUnsavedReasons(),
+      undoManager: host.undoManager,
+      hasChanges: () => host.hasChanges(),
+      isSaveValid: () =>
+        Boolean(host.trackName?.trim() && host.isNameUnique(true)),
+      isSaving: () => host.isSaving,
+      onAutoSave: () => host.updateTrack(false, true),
+      logger: host.logger,
+    });
+  }
+
   static autoSaveTrack(
     host: TrackPersistenceHost & { lifecycle: EditorLifecycleHelper },
   ): Promise<any> {

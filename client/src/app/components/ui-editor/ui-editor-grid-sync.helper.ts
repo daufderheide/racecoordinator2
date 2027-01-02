@@ -68,6 +68,7 @@ export function handleGridHeaderStructureChanges(
         layout.widgets = LaneGridReplicationHelper.syncAllMasterWidgetsToLanes(
           comp.activeGridSession,
           layout.widgets,
+          { adoptUnassignedWidgets: false },
         );
       }
     }
@@ -87,6 +88,7 @@ export function handleGridHeaderStructureChanges(
         layout.widgets = LaneGridReplicationHelper.syncAllMasterWidgetsToLanes(
           comp.activeGridSession,
           layout.widgets,
+          { adoptUnassignedWidgets: false },
         );
       }
     }
@@ -106,6 +108,7 @@ export function handleGridHeaderStructureChanges(
         layout.widgets = LaneGridReplicationHelper.syncAllMasterWidgetsToLanes(
           comp.activeGridSession,
           layout.widgets,
+          { adoptUnassignedWidgets: false },
         );
       }
     }
@@ -139,6 +142,7 @@ export function handleGridTotalLanesStructureChange(
       layout.widgets = LaneGridReplicationHelper.syncAllMasterWidgetsToLanes(
         comp.activeGridSession,
         layout.widgets,
+        { adoptUnassignedWidgets: false },
       );
     }
   }

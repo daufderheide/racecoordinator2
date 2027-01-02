@@ -169,8 +169,14 @@ export class RacedayWidgetVisibilityHelper {
     parent: any,
   ): boolean {
     if (widget.customSettings?.["mirrorRows"] === false) return false;
+    if (widget.customSettings?.["cellLayout"] === "template") return false;
     const session = parent?.gridSession?.();
-    if (session && session.mirrorRows === false) return false;
+    if (
+      session &&
+      (session.mirrorRows === false || session.cellLayout === "template")
+    ) {
+      return false;
+    }
     return (
       Boolean(widget.customSettings?.["gridId"]) &&
       RacedayWidgetVisibilityHelper.gridDirection(widget, parent) === "vertical"
@@ -182,8 +188,14 @@ export class RacedayWidgetVisibilityHelper {
     parent: any,
   ): boolean {
     if (widget.customSettings?.["mirrorRows"] === false) return false;
+    if (widget.customSettings?.["cellLayout"] === "template") return false;
     const session = parent?.gridSession?.();
-    if (session && session.mirrorRows === false) return false;
+    if (
+      session &&
+      (session.mirrorRows === false || session.cellLayout === "template")
+    ) {
+      return false;
+    }
     return (
       Boolean(widget.customSettings?.["gridId"]) &&
       RacedayWidgetVisibilityHelper.gridDirection(widget, parent) ===

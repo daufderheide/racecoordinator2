@@ -3,6 +3,7 @@ package com.antigravity.service;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.antigravity.models.Driver;
@@ -346,5 +347,62 @@ public class DriverRatingsAuditTest {
         DriverRatingsAudit.findTargetSeason(
                 seasons, "s-old", Collections.emptyList(), Collections.emptyList())
             .getEntityId());
+  }
+
+  @Test
+  public void testExplorerExcludesLaneVirtualDriversInCountedPracticeRaces() {
+    Driver lane2 = new Driver("Lane 2", "Lane 2", Driver.LANE_PLACEHOLDER_ID_PREFIX + "2", null);
+    Driver lane3 = new Driver("Lane 3", "Lane 3", Driver.LANE_PLACEHOLDER_ID_PREFIX + "3", null);
+    Race practiceCounted =
+        new Race.Builder()
+            .withEntityId("race-p")
+            .withName("Counted Practice")
+            .withPractice(true)
+            .withExcludeFromRankings(false)
+            .build();
+
+    RaceHistoryRecord oneRealAndVirtual =
+        race(
+            "hp1",
+            "race-p",
+            "Counted Practice",
+            1000L,
+            solo(ANN, 1),
+            solo(lane2, 2),
+            solo(lane3, 3));
+    oneRealAndVirtual.setModel(practiceCounted);
+
+    RaceHistoryRecord twoRealAndVirtual =
+        race(
+            "hp2", "race-p", "Counted Practice", 2000L, solo(ANN, 1), solo(lane2, 2), solo(BOB, 3));
+    twoRealAndVirtual.setModel(practiceCounted);
+
+    ExplorerResponse res =
+        DriverRatingsAudit.computeExplorer(
+            "overall",
+            Arrays.asList(oneRealAndVirtual, twoRealAndVirtual),
+            new Options().withProvisional(0, 1.0),
+            EloSettings.defaults(),
+            new HashSet<>(Collections.singletonList("race-p")),
+            Collections.emptyList(),
+            Collections.emptyList());
+
+    assertEquals(2, res.getTotalRacesCount());
+    assertEquals(1, res.getCountedRacesCount());
+    assertEquals(2, res.getRankings().size());
+    assertNull(rowOf(res.getRankings(), lane2.getEntityId()));
+    assertNull(rowOf(res.getRankings(), lane3.getEntityId()));
+
+    RaceLedger tooFewLedger = res.getRaceLedgers().get(0);
+    assertEquals(DriverRatingsAudit.STATUS_TOO_FEW_ENTRIES, tooFewLedger.getStatus());
+    assertEquals(1, tooFewLedger.getEntryCount());
+    assertEquals(1, tooFewLedger.getEntries().size());
+
+    RaceLedger countedLedger = res.getRaceLedgers().get(1);
+    assertEquals(DriverRatingsAudit.STATUS_COUNTED, countedLedger.getStatus());
+    assertEquals(2, countedLedger.getEntryCount());
+    assertEquals(2, countedLedger.getEntries().size());
+    assertEquals(1516.0, rowOf(res.getRankings(), "d1").getRating(), 0.01);
+    assertEquals(1484.0, rowOf(res.getRankings(), "d2").getRating(), 0.01);
   }
 }

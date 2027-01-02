@@ -8,6 +8,7 @@ describe("TrackInterfaceConfigsHelper", () => {
       const config = TrackInterfaceConfigsHelper.createDefaultArduinoConfig(0);
       expect(config.name).toBe("Arduino 1");
       expect(config.baudRate).toBe(115200);
+      expect(config.debounceUs).toBe(200);
 
       const added = TrackInterfaceConfigsHelper.addArduinoConfig([]);
       expect(added.length).toBe(1);
@@ -72,6 +73,106 @@ describe("TrackInterfaceConfigsHelper", () => {
 
       const removed = TrackInterfaceConfigsHelper.removeDsConfig(added, 0);
       expect(removed.length).toBe(0);
+    });
+
+    it("should pick non-colliding default names when adding after a removal or rename", () => {
+      const existing = [
+        {
+          ...TrackInterfaceConfigsHelper.createDefaultArduinoConfig(0),
+          name: "Arduino 2",
+        },
+      ];
+      const added = TrackInterfaceConfigsHelper.addArduinoConfig(existing);
+      expect(added[1].name).toBe("Arduino 3");
+    });
+
+    it("should get display names and rename any interface kind cleanly", () => {
+      const lists = {
+        arduinoConfigs: [{ name: "Arduino 1" } as any],
+        trackmateConfigs: [{ name: "Trackmate 1" } as any],
+        phidgetConfigs: [{ name: "Phidget 1" } as any],
+        bartConfigs: [{ name: "BART 1" } as any],
+        dsConfigs: [{ name: "DS 1" } as any],
+      };
+
+      expect(
+        TrackInterfaceConfigsHelper.getInterfaceDisplayName(
+          lists,
+          "phidget",
+          0,
+        ),
+      ).toBe("Phidget 1");
+      expect(
+        TrackInterfaceConfigsHelper.getInterfaceDisplayName(
+          lists,
+          "phidget",
+          9,
+        ),
+      ).toBeNull();
+
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "arduino",
+          0,
+          "  Main Arduino  ",
+        ),
+      ).toBeTrue();
+      expect(lists.arduinoConfigs[0].name).toBe("Main Arduino");
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "trackmate",
+          0,
+          "Club TM",
+        ),
+      ).toBeTrue();
+      expect(lists.trackmateConfigs[0].name).toBe("Club TM");
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "phidget",
+          0,
+          "Pit Phidget",
+        ),
+      ).toBeTrue();
+      expect(lists.phidgetConfigs[0].name).toBe("Pit Phidget");
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "bart",
+          0,
+          "BLE Gantry",
+        ),
+      ).toBeTrue();
+      expect(lists.bartConfigs[0].name).toBe("BLE Gantry");
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "ds",
+          0,
+          "Start DS",
+        ),
+      ).toBeTrue();
+      expect(lists.dsConfigs[0].name).toBe("Start DS");
+
+      // Blank or unchanged names return false
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "ds",
+          0,
+          "   ",
+        ),
+      ).toBeFalse();
+      expect(
+        TrackInterfaceConfigsHelper.renameInterfaceConfig(
+          lists,
+          "ds",
+          0,
+          "Start DS",
+        ),
+      ).toBeFalse();
     });
   });
 
@@ -271,6 +372,59 @@ describe("TrackInterfaceConfigsHelper", () => {
       );
       expect(mockDataService.closeInterface).toHaveBeenCalled();
       expect(mockLogger.debug).toHaveBeenCalled();
+    });
+  });
+
+  describe("applyInterfaceAction", () => {
+    const allKinds = [
+      { kind: "arduino" as const, key: "arduinoConfigs" as const },
+      { kind: "trackmate" as const, key: "trackmateConfigs" as const },
+      { kind: "phidget" as const, key: "phidgetConfigs" as const },
+      { kind: "bart" as const, key: "bartConfigs" as const },
+      { kind: "ds" as const, key: "dsConfigs" as const },
+    ];
+
+    it("should add, shallow-clone on change, and remove for every interface kind", () => {
+      for (const { kind, key } of allKinds) {
+        const lists = {
+          arduinoConfigs: [],
+          trackmateConfigs: [],
+          phidgetConfigs: [],
+          bartConfigs: [],
+          dsConfigs: [],
+        };
+
+        const addedPatch = TrackInterfaceConfigsHelper.applyInterfaceAction(
+          lists,
+          kind,
+          "add",
+          4,
+        );
+        const addedList = addedPatch[key]!;
+        expect(addedList.length).toBe(1);
+        if (kind === "trackmate" || kind === "bart") {
+          expect((addedList[0] as any).numLanes).toBe(4);
+        }
+
+        Object.assign(lists, addedPatch);
+        const changedPatch = TrackInterfaceConfigsHelper.applyInterfaceAction(
+          lists,
+          kind,
+          "change",
+          4,
+        );
+        expect(changedPatch[key]).not.toBe(lists[key]);
+        expect(changedPatch[key]!.length).toBe(1);
+
+        const removedPatch = TrackInterfaceConfigsHelper.applyInterfaceAction(
+          lists,
+          kind,
+          "remove",
+          4,
+          0,
+        );
+        expect(removedPatch[key]!.length).toBe(0);
+      }
     });
   });
 });

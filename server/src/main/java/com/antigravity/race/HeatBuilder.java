@@ -326,6 +326,9 @@ public class HeatBuilder {
           RaceParticipant participant = drivers.get(driverIndex++);
           DriverHeatData data = new DriverHeatData(participant);
           data.setLane(l);
+          if (participant.isStepUpParticipant()) {
+            data.setStepUpLaneIndex(participant.getStepUpIndex());
+          }
 
           if (participant.isTeamParticipant()
               && participant.getTeam() != null
@@ -367,6 +370,9 @@ public class HeatBuilder {
       RaceParticipant participant = drivers.get(h);
       DriverHeatData data = new DriverHeatData(participant);
       data.setLane(effectiveSoloLaneIndex);
+      if (participant.isStepUpParticipant()) {
+        data.setStepUpLaneIndex(participant.getStepUpIndex());
+      }
 
       if (participant.isTeamParticipant()
           && participant.getTeam() != null
@@ -411,6 +417,9 @@ public class HeatBuilder {
       for (int l = 0; l < numLanes; l++) {
         DriverHeatData data = new DriverHeatData(participant);
         data.setLane(l);
+        if (participant.isStepUpParticipant()) {
+          data.setStepUpLaneIndex(participant.getStepUpIndex());
+        }
 
         if (participant.isTeamParticipant()
             && participant.getTeam() != null
@@ -497,6 +506,9 @@ public class HeatBuilder {
           RaceParticipant participant = drivers.get(driverIdx - 1);
           DriverHeatData data = new DriverHeatData(participant);
           data.setLane(l);
+          if (participant.isStepUpParticipant()) {
+            data.setStepUpLaneIndex(participant.getStepUpIndex());
+          }
 
           if (participant.isTeamParticipant()
               && participant.getTeam() != null

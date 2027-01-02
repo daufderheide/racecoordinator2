@@ -67,7 +67,8 @@ Hieronder volgt een overzicht van elk actiepictogram op de werkbalk:
 
 ### Heats Opnieuw Genereren {: #regenerate }
 - **Pictogram**: `sync` (roterende pijlen)
-- **Beschrijving**: Berekent de heat-rotaties en baantoewijzingen opnieuw.
+- **Beschrijving**: Beschikbaar op de werkbalk van **Heats Wijzigen** (`Volledig raster`). Berekent de heat-rotaties en baantoewijzingen opnieuw voor de resterende niet-gestarte heats op basis van de huidige deelnemerslijst en **behoudt alle heats tot en met de laatst gestarte heat**.
+    - **Bescherming van gestarte en lopende heats**: Elke heat die al is verreden, in de startaftelling zit, actief racet, gepauzeerd is of is afgelopen, wordt vergrendeld om geregistreerde ronden, resultaten en standen te beschermen. Opnieuw genereren slaagt alleen als elke gestarte heat exact dezelfde coureur-baantoewijzingen behoudt en in het schema blijft. Als hergenereren een gestarte heat zou wijzigen of verwijderen, blokkeert RC2 dit en toont een lijst van de getroffen gestarte heats met een knop **Meer info** voor een vergelijking per baan. Zie [Heats wijzigen en opnieuw genereren](raceday-operation.nl.md#modifying-heats).
 
 ### Baanverdeling Controleren {: #lane-check }
 - **Pictogram**: `check` (vinkje / weegschaal)

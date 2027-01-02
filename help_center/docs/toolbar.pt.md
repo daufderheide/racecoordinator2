@@ -67,7 +67,8 @@ Abaixo segue a descrição de cada ícone de ação da barra de ferramentas:
 
 ### Regenerar Baterias {: #regenerate }
 - **Ícone**: `sync` (setas circulares)
-- **Descrição**: Recalcula as rotações de baterias e alocação de pistas.
+- **Descrição**: Disponível na barra de ferramentas de **Modificar Baterias** (`Grade completa`). Recalcula as rotações e a alocação de fendas para as baterias ainda não iniciadas com base na lista atual de participantes, **preservando todas as baterias até a última já iniciada**.
+    - **Proteção de baterias iniciadas ou em andamento**: Qualquer bateria que já foi disputada, iniciou a contagem regressiva, está em corrida, pausada ou encerrada fica bloqueada para proteger voltas registradas, resultados e classificações. A regeneração só é concluída se todas as baterias iniciadas mantiverem exatamente os mesmos pilotos em cada fenda e permanecerem na programação. Se a regeneração alterar ou remover alguma bateria iniciada, o RC2 cancela a operação e lista as baterias afetadas com o botão **Mais informações** mostrando as alterações fenda a fenda. Consulte [Modificar e regenerar baterias](raceday-operation.pt.md#modifying-heats).
 
 ### Checagem de Pistas {: #lane-check }
 - **Ícone**: `check` (marcação / balança)

@@ -48,6 +48,7 @@ import {
 import {
   executeModifyHeatsSave,
   executeRegenerateHeats,
+  RegenerateHeatConflictDetail,
 } from "./modify-heats-validation.helper";
 
 export function createModifyHeatsUndoManager(
@@ -86,12 +87,20 @@ export function createLaneChoiceController(cfg: {
     getCustomGroupName: cfg.getCustomGroupName,
     getDefaultGroupLabel: (grpIdx) =>
       cfg.translationService.translate("RD_FILTER_GROUP_N", { n: grpIdx + 1 }),
+    getDefaultStepLabel: (step) =>
+      cfg.translationService.translate("RD_FILTER_STEP_N", { n: step }),
     hasCompletedGroup: (grpIdx) =>
       cfg.raceService.hasCompletedLaneChoiceGroup?.(grpIdx) ?? false,
     getCompletedGroupPicks: (grpIdx) =>
       cfg.raceService.getCompletedLaneChoiceGroupPicks?.(grpIdx),
     recordCompletedGroup: (grpIdx, picks) =>
       cfg.raceService.recordLaneChoiceGroupCompleted?.(grpIdx, picks),
+    hasCompletedSet: (setKey) =>
+      cfg.raceService.hasCompletedLaneChoiceSet?.(setKey) ?? false,
+    getCompletedSetPicks: (setKey) =>
+      cfg.raceService.getCompletedLaneChoiceSetPicks?.(setKey),
+    recordCompletedSet: (setKey, picks) =>
+      cfg.raceService.recordLaneChoiceSetCompleted?.(setKey, picks),
   });
 }
 
@@ -546,7 +555,7 @@ export function executeApplyLaneChoice(cfg: ApplyLaneChoiceConfig): void {
   cfg.autoSave();
 
   if (
-    cfg.laneChoice.isMultiGroupMode() &&
+    cfg.laneChoice.isMultiSetMode() &&
     cfg.laneChoice.hasRemainingUnstartedGroups()
   ) {
     cfg.laneChoice.selectNextIncompleteGroup();
@@ -659,7 +668,7 @@ export function runRegenerateWorkflow(cfg: {
   dataService: DataService;
   onStartSaving: () => void;
   onSuccess: (heats: Heat[]) => void;
-  onError: (msg: string) => void;
+  onError: (msg: string, conflicts?: RegenerateHeatConflictDetail[]) => void;
   onComplete: () => void;
 }): void {
   cfg.onStartSaving();
@@ -670,4 +679,42 @@ export function runRegenerateWorkflow(cfg: {
     cfg.onError,
     cfg.onComplete,
   );
+}
+
+export function executeRegenerateForHost(host: {
+  localParticipants: RaceParticipant[];
+  setLocalHeats: (heats: Heat[]) => void;
+  dataService: DataService;
+  raceService: any;
+  errorMessage: { set: (val: string | undefined) => void };
+  regenerateConflicts: {
+    set: (val: RegenerateHeatConflictDetail[] | null) => void;
+  };
+  bumpSaving: (delta: number) => void;
+  syncAndAutoSave: (updateDb?: boolean) => void;
+  showAckError: (title: string, message: string) => void;
+  markForCheck: () => void;
+}): void {
+  host.errorMessage.set(undefined);
+  host.regenerateConflicts.set(null);
+  runRegenerateWorkflow({
+    localParticipants: host.localParticipants,
+    dataService: host.dataService,
+    onStartSaving: () => host.bumpSaving(1),
+    onSuccess: (heats) => {
+      host.setLocalHeats(heats);
+      host.raceService.resetLaneChoiceCompletedGroups?.();
+      host.syncAndAutoSave(true);
+    },
+    onError: (msg, conflicts) => {
+      host.errorMessage.set(msg);
+      if (conflicts && conflicts.length > 0) {
+        host.regenerateConflicts.set(conflicts);
+        host.markForCheck();
+      } else {
+        host.showAckError("RD_REGENERATE_HEATS_FAILED", msg);
+      }
+    },
+    onComplete: () => host.bumpSaving(-1),
+  });
 }

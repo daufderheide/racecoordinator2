@@ -64,7 +64,7 @@ const ALIGN_START_END = ["start", "center", "end"] as const;
 function hasHeaderControls(s: Record<string, any>): boolean {
   return Boolean(
     s["isHeaderWidget"] ||
-    (s["gridId"]
+    (s["gridId"] && s["cellLayout"] !== "template"
       ? (s["headerPlacement"] || "individual") !== "none"
       : s["showHeader"] !== false),
   );

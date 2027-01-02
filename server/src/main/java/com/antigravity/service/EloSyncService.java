@@ -1394,7 +1394,10 @@ public class EloSyncService {
       List<SyncedPerson> members = new ArrayList<>();
       if (p.getTeamDrivers() != null) {
         for (Driver td : p.getTeamDrivers()) {
-          if (td != null && !Driver.isEmpty(td)) {
+          if (td != null
+              && !Driver.isEmpty(td)
+              && !Driver.isStepUp(td)
+              && !Driver.isLanePlaceholder(td)) {
             Driver resolved =
                 td.getEntityId() != null ? driverById.getOrDefault(td.getEntityId(), td) : td;
             SyncedPerson member =
@@ -1414,7 +1417,7 @@ public class EloSyncService {
     if (d == null || Driver.isEmpty(d) || d.getEntityId() == null) {
       return null;
     }
-    if (d.getEntityId().startsWith(Driver.STEP_UP_DRIVER_ID_PREFIX)) {
+    if (Driver.isStepUp(d) || Driver.isLanePlaceholder(d)) {
       return null;
     }
     Driver resolved = driverById.getOrDefault(d.getEntityId(), d);
@@ -1671,7 +1674,7 @@ public class EloSyncService {
     }
     List<Driver> localDrivers = new SqliteRepository<>(ctx, "drivers", Driver.class).findAll();
     for (Driver local : localDrivers) {
-      if (local == null || Driver.isEmpty(local)) continue;
+      if (local == null || Driver.isEmpty(local) || Driver.isLanePlaceholder(local)) continue;
       String lName = safeTrim(local.getName());
       String lNick = fallbackNickname(local.getName(), local.getNickname());
       String lKey = SyncedPerson.canonicalKey(lName, lNick);

@@ -117,6 +117,22 @@ Lorsqu'un microcontrôleur se réinitialise de manière inattendue pendant la co
 - **Lignes Secteur Dédiées** :
     - Branchez l'alimentation de la piste et l'ordinateur de chronométrage sur des prises murales distinctes ou utilisez un parafoudre avec filtre de ligne de qualité.
 
+## Problèmes de Capteurs & Boutons de Pause {: #sensor-problems }
+
+### Doubles Tours, Tours Manqués & Réglage de l'Antirebond
+- **Fonctionnement** : Sur Arduino, l'**Antirebond ($\mu\text{s}$)** s'applique à toute la carte (défaut **$200\,\mu\text{s}$**, $1\text{ ms} = 1000\,\mu\text{s}$) pour filtrer le bruit électrique et les rebonds mécaniques (indépendant du **Temps Minimum au Tour** de l'Éditeur de Course).
+- **Valeurs recommandées par type de capteur** :
+  - **IR / Optique (Phototransistor)** : **`200–500 µs`** (défaut `200 µs` ; rester sous `1000 µs` pour les voitures rapides).
+  - **Effet Hall** : **`200–500 µs`**.
+  - **Photorésistance / LDR** : **`500–2000 µs`**.
+  - **Interrupteur Reed (ILS)** : **`1000–5000 µs`** (démarrer vers `2000 µs`).
+  - **Dead Strip** : **`2000–5000 µs`** (jusqu'à `10000 µs` si très bruité).
+  - **Trackmate (Niveaux 1–4)** : `1–2` pour IR rapides, `2–3` usage courant, `3–4` pour dead strips ou ILS.
+
+### Pauses Intempestives / Faux Appels de Piste
+- **Protection logicielle** : Race Coordinator 2 exige un **maintien continu de 20 ms** sur les boutons de pause (Arduino, Phidget) ainsi qu'une **temporisation de 1 s** après déclenchement : les pics parasites (~200 µs) sont ignorés sans bloquer un vrai appui juste après.
+- **Solution** : Vérifiez que l'**Antirebond** n'est pas à `0` (montez à `200–500 µs` ou `1000 µs+`), éloignez les fils de boutons de la puissance piste et ajoutez si besoin un pull-up externe (`1–4,7 kΩ`) avec un condensateur de `0,1 µF`.
+
 ## Problèmes d'Affichage
 
 

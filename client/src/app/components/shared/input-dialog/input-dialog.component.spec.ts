@@ -125,4 +125,49 @@ describe("InputDialogComponent", () => {
 
     expect(await harness.isConfirmDisabled()).toBeFalse();
   });
+
+  it("should disable confirm button when required is true and text input is blank", async () => {
+    fixture.componentRef.setInput("type", "text");
+    fixture.componentRef.setInput("required", true);
+    fixture.componentRef.setInput("initialValue", "Arduino 1");
+    fixture.componentRef.setInput("visible", true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(await harness.isConfirmDisabled()).toBeFalse();
+
+    const inputEl = fixture.nativeElement.querySelector(
+      "input",
+    ) as HTMLInputElement;
+    inputEl.value = "   ";
+    inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(await harness.isConfirmDisabled()).toBeTrue();
+
+    inputEl.value = "Main Track";
+    inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(await harness.isConfirmDisabled()).toBeFalse();
+  });
+
+  it("should emit cancel event on Escape keydown", async () => {
+    spyOn(component.cancel, "emit");
+    fixture.componentRef.setInput("visible", true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const inputEl = fixture.nativeElement.querySelector(
+      "input",
+    ) as HTMLInputElement;
+    inputEl.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    fixture.detectChanges();
+
+    expect(component.cancel.emit).toHaveBeenCalled();
+  });
 });

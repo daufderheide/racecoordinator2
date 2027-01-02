@@ -1909,6 +1909,26 @@ describe("RacedayAbsoluteWidgetComponent", () => {
       fixture.detectChanges();
       expect(component.isHeightAutoCalculated).toBeFalse();
       expect(component.isWidthAutoCalculated).toBeFalse();
+
+      const templateWidget: AbsoluteWidgetNode = {
+        ...vertWidget,
+        id: "w-template",
+        widgetType: "label",
+        customSettings: {
+          gridId: "grid-test",
+          gridLane: 0,
+          gridDirection: "vertical",
+          cellLayout: "template",
+        },
+      };
+      fixture.componentRef.setInput("widget", templateWidget);
+      fixture.detectChanges();
+      expect(component.isHeightAutoCalculated).toBeFalse();
+      expect(component.isWidthAutoCalculated).toBeFalse();
+      expect(el.querySelector(".resize-handle.n")).toBeTruthy();
+      expect(el.querySelector(".resize-handle.s")).toBeTruthy();
+      expect(el.querySelector(".resize-handle.e")).toBeTruthy();
+      expect(el.querySelector(".resize-handle.w")).toBeTruthy();
     });
 
     it("should correctly determine shouldRenderAsLaneColumn", () => {

@@ -147,11 +147,24 @@ A secção **Configuração Principal** do Arduino agrupa placa, porta série, a
 
 - **Tipo de Placa (Board Type)**: **Arduino Uno** (14 pinos digitais 2–13, 6 analógicos A0–A5; 2–4 calhas) ou **Arduino Mega** (54 digitais 2–53, 16 analógicos A0–A15; 6–8 calhas ou montagens avançadas).
 - **Porta COM**: Seleciona a porta série USB atribuída ao Arduino com o indicador de estado ao vivo (verde quando ligado).
-- **Tempo Antirressalto / Debounce ($\mu\text{s}$)**: Filtragem em microssegundos ($1\text{ ms} = 1000\,\mu\text{s}$): **100–500 $\mu\text{s}$** para sensores óticos/IR e **1000–5000 $\mu\text{s}$** para interruptores mecânicos ou dead strips.
+- **Tempo Antirressalto / Debounce ($\mu\text{s}$)**: Filtragem global da placa em microssegundos ($1\text{ ms} = 1000\,\mu\text{s}$; padrão **$200\,\mu\text{s}$**, em passos de $4\,\mu\text{s}$ abaixo de $1\text{ ms}$). Uma mudança de estado tem de permanecer estável durante este tempo antes de ser comunicada (distinto do **Tempo Mínimo de Volta** no Editor de Corridas, que filtra voltas completas em segundos).
 - **Comportamento das Boxes no Pino de Volta**: Permite que os sensores de meta controlem o reabastecimento (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
 - **Sensores Normalmente Fechados**: Ativar se os sensores óticos/IR ficam em nível ALTO em repouso e baixam na passagem; desativar em dead strips ou reed switches.
 - **Relés Normalmente Fechados**: Ativar se o relé atua para cortar a corrente e repousa alimentando a pista.
 - **LEDs Analógicos Ativos Baixos**: Ativar se os LEDs analógicos (ânodo comum) acendem em nível BAIXO (`0V`) em vez de ALTO (`5V`).
+
+### Arduino — Valores Recomendados por Tipo de Sensor {: #arduino-debounce-guide }
+
+| Tipo de Sensor | Antirressalto Recomendado ($\mu\text{s}$) | Motivo e Ajuste |
+| :--- | :--- | :--- |
+| **IR / Ótico (Fototransístor)** | **200–500 $\mu\text{s}$** *(padrão: 200)* | Comutação eletrónica limpa sem ressalto mecânico; mantenha abaixo de `1000 µs` para não falhar carros rápidos em feixes estreitos. |
+| **Efeito Hall (Magnético)** | **200–500 $\mu\text{s}$** | Saída eletrónica sem contacto físico; filtragem mínima contra ruído de cabos é suficiente. |
+| **Fotorresistência / LDR** | **500–2000 $\mu\text{s}$** *(0,5–2 ms)* | Transições mais lentas e cintilação de luz ambiente podem oscilar junto ao limiar de disparo. |
+| **Interruptor Reed (Mecânico)** | **1000–5000 $\mu\text{s}$** *(começar em ~2000)* | As lâminas metálicas vibram (~0,5–2 ms) à passagem do íman; abaixo de `1000 µs` são comuns contagens duplas. |
+| **Dead Strip (Troço Morto)** | **2000–5000 $\mu\text{s}$** *(até 10000 se ruidoso)* | As tranças saltam e geram faíscas na secção isolada; combinar com **Tempo Mínimo de Volta**. |
+
+!!! note "Proteção dos Botões de Chamada (20 ms + 1 s de bloqueio)"
+    Não precisa de subir o **Antirressalto** do Arduino apenas para proteger botões de chamada (*Track Call*). O Race Coordinator 2 exige **20 ms contínuos** no estado pressionado nessas entradas (Arduino, Phidget) mais **1 segundo de espera** após o disparo, ignorando picos EMI breves (~200 µs) sem consumir o bloqueio para um toque real logo a seguir.
 
 ### Arduino — Pinos Digitais e Analógicos
 
@@ -273,7 +286,10 @@ A barra de ferramentas superior do Editor de Pistas disponibiliza ferramentas es
 - **Solução**: Ative a opção **LEDs analógicos ativos baixos (Active Low Analog LEDs)** na configuração da interface (Arduino ou Phidget).
 
 ### Voltas Duplas ou Não Detetadas
-- **Solução**: Aumente o antirressalto (Debounce) caso surjam contagens duplas; reduza-o caso carros muito velozes não sejam lidos e verifique o alinhamento das fotocélulas.
+- **Solução**: Ajuste o antirressalto consoante o sensor (`200–500 µs` IR/Hall, `500–2000 µs` LDR, `1000–5000 µs` reed, `2000–5000 µs` dead strip; ou nível `2` para `3` no Trackmate). Reduza-o se carros muito velozes não forem lidos e verifique o alinhamento das fotocélulas.
+
+### Pausas Inesperadas / Falsos Track Calls
+- **Solução**: O Race Coordinator 2 exige **20 ms contínuos** nas entradas de botão e aplica **1 s de espera** após disparo. Se o Debounce do Arduino estiver em `0`, suba-o para **`200–1000 µs`**, afaste os fios dos carris de energia e considere uma resistência pull-up externa (`1–4,7 kΩ`) com condensador de `0,1 µF` (ver [Resolução de Problemas](troubleshooting.pt.md#sensor-problems)).
 
 ### Tiras LED FastLED Não Acendem
 - **Solução**: Certifique-se de que o Arduino está a correr o **sketch oficial `v2.1.0.x`**, que o tipo de LED e a ordem de cores estão corretos e que a massa (GND) da fonte de alimentação de 5V está ligada à massa do Arduino.

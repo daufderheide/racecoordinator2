@@ -26,6 +26,12 @@ export class EditorLifecycleHelper {
   pendingDeactivate: ((value: boolean) => void) | null = null;
   isNavigationApproved = false;
   activeSavePromise: Promise<any> | null = null;
+  private editModeExitToken: symbol | null = null;
+  private pendingDiscardPromise: Promise<boolean> | null = null;
+
+  get isEditModeExitActive(): boolean {
+    return this.editModeExitToken !== null;
+  }
 
   constructor(private config: EditorLifecycleConfig = {}) {}
 
@@ -139,6 +145,10 @@ export class EditorLifecycleHelper {
    * or false (stay on page). Automatically awaits in-flight saves and attempts a final auto-save before prompting.
    */
   async confirmDiscard(): Promise<boolean> {
+    if (this.showDiscardConfirm && this.pendingDiscardPromise) {
+      return this.pendingDiscardPromise;
+    }
+
     if (this.config.undoManager?.commitState) {
       this.config.undoManager.commitState();
     }
@@ -185,23 +195,48 @@ export class EditorLifecycleHelper {
     this.showDiscardConfirm = true;
     this.config.cdr?.markForCheck();
     this.config.cdr?.detectChanges();
-    return new Promise<boolean>((resolve) => {
+    this.pendingDiscardPromise = new Promise<boolean>((resolve) => {
       this.pendingDeactivate = resolve;
     });
+    return this.pendingDiscardPromise;
+  }
+
+  /**
+   * Prompts the discard confirmation modal when the user tries to exit edit mode
+   * with unsaved or invalid changes. Unlike route-deactivation discards, confirming
+   * leaves the user on the same route in view mode, so future navigation must still
+   * pass through DirtyCheckGuard.
+   */
+  async confirmDiscardForEditModeExit(
+    promptFn: () => Promise<boolean> = () => this.confirmDiscard(),
+  ): Promise<boolean> {
+    const token = Symbol("editModeExit");
+    this.editModeExitToken = token;
+    try {
+      return await promptFn();
+    } finally {
+      if (this.editModeExitToken === token) {
+        this.editModeExitToken = null;
+      }
+    }
   }
 
   /**
    * Called when user confirms discarding unsaved changes.
-   * Runs optional revert callback, marks navigation approved, and resolves pending promise.
+   * Runs optional revert callback, marks navigation approved (unless exiting edit mode),
+   * and resolves pending promise.
    */
   onConfirmDiscard(customRevert?: () => void): void {
     this.showDiscardConfirm = false;
+    const exitDiscard = this.editModeExitToken !== null;
+    this.editModeExitToken = null;
     if (customRevert) {
       customRevert();
     } else if (this.config.onRevert) {
       this.config.onRevert();
     }
-    this.isNavigationApproved = true;
+    this.isNavigationApproved = !exitDiscard;
+    this.pendingDiscardPromise = null;
     if (this.pendingDeactivate) {
       this.pendingDeactivate(true);
       this.pendingDeactivate = null;
@@ -215,6 +250,8 @@ export class EditorLifecycleHelper {
    */
   onCancelDiscard(): void {
     this.showDiscardConfirm = false;
+    this.editModeExitToken = null;
+    this.pendingDiscardPromise = null;
     if (this.pendingDeactivate) {
       this.pendingDeactivate(false);
       this.pendingDeactivate = null;
@@ -227,7 +264,9 @@ export class EditorLifecycleHelper {
   reset(): void {
     this.showDiscardConfirm = false;
     this.pendingDeactivate = null;
+    this.pendingDiscardPromise = null;
     this.isNavigationApproved = false;
+    this.editModeExitToken = null;
     this.activeSavePromise = null;
   }
 }

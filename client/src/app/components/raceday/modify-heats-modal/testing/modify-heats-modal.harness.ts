@@ -23,6 +23,9 @@ export class ModifyHeatsModalHarness
   protected getRedoBtn = this.locatorFor(
     ModifyHeatsModalHarnessBase.selectors.redoBtn,
   );
+  protected getRegenerateBtn = this.locatorFor(
+    ModifyHeatsModalHarnessBase.selectors.regenerateBtn,
+  );
   protected getLaneCheckBtn = this.locatorFor(
     ModifyHeatsModalHarnessBase.selectors.laneCheckBtn,
   );
@@ -67,6 +70,11 @@ export class ModifyHeatsModalHarness
 
   async clickRedo(): Promise<void> {
     const btn = await this.getRedoBtn();
+    await btn.click();
+  }
+
+  async clickRegenerate(): Promise<void> {
+    const btn = await this.getRegenerateBtn();
     await btn.click();
   }
 

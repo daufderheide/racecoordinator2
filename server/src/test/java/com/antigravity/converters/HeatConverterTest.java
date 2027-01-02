@@ -234,4 +234,17 @@ public class HeatConverterTest {
     assertEquals(17.5, proto.getTotalTime(), 0.001);
     assertEquals(17.5, proto.getAverageLapTime(), 0.001);
   }
+
+  @Test
+  public void testToProto_StepUpLaneIndex() {
+    com.antigravity.models.Driver driver =
+        new com.antigravity.models.Driver("Alice", "Alice", "d1", null);
+    com.antigravity.race.RaceParticipant participant =
+        new com.antigravity.race.RaceParticipant(driver, "rp1");
+    com.antigravity.race.DriverHeatData dhd = new com.antigravity.race.DriverHeatData(participant);
+    dhd.setStepUpLaneIndex(2);
+
+    com.antigravity.proto.DriverHeatData proto = HeatConverter.toProto(dhd, new HashSet<>());
+    assertEquals(2, proto.getStepUpLaneIndex());
+  }
 }

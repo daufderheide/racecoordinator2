@@ -33,25 +33,50 @@ export interface TrackInterfaceLists {
   dsConfigs: DsConfig[];
 }
 
+export type TrackInterfaceKind =
+  | "arduino"
+  | "trackmate"
+  | "phidget"
+  | "bart"
+  | "ds";
+
+export const INTERFACE_FALLBACK_PREFIXES: Record<TrackInterfaceKind, string> = {
+  arduino: "Arduino",
+  trackmate: "Trackmate",
+  phidget: "Phidget",
+  bart: "BART",
+  ds: "DS",
+};
+
+/** Display title for an interface card, falling back to "<Prefix> <1-based index>". */
+export function interfaceCardTitle(
+  config: { name?: string } | undefined,
+  fallbackPrefix: string,
+  index: number,
+): string {
+  const trimmed = config?.name?.trim();
+  return trimmed || `${fallbackPrefix} ${index + 1}`;
+}
+
 /** One card per configured interface, in page order: its element id and title. */
 export function trackInterfaceCards(
   lists: TrackInterfaceLists,
 ): { id: string; title: string }[] {
-  const cards = (prefix: string, title: string, n: number) =>
-    Array.from({ length: n }, (_, i) => ({
+  const cards = (prefix: TrackInterfaceKind, configs: { name?: string }[]) =>
+    configs.map((c, i) => ({
       id: `interface-${prefix}-${i}`,
-      title: `${title} ${i + 1}`,
+      title: interfaceCardTitle(c, INTERFACE_FALLBACK_PREFIXES[prefix], i),
     }));
   return [
-    ...cards("arduino", "Arduino", lists.arduinoConfigs.length),
-    ...cards("trackmate", "Trackmate", lists.trackmateConfigs.length),
-    ...cards("phidget", "Phidget", lists.phidgetConfigs.length),
-    ...cards("bart", "BART", lists.bartConfigs.length),
-    ...cards("ds", "DS", lists.dsConfigs.length),
+    ...cards("arduino", lists.arduinoConfigs),
+    ...cards("trackmate", lists.trackmateConfigs),
+    ...cards("phidget", lists.phidgetConfigs),
+    ...cards("bart", lists.bartConfigs),
+    ...cards("ds", lists.dsConfigs),
   ];
 }
 
-type InterfaceKind = "arduino" | "trackmate" | "phidget" | "bart" | "ds";
+type InterfaceKind = TrackInterfaceKind;
 
 /**
  * The folding parts inside each kind of interface editor, listed under its card in the menu.
@@ -154,15 +179,17 @@ export function trackNavGroups(lists: TrackInterfaceLists): CardNavGroup[] {
   ];
 }
 
-/** A key that changes whenever an interface is added or removed. */
+/** A key that changes whenever an interface is added, removed, or renamed. */
 export function trackInterfaceSignature(lists: TrackInterfaceLists): string {
+  const part = (configs: { name?: string }[]) =>
+    `${configs.length}:${configs.map((c) => c?.name?.trim() ?? "").join("\0")}`;
   return [
-    lists.arduinoConfigs.length,
-    lists.trackmateConfigs.length,
-    lists.phidgetConfigs.length,
-    lists.bartConfigs.length,
-    lists.dsConfigs.length,
-  ].join(",");
+    part(lists.arduinoConfigs),
+    part(lists.trackmateConfigs),
+    part(lists.phidgetConfigs),
+    part(lists.bartConfigs),
+    part(lists.dsConfigs),
+  ].join("|");
 }
 
 /** The box lit up around a setting found by the search: the field with its label. */

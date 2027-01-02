@@ -147,11 +147,24 @@ El desplegable **Configuración Principal** de Arduino agrupa la placa, puerto s
 
 - **Tipo de Placa (Board Type)**: **Arduino Uno** (14 pines digitales 2–13, 6 analógicos A0–A5; ideal para 2–4 carriles) o **Arduino Mega** (54 digitales 2–53, 16 analógicos A0–A15; recomendado para 6–8 carriles o múltiples sectores/LEDs).
 - **Puerto COM**: Selecciona el puerto USB serie asignado al Arduino junto con su indicador de estado en vivo (verde si está conectado).
-- **Tiempo Antirrebote / Debounce ($\mu\text{s}$)**: Tiempo de filtrado en microsegundos ($1\text{ ms} = 1000\,\mu\text{s}$): **100–500 $\mu\text{s}$** para sensores ópticos/IR y **1000–5000 $\mu\text{s}$** para interruptores mecánicos o dead strips.
+- **Tiempo Antirrebote / Debounce ($\mu\text{s}$)**: Filtrado global por placa en microsegundos ($1\text{ ms} = 1000\,\mu\text{s}$; predeterminado **$200\,\mu\text{s}$**, en pasos de $4\,\mu\text{s}$ por debajo de $1\text{ ms}$). Un cambio de señal debe mantenerse estable al menos este tiempo antes de ser reportado (a diferencia del **Tiempo Mínimo de Vuelta** en el Editor de Carreras, que filtra vueltas enteras en segundos).
 - **Comportamiento de Repostaje en Pin de Vuelta**: Permite usar el sensor de vuelta para repostar sin sensores de pit dedicados (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
 - **Sensores Normalmente Cerrados**: Activar si los sensores ópticos/IR entregan nivel alto en reposo y bajan al pasar el coche; desactivar para reed switches o dead strips.
 - **Relés Normalmente Cerrados**: Activar si el relé se energiza para cortar corriente y reposa dando paso a la pista.
 - **LEDs Analógicos Activos Bajos**: Activar si los LEDs analógicos (ánodo común) se encienden con LOW (`0V`) en lugar de HIGH (`5V`).
+
+### Arduino — Valores Recomendados por Tipo de Sensor de Vuelta {: #arduino-debounce-guide }
+
+| Tipo de Sensor | Antirrebote Recomendado ($\mu\text{s}$) | Motivo y Ajuste |
+| :--- | :--- | :--- |
+| **IR / Óptico (Fototransistor)** | **200–500 $\mu\text{s}$** *(predet.: 200)* | Conmutación limpia sin rebote mecánico; manténgalo por debajo de `1000 µs` para no perder coches rápidos en haces estrechos. |
+| **Efecto Hall (Magnético)** | **200–500 $\mu\text{s}$** | Salida electrónica sin rebote físico; basta un filtrado mínimo contra ruido eléctrico. |
+| **Fotorresistor / LDR** | **500–2000 $\mu\text{s}$** *(0,5–2 ms)* | Transiciones más lentas y parpadeo de luz ambiental pueden oscilar cerca del umbral de disparo. |
+| **Interruptor Reed (Magnético)** | **1000–5000 $\mu\text{s}$** *(iniciar en ~2000)* | Las láminas metálicas vibran (~0,5–2 ms) al pasar el imán; valores menores de `1000 µs` suelen contar doble. |
+| **Dead Strip (Tramo Muerto)** | **2000–5000 $\mu\text{s}$** *(hasta 10000 con ruido)* | Las trencillas rebotan y producen arcos sobre la zona aislada; combinar con **Tiempo Mínimo de Vuelta**. |
+
+!!! note "Protección de Pulsadores de Pausa (20 ms + 1 s de espera)"
+    No es necesario subir el **Tiempo Antirrebote** del Arduino solo para proteger los botones de pausa (*Track Call*). Race Coordinator 2 exige una **pulsación continua de 20 ms** en entradas de botón (Arduino, Phidget) más **1 segundo de enfriamiento** tras dispararse, descartando picos EMI breves (~200 µs) sin bloquear pulsaciones reales.
 
 ### Arduino — Pines Digitales y Analógicos
 
@@ -273,7 +286,10 @@ La barra de herramientas superior del Editor de Pistas proporciona herramientas 
 - **Solución**: Active la casilla **LEDs analógicos activos bajos (Active Low Analog LEDs)** en la configuración de su interfaz (Arduino o Phidget).
 
 ### Vueltas Dobles o No Detectadas
-- **Solución**: Aumente el antirrebote (Debounce) si se marcan vueltas dobles, o redúzcalo si coches muy veloces no son leídos. Verifique la alineación de las fotocélulas.
+- **Solución**: Ajuste el antirrebote (Debounce) según su sensor (`200–500 µs` IR/Hall, `500–2000 µs` LDR, `1000–5000 µs` reed, `2000–5000 µs` dead strip; o nivel `2` a `3` en Trackmate). Redúzcalo si coches rápidos no son leídos y verifique la alineación de las fotocélulas.
+
+### Pausas Inesperadas / Falsos Track Call
+- **Solución**: Race Coordinator 2 exige mantener el botón **20 ms** continuos y aplica **1 s de enfriamiento** tras activarse. Si el Debounce del Arduino está en `0`, súbalo al menos a **`200–1000 µs`**, separe el cableado de potencia y añada si es necesario una resistencia pull-up externa (`1–4,7 kΩ`) y condensador (`0,1 µF`) (ver [Solución de Problemas](troubleshooting.es.md#sensor-problems)).
 
 ### Tiras LED FastLED No Encienden
 - **Solución**: Verifique que el Arduino ejecute el **sketch oficial `v2.1.0.x`**, que el tipo de LED y orden de color sean correctos, y que la masa (GND) de la fuente de 5V esté unida a la masa del Arduino.

@@ -67,7 +67,8 @@ Nachfolgend finden Sie eine vollständige Übersicht aller Aktionen der Symbolle
 
 ### Heats neu generieren {: #regenerate }
 - **Symbol**: `sync` (rotierende Pfeile)
-- **Beschreibung**: Berechnet die Heat-Rotationen und Spurzuteilungen neu.
+- **Beschreibung**: Verfügbar in der Werkzeugleiste von **Heats ändern** (`Komplettes Raster`). Berechnet die Heat-Rotationen und Spurzuteilungen für verbleibende, noch nicht gestartete Heats auf Basis des aktuellen Starterfelds neu und **behält dabei alle Heats bis einschließlich des zuletzt gestarteten Heats unverändert bei**.
+    - **Schutz gestarteter und laufender Heats**: Jeder Heat, der bereits gelaufen ist, den Start-Countdown begonnen hat, gerade fährt, pausiert ist oder beendet wurde, ist gesperrt, um erfasste Runden, Ergebnisse und Wertungen zu schützen. Die Neugenerierung gelingt nur, wenn alle bereits gestarteten Heats exakt dieselbe Fahrer-Spur-Zuteilung behalten und im Zeitplan bleiben. Würde ein gestarteter Heat verändert oder entfernt, bricht RC2 ab und listet die betroffenen Heats samt Schaltfläche **Mehr Infos** für den Spur-für-Spur-Vergleich auf. Siehe [Heats ändern & neu generieren](raceday-operation.de.md#modifying-heats).
 
 ### Spurgleichheits-Prüfung {: #lane-check }
 - **Symbol**: `check` (Häkchen / Waage)

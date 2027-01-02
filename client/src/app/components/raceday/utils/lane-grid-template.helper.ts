@@ -23,6 +23,27 @@ export class LaneGridTemplateHelper {
     return session?.cellLayout === "template";
   }
 
+  /**
+   * True when a widget inside a template grid acts as the full-cell decorative
+   * card background (like Heat Results' w-hr-card-bg) and should scale with the
+   * row height when the grid container is resized vertically.
+   */
+  public static isTemplateRowBackground(
+    widget: AbsoluteWidgetNode,
+    cellBounds: LaneGridBounds,
+    session?: Partial<LaneGridSession> | null,
+  ): boolean {
+    if (!widget?.customSettings?.["decorative"]) return false;
+    const cellW = cellBounds.width > 0 ? cellBounds.width : 1;
+    const cellH = cellBounds.height > 0 ? cellBounds.height : 1;
+    const rowGap = Math.max(
+      0,
+      Number(session?.rowGap ?? widget.customSettings?.["rowGap"] ?? 0),
+    );
+    const minBgH = Math.min(cellH * 0.85, cellH - rowGap - 16);
+    return widget.width >= cellW * 0.7 && widget.height >= minBgH;
+  }
+
   public static isTemplateGridWidgets(
     widgets: AbsoluteWidgetNode[] | undefined,
   ): boolean {

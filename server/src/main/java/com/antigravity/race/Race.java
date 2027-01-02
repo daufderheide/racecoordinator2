@@ -563,6 +563,7 @@ public class Race implements ProtocolListener {
       return;
     }
     String id = updatedDriver.getEntityId();
+    Driver previousDriver = findDriverById(id);
     if (drivers != null) {
       synchronized (this.drivers) {
         for (RaceParticipant rp : drivers) {
@@ -588,6 +589,29 @@ public class Race implements ProtocolListener {
     if (currentHeat != null) {
       updateHeatDrivers(currentHeat, id, updatedDriver);
     }
+    if (previousDriver != null && recordsManager != null) {
+      recordsManager.updateDriverNames(previousDriver, updatedDriver);
+    }
+  }
+
+  private Driver findDriverById(String id) {
+    if (drivers != null) {
+      synchronized (this.drivers) {
+        for (RaceParticipant rp : drivers) {
+          if (rp.getDriver() != null && id.equals(rp.getDriver().getEntityId())) {
+            return rp.getDriver();
+          }
+          if (rp.getTeamDrivers() != null) {
+            for (Driver td : rp.getTeamDrivers()) {
+              if (td != null && id.equals(td.getEntityId())) {
+                return td;
+              }
+            }
+          }
+        }
+      }
+    }
+    return null;
   }
 
   private void updateHeatDrivers(Heat heat, String id, Driver updatedDriver) {
@@ -599,10 +623,19 @@ public class Race implements ProtocolListener {
         if (dhd.getActualDriver() != null && id.equals(dhd.getActualDriver().getEntityId())) {
           dhd.setActualDriver(updatedDriver);
         }
-        if (dhd.getDriver() != null
-            && dhd.getDriver().getDriver() != null
-            && id.equals(dhd.getDriver().getDriver().getEntityId())) {
-          dhd.getDriver().setDriver(updatedDriver);
+        if (dhd.getDriver() != null) {
+          if (dhd.getDriver().getDriver() != null
+              && id.equals(dhd.getDriver().getDriver().getEntityId())) {
+            dhd.getDriver().setDriver(updatedDriver);
+          }
+          if (dhd.getDriver().getTeamDrivers() != null) {
+            for (int i = 0; i < dhd.getDriver().getTeamDrivers().size(); i++) {
+              Driver td = dhd.getDriver().getTeamDrivers().get(i);
+              if (td != null && id.equals(td.getEntityId())) {
+                dhd.getDriver().getTeamDrivers().set(i, updatedDriver);
+              }
+            }
+          }
         }
       }
     }
@@ -1670,7 +1703,10 @@ public class Race implements ProtocolListener {
   }
 
   @Override
-  public void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {
+  public synchronized void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {
+    if (this.stopped) {
+      return;
+    }
     boolean isWarmup = isWarmupActive();
     if (state.onLap(lane, lapTime, interfaceId, false)) {
       if (hardwareManager != null && hardwareManager.getProtocols() != null) {
@@ -1728,7 +1764,10 @@ public class Race implements ProtocolListener {
   }
 
   @Override
-  public void onSegment(int lane, double time, int id, int idx) {
+  public synchronized void onSegment(int lane, double time, int id, int idx) {
+    if (this.stopped) {
+      return;
+    }
     state.onSegment(lane, time, id);
   }
 
@@ -1782,7 +1821,7 @@ public class Race implements ProtocolListener {
   }
 
   @Override
-  public void onCarData(CarData cd) {
+  public synchronized void onCarData(CarData cd) {
     if (this.stopped) {
       return;
     }

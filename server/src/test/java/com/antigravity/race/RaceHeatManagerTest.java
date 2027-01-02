@@ -25,8 +25,10 @@ import com.antigravity.models.Team;
 import com.antigravity.models.Track;
 import com.antigravity.proto.ModifyHeatsRequest;
 import com.antigravity.proto.ModifyHeatsResponse;
+import com.antigravity.proto.RegenerateHeatConflict;
 import com.antigravity.proto.RegenerateHeatsRequest;
 import com.antigravity.proto.RegenerateHeatsResponse;
+import com.antigravity.proto.RegenerateLaneConflict;
 import com.antigravity.protocols.ProtocolDelegate;
 import com.antigravity.protocols.arduino.ArduinoConfig;
 import com.antigravity.race.states.Racing;
@@ -928,6 +930,63 @@ public class RaceHeatManagerTest {
         "RegenerateHeats should fail if generated heats mismatch started heats",
         response.getSuccess());
     assertEquals("RD_ERR_REGENERATE_STARTED_HEATS", response.getErrorMessage());
+    assertEquals(1, response.getConflictsCount());
+    RegenerateHeatConflict conflict = response.getConflicts(0);
+    assertEquals(1, conflict.getHeatNumber());
+    assertFalse(conflict.getHeatRemoved());
+    assertTrue(conflict.getLaneConflictsCount() > 0);
+    RegenerateLaneConflict laneConflict = conflict.getLaneConflicts(0);
+    assertEquals(1, laneConflict.getLane());
+    assertFalse(laneConflict.getCurrentDriver().isEmpty());
+    assertFalse(laneConflict.getRegeneratedDriver().isEmpty());
+  }
+
+  @Test
+  public void testRegenerateHeatsCollectsAllConflictingStartedHeatsAndRemovedHeats() {
+    List<RaceParticipant> fourParticipants = createParticipantList(4);
+    com.antigravity.race.Race multiHeatRace =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(fourParticipants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    try {
+      // 4 drivers on 2-lane RoundRobin builds 4 heats; start Heats 1, 2, and 4 (skipping Heat 3).
+      assertTrue(multiHeatRace.getHeats().size() >= 4);
+      multiHeatRace.getHeats().get(0).setStarted(true);
+      multiHeatRace.getHeats().get(1).setStarted(true);
+      multiHeatRace.getHeats().get(3).setStarted(true);
+
+      // Regenerating with only drivers 3 and 4 produces 2 heats, so Heat 1 & 2 change and Heat 4
+      // is removed.
+      List<RaceParticipant> reducedParticipants =
+          Arrays.asList(fourParticipants.get(2), fourParticipants.get(3));
+      RegenerateHeatsRequest.Builder requestBuilder = RegenerateHeatsRequest.newBuilder();
+      for (RaceParticipant p : reducedParticipants) {
+        requestBuilder.addParticipants(RaceParticipantConverter.toProto(p, new HashSet<>()));
+      }
+
+      RegenerateHeatsResponse response =
+          new RaceHeatManager(multiHeatRace).regenerateHeats(requestBuilder.build());
+      assertFalse(response.getSuccess());
+      assertEquals("RD_ERR_REGENERATE_STARTED_HEATS", response.getErrorMessage());
+      assertEquals(3, response.getConflictsCount());
+
+      assertEquals(1, response.getConflicts(0).getHeatNumber());
+      assertFalse(response.getConflicts(0).getHeatRemoved());
+      assertTrue(response.getConflicts(0).getLaneConflictsCount() > 0);
+
+      assertEquals(2, response.getConflicts(1).getHeatNumber());
+      assertFalse(response.getConflicts(1).getHeatRemoved());
+      assertTrue(response.getConflicts(1).getLaneConflictsCount() > 0);
+
+      assertEquals(4, response.getConflicts(2).getHeatNumber());
+      assertTrue(response.getConflicts(2).getHeatRemoved());
+      assertEquals(0, response.getConflicts(2).getLaneConflictsCount());
+    } finally {
+      multiHeatRace.stop();
+    }
   }
 
   @Test
@@ -1477,5 +1536,111 @@ public class RaceHeatManagerTest {
     assertTrue(
         "Regenerated heat must preserve Team on participant", firstDhd.getDriver().hasTeam());
     assertEquals("The Boys", firstDhd.getDriver().getTeam().getName());
+  }
+
+  @Test
+  public void testModifyHeats_PreservesStepUpLaneIndexWhenAdvancingDriverMovesLanes() {
+    com.antigravity.race.Race stepRace = createStepUpRace(4, 6, 2, HeatRotationType.RoundRobin);
+    try {
+      List<Heat> heats = stepRace.getHeats();
+      Heat step1Boundary = null;
+      for (Heat h : heats) {
+        if (h.getStep() == 1 && h.isStepUpBoundary()) {
+          step1Boundary = h;
+          break;
+        }
+      }
+      assertNotNull(step1Boundary);
+
+      // Mark all Step 1 heats as started and give laps so 2 drivers advance cleanly
+      List<RaceParticipant> step1Drivers = new ArrayList<>();
+      for (Heat h : heats) {
+        if (h.getStep() == 1) {
+          h.setStarted(true);
+          for (DriverHeatData dhd : h.getDrivers()) {
+            if (dhd.getDriver() != null
+                && !dhd.getDriver().isEmptyParticipant()
+                && !step1Drivers.contains(dhd.getDriver())) {
+              step1Drivers.add(dhd.getDriver());
+            }
+          }
+        }
+      }
+      assertTrue(step1Drivers.size() >= 2);
+      RaceParticipant firstAdv = step1Drivers.get(0);
+      RaceParticipant secondAdv = step1Drivers.get(1);
+      for (DriverHeatData dhd : step1Boundary.getDrivers()) {
+        if (firstAdv.equals(dhd.getDriver())) {
+          dhd.addLap(9.0, false, true);
+          dhd.addLap(9.0, false, true);
+          dhd.addLap(9.0, false, true);
+        } else if (secondAdv.equals(dhd.getDriver())) {
+          dhd.addLap(10.0, false, true);
+          dhd.addLap(10.0, false, true);
+        }
+      }
+
+      stepRace.getHeatManager().handleStepUpAdvancement(step1Boundary);
+
+      // Verify stepUpLaneIndex is 1 for firstAdv and 2 for secondAdv in Step 2 heats
+      Heat step2Heat1 =
+          heats.stream().filter(h -> h.getStep() == 2).findFirst().orElseThrow(AssertionError::new);
+      int firstOrigLane = -1;
+      int secondOrigLane = -1;
+      for (int l = 0; l < step2Heat1.getDrivers().size(); l++) {
+        DriverHeatData dhd = step2Heat1.getDrivers().get(l);
+        if (firstAdv.getObjectId().equals(dhd.getDriver().getObjectId())) {
+          assertEquals(1, dhd.getStepUpLaneIndex());
+          firstOrigLane = l;
+        } else if (secondAdv.getObjectId().equals(dhd.getDriver().getObjectId())) {
+          assertEquals(2, dhd.getStepUpLaneIndex());
+          secondOrigLane = l;
+        }
+      }
+      assertTrue(firstOrigLane >= 0 && secondOrigLane >= 0);
+
+      // Swap firstAdv and secondAdv lanes in Step 2 Heat 1 and send via ModifyHeatsRequest
+      ModifyHeatsRequest.Builder reqBuilder = ModifyHeatsRequest.newBuilder();
+      for (Heat h : heats) {
+        if (h == step2Heat1) {
+          List<DriverHeatData> swapped = new ArrayList<>(h.getDrivers());
+          DriverHeatData a = swapped.get(firstOrigLane);
+          DriverHeatData b = swapped.get(secondOrigLane);
+          swapped.set(firstOrigLane, b);
+          swapped.set(secondOrigLane, a);
+          Heat modHeat =
+              new Heat(h.getHeatNumber(), swapped, stepRace.getRaceModel().getHeatScoring(), false);
+          modHeat.setObjectId(h.getObjectId());
+          modHeat.setGroup(h.getGroup());
+          modHeat.setStep(h.getStep());
+          modHeat.setStepUpBoundary(h.isStepUpBoundary());
+          reqBuilder.addHeats(HeatConverter.toProto(modHeat, new HashSet<>()));
+        } else {
+          reqBuilder.addHeats(HeatConverter.toProto(h, new HashSet<>()));
+        }
+      }
+      for (RaceParticipant p : stepRace.getDrivers()) {
+        reqBuilder.addParticipants(RaceParticipantConverter.toProto(p, new HashSet<>()));
+      }
+
+      ModifyHeatsResponse resp = stepRace.getHeatManager().modifyHeats(reqBuilder.build());
+      assertTrue(resp.getErrorMessage(), resp.getSuccess());
+
+      Heat updatedStep2Heat1 =
+          stepRace.getHeats().stream()
+              .filter(h -> h.getStep() == 2)
+              .findFirst()
+              .orElseThrow(AssertionError::new);
+      assertEquals(
+          secondAdv.getObjectId(),
+          updatedStep2Heat1.getDrivers().get(firstOrigLane).getDriver().getObjectId());
+      assertEquals(2, updatedStep2Heat1.getDrivers().get(firstOrigLane).getStepUpLaneIndex());
+      assertEquals(
+          firstAdv.getObjectId(),
+          updatedStep2Heat1.getDrivers().get(secondOrigLane).getDriver().getObjectId());
+      assertEquals(1, updatedStep2Heat1.getDrivers().get(secondOrigLane).getStepUpLaneIndex());
+    } finally {
+      stepRace.stop();
+    }
   }
 }

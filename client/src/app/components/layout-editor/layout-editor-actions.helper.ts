@@ -467,9 +467,13 @@ export function onWidgetWidthChange(
     target.width = val;
     if (widget) widget.width = val;
     if (hasChanged) {
-      saveLayoutConfig(ui, layout);
-      comp.syncRacedayPreview?.(layout);
-      comp.captureState?.();
+      if (target.customSettings?.["gridId"] && comp.onWidgetInspectorChange) {
+        comp.onWidgetInspectorChange(target, ui);
+      } else {
+        saveLayoutConfig(ui, layout);
+        comp.syncRacedayPreview?.(layout);
+        comp.captureState?.();
+      }
     }
     comp.cdr?.markForCheck();
   }
@@ -512,9 +516,13 @@ export function onWidgetHeightChange(
     target.height = val;
     if (widget) widget.height = val;
     if (hasChanged) {
-      saveLayoutConfig(ui, layout);
-      comp.syncRacedayPreview?.(layout);
-      comp.captureState?.();
+      if (target.customSettings?.["gridId"] && comp.onWidgetInspectorChange) {
+        comp.onWidgetInspectorChange(target, ui);
+      } else {
+        saveLayoutConfig(ui, layout);
+        comp.syncRacedayPreview?.(layout);
+        comp.captureState?.();
+      }
     }
     comp.cdr?.markForCheck();
   }
@@ -929,6 +937,9 @@ export function handleUpgradeLegacyHeatView(comp: any): void {
 
 export async function handleToggleEditMode(comp: any): Promise<void> {
   if (!comp.isEditMode) {
+    if (comp.lifecycle) {
+      comp.lifecycle.isNavigationApproved = false;
+    }
     comp.isEditMode = true;
     restoreLastOrDefaultWidgetSelection(comp);
     if (comp.isWidgetLibraryVisible) {
@@ -948,7 +959,7 @@ export async function handleToggleEditMode(comp: any): Promise<void> {
   }
   if (comp.isDirtyState()) {
     if (!comp.isConfigValid()) {
-      alert(comp.translationService.translate("LE_ERROR_NAME_INVALID"));
+      await comp.lifecycle.confirmDiscardForEditModeExit();
       return;
     }
     comp.saveCurrentLayout();

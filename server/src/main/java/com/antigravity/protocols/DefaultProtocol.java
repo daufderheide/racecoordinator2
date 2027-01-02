@@ -58,13 +58,17 @@ public abstract class DefaultProtocol implements IProtocol {
   protected PitManager pitManager;
   protected long[] lastAnalogTimeMs;
   public static final long DEFAULT_CALL_BUTTON_DEBOUNCE_MS = 1000;
+  public static final long DEFAULT_CALL_BUTTON_HOLD_MS = 20;
   public static final long DEFAULT_LAP_LOCKOUT_MS = 250;
   protected long callButtonDebounceMs = DEFAULT_CALL_BUTTON_DEBOUNCE_MS;
+  protected long callButtonHoldMs = DEFAULT_CALL_BUTTON_HOLD_MS;
   protected long lapLockoutMs = DEFAULT_LAP_LOCKOUT_MS;
   protected final Map<Integer, Long> lastCallButtonTriggerTimeMs = new HashMap<>();
   protected final Map<String, Long> lastLapTriggerTimeMs = new HashMap<>();
   protected final Map<String, Long> lastSegmentTriggerTimeMs = new HashMap<>();
   protected Map<Integer, Integer> lastCallButtonState = new HashMap<>();
+  private final Object callButtonLock = new Object();
+  private final Map<Integer, PendingCallButtonPress> pendingCallButtonPresses = new HashMap<>();
   protected Map<Integer, Boolean> pinStateCache = new HashMap<>();
 
   // Relay states
@@ -176,6 +180,7 @@ public abstract class DefaultProtocol implements IProtocol {
   }
 
   protected synchronized void stopStatusScheduler() {
+    cancelAllPendingCallButtonPresses();
     if (statusFuture != null) {
       statusFuture.cancel(true);
       statusFuture = null;
@@ -420,6 +425,14 @@ public abstract class DefaultProtocol implements IProtocol {
     this.callButtonDebounceMs = callButtonDebounceMs;
   }
 
+  public long getCallButtonHoldMs() {
+    return callButtonHoldMs;
+  }
+
+  public void setCallButtonHoldMs(long callButtonHoldMs) {
+    this.callButtonHoldMs = Math.max(0, callButtonHoldMs);
+  }
+
   protected void handleCallButton(int laneIndex, int state, int interfaceId) {
     logger.info(
         "Received Call Button - Lane: {}, State: {}, InterfaceId: {}",
@@ -427,8 +440,45 @@ public abstract class DefaultProtocol implements IProtocol {
         state,
         interfaceId);
 
-    Integer prevState = lastCallButtonState.get(interfaceId);
-    if (state == 0 && prevState != null && prevState == 1) {
+    ProtocolListener listenerToNotify = null;
+    int interfaceIndexToNotify = -1;
+
+    synchronized (callButtonLock) {
+      Integer prevState = lastCallButtonState.get(interfaceId);
+      lastCallButtonState.put(interfaceId, state);
+
+      if (state != 0) {
+        PendingCallButtonPress pending = pendingCallButtonPresses.remove(interfaceId);
+        if (pending != null) {
+          pending.cancelled = true;
+          if (pending.future != null) {
+            pending.future.cancel(false);
+          }
+          logger.info(
+              "Call button returned to state {} before {}ms hold completed (held: {}ms) for"
+                  + " lane: {}, interfaceId: {}; ignoring glitch/bounce",
+              state,
+              callButtonHoldMs,
+              Math.max(0, now() - pending.pressedAtMs),
+              laneIndex,
+              interfaceId);
+        } else {
+          logger.debug(
+              "Call button state updated (state={}, prevState={}) without triggering listener",
+              state,
+              prevState);
+        }
+        return;
+      }
+
+      if (prevState == null || prevState != 1) {
+        logger.debug(
+            "Call button state updated (state={}, prevState={}) without triggering listener",
+            state,
+            prevState);
+        return;
+      }
+
       long currentTime = now();
       Long lastTriggerTime = lastCallButtonTriggerTimeMs.get(interfaceId);
       if (lastTriggerTime != null && (currentTime - lastTriggerTime) < callButtonDebounceMs) {
@@ -439,25 +489,144 @@ public abstract class DefaultProtocol implements IProtocol {
             callButtonDebounceMs,
             laneIndex,
             interfaceId);
-        lastCallButtonState.put(interfaceId, state);
+        return;
+      }
+
+      PendingCallButtonPress previousPending = pendingCallButtonPresses.remove(interfaceId);
+      if (previousPending != null) {
+        previousPending.cancelled = true;
+        if (previousPending.future != null) {
+          previousPending.future.cancel(false);
+        }
+      }
+
+      ScheduledExecutorService scheduler = statusScheduler;
+      if (callButtonHoldMs <= 0 || scheduler == null || scheduler.isShutdown()) {
+        lastCallButtonTriggerTimeMs.put(interfaceId, currentTime);
+        logger.info(
+            "Call button transition (1 -> 0) detected. Triggering listener for lane: {}",
+            laneIndex);
+        listenerToNotify = this.listener;
+        interfaceIndexToNotify = getInterfaceIndex();
+      } else {
+        PendingCallButtonPress pending = new PendingCallButtonPress(laneIndex, currentTime);
+        pendingCallButtonPresses.put(interfaceId, pending);
+        try {
+          pending.future =
+              scheduler.schedule(
+                  () -> confirmCallButtonPress(interfaceId, pending),
+                  callButtonHoldMs,
+                  TimeUnit.MILLISECONDS);
+        } catch (RejectedExecutionException e) {
+          pendingCallButtonPresses.remove(interfaceId, pending);
+          logger.warn(
+              "Call button hold check rejected for lane: {}, interfaceId: {}: {}",
+              laneIndex,
+              interfaceId,
+              e.getMessage());
+        }
+        return;
+      }
+    }
+
+    notifyCallButtonListener(listenerToNotify, laneIndex, interfaceIndexToNotify);
+  }
+
+  private void confirmCallButtonPress(int interfaceId, PendingCallButtonPress pending) {
+    ProtocolListener listenerToNotify = null;
+    int interfaceIndexToNotify = -1;
+
+    synchronized (callButtonLock) {
+      if (pending.cancelled || pendingCallButtonPresses.get(interfaceId) != pending) {
+        return;
+      }
+
+      Integer currentState = lastCallButtonState.get(interfaceId);
+      if (currentState == null || currentState != 0) {
+        pendingCallButtonPresses.remove(interfaceId, pending);
+        return;
+      }
+
+      long currentTime = now();
+      long elapsedHoldMs = currentTime - pending.pressedAtMs;
+      if (elapsedHoldMs < callButtonHoldMs) {
+        long remainingMs = Math.max(1, callButtonHoldMs - elapsedHoldMs);
+        ScheduledExecutorService scheduler = statusScheduler;
+        if (scheduler != null && !scheduler.isShutdown()) {
+          try {
+            pending.future =
+                scheduler.schedule(
+                    () -> confirmCallButtonPress(interfaceId, pending),
+                    remainingMs,
+                    TimeUnit.MILLISECONDS);
+          } catch (RejectedExecutionException e) {
+            pendingCallButtonPresses.remove(interfaceId, pending);
+            logger.warn(
+                "Call button hold re-schedule rejected for interfaceId: {}: {}",
+                interfaceId,
+                e.getMessage());
+          }
+        }
+        return;
+      }
+
+      pendingCallButtonPresses.remove(interfaceId, pending);
+      Long lastTriggerTime = lastCallButtonTriggerTimeMs.get(interfaceId);
+      if (lastTriggerTime != null && (currentTime - lastTriggerTime) < callButtonDebounceMs) {
+        logger.info(
+            "Call button transition (1 -> 0) ignored due to debounce (elapsed: {}ms < {}ms) for"
+                + " lane: {}, interfaceId: {}",
+            currentTime - lastTriggerTime,
+            callButtonDebounceMs,
+            pending.laneIndex,
+            interfaceId);
         return;
       }
 
       lastCallButtonTriggerTimeMs.put(interfaceId, currentTime);
       logger.info(
-          "Call button transition (1 -> 0) detected. Triggering listener for lane: {}", laneIndex);
-      if (listener != null) {
-        listener.onCallbutton(laneIndex, getInterfaceIndex());
-      } else {
-        logger.warn("Call button transition detected, but listener is null!");
-      }
-    } else {
-      logger.debug(
-          "Call button state updated (state={}, prevState={}) without triggering listener",
-          state,
-          prevState);
+          "Call button transition (1 -> 0) confirmed after {}ms hold. Triggering listener for"
+              + " lane: {}",
+          elapsedHoldMs,
+          pending.laneIndex);
+      listenerToNotify = this.listener;
+      interfaceIndexToNotify = getInterfaceIndex();
     }
-    lastCallButtonState.put(interfaceId, state);
+
+    notifyCallButtonListener(listenerToNotify, pending.laneIndex, interfaceIndexToNotify);
+  }
+
+  private void notifyCallButtonListener(
+      ProtocolListener listenerToNotify, int laneIndex, int interfaceIndex) {
+    if (listenerToNotify != null) {
+      listenerToNotify.onCallbutton(laneIndex, interfaceIndex);
+    } else {
+      logger.warn("Call button transition detected, but listener is null!");
+    }
+  }
+
+  private void cancelAllPendingCallButtonPresses() {
+    synchronized (callButtonLock) {
+      for (PendingCallButtonPress pending : pendingCallButtonPresses.values()) {
+        pending.cancelled = true;
+        if (pending.future != null) {
+          pending.future.cancel(false);
+        }
+      }
+      pendingCallButtonPresses.clear();
+    }
+  }
+
+  private static class PendingCallButtonPress {
+    final int laneIndex;
+    final long pressedAtMs;
+    ScheduledFuture<?> future;
+    boolean cancelled = false;
+
+    PendingCallButtonPress(int laneIndex, long pressedAtMs) {
+      this.laneIndex = laneIndex;
+      this.pressedAtMs = pressedAtMs;
+    }
   }
 
   protected void handlePitIn(int laneIndex, int state) {

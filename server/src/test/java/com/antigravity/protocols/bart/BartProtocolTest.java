@@ -548,4 +548,15 @@ public class BartProtocolTest {
     org.junit.Assert.assertFalse(proto.hasPitInConfigured(0));
     org.junit.Assert.assertTrue(proto.hasPitInConfigured(1));
   }
+
+  @Test
+  public void testGetInterfaceName_UsesConfiguredNameWhenPresent() {
+    config.name = "  Gantry BART  ";
+    BartProtocol proto = new BartProtocol(config, 4, connection, statusScheduler);
+    assertEquals("Gantry BART", proto.getInterfaceName());
+
+    config.name = "   ";
+    proto.setInterfaceIndex(3);
+    assertEquals("Interface 3", proto.getInterfaceName());
+  }
 }

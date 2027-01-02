@@ -3,6 +3,7 @@ package com.antigravity.handlers;
 import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.context.RaceScope;
+import com.antigravity.models.Driver;
 import com.antigravity.models.DriverStatistics;
 import com.antigravity.models.EloSettings;
 import com.antigravity.models.EloSyncBundle;
@@ -12,7 +13,6 @@ import com.antigravity.models.PredictionEvaluationRecord;
 import com.antigravity.models.RaceHistoryRecord;
 import com.antigravity.models.RacePredictionRecord;
 import com.antigravity.models.Season;
-import com.antigravity.models.SeasonRaceRecord.SeasonDriverResult;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
@@ -30,11 +30,11 @@ import com.antigravity.service.DriverRatingsAudit.PreviewEntrantRequest;
 import com.antigravity.service.DriverRatingsAudit.RaceScopeSummary;
 import com.antigravity.service.DriverRatingsAudit.SeasonScopeSummary;
 import com.antigravity.service.DriverRatingsLive;
+import com.antigravity.service.DriverRenamePropagator;
 import com.antigravity.service.EloSyncService;
 import com.antigravity.service.RacePredictionService;
 import com.antigravity.util.CsvExporter;
 import com.antigravity.util.RequestContextUtils;
-import com.antigravity.util.SeasonPointsCalculator;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.javalin.Javalin;
@@ -153,6 +153,7 @@ public class HistoryPredictionTaskHandler {
       DatabaseService dbService = DatabaseService.getInstance();
       List<RaceHistoryRecord> history = dbService.getRaceHistory(databaseContext, scope);
       if (history != null) {
+        Map<String, Driver> driversById = DriverRenamePropagator.loadDriversById(databaseContext);
         for (RaceHistoryRecord rec : history) {
           if (scope == RaceScope.DEMO) {
             rec.setDemo(true);
@@ -160,6 +161,7 @@ public class HistoryPredictionTaskHandler {
           if (rec.getTimestamp() != null) {
             rec.setTimestamp(rec.getTimestamp());
           }
+          DriverRenamePropagator.hydrateHistoryDriverNames(rec, driversById);
         }
       }
       ctx.json(history);
@@ -183,6 +185,8 @@ public class HistoryPredictionTaskHandler {
         ctx.status(404).result("Race history not found");
         return;
       }
+      DriverRenamePropagator.hydrateHistoryDriverNames(
+          history, DriverRenamePropagator.loadDriversById(databaseContext));
       ctx.json(history);
     } catch (Exception e) {
       logger.error("Error fetching race history", e);
@@ -289,13 +293,14 @@ public class HistoryPredictionTaskHandler {
         return;
       }
 
-      String applyError = applyLapSectionUpdates(targetRace, updates);
+      String applyError = HistoryLapEditHelper.applyLapSectionUpdates(targetRace, updates);
       if (applyError != null) {
         ctx.status(400).result(applyError);
         return;
       }
 
-      postProcessHistoricalSectionUpdates(targetRace, dbService);
+      HistoryLapEditHelper.postProcessHistoricalSectionUpdates(
+          databaseContext, targetRace, dbService);
 
       Race currentRace = ClientSubscriptionManager.getInstance().getRace();
       if (currentRace != null && id.equals(currentRace.getHistoryRecordId())) {
@@ -338,90 +343,6 @@ public class HistoryPredictionTaskHandler {
     return reconstructed;
   }
 
-  private String applyLapSectionUpdates(Race race, List<Map<String, Object>> updates) {
-    Set<Heat> heatsToRecalc = new HashSet<>();
-    for (Map<String, Object> u : updates) {
-      int heatNumber = ((Number) u.get("heatNumber")).intValue();
-      int lane =
-          u.containsKey("laneIndex")
-              ? ((Number) u.get("laneIndex")).intValue()
-              : ((Number) u.get("lane")).intValue();
-      Heat targetHeat = null;
-      for (Heat h : race.getHeats()) {
-        if (h.getHeatNumber() == heatNumber) {
-          targetHeat = h;
-          break;
-        }
-      }
-      if (targetHeat == null) {
-        return "Heat not found: " + heatNumber;
-      }
-      if (lane < 0 || lane >= targetHeat.getDrivers().size()) {
-        return "Invalid lane index: " + lane;
-      }
-      boolean updated = false;
-      if (u.containsKey("userLaps")) {
-        double userLaps = ((Number) u.get("userLaps")).doubleValue();
-        targetHeat.getDrivers().get(lane).setUserLaps(userLaps);
-        updated = true;
-      }
-      if (u.containsKey("userTime")) {
-        double userTime = ((Number) u.get("userTime")).doubleValue();
-        targetHeat.getDrivers().get(lane).setUserTime(userTime);
-        updated = true;
-      }
-      if (updated) {
-        heatsToRecalc.add(targetHeat);
-      }
-    }
-
-    for (Heat h : heatsToRecalc) {
-      h.initializeStandings(
-          race.getRaceModel().getHeatScoring(),
-          race.getRaceModel().getOverallScoring(),
-          race.getRaceModel().isPractice());
-    }
-    race.updateAndBroadcastOverallStandings();
-    race.updateScoreRecords();
-    return null;
-  }
-
-  private void postProcessHistoricalSectionUpdates(Race race, DatabaseService dbService) {
-    dbService.saveRaceHistory(databaseContext, race);
-    String seasonEntityId = race.getSeasonEntityId();
-    String raceName = race.getRaceModel() != null ? race.getRaceModel().getName() : "Race";
-    long raceStart = race.getStatistics() != null ? race.getStatistics().getStartMillis() : 0L;
-    if (seasonEntityId == null || seasonEntityId.isEmpty()) {
-      seasonEntityId =
-          dbService.findSeasonIdForHistoryRecord(
-              databaseContext, race.getHistoryRecordId(), raceStart, raceName, race.isDemoMode());
-      if (seasonEntityId != null) {
-        race.setSeasonEntityId(seasonEntityId);
-      }
-    }
-
-    if (seasonEntityId != null && !seasonEntityId.isEmpty()) {
-      List<SeasonDriverResult> newSeasonResults =
-          SeasonPointsCalculator.calculateDriverResultsForRace(race);
-      dbService.updateSeasonRaceResults(
-          databaseContext,
-          seasonEntityId,
-          race.getHistoryRecordId(),
-          raceStart,
-          raceName,
-          race.isDemoMode(),
-          newSeasonResults);
-    }
-
-    String raceEntityId = race.getRaceModel() != null ? race.getRaceModel().getEntityId() : null;
-    if (raceEntityId != null && !raceEntityId.isEmpty()) {
-      dbService.recalculateStatisticsAfterHistoryEdit(
-          databaseContext, raceEntityId, race.isDemoMode());
-    }
-    dbService.updateDriverTrackStats(databaseContext, race, race.isDemoMode());
-    dbService.saveRaceRecords(databaseContext, race);
-  }
-
   @SuppressWarnings("unchecked")
   public void updateHistoryLapRecordStatus(Context ctx) {
     try {
@@ -451,7 +372,8 @@ public class HistoryPredictionTaskHandler {
         return;
       }
 
-      DriverHeatData dhd = findHistoryDriverHeatData(history, heatNumber, lane);
+      DriverHeatData dhd =
+          HistoryLapEditHelper.findHistoryDriverHeatData(history, heatNumber, lane);
       if (dhd == null) {
         ctx.status(400).result("Heat or lane not found");
         return;
@@ -481,32 +403,6 @@ public class HistoryPredictionTaskHandler {
       logger.error("Error updating history lap record status", e);
       ctx.status(500).result("Error updating history lap record status: " + e.getMessage());
     }
-  }
-
-  private DriverHeatData findHistoryDriverHeatData(
-      RaceHistoryRecord history, int heatNumber, int lane) {
-    if (history.getHeats() == null) return null;
-    for (Heat h : history.getHeats()) {
-      if (h.getHeatNumber() == heatNumber) {
-        if (h.getDrivers() == null) return null;
-        if (lane >= 0 && lane < h.getDrivers().size()) {
-          DriverHeatData direct = h.getDrivers().get(lane);
-          if (direct != null && (direct.getLane() == lane || direct.getLane() == 0)) {
-            return direct;
-          }
-        }
-        for (DriverHeatData d : h.getDrivers()) {
-          if (d.getLane() == lane) {
-            return d;
-          }
-        }
-        if (lane >= 0 && lane < h.getDrivers().size()) {
-          return h.getDrivers().get(lane);
-        }
-        return null;
-      }
-    }
-    return null;
   }
 
   public void getGlobalStatistics(Context ctx) {
@@ -577,7 +473,12 @@ public class HistoryPredictionTaskHandler {
               ctx.queryParam("carClass"),
               ctx.queryParam("trackId"),
               ctx.queryParam("driverId"));
-      ctx.json(CarStatistics.compute(history, ctx.queryParam("groupBy"), filters));
+      ctx.json(
+          CarStatistics.compute(
+              history,
+              ctx.queryParam("groupBy"),
+              filters,
+              DriverRenamePropagator.loadDriversById(databaseContext)));
     } catch (Exception e) {
       logger.error("Error fetching car statistics", e);
       ctx.status(500).result("Error fetching car statistics: " + e.getMessage());
@@ -1256,7 +1157,9 @@ public class HistoryPredictionTaskHandler {
   }
 
   private DriverRatings.Options parseRatingOptions(Context ctx, EloSettings saved) {
-    DriverRatings.Options options = saved != null ? saved.toOptions() : new DriverRatings.Options();
+    DriverRatings.Options options =
+        (saved != null ? saved.toOptions() : new DriverRatings.Options())
+            .withDriverDisplayNames(DriverRenamePropagator.loadDriverDisplayNames(databaseContext));
     String teams = ctx.queryParam("teams");
     if (teams != null && !teams.trim().isEmpty()) {
       options.withTeams(teams);

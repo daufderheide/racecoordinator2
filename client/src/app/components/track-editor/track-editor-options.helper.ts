@@ -8,6 +8,7 @@ import { TranslationService } from "@app/services/translation.service";
 
 import {
   expandInterfaceEditor,
+  interfaceCardTitle,
   TRACK_CARD_ADD_INTERFACE,
   TRACK_CARD_GENERAL,
   trackEditorNavConfig,
@@ -296,24 +297,24 @@ export function trackNavOptions(
   const add = (
     prefix: string,
     title: string,
-    count: number,
+    configs: { name?: string }[],
     defs: InterfaceDefs,
     ownIndex = false,
   ) => {
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < configs.length; i++) {
       const sectionId = `interface-${prefix}-${i}`;
-      const name = `${title} ${i + 1}`;
+      const name = interfaceCardTitle(configs[i], title, i);
       for (const def of defs(ownIndex ? i : offset + i)) {
         options.push(toOption(def, sectionId, t, name));
       }
     }
-    offset += count;
+    offset += configs.length;
   };
-  add("arduino", "Arduino", lists.arduinoConfigs.length, ARDUINO_DEFS, true);
-  add("trackmate", "Trackmate", lists.trackmateConfigs.length, TRACKMATE_DEFS);
-  add("phidget", "Phidget", lists.phidgetConfigs.length, PHIDGET_DEFS);
-  add("bart", "BART", lists.bartConfigs.length, BART_DEFS);
-  add("ds", "DS", lists.dsConfigs.length, DS_DEFS);
+  add("arduino", "Arduino", lists.arduinoConfigs, ARDUINO_DEFS, true);
+  add("trackmate", "Trackmate", lists.trackmateConfigs, TRACKMATE_DEFS);
+  add("phidget", "Phidget", lists.phidgetConfigs, PHIDGET_DEFS);
+  add("bart", "BART", lists.bartConfigs, BART_DEFS);
+  add("ds", "DS", lists.dsConfigs, DS_DEFS);
   return options;
 }
 

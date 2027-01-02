@@ -1235,12 +1235,17 @@ public class ArduinoProtocolTest {
     serialConnection.injectData(callHigh);
     assertEquals(0, listener.callButtonCount);
 
-    // Trigger D2 LOW (state 0) -> Call Button should trigger (1 -> 0 transition)
+    // Trigger D2 LOW (state 0) -> Call Button waits for 20ms hold before triggering
     serialConnection.injectData(callLow);
+    assertEquals(0, listener.callButtonCount);
+    protocol.advanceTime(20);
+    scheduler.tick();
     assertEquals(1, listener.callButtonCount);
 
     // Trigger D2 LOW (state 0) again -> Call Button should NOT trigger again
     serialConnection.injectData(callLow);
+    protocol.advanceTime(20);
+    scheduler.tick();
     assertEquals(1, listener.callButtonCount);
 
     // Enable inversion - Call button should STILL trigger on 0 (high-to-low
@@ -1254,16 +1259,58 @@ public class ArduinoProtocolTest {
     // Rapid bounce or quick release/re-press within debounce window is suppressed
     protocol.advanceTime(500);
     serialConnection.injectData(callLow);
+    protocol.advanceTime(20);
+    scheduler.tick();
     assertEquals(0, listener.callButtonCount);
 
-    // After debounce window, trigger succeeds
+    // After debounce window, trigger succeeds once held for 20ms
     protocol.advanceTime(2100);
     serialConnection.injectData(callHigh);
     serialConnection.injectData(callLow);
+    assertEquals(0, listener.callButtonCount);
+    protocol.advanceTime(20);
+    scheduler.tick();
     assertEquals(1, listener.callButtonCount);
 
     // Trigger D2 HIGH (state 1) -> Call Button should NOT trigger
     serialConnection.injectData(callHigh);
+    assertEquals(1, listener.callButtonCount);
+  }
+
+  @Test
+  public void testCallButton_ShortGlitchIsIgnored() {
+    // Configure D12 as Master Call Button (mirrors issue #1517 hardware setup)
+    config.digitalIds =
+        new ArrayList<>(Collections.nCopies(15, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
+    config.digitalIds.set(12, PinBehavior.BEHAVIOR_CALL_BUTTON.getNumber());
+
+    protocol = new TestableArduinoProtocol(config, 2, scheduler, serialConnection);
+    protocol.setListener(listener);
+    protocol.open();
+
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    byte[] callHigh = {0x49, 0x44, 0x0C, 0x01, 0x3B};
+    byte[] callLow = {0x49, 0x44, 0x0C, 0x00, 0x3B};
+
+    // Initial idle HIGH
+    serialConnection.injectData(callHigh);
+    assertEquals(0, listener.callButtonCount);
+
+    // Sub-millisecond noise spike: LOW then back HIGH within 1ms (< 20ms hold)
+    serialConnection.injectData(callLow);
+    protocol.advanceTime(1);
+    serialConnection.injectData(callHigh);
+
+    protocol.advanceTime(25);
+    scheduler.tick();
+    assertEquals("Sub-20ms glitch must not trigger call button", 0, listener.callButtonCount);
+
+    // Sustained real press (>= 20ms) immediately afterward still triggers normally
+    serialConnection.injectData(callLow);
+    protocol.advanceTime(20);
+    scheduler.tick();
     assertEquals(1, listener.callButtonCount);
   }
 
@@ -3310,5 +3357,16 @@ public class ArduinoProtocolTest {
         "FUEL_PERCENTAGE should send after VERSION verification",
         serialConnection.allWrittenData.stream()
             .anyMatch(d -> d.length > 1 && d[0] == 0x45 && d[1] == 0x03));
+  }
+
+  @Test
+  public void testGetInterfaceName_UsesConfiguredNameWhenPresent() {
+    config.commPort = "COM5";
+    config.name = "  Main Track Arduino  ";
+    protocol = new TestableArduinoProtocol(config, 2, scheduler, serialConnection);
+    assertEquals("Main Track Arduino (COM5)", protocol.getInterfaceName());
+
+    config.name = "   ";
+    assertEquals("Arduino (COM5)", protocol.getInterfaceName());
   }
 }

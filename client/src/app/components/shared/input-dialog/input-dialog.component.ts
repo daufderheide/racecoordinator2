@@ -1,4 +1,12 @@
-import { Component, effect, input, output, signal } from "@angular/core";
+import {
+  Component,
+  effect,
+  ElementRef,
+  input,
+  output,
+  signal,
+  ViewChild,
+} from "@angular/core";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 
 @Component({
@@ -16,11 +24,19 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
           }
           <div class="input-container">
             <input
+              #dialogInput
               [type]="type()"
               [value]="inputValue()"
               (input)="onInputChange($event)"
               [placeholder]="placeholder() | translate"
               (keyup.enter)="onConfirm()"
+              (keydown.escape)="onCancel()"
+              autocomplete="off"
+              data-dashlane-ignore="true"
+              data-1p-ignore="true"
+              data-lpignore="true"
+              data-bwignore="true"
+              data-form-type="other"
               autoFocus
             />
           </div>
@@ -138,6 +154,7 @@ export class InputDialogComponent {
   initialValue = input<any>("");
   type = input("text");
   min = input<number | null>(null);
+  required = input(false);
   confirmText = input("GEN_OK");
   cancelText = input("AM_BTN_CANCEL");
 
@@ -146,10 +163,22 @@ export class InputDialogComponent {
 
   inputValue = signal<any>("");
 
+  @ViewChild("dialogInput")
+  private dialogInputRef?: ElementRef<HTMLInputElement>;
+
   constructor() {
     effect(() => {
       if (this.visible()) {
         this.inputValue.set(this.initialValue());
+        setTimeout(() => {
+          const el = this.dialogInputRef?.nativeElement;
+          if (el) {
+            el.focus();
+            if (this.type() === "text") {
+              el.select();
+            }
+          }
+        });
       }
     });
   }
@@ -170,6 +199,9 @@ export class InputDialogComponent {
       const val =
         typeof currentVal === "string" ? parseFloat(currentVal) : currentVal;
       return val === null || val === undefined || isNaN(val) || val < minVal;
+    }
+    if (this.required() && String(currentVal ?? "").trim().length === 0) {
+      return true;
     }
     return false;
   }

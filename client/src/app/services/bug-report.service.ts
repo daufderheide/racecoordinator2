@@ -10,6 +10,9 @@ export interface ScrubbedLogsResponse {
   logs: string;
   lineCount: number;
   available: boolean;
+  durationSeconds?: number | null;
+  startTimeEpochMs?: number | null;
+  endTimeEpochMs?: number | null;
 }
 
 export interface GithubUserLookupResponse {

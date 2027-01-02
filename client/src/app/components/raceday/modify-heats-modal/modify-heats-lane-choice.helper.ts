@@ -43,6 +43,8 @@ export interface ActiveHeatSetInfo {
   participants: RaceParticipant[];
   isStepUp: boolean;
   totalSteps: number;
+  placeholders?: RaceParticipant[];
+  stepUpOrderMap?: Map<string, number>;
 }
 
 export interface GroupHeatSetStatus {
@@ -51,13 +53,36 @@ export interface GroupHeatSetStatus {
   isStarted: boolean;
 }
 
+export interface StepUpHeatSetStatus {
+  setKey: string;
+  group: number;
+  step: number;
+  totalStepsInGroup: number;
+  heatSet: ActiveHeatSetInfo;
+  isStarted: boolean;
+  hasPendingPlaceholders: boolean;
+  hasAdvancingDrivers: boolean;
+  assignedDrivers: RaceParticipant[];
+  advancingDrivers: RaceParticipant[];
+  placeholders: RaceParticipant[];
+  stepUpOrderMap: Map<string, number>;
+}
+
 export class ModifyHeatsLaneChoiceHelper {
+  public static getParticipantKey(
+    p: RaceParticipant | null | undefined,
+  ): string {
+    if (!p) return "";
+    return p.objectId || p.driver?.entity_id || p.team?.entity_id || "";
+  }
+
   /**
    * Determines whether the current heat is eligible for setting lane choice.
    * Eligible heats are:
    * - Unstarted heats where automatic lane choice would trigger if configured
    *   (Heat 1 of the race, and the first heat of each step in step-up races)
-   * - Plus the first heat a group runs in (for group races).
+   * - Plus the first heat a group runs in (for group races)
+   * - Plus any step-up race while an unstarted step still has drivers eligible to pick.
    */
   public static isHeatEligibleForLaneChoice(
     localHeats: Heat[],
@@ -69,43 +94,57 @@ export class ModifyHeatsLaneChoiceHelper {
       return false;
     }
 
+    const isStepUpRace =
+      (race?.step_up || 0) > 0 ||
+      localHeats.some((h) => (h.step || 0) > 1 || Boolean(h.isStepUpBoundary));
+
     const targetHeat =
       currentHeatNumber > 0
         ? localHeats.find((h) => h.heatNumber === currentHeatNumber)
         : localHeats.find((h) => !isHeatStarted(h));
 
-    if (!targetHeat || isHeatStarted(targetHeat)) {
-      return false;
+    if (targetHeat && !isHeatStarted(targetHeat)) {
+      const isGroupRace = Boolean(race?.group_options?.enabled);
+      const sameGroupHeats =
+        isGroupRace || !race
+          ? localHeats.filter((h) => (h.group || 0) === (targetHeat.group || 0))
+          : localHeats;
+
+      const heatIndex = sameGroupHeats.indexOf(targetHeat);
+      if (heatIndex === 0) {
+        return true;
+      }
+
+      if (isStepUpRace && heatIndex > 0) {
+        const prevHeat = sameGroupHeats[heatIndex - 1];
+        if (
+          Boolean(prevHeat?.isStepUpBoundary) ||
+          (targetHeat.step != null &&
+            prevHeat?.step != null &&
+            targetHeat.step > prevHeat.step)
+        ) {
+          return true;
+        }
+      }
     }
 
-    const isGroupRace = Boolean(race?.group_options?.enabled);
-    const sameGroupHeats =
-      isGroupRace || !race
-        ? localHeats.filter((h) => (h.group || 0) === (targetHeat.group || 0))
-        : localHeats;
-
-    const heatIndex = sameGroupHeats.indexOf(targetHeat);
-    if (heatIndex === -1) {
-      return false;
-    }
-    if (heatIndex === 0) {
-      return true;
-    }
-
-    const isStepUpRace =
-      (race?.step_up || 0) > 0 ||
-      localHeats.some((h) => (h.step || 0) > 1 || Boolean(h.isStepUpBoundary));
-    if (!isStepUpRace) {
-      return false;
+    if (isStepUpRace) {
+      const stepSets = this.identifyAllStepUpHeatSets(
+        localHeats,
+        isHeatStarted,
+      );
+      if (
+        stepSets.some(
+          (s) =>
+            !s.isStarted &&
+            (s.assignedDrivers.length > 0 || s.advancingDrivers.length > 0),
+        )
+      ) {
+        return true;
+      }
     }
 
-    const prevHeat = sameGroupHeats[heatIndex - 1];
-    return (
-      Boolean(prevHeat?.isStepUpBoundary) ||
-      (targetHeat.step != null &&
-        prevHeat?.step != null &&
-        targetHeat.step > prevHeat.step)
-    );
+    return false;
   }
 
   /**
@@ -160,6 +199,12 @@ export class ModifyHeatsLaneChoiceHelper {
     }
 
     const participants = this.collectDistinctParticipants(heatsInSet);
+    const placeholders = isStepUp
+      ? this.collectStepUpPlaceholders(heatsInSet)
+      : [];
+    const stepUpOrderMap = isStepUp
+      ? this.getStepUpOrderMap(heatsInSet)
+      : new Map<string, number>();
 
     return {
       group,
@@ -169,7 +214,109 @@ export class ModifyHeatsLaneChoiceHelper {
       participants,
       isStepUp,
       totalSteps,
+      placeholders,
+      stepUpOrderMap,
     };
+  }
+
+  /**
+   * Identifies all step-up heat sets across groups and steps, ordered by first appearance.
+   */
+  public static identifyAllStepUpHeatSets(
+    localHeats: Heat[],
+    isHeatStarted?: (h: Heat) => boolean,
+  ): StepUpHeatSetStatus[] {
+    if (!localHeats || localHeats.length === 0) {
+      return [];
+    }
+
+    const checkStarted = isHeatStarted || ((h: Heat) => !!h.started);
+    const setOrder: string[] = [];
+    const setMap = new Map<
+      string,
+      { group: number; step: number; heatsInSet: Heat[]; heatIndices: number[] }
+    >();
+    const totalStepsByGroup = new Map<number, number>();
+
+    for (let i = 0; i < localHeats.length; i++) {
+      const h = localHeats[i];
+      const group = h.group || 0;
+      const step = h.step || 1;
+      totalStepsByGroup.set(
+        group,
+        Math.max(totalStepsByGroup.get(group) || 1, step),
+      );
+      const mapKey = `${group}:${step}`;
+      let entry = setMap.get(mapKey);
+      if (!entry) {
+        entry = { group, step, heatsInSet: [], heatIndices: [] };
+        setMap.set(mapKey, entry);
+        setOrder.push(mapKey);
+      }
+      entry.heatIndices.push(i);
+      entry.heatsInSet.push(h);
+    }
+
+    const result: StepUpHeatSetStatus[] = [];
+
+    for (const mapKey of setOrder) {
+      const { group, step, heatsInSet, heatIndices } = setMap.get(mapKey)!;
+      const participants = this.collectDistinctParticipants(heatsInSet);
+      const placeholders = this.collectStepUpPlaceholders(heatsInSet);
+      const stepUpOrderMap = this.getStepUpOrderMap(heatsInSet);
+
+      const assignedDrivers = participants.filter(
+        (p) => (stepUpOrderMap.get(this.getParticipantKey(p)) ?? 0) === 0,
+      );
+      const advancingDrivers = participants.filter(
+        (p) => (stepUpOrderMap.get(this.getParticipantKey(p)) ?? 0) > 0,
+      );
+
+      const hasPendingPlaceholders = placeholders.length > 0;
+      const hasAdvancingDrivers = advancingDrivers.length > 0;
+
+      if (hasPendingPlaceholders && assignedDrivers.length === 0) {
+        continue;
+      }
+      if (!hasPendingPlaceholders && participants.length === 0) {
+        continue;
+      }
+
+      const isStarted = heatsInSet.some((h) => checkStarted(h));
+      const totalStepsInGroup = totalStepsByGroup.get(group) || 1;
+      const setKey = hasPendingPlaceholders
+        ? `pending-group-${group}-step-${step}`
+        : step > 1 && hasAdvancingDrivers
+          ? `advancing-group-${group}-step-${step}`
+          : `group-${group}-step-${step}`;
+
+      result.push({
+        setKey,
+        group,
+        step,
+        totalStepsInGroup,
+        isStarted,
+        hasPendingPlaceholders,
+        hasAdvancingDrivers,
+        assignedDrivers,
+        advancingDrivers,
+        placeholders,
+        stepUpOrderMap,
+        heatSet: {
+          group,
+          step,
+          heatsInSet,
+          heatIndices,
+          participants,
+          isStepUp: true,
+          totalSteps: totalStepsInGroup,
+          placeholders,
+          stepUpOrderMap,
+        },
+      });
+    }
+
+    return result;
   }
 
   /**
@@ -255,51 +402,245 @@ export class ModifyHeatsLaneChoiceHelper {
     return participants;
   }
 
+  public static collectStepUpPlaceholders(
+    heatsInSet: Heat[],
+  ): RaceParticipant[] {
+    const byIndex = new Map<number, RaceParticipant>();
+    for (const h of heatsInSet || []) {
+      for (const dhd of h.heatDrivers || []) {
+        const p = dhd.participant;
+        if (!p || !isStepUpParticipant(p)) {
+          continue;
+        }
+        let idx =
+          dhd.stepUpLaneIndex && dhd.stepUpLaneIndex > 0
+            ? dhd.stepUpLaneIndex
+            : p.stepUpIndex && p.stepUpIndex > 0
+              ? p.stepUpIndex
+              : 0;
+        if (idx <= 0) {
+          const match =
+            p.objectId?.match(/step_up_(\d+)/i) ||
+            p.driver?.entity_id?.match(/step_up_(\d+)/i);
+          idx = match ? parseInt(match[1], 10) + 1 : byIndex.size + 1;
+        }
+        if (!byIndex.has(idx)) {
+          byIndex.set(idx, p);
+        }
+      }
+    }
+    return Array.from(byIndex.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([, p]) => p);
+  }
+
+  public static getStepUpOrderMap(heatsInSet: Heat[]): Map<string, number> {
+    const map = new Map<string, number>();
+    for (const h of heatsInSet || []) {
+      for (const dhd of h.heatDrivers || []) {
+        const p = dhd.participant;
+        if (!p || isPlaceholderParticipant(p) || isStepUpParticipant(p)) {
+          continue;
+        }
+        const key = this.getParticipantKey(p);
+        if (!key) {
+          continue;
+        }
+        const order =
+          dhd.stepUpLaneIndex && dhd.stepUpLaneIndex > 0
+            ? dhd.stepUpLaneIndex
+            : p.stepUpIndex && p.stepUpIndex > 0
+              ? p.stepUpIndex
+              : 0;
+        if (order > 0 && !map.has(key)) {
+          map.set(key, order);
+        }
+      }
+    }
+    return map;
+  }
+
   /**
    * Determines the turn-based selection order for drivers in this heat set.
+   * For step > 1 in step-up races, direct-assigned drivers choose first by seed,
+   * followed by advancing drivers ordered by their finish position in the previous step.
    */
   public static getSelectionOrder(
     participants: RaceParticipant[],
     isStepUp: boolean,
     stepNumber: number,
+    heatsInSet?: Heat[],
   ): RaceParticipant[] {
     const list = [...participants];
 
     if (!isStepUp || stepNumber <= 1) {
-      list.sort((a, b) => {
-        const seedA = a.seed != null && a.seed > 0 ? a.seed : 9999;
-        const seedB = b.seed != null && b.seed > 0 ? b.seed : 9999;
-        if (seedA !== seedB) return seedA - seedB;
-        return (a.driver?.name || a.team?.name || "").localeCompare(
-          b.driver?.name || b.team?.name || "",
-        );
-      });
+      list.sort((a, b) => this.compareBySeedThenName(a, b));
       return list;
     }
 
+    const orderMap = heatsInSet
+      ? this.getStepUpOrderMap(heatsInSet)
+      : new Map<string, number>();
     const directSeeds: RaceParticipant[] = [];
-    const stepUpDrivers: RaceParticipant[] = [];
+    const stepUpDrivers: Array<{ p: RaceParticipant; order: number }> = [];
 
     for (const p of list) {
-      if (p.stepUpIndex != null && p.stepUpIndex > 0) {
-        stepUpDrivers.push(p);
+      const key = this.getParticipantKey(p);
+      const mapOrder = key ? orderMap.get(key) : undefined;
+      const order =
+        mapOrder && mapOrder > 0
+          ? mapOrder
+          : p.stepUpIndex != null && p.stepUpIndex > 0
+            ? p.stepUpIndex
+            : 0;
+      if (order > 0) {
+        stepUpDrivers.push({ p, order });
       } else {
         directSeeds.push(p);
       }
     }
 
-    directSeeds.sort((a, b) => {
-      const seedA = a.seed != null && a.seed > 0 ? a.seed : 9999;
-      const seedB = b.seed != null && b.seed > 0 ? b.seed : 9999;
-      if (seedA !== seedB) return seedA - seedB;
-      return (a.driver?.name || a.team?.name || "").localeCompare(
-        b.driver?.name || b.team?.name || "",
-      );
+    directSeeds.sort((a, b) => this.compareBySeedThenName(a, b));
+    stepUpDrivers.sort((a, b) => {
+      if (a.order !== b.order) return a.order - b.order;
+      return this.compareBySeedThenName(a.p, b.p);
     });
 
-    stepUpDrivers.sort((a, b) => (a.stepUpIndex || 0) - (b.stepUpIndex || 0));
+    return [...directSeeds, ...stepUpDrivers.map((entry) => entry.p)];
+  }
 
-    return [...directSeeds, ...stepUpDrivers];
+  private static compareBySeedThenName(
+    a: RaceParticipant,
+    b: RaceParticipant,
+  ): number {
+    const seedA = a.seed != null && a.seed > 0 ? a.seed : 9999;
+    const seedB = b.seed != null && b.seed > 0 ? b.seed : 9999;
+    if (seedA !== seedB) return seedA - seedB;
+    return (a.driver?.name || a.team?.name || "").localeCompare(
+      b.driver?.name || b.team?.name || "",
+    );
+  }
+
+  /**
+   * Matches direct-assigned drivers in a stepped-up heat set to the lane or sit-out
+   * slots they already occupy in the existing heats.
+   */
+  public static matchExistingSlotsForAssignedDrivers(
+    assignedDrivers: RaceParticipant[],
+    heatsInSet: Heat[],
+    slots: LaneChoiceSlot[],
+    track: Track,
+    race: Race | undefined,
+    localHeats: Heat[],
+    heatSet: ActiveHeatSetInfo,
+  ): {
+    matched: Array<{ participant: RaceParticipant; slot: LaneChoiceSlot }>;
+    unmatched: RaceParticipant[];
+  } {
+    const orderedAssigned = [...assignedDrivers].sort((a, b) =>
+      this.compareBySeedThenName(a, b),
+    );
+    if (!heatsInSet?.length || !slots?.length) {
+      return { matched: [], unmatched: orderedAssigned };
+    }
+
+    const rotationType = race?.heat_rotation_type || "RoundRobin";
+    const simulatedHeats = this.simulateRotation(
+      track?.lanes?.length || 0,
+      slots.length,
+      rotationType,
+      race?.custom_rotation_sequence,
+      race?.heat_times_through || 1,
+      race?.reverse_heats || false,
+      {
+        ...this.buildRotationOptionsForSet(race, heatSet, localHeats),
+        templateHeats: heatsInSet,
+      },
+    );
+
+    const usedSlotIds = new Set<string>();
+    const matched: Array<{
+      participant: RaceParticipant;
+      slot: LaneChoiceSlot;
+    }> = [];
+    const unmatched: RaceParticipant[] = [];
+
+    for (const p of orderedAssigned) {
+      const slot = this.findExistingSlotForParticipant(
+        p,
+        heatsInSet,
+        slots,
+        simulatedHeats,
+        rotationType,
+        usedSlotIds,
+      );
+      if (slot) {
+        usedSlotIds.add(slot.slotId);
+        matched.push({ participant: p, slot });
+      } else {
+        unmatched.push(p);
+      }
+    }
+    return { matched, unmatched };
+  }
+
+  private static findExistingSlotForParticipant(
+    p: RaceParticipant,
+    heatsInSet: Heat[],
+    slots: LaneChoiceSlot[],
+    simulatedHeats: number[][],
+    rotationType: string,
+    usedSlotIds: Set<string>,
+  ): LaneChoiceSlot | undefined {
+    const key = this.getParticipantKey(p);
+    if (!key) return undefined;
+
+    const findDhd = (heat: Heat) =>
+      heat?.heatDrivers?.find(
+        (d) =>
+          !isPlaceholderParticipant(d.participant) &&
+          this.getParticipantKey(d.participant) === key,
+      );
+
+    const firstHeatDhd = findDhd(heatsInSet[0]);
+    if (firstHeatDhd) {
+      const isAllLanes =
+        rotationType === "SingleHeatSoloAllLanes" ||
+        rotationType === "SingleHeatSoloAllLanesAccumulate";
+      return isAllLanes
+        ? slots.find((s) => s.type === "lane" && !usedSlotIds.has(s.slotId))
+        : slots.find(
+            (s) =>
+              s.type === "lane" &&
+              s.laneIndex === firstHeatDhd.laneIndex &&
+              !usedSlotIds.has(s.slotId),
+          );
+    }
+
+    for (let hIdx = 1; hIdx < heatsInSet.length; hIdx++) {
+      const dhd = findDhd(heatsInSet[hIdx]);
+      if (!dhd) continue;
+      const vIdx = simulatedHeats[hIdx]?.[dhd.laneIndex];
+      const heatNum = heatsInSet[hIdx].heatNumber ?? hIdx + 1;
+      return (
+        (vIdx !== undefined && vIdx >= 0
+          ? slots.find(
+              (s) =>
+                s.type === "sitout" &&
+                !usedSlotIds.has(s.slotId) &&
+                s.virtualSeedIndex === vIdx,
+            )
+          : undefined) ??
+        slots.find(
+          (s) =>
+            s.type === "sitout" &&
+            !usedSlotIds.has(s.slotId) &&
+            s.entersAtHeat === heatNum,
+        ) ??
+        slots.find((s) => s.type === "sitout" && !usedSlotIds.has(s.slotId))
+      );
+    }
+    return undefined;
   }
 
   public static getRotationSequence(
@@ -353,10 +694,13 @@ export class ModifyHeatsLaneChoiceHelper {
       distinctParticipants,
       Boolean(options?.isStepUp),
       options?.step ?? 1,
+      templateHeats,
     );
+    const placeholders = this.collectStepUpPlaceholders(templateHeats);
+    const allOrdered = [...ordered, ...placeholders];
     const keyToVirtualIdx = new Map<string, number>();
-    ordered.forEach((p, idx) => {
-      const key = p.objectId || p.driver?.entity_id || p.team?.entity_id;
+    allOrdered.forEach((p, idx) => {
+      const key = this.getParticipantKey(p);
       if (key) {
         keyToVirtualIdx.set(key, idx);
       }
@@ -368,10 +712,10 @@ export class ModifyHeatsLaneChoiceHelper {
       const heatLanes: number[] = new Array(numLanes).fill(-1);
       for (const dhd of h.heatDrivers || []) {
         const p = dhd.participant;
-        if (!p || isPlaceholderParticipant(p) || isStepUpParticipant(p)) {
+        if (!p || isPlaceholderParticipant(p)) {
           continue;
         }
-        const key = p.objectId || p.driver?.entity_id || p.team?.entity_id;
+        const key = this.getParticipantKey(p);
         const vIdx = key ? keyToVirtualIdx.get(key) : undefined;
         if (
           vIdx !== undefined &&
@@ -398,6 +742,16 @@ export class ModifyHeatsLaneChoiceHelper {
   ): LaneChoiceRotationOptions {
     const totalDriverCount =
       this.countDistinctParticipants(localHeats) || heatSet.participants.length;
+    const placeholders =
+      heatSet.placeholders ??
+      (heatSet.isStepUp
+        ? this.collectStepUpPlaceholders(heatSet.heatsInSet)
+        : []);
+    const stepUpOrderMap =
+      heatSet.stepUpOrderMap ??
+      (heatSet.isStepUp
+        ? this.getStepUpOrderMap(heatSet.heatsInSet)
+        : undefined);
     return {
       customRotations: race?.custom_rotations,
       soloLaneIndex: race?.solo_lane_index,
@@ -407,6 +761,8 @@ export class ModifyHeatsLaneChoiceHelper {
       isStepUp: heatSet.isStepUp,
       totalDriverCount,
       stepUp: race?.step_up,
+      placeholders,
+      stepUpOrderMap,
     };
   }
 
@@ -554,7 +910,10 @@ export class ModifyHeatsLaneChoiceHelper {
     track: Track,
     race: Race | undefined,
     localHeats: Heat[],
+    fillPlaceholders = false,
   ): Heat[] {
+    const options = this.buildRotationOptionsForSet(race, heatSet, localHeats);
+    options.fillPlaceholders = fillPlaceholders;
     return this.generateHeatsFromPicks(
       heatSet.heatsInSet,
       slots,
@@ -563,7 +922,7 @@ export class ModifyHeatsLaneChoiceHelper {
       race?.custom_rotation_sequence,
       race?.heat_times_through || 1,
       race?.reverse_heats || false,
-      this.buildRotationOptionsForSet(race, heatSet, localHeats),
+      options,
     );
   }
 
@@ -580,19 +939,11 @@ export class ModifyHeatsLaneChoiceHelper {
     reverseHeats: boolean = false,
     options?: LaneChoiceRotationOptions,
   ): Heat[] {
-    const lanes = track?.lanes || [];
-    const numLanes = lanes.length;
-    const driverCount = slots.length;
-
-    const orderedParticipants: Array<RaceParticipant | null> = new Array(
-      driverCount,
-    ).fill(null);
-    for (const slot of slots) {
-      if (slot.assignedParticipant && slot.virtualSeedIndex >= 0) {
-        orderedParticipants[slot.virtualSeedIndex] = slot.assignedParticipant;
-      }
-    }
-
+    const numLanes = track?.lanes?.length || 0;
+    const orderedParticipants = this.buildOrderedParticipantsForSet(
+      slots,
+      options,
+    );
     const effectiveTemplateHeats = options?.templateHeats ?? heatsInSet;
     const mergedOptions: LaneChoiceRotationOptions = {
       ...options,
@@ -601,7 +952,7 @@ export class ModifyHeatsLaneChoiceHelper {
     const { heats: simulatedHeats, meta: simulatedMeta } =
       ModifyHeatsLaneChoiceRotationHelper.simulateRotationInternal(
         numLanes,
-        driverCount,
+        slots.length,
         rotationType,
         customSequence,
         timesThrough,
@@ -617,49 +968,101 @@ export class ModifyHeatsLaneChoiceHelper {
           : undefined,
       );
 
-    const generatedHeats: Heat[] = [];
+    return simulatedHeats.map((laneOccupants, hIdx) =>
+      this.buildGeneratedHeat(
+        hIdx,
+        laneOccupants,
+        numLanes,
+        orderedParticipants,
+        heatsInSet[hIdx],
+        simulatedMeta[hIdx],
+        options,
+      ),
+    );
+  }
 
-    for (let hIdx = 0; hIdx < simulatedHeats.length; hIdx++) {
-      const templateHeat = heatsInSet[hIdx];
-      const heatMeta = simulatedMeta[hIdx];
-      const heatNumber = templateHeat?.heatNumber ?? hIdx + 1;
-      const group = templateHeat?.group ?? heatMeta?.group ?? 0;
-      const step = templateHeat?.step ?? heatMeta?.step ?? 0;
-      const isStepUpBoundary =
-        templateHeat?.isStepUpBoundary ?? heatMeta?.isStepUpBoundary ?? false;
-      const objectId =
-        templateHeat?.objectId || `gen-heat-${hIdx}-${Date.now()}`;
-
-      const heatDrivers: DriverHeatData[] = [];
-      const laneOccupants = simulatedHeats[hIdx];
-
-      for (let l = 0; l < numLanes; l++) {
-        const dummyIdx = laneOccupants[l];
-        const participant =
-          dummyIdx >= 0 ? orderedParticipants[dummyIdx] : null;
-
-        if (participant) {
-          const dhdId = `dhd-${objectId}-lane-${l}`;
-          const actualDriver = participant.driver;
-          const dhd = new DriverHeatData(dhdId, participant, l, actualDriver);
-          heatDrivers.push(dhd);
-        } else {
-          const dhdId = `dhd-empty-${objectId}-lane-${l}`;
-          const emptyP = createParticipantFromDriver(
-            new Driver("EMPTY_LANE", "Empty", "Empty"),
-          );
-          const dhd = new DriverHeatData(dhdId, emptyP, l);
-          heatDrivers.push(dhd);
+  private static buildOrderedParticipantsForSet(
+    slots: LaneChoiceSlot[],
+    options?: LaneChoiceRotationOptions,
+  ): Array<RaceParticipant | null> {
+    const orderedParticipants: Array<RaceParticipant | null> = new Array(
+      slots.length,
+    ).fill(null);
+    for (const slot of slots) {
+      if (slot.assignedParticipant && slot.virtualSeedIndex >= 0) {
+        orderedParticipants[slot.virtualSeedIndex] = slot.assignedParticipant;
+      }
+    }
+    if (options?.fillPlaceholders && options.placeholders?.length) {
+      const unassignedSlots = slots.filter(
+        (s) => !s.assignedParticipant && s.virtualSeedIndex >= 0,
+      );
+      for (
+        let i = 0;
+        i < options.placeholders.length && i < unassignedSlots.length;
+        i++
+      ) {
+        const vIdx = unassignedSlots[i].virtualSeedIndex;
+        if (
+          vIdx >= 0 &&
+          vIdx < slots.length &&
+          orderedParticipants[vIdx] === null
+        ) {
+          orderedParticipants[vIdx] = options.placeholders[i];
         }
       }
+    }
+    return orderedParticipants;
+  }
 
-      const heat = new Heat(objectId, heatNumber, heatDrivers);
-      heat.group = group;
-      heat.step = step;
-      heat.isStepUpBoundary = isStepUpBoundary;
-      generatedHeats.push(heat);
+  private static buildGeneratedHeat(
+    hIdx: number,
+    laneOccupants: number[],
+    numLanes: number,
+    orderedParticipants: Array<RaceParticipant | null>,
+    templateHeat: Heat | undefined,
+    heatMeta: { group?: number; step?: number; isStepUpBoundary?: boolean },
+    options?: LaneChoiceRotationOptions,
+  ): Heat {
+    const objectId = templateHeat?.objectId || `gen-heat-${hIdx}-${Date.now()}`;
+    const heatDrivers: DriverHeatData[] = [];
+
+    for (let l = 0; l < numLanes; l++) {
+      const dummyIdx = laneOccupants[l];
+      const participant = dummyIdx >= 0 ? orderedParticipants[dummyIdx] : null;
+      if (participant) {
+        const dhd = new DriverHeatData(
+          `dhd-${objectId}-lane-${l}`,
+          participant,
+          l,
+          participant.driver,
+        );
+        if (isStepUpParticipant(participant)) {
+          dhd.stepUpLaneIndex = participant.stepUpIndex || 1;
+        } else if (options?.stepUpOrderMap) {
+          const key = this.getParticipantKey(participant);
+          dhd.stepUpLaneIndex = (key && options.stepUpOrderMap.get(key)) || 0;
+        }
+        heatDrivers.push(dhd);
+      } else {
+        const emptyP = createParticipantFromDriver(
+          new Driver("EMPTY_LANE", "Empty", "Empty"),
+        );
+        heatDrivers.push(
+          new DriverHeatData(`dhd-empty-${objectId}-lane-${l}`, emptyP, l),
+        );
+      }
     }
 
-    return generatedHeats;
+    const heat = new Heat(
+      objectId,
+      templateHeat?.heatNumber ?? hIdx + 1,
+      heatDrivers,
+    );
+    heat.group = templateHeat?.group ?? heatMeta?.group ?? 0;
+    heat.step = templateHeat?.step ?? heatMeta?.step ?? 0;
+    heat.isStepUpBoundary =
+      templateHeat?.isStepUpBoundary ?? heatMeta?.isStepUpBoundary ?? false;
+    return heat;
   }
 }

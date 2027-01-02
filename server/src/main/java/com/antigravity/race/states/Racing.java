@@ -40,6 +40,7 @@ public class Racing implements IRaceState {
   private volatile boolean racingYellow;
   private volatile double restartCountdownRemaining;
   private boolean suppressPartialLapsOnExit = false;
+  private volatile boolean active = false;
 
   /** True while the heat runs under a caution (the RACING_YELLOW race state, #1260). */
   public boolean isRacingYellow() {
@@ -148,6 +149,7 @@ public class Racing implements IRaceState {
       this.executionManager.updateProtocolStandings();
     }
     initializeFalseStartTimePenalties();
+    this.active = true;
     startScheduler();
   }
 
@@ -216,25 +218,34 @@ public class Racing implements IRaceState {
       @Override
       public void run() {
         try {
-          if (race == null || race.isStopped() || race.isStateTransitionInProgress()) {
+          if (!active || race == null || race.isStopped() || race.isStateTransitionInProgress()) {
             return;
           }
-          long now = System.nanoTime();
-          if (lastTime == 0) {
+          synchronized (race) {
+            if (!active
+                || race.isStopped()
+                || race.isStateTransitionInProgress()
+                || (race.getState() != null && race.getState() != Racing.this)) {
+              return;
+            }
+            long now = System.nanoTime();
+            if (lastTime == 0) {
+              lastTime = now;
+              return;
+            }
+
+            long intervalNs = now - lastTime;
+            if (intervalNs > 200_000_000L) {
+              logger.warn(
+                  "[PERF] Racing ticker delayed by {} ms",
+                  (intervalNs - 100_000_000L) / 1_000_000L);
+            }
+
+            float delta = (now - lastTime) / 1_000_000_000.0f;
             lastTime = now;
-            return;
+
+            executeTick(now, delta);
           }
-
-          long intervalNs = now - lastTime;
-          if (intervalNs > 200_000_000L) {
-            logger.warn(
-                "[PERF] Racing ticker delayed by {} ms", (intervalNs - 100_000_000L) / 1_000_000L);
-          }
-
-          float delta = (now - lastTime) / 1_000_000_000.0f;
-          lastTime = now;
-
-          executeTick(now, delta);
         } catch (Exception e) {
           logger.error("Error in Racing timer", e);
         }
@@ -442,6 +453,7 @@ public class Racing implements IRaceState {
   @Override
   public void exit(Race race) {
     // A pause or the end of the heat ends the caution; the next state sets the power.
+    this.active = false;
     racingYellow = false;
     boolean skipPartialLaps = this.suppressPartialLapsOnExit;
     this.suppressPartialLapsOnExit = false;
@@ -514,6 +526,7 @@ public class Racing implements IRaceState {
     logger.info("Racing.restartHeat() called. Resetting current heat.");
     // Suppress partial-lap accumulation in Racing.exit() so the heat reset
     // happens before NotStarted.enter() initializes hardware and PitManager.
+    this.active = false;
     this.suppressPartialLapsOnExit = true;
     stopTimer();
     Common.resetAndEnterNotStarted(race);

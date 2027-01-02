@@ -182,7 +182,7 @@ public final class PaceHistory {
     }
     Driver d = p.getDriver();
     if (d == null || d.getEntityId() == null) return null;
-    if (d.getEntityId().startsWith(Driver.STEP_UP_DRIVER_ID_PREFIX)) return null;
+    if (Driver.isStepUp(d) || Driver.isLanePlaceholder(d)) return null;
     return d.getEntityId();
   }
 

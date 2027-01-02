@@ -66,8 +66,17 @@ describe("BugReportModalComponent", () => {
 
     translationServiceSpy = jasmine.createSpyObj("TranslationService", [
       "translate",
+      "getCurrentLanguageValue",
     ]);
-    translationServiceSpy.translate.and.callFake((key: string) => key);
+    translationServiceSpy.getCurrentLanguageValue.and.returnValue("en");
+    translationServiceSpy.translate.and.callFake(
+      (key: string, params?: Record<string, string>) => {
+        if (!params) {
+          return key;
+        }
+        return `${key}:${JSON.stringify(params)}`;
+      },
+    );
 
     await TestBed.configureTestingModule({
       imports: [BugReportModalComponent],
@@ -190,5 +199,62 @@ describe("BugReportModalComponent", () => {
     expect(component.body).toContain("### Question");
     expect(component.body).toContain("- Server Version: 1.2.0");
     expect(component.body).not.toContain("- Server Version: pending");
+  }));
+
+  it("should render log coverage summary when duration metadata is present and hide when opted out", fakeAsync(() => {
+    const startMs = new Date(2026, 11, 31, 21, 45, 0).getTime();
+    const endMs = new Date(2026, 11, 31, 22, 0, 0).getTime();
+    bugReportServiceSpy.getScrubbedLogs.and.returnValue(
+      of({
+        logs: "2026-12-31 21:45:00.000 INFO Start\n2026-12-31 22:00:00.000 INFO End",
+        lineCount: 2,
+        available: true,
+        durationSeconds: 900,
+        startTimeEpochMs: startMs,
+        endTimeEpochMs: endMs,
+      }),
+    );
+
+    isOpenSignal.set(true);
+    fixture.detectChanges();
+    tick();
+
+    expect(component.logCoverageSummary).toContain("BUG_REPORT_LOG_COVERAGE");
+    expect(component.logCoverageSummary).toContain("15");
+    const coverageEl = fixture.nativeElement.querySelector(
+      "#bug-report-log-coverage",
+    );
+    expect(coverageEl).not.toBeNull();
+    expect(coverageEl.textContent).toContain("BUG_REPORT_LOG_COVERAGE");
+
+    component.includeLogs = false;
+    fixture.detectChanges();
+    expect(component.logCoverageSummary).toBe("");
+    expect(
+      fixture.nativeElement.querySelector("#bug-report-log-coverage"),
+    ).toBeNull();
+  }));
+
+  it("should render under-one-minute coverage message for short logs", fakeAsync(() => {
+    const startMs = new Date(2026, 11, 31, 22, 0, 10).getTime();
+    const endMs = new Date(2026, 11, 31, 22, 0, 45).getTime();
+    bugReportServiceSpy.getScrubbedLogs.and.returnValue(
+      of({
+        logs: "2026-12-31 22:00:10.000 INFO Start\n2026-12-31 22:00:45.000 INFO End",
+        lineCount: 2,
+        available: true,
+        durationSeconds: 35,
+        startTimeEpochMs: startMs,
+        endTimeEpochMs: endMs,
+      }),
+    );
+
+    isOpenSignal.set(true);
+    fixture.detectChanges();
+    tick();
+
+    expect(component.logCoverageSummary).toContain(
+      "BUG_REPORT_LOG_COVERAGE_UNDER_MIN",
+    );
   }));
 });

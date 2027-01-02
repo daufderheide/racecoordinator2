@@ -117,6 +117,22 @@ Quando un microcontrollore si riavvia inaspettatamente durante la gara:
 - **Linee di Alimentazione AC Dedicate**:
     - Collegare l'alimentatore della pista e il computer a prese a muro separate o utilizzare una presa filtrata con protezione da sovratensioni.
 
+## Problemi di Sensori e Pulsanti di Chiamata {: #sensor-problems }
+
+### Doppi Giri, Giri Persi e Regolazione Antirimbalzo
+- **Funzionamento**: Su Arduino, il **Filtro Antirimbalzo ($\mu\text{s}$)** si applica all'intera scheda (predefinito **$200\,\mu\text{s}$**, $1\text{ ms} = 1000\,\mu\text{s}$) e filtra rumore elettrico e rimbalzi sui pin (distinto dal **Tempo Minimo sul Giro** nell'Editor Gare).
+- **Valori consigliati per tipo di sensore**:
+  - **IR / Ottico (Fototransistor)**: **`200–500 µs`** (predefinito `200 µs`; restare sotto `1000 µs` per auto veloci).
+  - **Effetto Hall**: **`200–500 µs`**.
+  - **Fotoresistenza / LDR**: **`500–2000 µs`**.
+  - **Contatto Reed**: **`1000–5000 µs`** (partire da ~`2000 µs`).
+  - **Dead Strip**: **`2000–5000 µs`** (fino a `10000 µs` su binari rumorosi).
+  - **Trackmate (Livelli 1–4)**: `1–2` per ottici/IR veloci, `2–3` standard, `3–4` per dead strip o reed.
+
+### Pause Inattese / False Chiamate Pista
+- **Protezione software**: Race Coordinator 2 richiede una **pressione continua di 20 ms** sui pulsanti di chiamata (Arduino, Phidget) più **1 secondo di pausa** dopo l'attivazione, scartando i picchi EMI (~200 µs) senza bloccare una pressione reale immediata.
+- **Soluzione**: Verifica che **Antirimbalzo** non sia a `0` (imposta almeno `200–500 µs` o `1000 µs+`), tieni i cavi dei pulsanti lontani dai binari di potenza e valuta un pull-up esterno (`1–4,7 kΩ`) con condensatore da `0,1 µF`.
+
 ## Problemi di Visualizzazione
 
 

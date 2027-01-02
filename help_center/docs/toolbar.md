@@ -67,7 +67,8 @@ Below is a complete description of each action icon that may appear on the edito
 
 ### Regenerate Heats {: #regenerate }
 - **Icon**: `sync` (rotating arrows)
-- **Description**: Re-runs the heat rotation generator to recalculate lane assignments and match-ups.
+- **Description**: Available on the **Modify Heats** (`Full Heat Grid`) toolbar. Re-runs the heat rotation generator from the current Racing lineup to recalculate lane assignments and match-ups for remaining unstarted heats while **preserving all heats up through the last started heat**.
+    - **Started & In-Progress Heat Protection**: Any heat that has already run, started its countdown, is currently racing, is paused, or has finished is locked to protect recorded laps, results, and standings. Regenerate Heats succeeds only if every started heat keeps its exact driver-to-lane assignments and remains in the schedule. If regeneration would modify or remove any started heat, RC2 cancels it and displays a list of the conflicting started heats with a **More Info** button showing lane-by-lane differences. See [Modifying & Regenerating Heats](raceday-operation.md#modifying-heats).
 
 ### Lane Distribution Check {: #lane-check }
 - **Icon**: `check` (checkmark / balance)

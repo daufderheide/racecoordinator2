@@ -66,36 +66,42 @@ import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { TeammateUtils } from "@app/utils/teammate.utils";
 
+import { ModifyHeatsService } from "./modify-heats.service";
 import {
-  DropContext,
-  DropResult,
-  ModifyHeatsService,
-} from "./modify-heats.service";
-import {
-  createLaneChoiceController,
   createModifyHeatsUndoManager,
-  executeApplyLaneChoice,
   executeLaneCheck,
   handleExitConfirm,
   handleGroupChange,
-  handleHeatDropHelper,
-  handleHeatMouseMove,
-  handlePointMouseMove,
   handleStepChange,
   handleTeammateChange,
   handleToggleStepUpBoundary,
-  initModifyHeatsLifecycle,
+  ModifyHeatsPoolsResult,
   navigateToEditorHelper,
-  performAutoSave,
-  refreshModifyHeatsPools,
-  removeDriverFromHeatHelper,
-  removeHeatHelper,
-  runRegenerateWorkflow,
   syncStepUpBoundaries,
 } from "./modify-heats-actions.helper";
 import { ModifyHeatsCars } from "./modify-heats-cars";
 import { ModifyHeatsExpanders } from "./modify-heats-expanders.helper";
 import { HeatGridStats } from "./modify-heats-grid-stats";
+import {
+  createHostLaneChoiceController,
+  handleHostAddFromAvailable,
+  handleHostAddHeat,
+  handleHostApplyLaneChoice,
+  handleHostDrop,
+  handleHostGridMouseMove,
+  handleHostHeatDragMoved,
+  handleHostHeatDrop,
+  handleHostHeatHover,
+  handleHostHeatMouseMove,
+  handleHostRegenerate,
+  handleHostRemoveFromHeat,
+  handleHostRemoveFromRacing,
+  handleHostRemoveHeat,
+  initModifyHeatsHost,
+  ModifyHeatsComponentHost,
+  performHostAutoSave,
+  refreshHostPools,
+} from "./modify-heats-host.helper";
 import { LaneChoiceSlot } from "./modify-heats-lane-choice.helper";
 import {
   calculateModalScale,
@@ -106,7 +112,6 @@ import {
   getModifyHeatsValidationError,
   getOriginalHeatDisplay as getOriginalHeatDisplayHelper,
   getParticipantAvatar,
-  getParticipantKey,
   getParticipantMeta,
   getParticipantName,
   getParticipantNickname,
@@ -120,12 +125,10 @@ import {
   isStepUpParticipant,
   isTeam,
   ModifyHeatsState,
-  revertSaveFailure,
   shouldShowOriginalHeatTag as shouldShowOriginalHeatTagHelper,
   validateGroupSequence,
 } from "./modify-heats-modal.utils";
 import {
-  addHeatToState,
   AvailableGroup,
   AvailableStep,
   buildModifyHeatsHelpSteps,
@@ -151,6 +154,8 @@ import {
   isStepUpEnabledHelper,
   resolveDraggedParticipant,
 } from "./modify-heats-ui.helper";
+import { RegenerateHeatConflictDetail } from "./modify-heats-validation.helper";
+import { RegenerateConflictsModalComponent } from "./regenerate-conflicts-modal.component";
 
 @Component({
   standalone: true,
@@ -174,6 +179,7 @@ import {
     CarPickDialogComponent,
     HeatsFilterBarComponent,
     HeatsGridDividerComponent,
+    RegenerateConflictsModalComponent,
   ],
 })
 export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
@@ -182,6 +188,13 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   private settingsService = inject(SettingsService);
   private route = inject(ActivatedRoute);
   private translationService = inject(TranslationService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private logger = inject(LoggerService);
+  private sanitizer = inject(DomSanitizer);
+  private navigationService =
+    inject(NavigationService, { optional: true }) ?? undefined;
+  private modifyHeatsService = inject(ModifyHeatsService);
 
   raceInput = input<Race | undefined>(undefined);
   trackInput = input<Track | undefined>(undefined);
@@ -236,16 +249,6 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   protected allDrivers: Driver[] = [];
   // Slotcars (#1210); none per racer when the cars stay in their lanes.
   protected cars = new ModifyHeatsCars(() => this.allDrivers, this.race);
-  protected laneChoice = createLaneChoiceController({
-    getLocalHeats: () => this.localHeats,
-    getRace: () => this.race(),
-    getTrack: () => this.track(),
-    getCurrentHeatNumber: () => this.currentHeatNumber(),
-    isHeatStarted: (h) => this.isHeatStarted(h),
-    getCustomGroupName: (grpIdx) => this.getCustomGroupName(grpIdx),
-    translationService: this.translationService,
-    raceService: this.raceService,
-  });
   private savingCount = 0;
   protected get isSaving(): boolean {
     return this.savingCount > 0;
@@ -293,6 +296,9 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   protected isLoading = false;
   protected equalityReport: any[] | null = null;
   protected isHeatsEqual: boolean = false;
+  protected regenerateConflicts = signal<RegenerateHeatConflictDetail[] | null>(
+    null,
+  );
   protected get isRacingDriversCollapsed(): boolean {
     return this.expanders.racingCollapsed;
   }
@@ -345,17 +351,10 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
       this.showStepDividers(),
       this.showGroupDividers(),
     );
-  private cdr = inject(ChangeDetectorRef);
   private highlightManager = new DriverHighlightManager(this.cdr);
   protected get highlightedDrivers(): Map<string, string> {
     return this.highlightManager.highlightedDrivers;
   }
-
-  private router = inject(Router);
-  private logger = inject(LoggerService);
-  private sanitizer = inject(DomSanitizer);
-  private navigationService =
-    inject(NavigationService, { optional: true }) ?? undefined;
 
   // Acknowledgement modal properties
   protected showAckModal = false;
@@ -364,6 +363,67 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
 
   // Undo Manager
   protected undoManager!: UndoManager<ModifyHeatsState>;
+  private readonly host: ModifyHeatsComponentHost = {
+    getLocalHeats: () => this.localHeats,
+    setLocalHeats: (h) => (this.localHeats = h),
+    getLocalParticipants: () => this.localParticipants,
+    setLocalParticipants: (p) => (this.localParticipants = p),
+    getAllDrivers: () => this.allDrivers,
+    setAllDrivers: (d) => (this.allDrivers = d),
+    getAllTeams: () => this.allTeams,
+    setAllTeams: (t) => (this.allTeams = t),
+    getRace: () => this.race(),
+    getTrack: () => this.track(),
+    getInitialHeats: () => this.heats(),
+    getInitialParticipants: () => this.participants(),
+    getCurrentHeatNumber: () => this.currentHeatNumber(),
+    isHeatStarted: (h) => this.isHeatStarted(h),
+    isParticipantInStartedHeat: (p) => this.isParticipantInStartedHeat(p),
+    isStepUpEnabled: () => this.isStepUpEnabled,
+    isSaving: () => this.isSaving,
+    isRecovering: () => this.isRecovering,
+    setRecovering: (v) => (this.isRecovering = v),
+    hasUnsavedOrLocalHeats: () =>
+      this.localHeats.length > 0 ||
+      this.hasUnsavedChanges ||
+      this.undoManager.hasChanges(),
+    setHasUnsavedChanges: (v) => (this.hasUnsavedChanges = v),
+    getUndoManager: () => this.undoManager,
+    getLaneChoice: () => this.laneChoice,
+    getHeatDragController: () => this.heatDragController,
+    getHighlightManager: () => this.highlightManager,
+    getSelectedGroup: () => this.selectedGroup(),
+    getSelectedStep: () => this.selectedStep(),
+    getDataService: () => this.dataService,
+    modifyHeatsService: this.modifyHeatsService,
+    raceConnectionService: this.raceConnectionService,
+    raceService: this.raceService,
+    translationService: this.translationService,
+    logger: this.logger,
+    route: this.route,
+    errorMessage: this.errorMessage,
+    regenerateConflicts: this.regenerateConflicts,
+    bumpSaving: this.bumpSaving,
+    showAckError: (t, m) => this.showAckError(t, m),
+    setPools: (pools, updateDb) => this.applyPools(pools, updateDb),
+    refreshAllPools: (updateDb) => this.refreshAllPools(updateDb),
+    onLaneCheck: (showModal) => this.onLaneCheck(showModal),
+    loadCars: () => this.cars.load(this.dataService),
+    initializeState: () => this.initializeState(),
+    finishDataLoad: () => this.finishDataLoad(),
+    setRaceState: (s) => this.localRaceState.set(s),
+    setCurrentHeatNumber: (n) => this.localCurrentHeatNumber.set(n),
+    detectChanges: () => this.cdr.detectChanges(),
+    markForCheck: () => this.cdr.markForCheck(),
+    getCustomGroupName: (g) => this.getCustomGroupName(g),
+    getValidationError: () => this.getValidationError(),
+    getHeatCardBounds: () => this.getHeatCardBounds(),
+    getLastStartedHeatIndex: () => this.getLastStartedHeatIndex(),
+    autoSave: (type, isGrp) => this.autoSave(type, isGrp),
+    updateSeeds: () => this.updateSeeds(),
+    exitToReturnUrl: () => this.exitToReturnUrl(),
+  };
+  protected laneChoice = createHostLaneChoiceController(this.host);
   get activeUndoManager(): UndoManager<any> {
     return this.laneChoice.viewMode() === "laneChoice"
       ? this.laneChoice.undoManager
@@ -398,8 +458,6 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
       (h) => this.isHeatStarted(h),
     );
 
-  private modifyHeatsService = inject(ModifyHeatsService);
-
   constructor(protected dataService: DataService) {
     this.undoManager = createModifyHeatsUndoManager(
       () => ({
@@ -431,50 +489,7 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.updateScale();
     this.isLoading = true;
-    this.subscriptions.push(
-      ...initModifyHeatsLifecycle({
-        dataService: this.dataService,
-        modifyHeatsService: this.modifyHeatsService,
-        raceConnectionService: this.raceConnectionService,
-        raceService: this.raceService,
-        undoManager: this.undoManager,
-        laneChoiceUndoManager: this.laneChoice.undoManager,
-        logger: this.logger,
-        initialHeats: this.heats(),
-        initialParticipants: this.participants(),
-        isStepUpEnabled: () => this.isStepUpEnabled,
-        stepUp: this.race()?.step_up,
-        setHeatsAndParticipants: (heats, participants) => {
-          this.localHeats = heats;
-          this.localParticipants = participants;
-        },
-        markDirtyFromSavedState: () => {
-          this.hasUnsavedChanges = true;
-        },
-        loadCars: () => this.cars.load(this.dataService),
-        setAllDrivers: (drivers) => (this.allDrivers = drivers),
-        setAllTeams: (teams) => (this.allTeams = teams),
-        refreshAllPools: (updateDb) => this.refreshAllPools(updateDb),
-        onLaneCheck: () => this.onLaneCheck(false),
-        initializeState: () => this.initializeState(),
-        finishDataLoad: () => this.finishDataLoad(),
-        isRecovering: () => this.isRecovering,
-        hasUnsavedOrLocalHeats: () =>
-          this.localHeats.length > 0 ||
-          this.hasUnsavedChanges ||
-          this.undoManager.hasChanges(),
-        onRaceState: (state) => {
-          this.localRaceState.set(state);
-          this.laneChoice.enforceEligibility();
-        },
-        onCurrentHeat: (heat) => {
-          this.localCurrentHeatNumber.set(heat?.heatNumber);
-          this.laneChoice.enforceEligibility();
-        },
-        onUndoRedo: (type) => this.autoSave(type),
-        onDetectChanges: () => this.cdr.detectChanges(),
-      }),
-    );
+    this.subscriptions.push(...initModifyHeatsHost(this.host));
     this.updateDropListConnections();
   }
 
@@ -585,16 +600,7 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
     return isStepUpEnabledHelper(this.race(), this.localHeats);
   }
 
-  private refreshAllPools(updateDb = false): void {
-    const pools = refreshModifyHeatsPools(
-      this.localHeats,
-      this.localParticipants,
-      this.allDrivers,
-      this.allTeams,
-      this.race()?.step_up,
-      this.track()?.lanes?.length || 4,
-      this.isStepUpEnabled,
-    );
+  private applyPools(pools: ModifyHeatsPoolsResult, updateDb: boolean): void {
     this.driverPool = pools.driverPool;
     this.stepUpPool = pools.stepUpPool;
     this.heatDropListIds = pools.dropListIds;
@@ -605,6 +611,9 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
       this.databaseParticipants = pools.databaseParticipants;
     }
   }
+
+  private refreshAllPools = (updateDb = false): void =>
+    refreshHostPools(this.host, updateDb);
 
   protected onStepChange(heat: Heat, newStep: number) {
     handleStepChange(heat, newStep);
@@ -690,70 +699,14 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
       this.translationService,
     );
 
-  private getServiceContext(): DropContext {
-    return {
-      localHeats: this.localHeats,
-      localParticipants: this.localParticipants,
-      allDrivers: this.allDrivers,
-      allTeams: this.allTeams,
-      race: this.race(),
-      isHeatStarted: (h) => this.isHeatStarted(h),
-      isParticipantInStartedHeat: (p) => this.isParticipantInStartedHeat(p),
-    };
-  }
+  protected onDrop = (event: CdkDragDrop<any>): void =>
+    handleHostDrop(this.host, event);
 
-  private syncAndAutoSave(updateDb = false): void {
-    this.refreshAllPools(updateDb);
-    this.undoManager.captureState();
-    this.autoSave();
-  }
+  protected onRemoveFromRacing = (participant: RaceParticipant): void =>
+    handleHostRemoveFromRacing(this.host, participant);
 
-  private applyMutationResult(
-    result: DropResult,
-    removedParticipant?: RaceParticipant,
-  ): void {
-    if (result.error) {
-      this.showAckError(result.error.title, result.error.message);
-    }
-    if (result.actionTaken) {
-      this.localHeats = result.updatedHeats;
-      this.localParticipants = result.updatedParticipants;
-      if (removedParticipant) {
-        this.highlightManager.removeDriver(
-          getParticipantKey(removedParticipant),
-        );
-      }
-      this.updateSeeds();
-      this.syncAndAutoSave(true);
-    }
-  }
-
-  protected onDrop(event: CdkDragDrop<any>) {
-    this.applyMutationResult(
-      this.modifyHeatsService.handleDrop(event, this.getServiceContext()),
-    );
-  }
-
-  protected onRemoveFromRacing(participant: RaceParticipant) {
-    if (this.isSaving) return;
-    this.applyMutationResult(
-      this.modifyHeatsService.handleRemoveFromRacing(
-        participant,
-        this.getServiceContext(),
-      ),
-      participant,
-    );
-  }
-
-  protected onAddFromAvailable(item: Driver | Team) {
-    if (this.isSaving) return;
-    this.applyMutationResult(
-      this.modifyHeatsService.handleAddFromAvailable(
-        item,
-        this.getServiceContext(),
-      ),
-    );
-  }
+  protected onAddFromAvailable = (item: Driver | Team): void =>
+    handleHostAddFromAvailable(this.host, item);
 
   protected isParticipantInStartedHeat(participant: RaceParticipant): boolean {
     return isParticipantInStartedHeat(participant, this.localHeats, (h) =>
@@ -778,124 +731,38 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   protected onHeatDragEnded = (): void => this.heatDragController.onDragEnded();
 
   protected onHeatHover = (index: number): void =>
-    this.heatDragController.onHover(
-      index,
-      this.localHeats,
-      this.getLastStartedHeatIndex(),
-      (h) => this.isHeatStarted(h),
-    );
+    handleHostHeatHover(this.host, index);
 
   protected onHeatMouseEnter = (index: number, event: MouseEvent): void =>
-    this.onHeatMouseMove(index, event);
+    handleHostHeatMouseMove(this.host, index, event);
 
   protected onHeatMouseMove = (index: number, event: MouseEvent): void =>
-    handleHeatMouseMove(
-      index,
-      event,
-      this.heatDragController,
-      this.localHeats,
-      this.getLastStartedHeatIndex(),
-      (h) => this.isHeatStarted(h),
-    );
+    handleHostHeatMouseMove(this.host, index, event);
 
   protected onGridMouseMove = (event: MouseEvent): void =>
-    handlePointMouseMove(
-      event.clientX,
-      event.clientY,
-      this.heatDragController,
-      this.localHeats,
-      this.getLastStartedHeatIndex(),
-      (h: Heat) => this.isHeatStarted(h),
-    );
+    handleHostGridMouseMove(this.host, event);
 
   protected onHeatDragMoved = (event: CdkDragMove<Heat>): void =>
-    handlePointMouseMove(
-      event.pointerPosition.x,
-      event.pointerPosition.y,
-      this.heatDragController,
-      this.localHeats,
-      this.getLastStartedHeatIndex(),
-      (h: Heat) => this.isHeatStarted(h),
-    );
+    handleHostHeatDragMoved(this.host, event);
 
   protected getHeatCardBounds = (): HeatCardBounds[] =>
     collectHeatCardBounds(this.localHeats, (h) => this.isHeatStarted(h));
 
-  protected onHeatDrop(event: CdkDragDrop<Heat[]>): void {
-    const newHeats = handleHeatDropHelper(
-      event,
-      this.heatDragController,
-      this.localHeats,
-      this.getLastStartedHeatIndex(),
-      (h) => this.isHeatStarted(h),
-      () => this.getHeatCardBounds(),
-      this.isStepUpEnabled,
-      this.race()?.step_up,
-    );
-    if (newHeats) {
-      this.localHeats = newHeats;
-      this.syncAndAutoSave();
-    }
-  }
+  protected onHeatDrop = (event: CdkDragDrop<Heat[]>): void =>
+    handleHostHeatDrop(this.host, event);
 
-  protected onAddHeat(): void {
-    if (this.isSaving) return;
-    addHeatToState(
-      this.localHeats,
-      this.selectedGroup(),
-      this.selectedStep(),
-      this.race()?.step_up,
-      this.isStepUpEnabled,
-    );
-    this.syncAndAutoSave();
-  }
+  protected onAddHeat = (): void => handleHostAddHeat(this.host);
 
-  protected onRemoveHeat(index: number): void {
-    if (this.isSaving) return;
-    if (
-      !removeHeatHelper(
-        this.localHeats,
-        index,
-        (h) => this.isHeatStarted(h),
-        this.race()?.step_up,
-        this.isStepUpEnabled,
-      )
-    ) {
-      return;
-    }
-    this.syncAndAutoSave();
-  }
+  protected onRemoveHeat = (index: number): void =>
+    handleHostRemoveHeat(this.host, index);
 
-  protected onRemoveFromHeat(heatIdx: number, laneIdx: number): void {
-    if (this.isSaving) return;
-    if (
-      !removeDriverFromHeatHelper(this.localHeats, heatIdx, laneIdx, (h) =>
-        this.isHeatStarted(h),
-      )
-    ) {
-      return;
-    }
-    this.syncAndAutoSave();
-  }
+  protected onRemoveFromHeat = (heatIdx: number, laneIdx: number): void =>
+    handleHostRemoveFromHeat(this.host, heatIdx, laneIdx);
 
-  protected onRegenerateHeats() {
-    this.errorMessage.set(undefined);
-    runRegenerateWorkflow({
-      localParticipants: this.localParticipants,
-      dataService: this.dataService,
-      onStartSaving: () => this.bumpSaving(1),
-      onSuccess: (heats) => {
-        this.localHeats = heats;
-        this.raceService.resetLaneChoiceCompletedGroups?.();
-        this.syncAndAutoSave(true);
-      },
-      onError: (msg) => {
-        this.errorMessage.set(msg);
-        this.showAckError("RD_REGENERATE_HEATS_FAILED", msg);
-      },
-      onComplete: () => this.bumpSaving(-1),
-    });
-  }
+  protected onRegenerateHeats = (): void => handleHostRegenerate(this.host);
+
+  protected closeRegenerateConflictsModal = (): void =>
+    this.regenerateConflicts.set(null);
 
   get canSave(): boolean {
     return !this.isSaving && this.getValidationError() === null;
@@ -956,17 +823,7 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   }
 
   protected applyLaneChoiceAndSave = (): void =>
-    executeApplyLaneChoice({
-      laneChoice: this.laneChoice,
-      localHeats: this.localHeats,
-      isStepUpEnabled: this.isStepUpEnabled,
-      stepUp: this.race()?.step_up,
-      route: this.route,
-      refreshPools: () => this.refreshAllPools(false),
-      captureState: () => this.undoManager.captureState(),
-      autoSave: () => this.autoSave("push"),
-      exitToReturnUrl: () => this.exitToReturnUrl(),
-    });
+    handleHostApplyLaneChoice(this.host);
 
   protected onSlotDropped = (
     event: CdkDragDrop<any, any>,
@@ -990,34 +847,7 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
     triggeredBy: UndoEventType = "push",
     isGroupChange: boolean = false,
   ) {
-    performAutoSave({
-      validationError: this.getValidationError(),
-      triggeredBy,
-      isGroupChange,
-      translationService: this.translationService,
-      undoManager: this.undoManager,
-      setErrorMessage: (msg) => this.errorMessage.set(msg),
-      setHasUnsavedChanges: (dirty) => (this.hasUnsavedChanges = dirty),
-      onLaneCheck: () => this.onLaneCheck(false),
-      onStartSaving: () => this.bumpSaving(1),
-      onFailure: () => this.handleSaveFailure(triggeredBy),
-      onComplete: () => this.bumpSaving(-1),
-      localHeats: this.localHeats,
-      localParticipants: this.localParticipants,
-      track: this.track(),
-      isHeatStarted: (h) => this.isHeatStarted(h),
-      dataService: this.dataService,
-    });
-  }
-
-  private handleSaveFailure(triggeredBy: UndoEventType) {
-    this.isRecovering = true;
-    try {
-      revertSaveFailure(triggeredBy, this.undoManager);
-    } finally {
-      this.isRecovering = false;
-    }
-    this.hasUnsavedChanges = false;
+    performHostAutoSave(this.host, triggeredBy, isGroupChange);
   }
 
   setGroupFilter = (grpIndex: number | null): void =>

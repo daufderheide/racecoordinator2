@@ -294,6 +294,7 @@ export class LaneGridRepairHelper {
         workingWidgets = LaneGridReplicationHelper.syncAllMasterWidgetsToLanes(
           gridSession,
           workingWidgets,
+          { adoptUnassignedWidgets: false },
         );
       }
     }

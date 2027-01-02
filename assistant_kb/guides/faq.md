@@ -170,13 +170,26 @@ Page: `race-editor`
 Double or extra laps:
 - Raise Minimum Lap Time in Race Editor > General (Lap filters). Any lap faster than this is ignored. The factory races use 3 seconds. Set it a bit under your fastest real lap.
 - Auto Yellow on Min Lap Time can call a yellow when a too-fast lap happens.
-- Arduino: Track Editor > Interfaces > Debounce Time (microseconds) filters sensor noise. Under 1000 is normal. Trackmate has Debounce 1 to 4.
+- Arduino: Track Editor > Interfaces > Debounce Time (microseconds, default `200 µs`) filters pin noise and bounce. Recommended ranges by lap sensor type: **IR/Optical or Hall-effect** `200–500 µs`, **Photoresistor/LDR** `500–2000 µs`, **Reed Switch** `1000–5000 µs` (start ~`2000 µs`), **Dead Strip** `2000–5000 µs`. Trackmate uses Debounce levels `1–4` (`1–2` optical, `2–3` standard, `3–4` dead strip/reed).
 
 Laps not counting:
 - Check the interface is connected and the right COM Port is picked in Track Editor > Interfaces.
 - Check each lane's lap pin (Lap L1, Lap L2 and so on) on the Arduino.
 - If your sensors work the other way round, tick Normally Closed Lane Sensors (Arduino) or Normally Closed Sensors (Trackmate).
-- Make sure Minimum Lap Time is not longer than a real lap.
+- Make sure Minimum Lap Time is not longer than a real lap, and lower Debounce Time if fast cars miss narrow optical sensors.
+
+Page: `track-editor`
+
+### What Arduino Debounce Time should I use, and how are Call Buttons protected?
+
+Arduino Debounce Time (`µs`, default `200 µs`) applies to all read pins on that board and is separate from Minimum Lap Time (whole-lap filter in seconds):
+- **IR / Optical (Phototransistor)**: `200–500 µs` (keep under `1000 µs` so fast cars are not missed).
+- **Hall-Effect**: `200–500 µs`.
+- **Photoresistor / LDR**: `500–2000 µs` (smooths threshold jitter).
+- **Reed Switch**: `1000–5000 µs` (start around `2000 µs` to absorb reed bounce).
+- **Dead Strip**: `2000–5000 µs` (up to `10000 µs` if braids spark/chatter).
+
+You do not need a high Arduino Debounce Time just to protect Track Call buttons: RC2 enforces a **20 ms continuous hold check** on raw call-button inputs (Arduino, Phidget) before pausing or resuming, plus a **1-second cooldown** after triggers. Sub-millisecond EMI spikes are ignored without consuming the 1-second cooldown. If you still see random pauses, make sure Debounce Time is not `0`, route call-button wires away from track power, or add an external `1–4.7 kΩ` pull-up resistor and `0.1 µF` capacitor.
 
 Page: `track-editor`
 
@@ -580,3 +593,13 @@ To check your exact version, open **Help > About** (which shows both **Client Ve
 Community testing across **Alpha**, **Beta**, and **Official** helps find issues before Official releases ship, and bug fixes are generally prioritized ahead of new feature work across all release tiers.
 
 Page: `raceday-setup`
+
+### Why can't I modify a heat that has already run or is in progress? Why did Regenerate Heats fail?
+
+In **Race Control > Modify Heats**, any heat that has **already run, already started, or is currently in progress** is locked (`lock` icon) and cannot be edited, reordered, or deleted:
+
+- **When a heat locks:** A heat locks as soon as its countdown starts (`Starting`), while racing (`Racing`), while paused (`Paused`), during finishing (`Heat Over`), or once completed or advanced past. After the race ends (`Race Over`), all heats are locked. Also, any driver or team who has already run in a started heat cannot be removed from the race. Only upcoming **Not Started** heats (plus the current heat before starting it, or after **Restart Heat** clears its data back to Not Started) can be modified.
+- **Why it is locked:** To preserve **race integrity, recorded lap and segment times, fuel usage, crash/penalty totals, heat results, and overall standings**. Changing drivers or lanes after laps or times have been recorded would invalidate recorded heat results and corrupt championship standings and driver statistics.
+- **How Regenerate Heats works with started heats:** Clicking **Regenerate Heats** (`sync` button in **Full Heat Grid**) rebuilds the rotation from the current **Racing** list while **preserving all heats up through the last started heat**. It succeeds only if every already-started heat keeps the exact same driver-to-lane assignments and remains in the schedule (for instance, adding a late participant or removing someone scheduled only in future unstarted heats). If regenerating would change or remove any started heat, RC2 cancels regeneration (`Regenerate Heats Failed`) and lists every conflicting started heat with a **More Info** button showing lane-by-lane comparisons (`Hide Info` to collapse). Edit future unstarted heats manually in **Full Heat Grid** or restart the race if you need to regenerate from Heat 1.
+
+Page: `raceday`

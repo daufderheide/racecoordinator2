@@ -564,6 +564,35 @@ describe("EventEditorComponent", () => {
       expect(component.isEditMode).toBeFalse();
     });
 
+    it("should prompt discard confirmation and revert when leaving edit mode with duplicate name", async () => {
+      fixture.detectChanges();
+      const evt2: Event = {
+        entity_id: "evt_2",
+        name: "Second Event",
+        description: "",
+        auto_advance_time: 0,
+        races: [{ raceId: "r1", maxDrivers: 4 }],
+      };
+      component.existingEvents.push(evt2);
+      component.isEditMode = true;
+      component.editingEvent.name = "Second Event";
+
+      component.onToggleEditMode();
+      await Promise.resolve();
+
+      expect(component.showDiscardConfirm).toBeTrue();
+      expect(component.discardMessage).toContain(
+        "DISCARD_REASON_EVENT_NAME_DUPLICATE",
+      );
+      expect(component.isEditMode).toBeTrue();
+
+      component.onConfirmDiscard();
+      await Promise.resolve();
+      expect(component.isEditMode).toBeFalse();
+      expect(component.editingEvent.name).toBe("Existing Event");
+      expect(component.isNavigationApproved).toBeFalse();
+    });
+
     it("should select event by id from dropdown when not in edit mode", () => {
       fixture.detectChanges();
       expect(component.selectedEventId).toBe("evt_1");

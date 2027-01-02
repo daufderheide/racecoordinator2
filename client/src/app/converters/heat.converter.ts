@@ -92,6 +92,9 @@ export class HeatConverter {
             (dProto as any).cps_completed_by_window),
         ]
       : [];
+    hd.stepUpLaneIndex = Number(
+      dProto.stepUpLaneIndex ?? (dProto as any).step_up_lane_index ?? 0,
+    );
 
     return hd;
   }

@@ -22,6 +22,40 @@ export const TRACK_SCALE_OPTIONS = [
   { label: "1/1", value: 1.0 },
 ];
 
+export class TrackColorDebouncer {
+  private timer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(
+    private readonly delayMs: number,
+    private readonly onFlush: () => void,
+    private readonly onSchedule?: () => void,
+  ) {}
+
+  schedule(): void {
+    this.clear();
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.onFlush();
+    }, this.delayMs);
+    this.onSchedule?.();
+  }
+
+  flush(): void {
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+      this.onFlush();
+    }
+  }
+
+  clear(): void {
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+  }
+}
+
 export class TrackLaneHelper {
   static normalizeTrackScale(scale: number | undefined): number {
     if (

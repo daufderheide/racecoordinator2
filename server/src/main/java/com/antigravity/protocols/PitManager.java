@@ -1,6 +1,8 @@
 package com.antigravity.protocols;
 
 import com.antigravity.protocols.arduino.ArduinoConfig.LapPinPitBehavior;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
@@ -144,6 +146,7 @@ public class PitManager {
         return;
       }
       long currentTime = timeSupplier.getAsLong();
+      List<CarData> events = new ArrayList<>();
       synchronized (this) {
         for (int laneIndex = 0; laneIndex < numLanes; laneIndex++) {
           if (laneInPits[laneIndex]) {
@@ -153,7 +156,7 @@ public class PitManager {
             }
             lastRefuelTimeMs[laneIndex] = currentTime;
 
-            listener.onCarData(
+            events.add(
                 new CarData(
                     laneIndex,
                     deltaTimeSeconds,
@@ -165,6 +168,9 @@ public class PitManager {
                     -1));
           }
         }
+      }
+      for (CarData event : events) {
+        listener.onCarData(event);
       }
     } catch (Exception e) {
       logger.error("Error in PitManager refuel scheduler tick", e);
@@ -178,74 +184,97 @@ public class PitManager {
     return laneInPits[laneIndex];
   }
 
-  public synchronized void handlePitIn(int laneIndex, boolean active) {
-    if (laneIndex < 0 || laneIndex >= numLanes) {
-      return;
-    }
-    if (active) {
-      updatePitState(laneIndex, true);
-    }
-  }
-
-  public synchronized void handlePitOut(int laneIndex, boolean active) {
-    if (laneIndex < 0 || laneIndex >= numLanes) {
-      return;
-    }
-    boolean pairedPitIn = Boolean.TRUE.equals(hasPitInConfiguredSupplier.apply(laneIndex));
-    if (pairedPitIn) {
-      if (lastPitOutActive[laneIndex] && !active) {
-        updatePitState(laneIndex, false);
+  public void handlePitIn(int laneIndex, boolean active) {
+    CarData event = null;
+    synchronized (this) {
+      if (laneIndex < 0 || laneIndex >= numLanes) {
+        return;
       }
-    } else {
-      updatePitState(laneIndex, active);
+      if (active) {
+        event = updatePitStateLocked(laneIndex, true);
+      }
     }
-    lastPitOutActive[laneIndex] = active;
+    dispatchCarData(event);
   }
 
-  public synchronized void handlePitOutPulse(int laneIndex) {
+  public void handlePitOut(int laneIndex, boolean active) {
+    CarData event = null;
+    synchronized (this) {
+      if (laneIndex < 0 || laneIndex >= numLanes) {
+        return;
+      }
+      boolean pairedPitIn = Boolean.TRUE.equals(hasPitInConfiguredSupplier.apply(laneIndex));
+      if (pairedPitIn) {
+        if (lastPitOutActive[laneIndex] && !active) {
+          event = updatePitStateLocked(laneIndex, false);
+        }
+      } else {
+        event = updatePitStateLocked(laneIndex, active);
+      }
+      lastPitOutActive[laneIndex] = active;
+    }
+    dispatchCarData(event);
+  }
+
+  public void handlePitOutPulse(int laneIndex) {
     handlePitOut(laneIndex, true);
     handlePitOut(laneIndex, false);
   }
 
-  public synchronized void handlePitInOut(int laneIndex, boolean active) {
-    if (laneIndex < 0 || laneIndex >= numLanes) {
-      return;
+  public void handlePitInOut(int laneIndex, boolean active) {
+    CarData event;
+    synchronized (this) {
+      if (laneIndex < 0 || laneIndex >= numLanes) {
+        return;
+      }
+      event = updatePitStateLocked(laneIndex, active);
     }
-    updatePitState(laneIndex, active);
+    dispatchCarData(event);
   }
 
-  public synchronized void handleLapPinPit(
-      int laneIndex, LapPinPitBehavior behavior, boolean active) {
-    if (laneIndex < 0 || laneIndex >= numLanes || behavior == null) {
-      return;
-    }
+  public void handleLapPinPit(int laneIndex, LapPinPitBehavior behavior, boolean active) {
+    CarData event = null;
+    synchronized (this) {
+      if (laneIndex < 0 || laneIndex >= numLanes || behavior == null) {
+        return;
+      }
 
-    boolean pairedPitIn = Boolean.TRUE.equals(hasPitInConfiguredSupplier.apply(laneIndex));
-    boolean wasActive = lastLapPinActive[laneIndex];
+      boolean pairedPitIn = Boolean.TRUE.equals(hasPitInConfiguredSupplier.apply(laneIndex));
+      boolean wasActive = lastLapPinActive[laneIndex];
 
-    if (active) {
-      if (behavior == LapPinPitBehavior.PIT_IN || behavior == LapPinPitBehavior.PIT_IN_OUT) {
-        updatePitState(laneIndex, true);
-      } else if (behavior == LapPinPitBehavior.PIT_OUT) {
-        if (!pairedPitIn) {
-          updatePitState(laneIndex, false);
+      if (active) {
+        if (behavior == LapPinPitBehavior.PIT_IN || behavior == LapPinPitBehavior.PIT_IN_OUT) {
+          event = updatePitStateLocked(laneIndex, true);
+        } else if (behavior == LapPinPitBehavior.PIT_OUT) {
+          if (!pairedPitIn) {
+            event = updatePitStateLocked(laneIndex, false);
+          }
+        }
+      } else {
+        if (behavior == LapPinPitBehavior.PIT_IN_OUT) {
+          event = updatePitStateLocked(laneIndex, false);
+        } else if (behavior == LapPinPitBehavior.PIT_OUT) {
+          if (pairedPitIn && wasActive) {
+            event = updatePitStateLocked(laneIndex, false);
+          }
         }
       }
-    } else {
-      if (behavior == LapPinPitBehavior.PIT_IN_OUT) {
-        updatePitState(laneIndex, false);
-      } else if (behavior == LapPinPitBehavior.PIT_OUT) {
-        if (pairedPitIn && wasActive) {
-          updatePitState(laneIndex, false);
-        }
-      }
+      lastLapPinActive[laneIndex] = active;
     }
-    lastLapPinActive[laneIndex] = active;
+    dispatchCarData(event);
   }
 
-  public synchronized void updatePitState(int laneIndex, boolean inPits) {
+  public void updatePitState(int laneIndex, boolean inPits) {
+    CarData event;
+    synchronized (this) {
+      event = updatePitStateLocked(laneIndex, inPits);
+    }
+    dispatchCarData(event);
+  }
+
+  private CarData updatePitStateLocked(int laneIndex, boolean inPits) {
     if (laneIndex < 0 || laneIndex >= numLanes) {
-      return;
+      return null;
     }
     if (laneInPits[laneIndex] != inPits) {
       if (isFuelRace()) {
@@ -254,19 +283,22 @@ public class PitManager {
       }
       laneInPits[laneIndex] = inPits;
 
-      ProtocolListener listener = listenerSupplier.get();
       if (inPits) {
         lastRefuelTimeMs[laneIndex] = timeSupplier.getAsLong();
-        if (listener != null) {
-          listener.onCarData(
-              new CarData(laneIndex, 0.0, 0, 0, true, CarLocation.PitRow, CarLocation.Main, -1));
-        }
+        return new CarData(laneIndex, 0.0, 0, 0, true, CarLocation.PitRow, CarLocation.Main, -1);
       } else {
         lastRefuelTimeMs[laneIndex] = 0;
-        if (listener != null) {
-          listener.onCarData(
-              new CarData(laneIndex, 0.0, 0, 0, false, CarLocation.Main, CarLocation.PitRow, -1));
-        }
+        return new CarData(laneIndex, 0.0, 0, 0, false, CarLocation.Main, CarLocation.PitRow, -1);
+      }
+    }
+    return null;
+  }
+
+  private void dispatchCarData(CarData event) {
+    if (event != null) {
+      ProtocolListener listener = listenerSupplier.get();
+      if (listener != null) {
+        listener.onCarData(event);
       }
     }
   }

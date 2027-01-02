@@ -117,6 +117,22 @@ Wenn ein Mikrocontroller während des Rennbetriebs unerwartet zurückgesetzt wir
 - **Getrennte Stromkreise**:
     - Schließen Sie Bahnnetzteil und Zeitnahme-Computer an getrennte Steckdosen an oder nutzen Sie eine Steckdosenleiste mit Überspannungs- und Netzfilter.
 
+## Sensor- & Chaostastenprobleme {: #sensor-problems }
+
+### Doppelzählungen, verpasste Runden & Entprellung
+- **How Arduino Debounce Works**: Die **Entprellzeit ($\mu\text{s}$)** gilt boardweit für alle Lesepins eines Arduino (Standard **$200\,\mu\text{s}$**, $1\text{ ms} = 1000\,\mu\text{s}$) und filtert elektrisches Rauschen sowie Kontaktprellen (getrennt von der **Mindestrundenzeit** im Renn-Editor).
+- **Empfohlene Werte nach Sensortyp**:
+  - **IR / Optisch (Fototransistor)**: **`200–500 µs`** (Standard `200 µs`; unter `1000 µs` für schnelle Fahrzeuge).
+  - **Hall-Sensor**: **`200–500 µs`**.
+  - **Fotowiderstand / LDR**: **`500–2000 µs`**.
+  - **Reedschalter**: **`1000–5000 µs`** (Start ca. `2000 µs`).
+  - **Dead Strip**: **`2000–5000 µs`** (bis `10000 µs` bei starkem Schleiferprellen).
+  - **Trackmate (Stufen 1–4)**: `1–2` für schnelle IR-Sensoren, `2–3` Standard, `3–4` für Dead Strips/Reeds.
+
+### Unerwartete Chaostasten-Auslösungen / Zufällige Pausen
+- **Software-Schutz**: Race Coordinator 2 verlangt bei Tastereingängen (Arduino, Phidget) eine **durchgehende Haltezeit von 20 ms** (plus **1 s Abklingzeit** nach Auslösung), sodass EMV-Spitzen (~200 µs) ignoriert werden, ohne die 1-s-Sperrzeit auszulösen.
+- **Lösung**: Prüfen, dass **Entprellzeit ($\mu\text{s}$)** nicht auf `0` steht (mindestens `200–500 µs`, besser `1000 µs+`), Tasterleitungen getrennt von Bahnstrom verlegen und ggf. externen Pull-up (`1–4,7 kΩ`) mit `0,1 µF`-Kondensator nachrüsten.
+
 ## Anzeigeprobleme
 
 

@@ -139,6 +139,7 @@ public class HeatConverter {
         .setPitStopElapsed(data.getPitStopElapsed())
         .setPitPenaltyStatus(data.getPitPenaltyStatus())
         .addAllCpsCompletedByWindow(data.getCpsCompletedByWindow())
+        .setStepUpLaneIndex(data.getStepUpLaneIndex())
         .build();
   }
 }

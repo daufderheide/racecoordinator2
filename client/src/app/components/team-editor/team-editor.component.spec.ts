@@ -696,6 +696,31 @@ describe("TeamEditorComponent", () => {
       expect(component.isEditMode).toBeFalse();
     });
 
+    it("should prompt discard confirmation and revert when leaving edit mode with duplicate team name", async () => {
+      const team1 = new Team("t1", "Team Alpha", "", []);
+      const team2 = new Team("t2", "Team Beta", "", []);
+      component.allTeams = [team1, team2];
+      component.selectTeam(team1);
+      component.isEditMode = true;
+      component.editingTeam!.name = "Team Beta";
+
+      component.onToggleEditMode();
+      await Promise.resolve();
+
+      expect(component.showDiscardConfirm).toBeTrue();
+      expect(component.discardMessage).toContain(
+        "DISCARD_REASON_TEAM_NAME_DUPLICATE",
+      );
+      expect(component.isEditMode).toBeTrue();
+      expect(dataService.updateTeam).not.toHaveBeenCalled();
+
+      component.onConfirmDiscard();
+      await Promise.resolve();
+      expect(component.isEditMode).toBeFalse();
+      expect(component.editingTeam!.name).toBe("Team Alpha");
+      expect(component.isNavigationApproved).toBeFalse();
+    });
+
     it("should remain in edit mode after successful autoSaveTeam", fakeAsync(() => {
       component.isEditMode = true;
       const team = new Team("t1", "Team Alpha", "", []);

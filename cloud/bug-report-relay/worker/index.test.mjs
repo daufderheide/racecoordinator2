@@ -308,3 +308,53 @@ test("POST /api/report includes Reported by @username when provided", async () =
     globalThis.fetch = originalFetch;
   }
 });
+
+test("POST /api/report stores logs over 512 KB in R2 up to 2 MB while keeping inline issue body bounded", async () => {
+  const r2 = createMemoryR2();
+  let sentIssue = null;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (_url, init) => {
+    sentIssue = JSON.parse(init.body);
+    return new Response(
+      JSON.stringify({
+        number: 201,
+        html_url: "https://github.com/daufderheide/racecoordinator2/issues/201",
+      }),
+      { status: 201 },
+    );
+  };
+
+  try {
+    const headMarker = "HEAD_MARKER\n";
+    const tailMarker = "\nTAIL_MARKER";
+    const filler = "A".repeat(700 * 1024);
+    const largeLogs = `${headMarker}${filler}${tailMarker}`;
+
+    const res = await worker.fetch(
+      new Request("https://relay.example.workers.dev/api/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: "[Raceday] -- Large log",
+          body: "Details",
+          includeLogs: true,
+          logs: largeLogs,
+        }),
+      }),
+      { GITHUB_TOKEN: "ghp_test", ATTACHMENTS: r2 },
+    );
+
+    assert.equal(res.status, 201);
+    const json = await res.json();
+    const stored = r2.store.get(`reports/${json.reportId}/racecoordinator-scrubbed.log`);
+    assert.ok(stored);
+    const storedText = new TextDecoder().decode(stored.body);
+    assert.equal(storedText.length, largeLogs.length);
+    assert.ok(storedText.startsWith("HEAD_MARKER"));
+    assert.ok(storedText.endsWith("TAIL_MARKER"));
+    assert.ok(sentIssue.body.length < 30_000);
+    assert.match(sentIssue.body, /TAIL_MARKER/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

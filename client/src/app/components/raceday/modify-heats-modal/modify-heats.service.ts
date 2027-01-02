@@ -393,11 +393,28 @@ export class ModifyHeatsService {
         return false;
       }
 
+      const sourceStepUpIdx = this.getStepUpLaneIndexInLane(
+        heats,
+        fromHIdx,
+        fromLIdx,
+      );
+      const targetStepUpIdx = this.getStepUpLaneIndexInLane(
+        heats,
+        toHIdx,
+        toLIdx,
+      );
+
       this.removeDriverFromHeat(heats, fromHIdx, fromLIdx);
       this.removeDriverFromHeat(heats, toHIdx, toLIdx);
-      this.addDriverToHeat(heats, toHIdx, toLIdx, participant);
+      this.addDriverToHeat(heats, toHIdx, toLIdx, participant, sourceStepUpIdx);
       if (existingOccupant) {
-        this.addDriverToHeat(heats, fromHIdx, fromLIdx, existingOccupant);
+        this.addDriverToHeat(
+          heats,
+          fromHIdx,
+          fromLIdx,
+          existingOccupant,
+          targetStepUpIdx,
+        );
       }
       return true;
     }
@@ -601,6 +618,17 @@ export class ModifyHeatsService {
     return dhd.participant;
   }
 
+  private getStepUpLaneIndexInLane(
+    heats: Heat[],
+    heatIdx: number,
+    laneIdx: number,
+  ): number {
+    const dhd = heats[heatIdx]?.heatDrivers.find(
+      (d: DriverHeatData) => d.laneIndex === laneIdx,
+    );
+    return dhd?.stepUpLaneIndex || 0;
+  }
+
   private removeDriverFromHeat(
     heats: Heat[],
     heatIdx: number,
@@ -617,6 +645,7 @@ export class ModifyHeatsService {
     heatIdx: number,
     laneIdx: number,
     participant: RaceParticipant,
+    stepUpLaneIndex = 0,
   ) {
     const heat = heats[heatIdx];
     const newDhd = new DriverHeatData(
@@ -624,6 +653,7 @@ export class ModifyHeatsService {
       participant,
       laneIdx,
     );
+    newDhd.stepUpLaneIndex = stepUpLaneIndex;
     heat.heatDrivers.push(newDhd);
   }
 

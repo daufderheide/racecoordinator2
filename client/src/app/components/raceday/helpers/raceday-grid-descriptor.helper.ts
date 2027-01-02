@@ -712,6 +712,7 @@ export class RacedayGridDescriptorHelper {
       ? LaneGridReplicationHelper.syncAllMasterWidgetsToLanes(
           sessionLike,
           widgets,
+          { adoptUnassignedWidgets: false },
         )
       : widgets;
     if (isAnyUnderLabel && host.layout?.widgets === widgets) {

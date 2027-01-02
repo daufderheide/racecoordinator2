@@ -1,7 +1,12 @@
+import { fakeAsync, tick } from "@angular/core/testing";
 import { Lane } from "@app/models/lane";
 import { ArduinoConfig } from "@app/models/track";
 
-import { DEFAULT_LANE_COLORS, TrackLaneHelper } from "./track-lane.helper";
+import {
+  DEFAULT_LANE_COLORS,
+  TrackColorDebouncer,
+  TrackLaneHelper,
+} from "./track-lane.helper";
 
 describe("TrackLaneHelper", () => {
   describe("normalizeTrackScale", () => {
@@ -157,5 +162,51 @@ describe("TrackLaneHelper", () => {
       expect(result.changed).toBeFalse();
       expect(result.lanes).toBe(lanes);
     });
+  });
+
+  describe("TrackColorDebouncer", () => {
+    it("should debounce schedule calls and reset timer on re-schedule", fakeAsync(() => {
+      const onFlush = jasmine.createSpy("onFlush");
+      const onSchedule = jasmine.createSpy("onSchedule");
+      const debouncer = new TrackColorDebouncer(400, onFlush, onSchedule);
+
+      debouncer.schedule();
+      expect(onSchedule).toHaveBeenCalledTimes(1);
+      tick(300);
+      expect(onFlush).not.toHaveBeenCalled();
+
+      debouncer.schedule();
+      expect(onSchedule).toHaveBeenCalledTimes(2);
+      tick(300);
+      expect(onFlush).not.toHaveBeenCalled();
+
+      tick(100);
+      expect(onFlush).toHaveBeenCalledTimes(1);
+    }));
+
+    it("should flush immediately when pending and ignore flush when idle", fakeAsync(() => {
+      const onFlush = jasmine.createSpy("onFlush");
+      const debouncer = new TrackColorDebouncer(400, onFlush);
+
+      debouncer.flush();
+      expect(onFlush).not.toHaveBeenCalled();
+
+      debouncer.schedule();
+      debouncer.flush();
+      expect(onFlush).toHaveBeenCalledTimes(1);
+
+      tick(500);
+      expect(onFlush).toHaveBeenCalledTimes(1);
+    }));
+
+    it("should cancel pending flush when clear is called", fakeAsync(() => {
+      const onFlush = jasmine.createSpy("onFlush");
+      const debouncer = new TrackColorDebouncer(400, onFlush);
+
+      debouncer.schedule();
+      debouncer.clear();
+      tick(500);
+      expect(onFlush).not.toHaveBeenCalled();
+    }));
   });
 });

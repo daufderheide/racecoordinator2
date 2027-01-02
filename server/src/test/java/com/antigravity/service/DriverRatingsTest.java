@@ -523,4 +523,60 @@ public class DriverRatingsTest {
     assertEquals(1516.0, of(afterReset, "d2").getRating(), 0.001);
     assertEquals(1484.0, of(afterReset, "d1").getRating(), 0.001);
   }
+
+  private static Driver lanePlaceholder(int laneNum) {
+    String name = "Lane " + laneNum;
+    return new Driver(name, name, Driver.LANE_PLACEHOLDER_ID_PREFIX + laneNum, null);
+  }
+
+  @Test
+  public void testLaneVirtualDriversAreExcludedEvenWhenPracticeRaceIsCounted() {
+    Driver lane1 = lanePlaceholder(1);
+    Driver lane2 = lanePlaceholder(2);
+    Driver lane3 = lanePlaceholder(3);
+    Driver lane4 = lanePlaceholder(4);
+
+    // Counted practice race with only Lane # virtual drivers produces no ratings.
+    RaceHistoryRecord onlyVirtual =
+        race("p_virtual", 10L, solo(lane1, 1), solo(lane2, 2), solo(lane3, 3), solo(lane4, 4));
+    onlyVirtual.setModel(model("practice", true, false));
+    assertTrue(DriverRatings.compute(Collections.singletonList(onlyVirtual), plain()).isEmpty());
+
+    // Counted practice race with one real driver and Lane # virtual drivers in empty lanes
+    // does not rate the real driver against the virtual drivers or add Lane # to rankings.
+    RaceHistoryRecord oneRealAndVirtual =
+        race("p_one_real", 20L, solo(ANN, 1), solo(lane2, 2), solo(lane3, 3), solo(lane4, 4));
+    oneRealAndVirtual.setModel(model("practice", true, false));
+    assertTrue(
+        DriverRatings.compute(Collections.singletonList(oneRealAndVirtual), plain()).isEmpty());
+
+    // Counted practice race with two real drivers and Lane # virtual drivers in empty lanes
+    // rates only the real drivers against each other (exact 2-driver Elo +/-16, no Lane # rows).
+    RaceHistoryRecord twoRealAndVirtual =
+        race("p_two_real", 30L, solo(ANN, 1), solo(lane2, 2), solo(BOB, 3), solo(lane4, 4));
+    twoRealAndVirtual.setModel(model("practice", true, false));
+    List<DriverRatings.Rating> out =
+        DriverRatings.compute(Collections.singletonList(twoRealAndVirtual), plain());
+    assertEquals(2, out.size());
+    assertEquals(1516.0, of(out, "d1").getRating(), 0.001);
+    assertEquals(1484.0, of(out, "d2").getRating(), 0.001);
+    assertNull(of(out, lane2.getEntityId()));
+    assertNull(of(out, lane4.getEntityId()));
+  }
+
+  @Test
+  public void testDriverDisplayNamesOverrideHistoricalSnapshots() {
+    Driver oldAnn = new Driver("Ann", "OldAnn", "d1", null);
+    Driver oldBob = new Driver("Bob", "OldBob", "d2", null);
+    Map<String, String> currentNames = new HashMap<>();
+    currentNames.put("d1", "RocketAnn");
+
+    List<DriverRatings.Rating> out =
+        DriverRatings.compute(
+            Collections.singletonList(race("r1", 10L, solo(oldAnn, 1), solo(oldBob, 2))),
+            plain().withDriverDisplayNames(currentNames));
+
+    assertEquals("RocketAnn", of(out, "d1").getName());
+    assertEquals("OldBob", of(out, "d2").getName());
+  }
 }

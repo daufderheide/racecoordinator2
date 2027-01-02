@@ -1080,15 +1080,20 @@ describe("SeasonEditorComponent", () => {
         },
       },
       drivers: [
-        { driver: { entity_id: "d1", name: "Driver 1" }, rank: 1 },
+        {
+          driver: { entity_id: "d1", name: "Driver 1", nickname: "D1" },
+          rank: 1,
+        },
         { driver: { entity_id: "d2", name: "Driver 2" }, rank: 2 },
       ],
     };
 
     const record = buildRaceRecordFromHistory(historyItem);
     expect(record.driver_results.length).toBe(2);
+    expect(record.driver_results[0].driver_name).toBe("D1");
     expect(record.driver_results[0].overall_points).toBe(25);
     expect(record.driver_results[0].total_points).toBe(25);
+    expect(record.driver_results[1].driver_name).toBe("Driver 2");
     expect(record.driver_results[1].overall_points).toBe(18);
     expect(record.driver_results[1].total_points).toBe(18);
   });
@@ -1735,6 +1740,35 @@ describe("SeasonEditorComponent", () => {
 
       component.onToggleEditMode();
       expect(component.isEditMode).toBeFalse();
+    });
+
+    it("should prompt discard confirmation and revert when leaving edit mode with duplicate name", async () => {
+      fixture.detectChanges();
+      const s2: Season = {
+        entity_id: "s2",
+        name: "Second Season",
+        drops: 0,
+        races: [],
+      };
+      component.existingSeasons.push(s2);
+      const originalName = component.editingSeason.name;
+      component.isEditMode = true;
+      component.editingSeason.name = "Second Season";
+
+      component.onToggleEditMode();
+      await Promise.resolve();
+
+      expect(component.showDiscardConfirm).toBeTrue();
+      expect(component.discardMessage).toContain(
+        "DISCARD_REASON_SEASON_NAME_DUPLICATE",
+      );
+      expect(component.isEditMode).toBeTrue();
+
+      component.onConfirmDiscard();
+      await Promise.resolve();
+      expect(component.isEditMode).toBeFalse();
+      expect(component.editingSeason.name).toBe(originalName);
+      expect(component.isNavigationApproved).toBeFalse();
     });
 
     it("should select season by id from dropdown when not in edit mode", () => {

@@ -363,7 +363,10 @@ export class LaneGridReplicationHelper {
       "lane";
     session.bindingMode = effectiveBindingMode;
 
-    const showHeader = session.headerPlacement === "individual";
+    const showHeader = LaneGridTemplateHelper.isTemplateSession(session)
+      ? (masterWidget.customSettings?.["showHeader"] ??
+        session.headerPlacement === "individual")
+      : session.headerPlacement === "individual";
 
     const updatedMaster = this.buildUpdatedMaster(
       masterWidget,
@@ -415,11 +418,20 @@ export class LaneGridReplicationHelper {
   public static syncAllMasterWidgetsToLanes(
     session: LaneGridSession,
     allWidgets: AbsoluteWidgetNode[],
+    options?: { adoptUnassignedWidgets?: boolean },
   ): AbsoluteWidgetNode[] {
     if (!session || !allWidgets) return allWidgets || [];
     if (session.sourceLaneIndex >= session.totalLanes) {
       session.sourceLaneIndex = Math.max(0, session.totalLanes - 1);
     }
+
+    const hasExistingGridWidgets = allWidgets.some(
+      (w) =>
+        w.customSettings?.["gridId"] === session.gridId &&
+        !w.customSettings?.["isHeaderWidget"],
+    );
+    const shouldAdoptUnassigned =
+      options?.adoptUnassignedWidgets ?? !hasExistingGridWidgets;
 
     const masterBounds = this.computeMasterBounds(session);
     const masterWidgets = allWidgets.filter((w) => {
@@ -431,7 +443,10 @@ export class LaneGridReplicationHelper {
           ) === session.sourceLaneIndex
         );
       }
-      if (LaneGridTemplateHelper.isMasterAdoptableWidget(w, session)) {
+      if (
+        shouldAdoptUnassigned &&
+        LaneGridTemplateHelper.isMasterAdoptableWidget(w, session)
+      ) {
         if (w.customSettings?.["isHeaderWidget"]) return false;
         if (w.customSettings?.["gridMasterId"]) return false;
         if (
@@ -844,7 +859,9 @@ export class LaneGridReplicationHelper {
     );
     if (!session) return allWidgets || [];
 
-    const synced = this.syncAllMasterWidgetsToLanes(session, allWidgets);
+    const synced = this.syncAllMasterWidgetsToLanes(session, allWidgets, {
+      adoptUnassignedWidgets: false,
+    });
     return this.bakeGrid(synced, session);
   }
 
@@ -1047,7 +1064,9 @@ export class LaneGridReplicationHelper {
     if (
       LaneGridLabelHelper.shouldResyncForGridLabel(gridWidgets, session, config)
     ) {
-      const synced = this.syncAllMasterWidgetsToLanes(session, allWidgets);
+      const synced = this.syncAllMasterWidgetsToLanes(session, allWidgets, {
+        adoptUnassignedWidgets: false,
+      });
       return this.bakeGrid(synced, session);
     }
 

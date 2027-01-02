@@ -84,7 +84,14 @@
       <div class="bug-modal-body">
         <div class="bug-notice-banner">
           <span class="material-icons" aria-hidden="true">info</span>
-          <span>{{ "BUG_REPORT_PUBLIC_NOTICE" | translate }}</span>
+          <div class="bug-notice-content">
+            <span>{{ "BUG_REPORT_PUBLIC_NOTICE" | translate }}</span>
+            @if (logCoverageSummary) {
+              <span id="bug-report-log-coverage" class="bug-log-coverage">{{
+                logCoverageSummary
+              }}</span>
+            }
+          </div>
         </div>
 
         <div class="bug-field">

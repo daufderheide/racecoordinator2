@@ -1,3 +1,5 @@
+import { ChangeDetectorRef } from "@angular/core";
+import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { Lane } from "@app/models/lane";
 import {
   ArduinoConfig,
@@ -12,6 +14,8 @@ import {
   TrackmateConfig,
 } from "@app/models/track";
 import { deepCopy } from "@app/utils/clone.utils";
+
+import { TrackLaneHelper } from "./track-lane.helper";
 
 export interface TrackSnapshotOptions {
   editingTrack?: Track;
@@ -34,7 +38,48 @@ export interface InterfaceConfigSet {
   dsConfigs: DsConfig[];
 }
 
+export interface TrackUndoHost extends InterfaceConfigSet {
+  editingTrack?: Track;
+  trackName: string;
+  numTrackSections: number;
+  trackScale: number;
+  lanes: Lane[];
+  readonly interfaceLists: InterfaceConfigSet;
+  cdr: ChangeDetectorRef;
+  cloneTrack(track: Track): Track;
+  areTracksEqual(a: Track, b: Track): boolean;
+  createSnapshot(): Track;
+}
+
 export class TrackStateHelper {
+  static createUndoManager(host: TrackUndoHost): UndoManager<Track> {
+    return new UndoManager<Track>(
+      {
+        clonner: (t) => host.cloneTrack(t),
+        equalizer: (a, b) => host.areTracksEqual(a, b),
+        applier: (t) => {
+          host.editingTrack = t;
+          if (host.editingTrack) {
+            host.trackName = host.editingTrack.name;
+            host.numTrackSections = host.editingTrack.num_track_sections;
+            host.trackScale = TrackLaneHelper.normalizeTrackScale(
+              host.editingTrack.track_scale,
+            );
+            host.lanes = [...host.editingTrack.lanes];
+            Object.assign(
+              host,
+              TrackStateHelper.syncInterfaceConfigsFromTrack(
+                host.editingTrack,
+                host.interfaceLists,
+              ),
+            );
+            host.cdr.detectChanges();
+          }
+        },
+      },
+      () => host.createSnapshot(),
+    );
+  }
   static cloneTrack(track: Track): Track {
     const lanesCopy = track.lanes.map(
       (l) =>
@@ -232,6 +277,9 @@ export class TrackStateHelper {
     for (let c = 0; c < acs1.length; c++) {
       const ac1 = acs1[c];
       const ac2 = acs2[c];
+      if ((ac1.name || "") !== (ac2.name || "")) {
+        return false;
+      }
 
       const keys = Object.keys(ac1) as (keyof ArduinoConfig)[];
       for (const key of keys) {
@@ -287,6 +335,9 @@ export class TrackStateHelper {
     for (let c = 0; c < tcs1.length; c++) {
       const tc1 = tcs1[c];
       const tc2 = tcs2[c];
+      if ((tc1.name || "") !== (tc2.name || "")) {
+        return false;
+      }
 
       const keys = Object.keys(tc1) as (keyof TrackmateConfig)[];
       for (const key of keys) {
@@ -317,6 +368,9 @@ export class TrackStateHelper {
     for (let c = 0; c < pcs1.length; c++) {
       const pc1 = pcs1[c];
       const pc2 = pcs2[c];
+      if ((pc1.name || "") !== (pc2.name || "")) {
+        return false;
+      }
 
       const keys = Object.keys(pc1) as (keyof PhidgetConfig)[];
       for (const key of keys) {
@@ -414,7 +468,7 @@ export class TrackStateHelper {
       const d1 = ds1[c];
       const d2 = ds2[c];
 
-      if (d1.name !== d2.name) return false;
+      if ((d1.name || "") !== (d2.name || "")) return false;
       if ((d1.commPort || "") !== (d2.commPort || "")) return false;
 
       const t1 =

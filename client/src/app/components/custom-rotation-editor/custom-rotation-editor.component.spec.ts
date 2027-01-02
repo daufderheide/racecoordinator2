@@ -428,6 +428,144 @@ describe("CustomRotationEditorComponent", () => {
       expect(component.isNew).toBeTrue();
       expect(component.isEditMode).toBeTrue();
       expect(component.internalRotations.length).toBe(0);
+      expect(component.hasChanges()).toBeTrue();
+      expect(component.isNavigationApproved).toBeFalse();
+    }));
+
+    it("should prompt discard confirmation when leaving edit mode on an empty new rotation set", fakeAsync(() => {
+      mockDataService.getCustomRotations.and.returnValue(
+        of([
+          {
+            entity_id: "set-1",
+            name: "Club 4-Lane",
+            num_lanes: 4,
+            custom_rotations: [
+              { numDrivers: 4, heats: [{ driverIndices: [1, 2, 3, 4] }] },
+            ],
+          },
+        ]),
+      );
+
+      component.ngOnInit();
+      tick();
+      fixture.detectChanges();
+
+      component.onAddNewSet();
+      tick();
+      expect(component.isEditMode).toBeTrue();
+      expect(component.isNew).toBeTrue();
+      expect(component.internalRotations.length).toBe(0);
+
+      // Rename without adding rotations, then click Done/Checkmark
+      component.internalAssetName = "My Empty Rotation";
+      component.onToggleEditMode();
+      tick();
+
+      expect(component.showDiscardConfirm).toBeTrue();
+      expect(component.discardMessage).toContain(
+        "DISCARD_REASON_ROTATION_EMPTY",
+      );
+      expect(component.isEditMode).toBeTrue();
+
+      // Canceling keeps user in edit mode to add rotations
+      component.onCancelDiscard();
+      tick();
+      expect(component.showDiscardConfirm).toBeFalse();
+      expect(component.isEditMode).toBeTrue();
+      expect(component.internalAssetName).toBe("My Empty Rotation");
+
+      // Confirming discard reverts to saved set and exits edit mode without leaving dirty state for DirtyCheckGuard
+      component.onToggleEditMode();
+      tick();
+      expect(component.showDiscardConfirm).toBeTrue();
+      let dirtyDuringNavigate: boolean | undefined;
+      mockRouter.navigate.and.callFake(() => {
+        dirtyDuringNavigate = component.hasChanges();
+        return Promise.resolve(true);
+      });
+      component.onConfirmDiscard();
+      tick();
+
+      expect(dirtyDuringNavigate).toBeFalse();
+      expect(component.hasChanges()).toBeFalse();
+      expect(component.showDiscardConfirm).toBeFalse();
+      expect(component.isEditMode).toBeFalse();
+      expect(component.isNew).toBeFalse();
+      expect(component.internalAssetId).toBe("set-1");
+      expect(component.internalAssetName).toBe("Club 4-Lane");
+      expect(component.isNavigationApproved).toBeFalse();
+    }));
+
+    it("should prompt discard confirmation when leaving edit mode with no edits on an empty new rotation set", fakeAsync(() => {
+      mockDataService.getCustomRotations.and.returnValue(of([]));
+
+      component.ngOnInit();
+      tick();
+      component.onAddNewSet();
+      tick();
+
+      expect(component.showDiscardConfirm).toBeFalse();
+      expect(component.isEditMode).toBeTrue();
+      expect(component.isNew).toBeTrue();
+      expect(component.hasChanges()).toBeTrue();
+
+      component.onToggleEditMode();
+      tick();
+
+      expect(component.showDiscardConfirm).toBeTrue();
+      expect(component.discardMessage).toContain(
+        "DISCARD_REASON_ROTATION_EMPTY",
+      );
+
+      component.onConfirmDiscard();
+      tick();
+      expect(component.isEditMode).toBeFalse();
+      expect(component.isNew).toBeFalse();
+      expect(component.isEmpty).toBeTrue();
+    }));
+
+    it("should prompt discard confirmation and revert when leaving edit mode with duplicate rotation set name", fakeAsync(() => {
+      mockDataService.getCustomRotations.and.returnValue(
+        of([
+          {
+            entity_id: "set-1",
+            name: "Club 4-Lane",
+            num_lanes: 4,
+            custom_rotations: [
+              { numDrivers: 4, heats: [{ driverIndices: [1, 2, 3, 4] }] },
+            ],
+          },
+          {
+            entity_id: "set-2",
+            name: "Speedway 4-Lane",
+            num_lanes: 4,
+            custom_rotations: [
+              { numDrivers: 4, heats: [{ driverIndices: [1, 2, 3, 4] }] },
+            ],
+          },
+        ]),
+      );
+
+      component.ngOnInit();
+      tick();
+      component.onToggleEditMode();
+      expect(component.isEditMode).toBeTrue();
+
+      component.internalAssetName = "Speedway 4-Lane";
+      component.onToggleEditMode();
+      tick();
+
+      expect(component.showDiscardConfirm).toBeTrue();
+      expect(component.discardMessage).toContain(
+        "DISCARD_REASON_ROTATION_NAME_DUPLICATE",
+      );
+      expect(component.isEditMode).toBeTrue();
+
+      component.onConfirmDiscard();
+      tick();
+      expect(component.isEditMode).toBeFalse();
+      expect(component.internalAssetName).toBe("Club 4-Lane");
+      expect(component.isNavigationApproved).toBeFalse();
     }));
 
     it("should delete current set via onDeleteSet and onConfirmDelete", fakeAsync(() => {

@@ -228,3 +228,11 @@ A driver station is a screen for one lane.
 6. Change the look in Manage > Layouts with the Driver Station template.
 Windows > Drivers View shows one driver instead of one lane.
 Pages: `driver-station`, `raceday`, `layout-editor`
+
+### How to modify or regenerate heats mid-race (Modify Heats)
+1. On Race Day, open **Race Control > Modify Heats** and switch to **Full Heat Grid** (or **Lane Choice** before the start of a race, group, or step-up round).
+2. Check heat lock status: heats that have already run or started (countdown active, racing, paused, finishing, or completed) show a **lock** icon and cannot be changed, reordered, or deleted so recorded laps, times, and standings stay accurate. Drivers who have already run in a started heat also cannot be removed from Racing.
+3. Edit unstarted heats: drag drivers between upcoming **Not Started** heats or lanes, add drivers to Racing, or add/remove unstarted heats. (To edit the current heat after it started, you must first clear it back to Not Started with **Restart Heat**.)
+4. To auto-rebuild future heats: click **Regenerate Heats** (`sync`) on the toolbar. RC2 keeps all heats up through the last started heat intact and updates only the unstarted heats—as long as every started heat still has the exact same drivers in the same lanes.
+5. If **Regenerate Heats Failed** appears: regeneration would have altered or removed a started heat. Review the listed conflicting started heats, click **More Info** beside a heat to inspect the lane-by-lane differences, and adjust the remaining unstarted heats manually instead (or restart the race to regenerate from Heat 1).
+Pages: `raceday`, `toolbar`

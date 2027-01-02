@@ -15,6 +15,9 @@ test.describe("Bug Report Modal", () => {
         body: JSON.stringify({
           available: true,
           lineCount: 3,
+          durationSeconds: 900,
+          startTimeEpochMs: new Date(2026, 11, 15, 13, 45, 5).getTime(),
+          endTimeEpochMs: new Date(2026, 11, 15, 14, 0, 5).getTime(),
           logs: [
             "2026-12-15 14:00:01.123 INFO  c.a.App - Using app data directory: /Users/<redacted>/rc_data",
             "2026-12-15 14:00:02.456 WARN  c.a.client - [CLIENT <redacted>#ab12] Slow frame detected",

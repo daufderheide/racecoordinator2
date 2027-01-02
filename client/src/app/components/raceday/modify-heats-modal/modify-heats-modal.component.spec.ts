@@ -3812,6 +3812,74 @@ describe("ModifyHeatsModalComponent", () => {
         steps[2].onEnter?.();
         expect(component["laneChoice"].viewMode()).toBe("grid");
       });
+
+      it("should render step tabs and Step Finisher badges for advancing drivers in step-up lane choice", () => {
+        const stepRace = createMockRace(track, false);
+        Object.defineProperty(stepRace, "step_up", {
+          value: 1,
+          writable: true,
+        });
+
+        const s1 = createParticipantFromDriver(new Driver("d1", "Seed 1", ""));
+        s1.objectId = "rp1";
+        s1.seed = 1;
+        const s2 = createParticipantFromDriver(new Driver("d2", "Seed 2", ""));
+        s2.objectId = "rp2";
+        s2.seed = 2;
+        const s3 = createParticipantFromDriver(new Driver("d3", "Alice", ""));
+        s3.objectId = "rp3";
+        s3.seed = 5;
+        const s4 = createParticipantFromDriver(new Driver("d4", "Bob", ""));
+        s4.objectId = "rp4";
+        s4.seed = 4;
+
+        const h1 = new Heat(
+          "h1",
+          1,
+          [
+            new DriverHeatData("dhd1", s3, 0, s3.driver),
+            new DriverHeatData("dhd2", s4, 1, s4.driver),
+          ],
+          [],
+          true,
+        );
+        h1.step = 1;
+        h1.isStepUpBoundary = true;
+
+        const advDhd = new DriverHeatData("dhd4", s3, 1, s3.driver);
+        advDhd.stepUpLaneIndex = 1;
+        const h2 = new Heat(
+          "h2",
+          2,
+          [new DriverHeatData("dhd3", s1, 0, s1.driver), advDhd],
+          [],
+          false,
+        );
+        h2.step = 2;
+
+        fixture.componentRef.setInput("raceInput", stepRace);
+        fixture.componentRef.setInput("heatsInput", [h1, h2]);
+        fixture.componentRef.setInput("participantsInput", [s1, s2, s3, s4]);
+        fixture.componentRef.setInput("currentHeatNumberInput", 2);
+        fixture.componentRef.setInput("raceStateInput", RaceState.NOT_STARTED);
+        component.ngOnInit();
+        component["laneChoice"].setViewMode("laneChoice");
+        fixture.detectChanges();
+
+        const bar = fixture.debugElement.query(
+          By.css("#lane-choice-groups-bar"),
+        );
+        expect(bar).toBeTruthy();
+        expect(bar.nativeElement.textContent).toContain("RE_STEP_UP");
+
+        const queueList = fixture.debugElement.query(
+          By.css("#lane-choice-queue-list"),
+        );
+        expect(queueList.nativeElement.textContent).toContain("Seed #1");
+        expect(queueList.nativeElement.textContent).toContain(
+          "Step Finisher #1",
+        );
+      });
     });
 
     describe("Sit-outs row below heat lanes", () => {
@@ -4469,6 +4537,139 @@ describe("ModifyHeatsModalComponent", () => {
           fixture.nativeElement.querySelector(".heat-meta")?.textContent || "";
         expect(heatMetaText).toContain("RD_STEP_LADDER_STEP");
       });
+    });
+  });
+
+  describe("Regenerate heats conflict modal", () => {
+    it("should list affected started heats and toggle expandable lane details", () => {
+      mockDataService.regenerateHeats.and.returnValue(
+        of({
+          success: false,
+          errorMessage: "RD_ERR_REGENERATE_STARTED_HEATS",
+          conflicts: [
+            {
+              heatNumber: 1,
+              heatRemoved: false,
+              laneConflicts: [
+                {
+                  lane: 1,
+                  currentDriver: "Driver 1",
+                  regeneratedDriver: "Driver 2",
+                },
+                {
+                  lane: 2,
+                  currentDriver: "",
+                  regeneratedDriver: "Driver 3",
+                },
+              ],
+            },
+            {
+              heatNumber: 2,
+              heatRemoved: true,
+              laneConflicts: [],
+            },
+          ],
+        }),
+      );
+
+      component["onRegenerateHeats"]();
+      fixture.detectChanges();
+
+      expect(component["showAckModal"]).toBeFalse();
+      expect(component["errorMessage"]()).toBe(
+        "RD_ERR_REGENERATE_STARTED_HEATS",
+      );
+
+      const modal = fixture.nativeElement.querySelector(
+        ".regenerate-conflicts-modal",
+      );
+      expect(modal).toBeTruthy();
+
+      const heatItems = modal.querySelectorAll(".conflict-heat-item");
+      expect(heatItems.length).toBe(2);
+      expect(heatItems[0].textContent).toContain("RD_HEAT");
+      expect(heatItems[0].textContent).toContain("1");
+      expect(heatItems[0].textContent).toContain("MH_REGEN_LANE_CHANGE_MANY");
+      expect(heatItems[1].textContent).toContain("2");
+      expect(heatItems[1].textContent).toContain("MH_REGEN_HEAT_REMOVED");
+
+      // Lane details collapsed initially
+      expect(modal.querySelectorAll(".conflict-lane-item").length).toBe(0);
+
+      const toggleBtn = modal.querySelector(".btn-details-toggle");
+      expect(toggleBtn).toBeTruthy();
+      expect(toggleBtn.textContent).toContain("MH_REGEN_MORE_INFO");
+
+      // Expand More Info
+      toggleBtn.click();
+      fixture.detectChanges();
+
+      expect(toggleBtn.textContent).toContain("MH_REGEN_HIDE_INFO");
+      const laneItems = modal.querySelectorAll(".conflict-lane-item");
+      expect(laneItems.length).toBe(2);
+      expect(laneItems[0].textContent).toContain("Driver 1");
+      expect(laneItems[0].textContent).toContain("Driver 2");
+      expect(laneItems[1].textContent).toContain("RD_EMPTY_LANE");
+      expect(laneItems[1].textContent).toContain("Driver 3");
+
+      // Close modal keeps summary toast error
+      const okBtn = modal.querySelector(".btn-conflict-ok");
+      okBtn.click();
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector(".regenerate-conflicts-modal"),
+      ).toBeNull();
+      expect(component["errorMessage"]()).toBe(
+        "RD_ERR_REGENERATE_STARTED_HEATS",
+      );
+    });
+
+    it("should hide More Info button when conflicts have no lane details", () => {
+      mockDataService.regenerateHeats.and.returnValue(
+        of({
+          success: false,
+          errorMessage: "RD_ERR_REGENERATE_STARTED_HEATS",
+          conflicts: [
+            {
+              heatNumber: 3,
+              heatRemoved: true,
+              laneConflicts: [],
+            },
+          ],
+        }),
+      );
+
+      component["onRegenerateHeats"]();
+      fixture.detectChanges();
+
+      const modal = fixture.nativeElement.querySelector(
+        ".regenerate-conflicts-modal",
+      );
+      expect(modal).toBeTruthy();
+      expect(modal.querySelector(".btn-details-toggle")).toBeNull();
+    });
+
+    it("should fall back to ack modal when regenerate fails without conflicts", () => {
+      mockDataService.regenerateHeats.and.returnValue(
+        of({
+          success: false,
+          errorMessage: "Cannot regenerate heats when the race is over.",
+          conflicts: [],
+        }),
+      );
+
+      component["onRegenerateHeats"]();
+      fixture.detectChanges();
+
+      expect(component["showAckModal"]).toBeTrue();
+      expect(component["ackModalTitle"]).toBe("RD_REGENERATE_HEATS_FAILED");
+      expect(component["ackModalMessage"]).toBe(
+        "Cannot regenerate heats when the race is over.",
+      );
+      expect(
+        fixture.nativeElement.querySelector(".regenerate-conflicts-modal"),
+      ).toBeNull();
     });
   });
 });

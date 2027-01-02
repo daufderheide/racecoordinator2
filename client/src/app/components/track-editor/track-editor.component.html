@@ -438,12 +438,27 @@
                 variant="card"
                 icon="memory"
                 customClass="interface-card"
-                [titleText]="'Arduino ' + (i + 1)"
+                [titleText]="cards.interfaceCardTitle(config, 'Arduino', i)"
                 [summary]="cards.arduinoSummary(config, translationService)"
                 [expanded]="nav.isOpen('interface-arduino-' + i)"
                 [style.display]="!diffReview.isReviewing ? null : 'none'"
                 (toggle)="nav.setOpen('interface-arduino-' + i, $event)"
               >
+                <button
+                  type="button"
+                  header-actions
+                  [id]="'interface-arduino-rename-' + i"
+                  class="action-btn small interface-rename-btn"
+                  [disabled]="!isEditMode"
+                  (click)="
+                    isEditMode && openRenameInterfaceDialog('arduino', i);
+                    $event.stopPropagation()
+                  "
+                  [title]="'TE_RENAME_INTERFACE' | translate"
+                  [attr.aria-label]="'TE_RENAME_INTERFACE' | translate"
+                >
+                  <span class="material-icons">edit</span>
+                </button>
                 <button
                   type="button"
                   header-actions
@@ -481,12 +496,27 @@
                 variant="card"
                 icon="settings_input_component"
                 customClass="interface-card"
-                [titleText]="'Trackmate ' + (i + 1)"
+                [titleText]="cards.interfaceCardTitle(config, 'Trackmate', i)"
                 [summary]="cards.trackmateSummary(config, translationService)"
                 [expanded]="nav.isOpen('interface-trackmate-' + i)"
                 [style.display]="!diffReview.isReviewing ? null : 'none'"
                 (toggle)="nav.setOpen('interface-trackmate-' + i, $event)"
               >
+                <button
+                  type="button"
+                  header-actions
+                  [id]="'interface-trackmate-rename-' + i"
+                  class="action-btn small interface-rename-btn"
+                  [disabled]="!isEditMode"
+                  (click)="
+                    isEditMode && openRenameInterfaceDialog('trackmate', i);
+                    $event.stopPropagation()
+                  "
+                  [title]="'TE_RENAME_INTERFACE' | translate"
+                  [attr.aria-label]="'TE_RENAME_INTERFACE' | translate"
+                >
+                  <span class="material-icons">edit</span>
+                </button>
                 <button
                   type="button"
                   header-actions
@@ -523,12 +553,27 @@
                 variant="card"
                 icon="developer_board"
                 customClass="interface-card"
-                [titleText]="'Phidget ' + (i + 1)"
+                [titleText]="cards.interfaceCardTitle(config, 'Phidget', i)"
                 [summary]="cards.phidgetSummary(config, translationService)"
                 [expanded]="nav.isOpen('interface-phidget-' + i)"
                 [style.display]="!diffReview.isReviewing ? null : 'none'"
                 (toggle)="nav.setOpen('interface-phidget-' + i, $event)"
               >
+                <button
+                  type="button"
+                  header-actions
+                  [id]="'interface-phidget-rename-' + i"
+                  class="action-btn small interface-rename-btn"
+                  [disabled]="!isEditMode"
+                  (click)="
+                    isEditMode && openRenameInterfaceDialog('phidget', i);
+                    $event.stopPropagation()
+                  "
+                  [title]="'TE_RENAME_INTERFACE' | translate"
+                  [attr.aria-label]="'TE_RENAME_INTERFACE' | translate"
+                >
+                  <span class="material-icons">edit</span>
+                </button>
                 <button
                   type="button"
                   header-actions
@@ -568,7 +613,7 @@
                 variant="card"
                 icon="bluetooth"
                 customClass="interface-card"
-                [titleText]="'BART ' + (i + 1)"
+                [titleText]="cards.interfaceCardTitle(config, 'BART', i)"
                 [summary]="cards.bartSummary(config, translationService)"
                 [expanded]="nav.isOpen('interface-bart-' + i)"
                 [style.display]="!diffReview.isReviewing ? null : 'none'"
@@ -577,6 +622,21 @@
                 <span header-badge class="interface-badge alpha-badge"
                   >ALPHA</span
                 >
+                <button
+                  type="button"
+                  header-actions
+                  [id]="'interface-bart-rename-' + i"
+                  class="action-btn small interface-rename-btn"
+                  [disabled]="!isEditMode"
+                  (click)="
+                    isEditMode && openRenameInterfaceDialog('bart', i);
+                    $event.stopPropagation()
+                  "
+                  [title]="'TE_RENAME_INTERFACE' | translate"
+                  [attr.aria-label]="'TE_RENAME_INTERFACE' | translate"
+                >
+                  <span class="material-icons">edit</span>
+                </button>
                 <button
                   type="button"
                   header-actions
@@ -616,12 +676,27 @@
                 variant="card"
                 icon="timer"
                 customClass="interface-card"
-                [titleText]="'DS ' + (i + 1)"
+                [titleText]="cards.interfaceCardTitle(config, 'DS', i)"
                 [summary]="cards.dsSummary(config, translationService)"
                 [expanded]="nav.isOpen('interface-ds-' + i)"
                 [style.display]="!diffReview.isReviewing ? null : 'none'"
                 (toggle)="nav.setOpen('interface-ds-' + i, $event)"
               >
+                <button
+                  type="button"
+                  header-actions
+                  [id]="'interface-ds-rename-' + i"
+                  class="action-btn small interface-rename-btn"
+                  [disabled]="!isEditMode"
+                  (click)="
+                    isEditMode && openRenameInterfaceDialog('ds', i);
+                    $event.stopPropagation()
+                  "
+                  [title]="'TE_RENAME_INTERFACE' | translate"
+                  [attr.aria-label]="'TE_RENAME_INTERFACE' | translate"
+                >
+                  <span class="material-icons">edit</span>
+                </button>
                 <button
                   type="button"
                   header-actions
@@ -710,3 +785,17 @@
   (acknowledge)="driverMissingError = false"
 >
 </app-acknowledgement-modal>
+
+<app-input-dialog
+  id="rename-interface-dialog"
+  [visible]="showRenameInterfaceDialog"
+  [title]="'TE_RENAME_INTERFACE_TITLE'"
+  [message]="'TE_RENAME_INTERFACE_MSG'"
+  [placeholder]="'TE_RENAME_INTERFACE_PLACEHOLDER'"
+  [type]="'text'"
+  [required]="true"
+  [initialValue]="renamingInterfaceInitialName"
+  (confirm)="onRenameInterfaceConfirm($event)"
+  (cancel)="onRenameInterfaceCancel()"
+>
+</app-input-dialog>
