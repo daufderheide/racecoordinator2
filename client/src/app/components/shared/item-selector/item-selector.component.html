@@ -10,6 +10,9 @@
   >
     <div
       class="modal-content"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="item-selector-modal-title"
       (click)="$event.stopPropagation()"
       [class.dragging]="isDragging"
     >
@@ -21,141 +24,339 @@
         (change)="onFileInput($event)"
       />
       <div class="modal-header">
-        <div class="modal-title">
+        <h2 id="item-selector-modal-title" class="modal-title">
           {{ title() || ("IS_TITLE_SELECT_ITEM" | translate) }}
-        </div>
-        <div class="header-actions">
-          @if (allowBrowse()) {
-            <button
-              type="button"
-              class="btn-browse"
-              (click)="triggerFilePicker()"
-              [title]="'IS_BTN_BROWSE_FILE' | translate"
-            >
-              <span class="material-icons browse-icon">folder_open</span>
-              <span>{{ "IS_BTN_BROWSE_FILE" | translate }}</span>
-            </button>
-          }
-          @if (availableFolders().length > 0) {
-            <app-custom-select
-              id="item-selector-folder-filter"
-              class="folder-filter-select"
-              [value]="selectedFolder()"
-              (change)="selectedFolder.set($event)"
-              [searchable]="true"
-              [searchPlaceholder]="'IS_PLACEHOLDER_SEARCH' | translate"
-              [searchNoMatch]="'EDITOR_NAV_NO_MATCH' | translate"
-            >
-              <app-custom-option [value]="'__ALL__'">
-                {{ "IS_ALL_FOLDERS" | translate }}
-              </app-custom-option>
-              @if (hasRootItems()) {
-                <app-custom-option [value]="'__ROOT__'">
-                  {{ "AM_FOLDER_ROOT_OPTION" | translate }}
-                </app-custom-option>
-              }
-              @for (folder of availableFolders(); track folder) {
-                <app-custom-option [value]="folder">
-                  {{ folder }}
-                </app-custom-option>
-              }
-            </app-custom-select>
-          }
-          <div class="search-container">
-            <input
-              type="text"
-              [ngModel]="searchTerm()"
-              (ngModelChange)="searchTerm.set($event)"
-              [placeholder]="'IS_PLACEHOLDER_SEARCH' | translate"
-              class="search-input"
-              autocomplete="off"
-              data-dashlane-ignore="true"
-              data-1p-ignore="true"
-              data-lpignore="true"
-              data-bwignore="true"
-              data-form-type="other"
-            />
-          </div>
-          <app-asset-layout-switcher
-            [(layout)]="layoutMode"
-            storageKey="is_layout_mode"
-          ></app-asset-layout-switcher>
-        </div>
+        </h2>
+        <button
+          type="button"
+          class="btn-close"
+          [title]="'COMMON_CLOSE' | translate"
+          [attr.aria-label]="'COMMON_CLOSE' | translate"
+          (click)="onClose()"
+        >
+          <span class="material-icons" aria-hidden="true">close</span>
+        </button>
       </div>
-      <div class="modal-body">
-        @if (filteredItems().length > 0 || (allowBrowse() && !searchTerm())) {
-          <div
-            class="item-grid"
-            [class.layout-list]="layoutMode() === 'list'"
-            [class.layout-small]="layoutMode() === 'small'"
-            [class.layout-medium]="layoutMode() === 'medium'"
-            [class.layout-large]="layoutMode() === 'large'"
-          >
-            @if (allowBrowse() && !searchTerm()) {
-              <div
-                class="upload-card"
-                [class.layout-list]="layoutMode() === 'list'"
-                [class.layout-small]="layoutMode() === 'small'"
-                [class.layout-medium]="layoutMode() === 'medium'"
-                [class.layout-large]="layoutMode() === 'large'"
-                (click)="triggerFilePicker()"
-              >
-                <div class="item-preview upload-preview">
-                  <span class="material-icons upload-icon">cloud_upload</span>
-                </div>
-                <div class="item-name">
+
+      <div class="selector-content-area">
+        <!-- Left Sidebar: Upload Dropzone & Folder Tree -->
+        <div class="selector-side-panel">
+          @if (allowBrowse()) {
+            <div
+              id="item-selector-upload-zone"
+              class="upload-zone"
+              [class.drag-over]="isDragging"
+              (click)="triggerFilePicker()"
+            >
+              <img
+                src="assets/images/am_icon_upload.png"
+                alt="Upload"
+                class="upload-bg-icon"
+              />
+              <div class="upload-content">
+                <div class="upload-btn">
                   {{ "IS_LABEL_UPLOAD_NEW" | translate }}
                 </div>
+                <div class="upload-hint">
+                  {{ "IS_BTN_BROWSE_FILE" | translate }}
+                </div>
+              </div>
+            </div>
+          }
+
+          <div
+            id="item-selector-folder-tree"
+            class="folder-tree-panel"
+            [class.collapsed]="foldersCollapsed()"
+          >
+            <div class="folder-tree-header-row">
+              <button
+                type="button"
+                class="folder-tree-toggle"
+                [class.open]="!foldersCollapsed()"
+                [attr.aria-expanded]="!foldersCollapsed()"
+                (click)="toggleFoldersCollapsed()"
+              >
+                <span
+                  class="material-icons folder-header-icon"
+                  aria-hidden="true"
+                  >folder</span
+                >
+                <span class="folder-header-title">{{
+                  "AM_FOLDERS_TITLE" | translate
+                }}</span>
+                <span
+                  class="material-icons folder-header-chevron"
+                  [class.collapsed]="foldersCollapsed()"
+                  aria-hidden="true"
+                  >expand_more</span
+                >
+              </button>
+            </div>
+
+            @if (!foldersCollapsed()) {
+              <div class="folder-tree-list" role="tree">
+                <div
+                  class="folder-tree-row root-row"
+                  [class.active]="currentFolder() === ''"
+                  (click)="selectFolder('')"
+                >
+                  <span class="tree-chevron-spacer"></span>
+                  <span
+                    class="material-icons tree-folder-icon"
+                    aria-hidden="true"
+                    >home</span
+                  >
+                  <span class="tree-folder-name">{{
+                    "AM_LIB_ALL" | translate
+                  }}</span>
+                  <span class="tree-folder-count">{{
+                    typeFilteredItems().length
+                  }}</span>
+                </div>
+
+                @for (node of folderTreeNodes(); track node.path) {
+                  <div
+                    class="folder-tree-row"
+                    [class.active]="
+                      currentFolder().toLowerCase() === node.path.toLowerCase()
+                    "
+                    [style.padding-left.px]="8 + node.depth * 14"
+                    [title]="node.path"
+                    (click)="selectFolder(node.path)"
+                  >
+                    @if (node.hasChildren) {
+                      <button
+                        type="button"
+                        class="tree-chevron-btn"
+                        (click)="toggleFolderExpanded(node.path, $event)"
+                        [attr.aria-label]="node.name"
+                      >
+                        <span class="material-icons" aria-hidden="true">{{
+                          node.expanded ? "expand_more" : "chevron_right"
+                        }}</span>
+                      </button>
+                    } @else {
+                      <span class="tree-chevron-spacer"></span>
+                    }
+                    <span
+                      class="material-icons tree-folder-icon"
+                      aria-hidden="true"
+                      >{{
+                        currentFolder().toLowerCase() ===
+                        node.path.toLowerCase()
+                          ? "folder_open"
+                          : "folder"
+                      }}</span
+                    >
+                    <span class="tree-folder-name">{{ node.name }}</span>
+                    <span class="tree-folder-count">{{ node.totalCount }}</span>
+                  </div>
+                }
               </div>
             }
-            @for (item of filteredItems(); track item) {
+          </div>
+        </div>
+
+        <!-- Right Library Panel: Band + Breadcrumbs + Toolbar + Asset Grid -->
+        <div class="selector-rhs-wrapper">
+          <div class="selector-library-panel">
+            <div class="group-band library-band">
+              <div class="library-band-main">
+                <h2>
+                  @if (isSearchingByName()) {
+                    {{ "AM_SEARCH_RESULTS_TITLE" | translate }}
+                  } @else if (currentFolder()) {
+                    {{ currentFolderName() }}
+                  } @else {
+                    {{ "AM_LIB_ALL" | translate }}
+                  }
+                </h2>
+                @if (!isSearchingByName() && breadcrumbs().length > 0) {
+                  <nav
+                    id="item-selector-breadcrumbs"
+                    class="asset-breadcrumbs"
+                    [attr.aria-label]="'AM_FOLDERS_TITLE' | translate"
+                  >
+                    <button
+                      type="button"
+                      class="breadcrumb-btn"
+                      (click)="selectFolder('')"
+                    >
+                      {{ "AM_LIB_ALL" | translate }}
+                    </button>
+                    @for (
+                      crumb of breadcrumbs();
+                      track crumb.path;
+                      let last = $last
+                    ) {
+                      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                      <button
+                        type="button"
+                        class="breadcrumb-btn"
+                        [class.current]="last"
+                        (click)="selectFolder(crumb.path)"
+                      >
+                        {{ crumb.label }}
+                      </button>
+                    }
+                  </nav>
+                }
+              </div>
+              <p>
+                {{
+                  "AM_LIBRARY_COUNT"
+                    | translate: { count: filteredItems().length }
+                }}
+              </p>
+            </div>
+
+            <div class="library-toolbar">
+              <input
+                type="text"
+                id="item-selector-filter-input"
+                class="filter-input search-input"
+                [ngModel]="searchTerm()"
+                (ngModelChange)="searchTerm.set($event)"
+                [placeholder]="'AM_FILTER_PLACEHOLDER' | translate"
+                autocomplete="one-time-code"
+                data-dashlane-ignore="true"
+                data-1p-ignore="true"
+                data-lpignore="true"
+                data-bwignore="true"
+                data-form-type="other"
+                spellcheck="false"
+                autocorrect="off"
+                autocapitalize="off"
+                name="item-selector-filter"
+              />
+              <button
+                type="button"
+                id="item-selector-flatten-toggle"
+                class="toolbar-icon-btn"
+                [class.active]="flattenFolders()"
+                [disabled]="isSearchingByName()"
+                [title]="'AM_FLATTEN_FOLDERS_TOOLTIP' | translate"
+                [attr.aria-pressed]="flattenFolders()"
+                (click)="toggleFlattenFolders()"
+              >
+                <span class="material-icons" aria-hidden="true">layers</span>
+              </button>
+              <app-asset-layout-switcher
+                [layout]="layoutMode()"
+                (layoutChange)="onLayoutModeChange($event)"
+                [storageKey]="layoutStorageKey"
+              ></app-asset-layout-switcher>
+            </div>
+
+            @if (filteredItems().length > 0 || visibleSubfolders().length > 0) {
               <div
-                class="item-card"
+                #assetGrid
+                class="asset-grid item-grid"
                 [class.layout-list]="layoutMode() === 'list'"
                 [class.layout-small]="layoutMode() === 'small'"
                 [class.layout-medium]="layoutMode() === 'medium'"
                 [class.layout-large]="layoutMode() === 'large'"
-                (click)="onSelect(item)"
+                (wheel)="onAssetGridWheel($event)"
               >
-                <div class="item-preview">
-                  <app-asset-preview
-                    [type]="item.type || itemType()"
-                    [assetId]="
-                      item.id || item.entity_id || item.model?.entityId
-                    "
-                    [imageUrl]="item.url"
-                    [name]="item.name || ''"
-                    [images]="item.images || undefined"
-                    [animate]="true"
+                @for (folder of visibleSubfolders(); track folder.path) {
+                  <div
+                    class="asset-card folder-card"
+                    [class.layout-list]="layoutMode() === 'list'"
+                    [class.layout-small]="layoutMode() === 'small'"
+                    [class.layout-medium]="layoutMode() === 'medium'"
+                    [class.layout-large]="layoutMode() === 'large'"
+                    (click)="selectFolder(folder.path)"
                   >
-                  </app-asset-preview>
-                  @if (
-                    itemType() === "audio" ||
-                    itemType() === "audio_set" ||
-                    itemType() === "sound"
-                  ) {
-                    <button
-                      class="play-preview"
-                      (click)="onPlay($event, item)"
-                      [title]="'IS_BTN_PLAY' | translate"
-                    >
-                      <span class="material-icons">play_arrow</span>
-                    </button>
-                  }
+                    <div class="asset-preview folder-preview">
+                      <span
+                        class="material-icons folder-tile-icon"
+                        aria-hidden="true"
+                        >folder</span
+                      >
+                      <span class="folder-count-badge">{{
+                        folder.itemCount
+                      }}</span>
+                    </div>
+                    <div class="asset-info">
+                      <div class="view-mode">
+                        <div class="asset-name" [title]="folder.name">
+                          {{ folder.name }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+
+                @for (item of filteredItems(); track item) {
+                  <div
+                    class="asset-card item-card"
+                    [class.layout-list]="layoutMode() === 'list'"
+                    [class.layout-small]="layoutMode() === 'small'"
+                    [class.layout-medium]="layoutMode() === 'medium'"
+                    [class.layout-large]="layoutMode() === 'large'"
+                    (click)="onSelect(item)"
+                  >
+                    <div class="asset-preview item-preview">
+                      <app-asset-preview
+                        [type]="item.type || itemType()"
+                        [assetId]="
+                          item.id || item.entity_id || item.model?.entityId
+                        "
+                        [imageUrl]="item.url"
+                        [name]="item.name || ''"
+                        [images]="item.images || undefined"
+                        [animate]="true"
+                      >
+                      </app-asset-preview>
+                      @if (isAudioItem(item)) {
+                        <button
+                          type="button"
+                          class="play-preview"
+                          (click)="onPlay($event, item)"
+                          [title]="'IS_BTN_PLAY' | translate"
+                        >
+                          <span class="material-icons">play_arrow</span>
+                        </button>
+                      }
+                    </div>
+                    <div class="asset-info">
+                      <div class="view-mode">
+                        <div class="asset-name-group">
+                          <div
+                            class="asset-name item-name"
+                            [title]="item.name"
+                            [textContent]="item.name"
+                          ></div>
+                          @if (
+                            (isSearchingByName() || flattenFolders()) &&
+                            item.folder
+                          ) {
+                            <div
+                              class="asset-folder-subtitle"
+                              [title]="item.folder"
+                            >
+                              {{ item.folder }}
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="no-items">
+                <div class="no-items-icon">
+                  <span class="material-icons">search</span>
                 </div>
-                <div class="item-name">{{ item.name }}</div>
+                <div class="no-items-text">
+                  {{ "IS_MSG_NO_ITEMS" | translate }}
+                </div>
               </div>
             }
           </div>
-        }
-        @if (filteredItems().length === 0) {
-          <div class="no-items">
-            <div class="no-items-icon">
-              <span class="material-icons">search</span>
-            </div>
-            <div class="no-items-text">{{ "IS_MSG_NO_ITEMS" | translate }}</div>
-          </div>
-        }
+        </div>
       </div>
     </div>
   </div>

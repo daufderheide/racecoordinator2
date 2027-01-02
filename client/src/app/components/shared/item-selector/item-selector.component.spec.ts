@@ -2,6 +2,7 @@ import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
 import { Component, input, Pipe, PipeTransform } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
+import { ASSET_MANAGER_LAYOUT_STORAGE_KEY } from "@app/components/asset-manager/asset-manager-storage.helper";
 import { DataService } from "@app/data.service";
 import { AssetLayoutMode } from "@app/models/asset";
 
@@ -55,6 +56,7 @@ describe("ItemSelectorComponent", () => {
   });
 
   beforeEach(async () => {
+    localStorage.removeItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY);
     fixture = TestBed.createComponent(ItemSelectorComponent);
     component = fixture.componentInstance;
     harness = await TestbedHarnessEnvironment.harnessForFixture(
@@ -62,6 +64,10 @@ describe("ItemSelectorComponent", () => {
       ItemSelectorHarness,
     );
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    localStorage.removeItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY);
   });
 
   it("should create", () => {
@@ -140,13 +146,24 @@ describe("ItemSelectorComponent", () => {
     expect(event.stopImmediatePropagation).toHaveBeenCalled();
   });
 
-  it("should emit close event on close button click", async () => {
+  it("should emit close event on close button click and Escape key", () => {
     spyOn(component.close, "emit");
     fixture.componentRef.setInput("visible", true);
+    fixture.detectChanges();
 
-    await harness.clickClose();
+    const closeBtn = fixture.nativeElement.querySelector(
+      ".btn-close",
+    ) as HTMLButtonElement;
+    expect(closeBtn).toBeTruthy();
+    closeBtn.click();
+    expect(component.close.emit).toHaveBeenCalledTimes(1);
 
-    expect(component.close.emit).toHaveBeenCalled();
+    const escEvent = new KeyboardEvent("keydown", {
+      key: "Escape",
+      cancelable: true,
+    });
+    document.dispatchEvent(escEvent);
+    expect(component.close.emit).toHaveBeenCalledTimes(2);
   });
 
   it("should compute correct acceptedTypes for image and audio", () => {
@@ -217,34 +234,33 @@ describe("ItemSelectorComponent", () => {
     expect(component.dragCounter).toBe(0);
   });
 
-  it("should display browse button and upload card when allowBrowse is true", () => {
+  it("should display upload zone when allowBrowse is true", () => {
     fixture.componentRef.setInput("visible", true);
     fixture.componentRef.setInput("allowBrowse", true);
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    const browseBtn = compiled.querySelector(".btn-browse");
-    const uploadCard = compiled.querySelector(".upload-card");
+    const uploadZone = compiled.querySelector("#item-selector-upload-zone");
 
-    expect(browseBtn).toBeTruthy();
-    expect(uploadCard).toBeTruthy();
+    expect(uploadZone).toBeTruthy();
   });
 
-  it("should hide browse button and upload card when allowBrowse is false", () => {
+  it("should hide upload zone when allowBrowse is false", () => {
     fixture.componentRef.setInput("visible", true);
     fixture.componentRef.setInput("allowBrowse", false);
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    const browseBtn = compiled.querySelector(".btn-browse");
-    const uploadCard = compiled.querySelector(".upload-card");
+    const uploadZone = compiled.querySelector("#item-selector-upload-zone");
 
-    expect(browseBtn).toBeNull();
-    expect(uploadCard).toBeNull();
+    expect(uploadZone).toBeNull();
   });
 
   it("should render layout switcher and update layoutMode signal", () => {
     fixture.componentRef.setInput("visible", true);
+    fixture.componentRef.setInput("items", [
+      { name: "Sample Image", type: "image" },
+    ]);
     fixture.detectChanges();
 
     const switcher = fixture.nativeElement.querySelector(
@@ -268,21 +284,22 @@ describe("ItemSelectorComponent", () => {
     expect(grid.classList.contains("layout-large")).toBeTrue();
   });
 
-  it("should apply layout classes to item-card and upload-card in list mode", () => {
+  it("should apply layout classes to item-card and asset-grid in list mode", () => {
     fixture.componentRef.setInput("visible", true);
     fixture.componentRef.setInput("allowBrowse", true);
     fixture.componentRef.setInput("itemType", "audio");
     fixture.componentRef.setInput("items", [
       { name: "Audio Item", type: "audio" },
     ]);
-    component.layoutMode.set("list");
+    component.onLayoutModeChange("list");
     fixture.detectChanges();
 
-    const uploadCard = fixture.nativeElement.querySelector(".upload-card");
+    const grid = fixture.nativeElement.querySelector(".asset-grid");
     const itemCard = fixture.nativeElement.querySelector(".item-card");
 
-    expect(uploadCard.classList.contains("layout-list")).toBeTrue();
+    expect(grid.classList.contains("layout-list")).toBeTrue();
     expect(itemCard.classList.contains("layout-list")).toBeTrue();
+    expect(grid.style.getPropertyValue("--list-row-count")).toBeTruthy();
 
     // Verify selecting still works in list view
     spyOn(component.select, "emit");
@@ -447,7 +464,7 @@ describe("ItemSelectorComponent", () => {
     });
   });
 
-  describe("Folder filtering and global search", () => {
+  describe("Folder tree, explorer navigation, flatten toggle, and global search", () => {
     const folderItems = [
       {
         id: "1",
@@ -472,7 +489,7 @@ describe("ItemSelectorComponent", () => {
       },
     ];
 
-    it("should filter items by selected folder and allow searching across all folders", () => {
+    it("should navigate folders via tree and folder cards, support flatten toggle, and search globally", () => {
       fixture.componentRef.setInput("visible", true);
       fixture.componentRef.setInput("itemType", "image");
       fixture.componentRef.setInput("items", folderItems);
@@ -485,17 +502,155 @@ describe("ItemSelectorComponent", () => {
         "Defaults/Images/Flags/Classic",
         "Defaults/Images/Helmets",
       ]);
-      expect(component.filteredItems().length).toBe(3);
 
-      component.selectedFolder.set("Defaults/Images/Flags");
-      expect(component.filteredItems().map((i) => i.id)).toEqual(["1"]);
-
-      component.selectedFolder.set(ItemSelectorComponent.ROOT_FOLDER);
+      // At root without flatten: only root item and top-level Defaults subfolder card are visible
+      expect(component.visibleSubfolders().map((f) => f.path)).toEqual([
+        "Defaults",
+      ]);
       expect(component.filteredItems().map((i) => i.id)).toEqual(["3"]);
 
-      // Non-empty search overrides selectedFolder and searches all folders
+      // Click subfolder card in grid to drill into Defaults
+      const folderCard = fixture.nativeElement.querySelector(
+        ".folder-card",
+      ) as HTMLElement;
+      expect(folderCard).toBeTruthy();
+      folderCard.click();
+      fixture.detectChanges();
+
+      expect(component.currentFolder()).toBe("Defaults");
+      expect(component.breadcrumbs()).toEqual([
+        { label: "Defaults", path: "Defaults" },
+      ]);
+      expect(component.visibleSubfolders().map((f) => f.path)).toEqual([
+        "Defaults/Images",
+      ]);
+      expect(component.filteredItems()).toEqual([]);
+
+      // Toggle flatten inside Defaults: subfolder cards hide, all descendant items appear with folder subtitle
+      const flattenBtn = fixture.nativeElement.querySelector(
+        "#item-selector-flatten-toggle",
+      ) as HTMLButtonElement;
+      flattenBtn.click();
+      fixture.detectChanges();
+
+      expect(component.flattenFolders()).toBeTrue();
+      expect(component.visibleSubfolders()).toEqual([]);
+      expect(component.filteredItems().map((i) => i.id)).toEqual(["1", "2"]);
+      const subtitles = Array.from(
+        fixture.nativeElement.querySelectorAll(".asset-folder-subtitle"),
+      ).map((el: any) => el.textContent.trim());
+      expect(subtitles).toEqual([
+        "Defaults/Images/Flags/Classic",
+        "Defaults/Images/Helmets",
+      ]);
+
+      // Navigate into Flags/Classic via selectFolder and verify breadcrumbs & ancestors expanded
+      component.flattenFolders.set(false);
+      component.selectFolder("Defaults/Images/Flags/Classic");
+      fixture.detectChanges();
+      expect(component.breadcrumbs().map((b) => b.label)).toEqual([
+        "Defaults",
+        "Images",
+        "Flags",
+        "Classic",
+      ]);
+      expect(component.filteredItems().map((i) => i.id)).toEqual(["1"]);
+
+      // Non-empty search overrides currentFolder and searches across all folders
       component.searchTerm.set("Helmet");
+      fixture.detectChanges();
       expect(component.filteredItems().map((i) => i.id)).toEqual(["2"]);
+      expect(component.visibleSubfolders()).toEqual([]);
+    });
+
+    it("should reset currentFolder to root if items change and no longer contain it", () => {
+      fixture.componentRef.setInput("visible", true);
+      fixture.componentRef.setInput("itemType", "image");
+      fixture.componentRef.setInput("items", folderItems);
+      component.selectFolder("Defaults/Images/Helmets");
+      fixture.detectChanges();
+      expect(component.currentFolder()).toBe("Defaults/Images/Helmets");
+
+      fixture.componentRef.setInput("items", [
+        { id: "99", name: "Other", type: "image", url: "/a/99", folder: "" },
+      ]);
+      fixture.detectChanges();
+      expect(component.currentFolder()).toBe("");
+    });
+
+    it("should expand, collapse, and toggle folder tree panel and nodes", () => {
+      fixture.componentRef.setInput("visible", true);
+      fixture.componentRef.setInput("itemType", "image");
+      fixture.componentRef.setInput("items", folderItems);
+      fixture.detectChanges();
+
+      const treeEl = fixture.nativeElement.querySelector(
+        "#item-selector-folder-tree",
+      ) as HTMLElement;
+      expect(treeEl.classList.contains("collapsed")).toBeFalse();
+
+      const treeToggle = treeEl.querySelector(
+        ".folder-tree-toggle",
+      ) as HTMLButtonElement;
+      treeToggle.click();
+      fixture.detectChanges();
+      expect(component.foldersCollapsed()).toBeTrue();
+      expect(treeEl.classList.contains("collapsed")).toBeTrue();
+
+      treeToggle.click();
+      fixture.detectChanges();
+      expect(component.foldersCollapsed()).toBeFalse();
+
+      // Expand Defaults node via chevron button without changing currentFolder
+      const chevronBtn = treeEl.querySelector(
+        ".tree-chevron-btn",
+      ) as HTMLButtonElement;
+      expect(chevronBtn).toBeTruthy();
+      chevronBtn.click();
+      fixture.detectChanges();
+      expect(component.expandedFolders().has("Defaults")).toBeTrue();
+      expect(component.currentFolder()).toBe("");
+
+      // Collapse Defaults again
+      chevronBtn.click();
+      fixture.detectChanges();
+      expect(component.expandedFolders().has("Defaults")).toBeFalse();
+    });
+
+    it("should scroll horizontally on wheel only in list mode", () => {
+      fixture.componentRef.setInput("visible", true);
+      fixture.componentRef.setInput("itemType", "image");
+      fixture.componentRef.setInput("items", folderItems);
+      fixture.detectChanges();
+
+      const gridEl = fixture.nativeElement.querySelector(
+        ".asset-grid",
+      ) as HTMLElement;
+      Object.defineProperty(gridEl, "scrollWidth", {
+        value: 1000,
+        configurable: true,
+      });
+      Object.defineProperty(gridEl, "clientWidth", {
+        value: 400,
+        configurable: true,
+      });
+
+      const nonListWheel = new WheelEvent("wheel", {
+        deltaY: 50,
+        cancelable: true,
+      });
+      component.onAssetGridWheel(nonListWheel);
+      expect(nonListWheel.defaultPrevented).toBeFalse();
+
+      component.onLayoutModeChange("list");
+      fixture.detectChanges();
+
+      const listWheel = new WheelEvent("wheel", {
+        deltaY: 50,
+        cancelable: true,
+      });
+      component.onAssetGridWheel(listWheel);
+      expect(listWheel.defaultPrevented).toBeTrue();
     });
   });
 });

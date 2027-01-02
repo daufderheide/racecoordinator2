@@ -1,5 +1,3 @@
-import { AssetView } from "./asset-manager.utils";
-
 export interface FolderTreeNode {
   path: string;
   name: string;
@@ -130,7 +128,7 @@ export function collectAllFolderPaths(
 
 export function buildFolderTreeNodes(
   allFolders: string[],
-  assets: AssetView[],
+  assets: { folder?: string | null }[],
   expandedFolders: ReadonlySet<string>,
 ): FolderTreeNode[] {
   const canonicalFolders = collectAllFolderPaths(allFolders, assets);
@@ -200,7 +198,7 @@ export function buildFolderTreeNodes(
 export function getDirectSubfolders(
   currentFolder: string,
   allFolders: string[],
-  assets: AssetView[],
+  assets: { folder?: string | null }[],
 ): SubfolderCard[] {
   const canonicalFolders = collectAllFolderPaths(allFolders, assets);
   const currentNorm = normalizeFolderPath(currentFolder);

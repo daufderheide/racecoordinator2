@@ -1,27 +1,43 @@
 import {
+  AfterViewChecked,
   Component,
   computed,
+  effect,
   ElementRef,
+  HostListener,
   input,
+  OnDestroy,
   output,
   signal,
+  untracked,
   ViewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { Router } from "@angular/router";
 import {
+  buildFolderTreeNodes,
   collectAllFolderPaths,
-  isSameOrDescendantFolder,
+  FolderTreeNode,
+  getBreadcrumbSegments,
+  getDirectSubfolders,
+  getFolderName,
+  isAssetInFolder,
   normalizeFolderPath,
+  SubfolderCard,
 } from "@app/components/asset-manager/asset-folder.helper";
+import {
+  ListGridCache,
+  scrollHorizontalOnWheel,
+  syncListGridDimensions,
+} from "@app/components/asset-manager/asset-manager.utils";
+import {
+  ASSET_MANAGER_LAYOUT_STORAGE_KEY,
+  loadSavedAssetLayoutMode,
+} from "@app/components/asset-manager/asset-manager-storage.helper";
 import { AssetLayoutSwitcherComponent } from "@app/components/shared/asset-layout-switcher/asset-layout-switcher.component";
 import { AssetPreviewComponent } from "@app/components/shared/asset-preview/asset-preview.component";
 import {
-  CustomOptionComponent,
-  CustomSelectComponent,
-} from "@app/components/shared/custom-select/custom-select.component";
-import {
   AssetLayoutMode,
+  AssetType,
   compareAssetsByTypeThenName,
   normalizeAssetType,
 } from "@app/models/asset";
@@ -36,23 +52,48 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
     FormsModule,
     AssetPreviewComponent,
     AssetLayoutSwitcherComponent,
-    CustomSelectComponent,
-    CustomOptionComponent,
     TranslatePipe,
   ],
 })
-export class ItemSelectorComponent {
-  static readonly ALL_FOLDERS = "__ALL__";
-  static readonly ROOT_FOLDER = "__ROOT__";
+export class ItemSelectorComponent implements AfterViewChecked, OnDestroy {
+  readonly layoutStorageKey = ASSET_MANAGER_LAYOUT_STORAGE_KEY;
 
   @ViewChild("filePicker") filePicker?: ElementRef<HTMLInputElement>;
+
+  private gridEl?: HTMLDivElement;
+  private gridResizeObserver?: ResizeObserver;
+  private listGridCache: ListGridCache = { width: 0, height: 0, count: -1 };
+
+  @ViewChild("assetGrid")
+  set assetGridRef(ref: ElementRef<HTMLDivElement> | undefined) {
+    const el = ref?.nativeElement;
+    if (el === this.gridEl) {
+      return;
+    }
+    if (this.gridResizeObserver) {
+      this.gridResizeObserver.disconnect();
+      this.gridResizeObserver = undefined;
+    }
+    this.gridEl = el;
+    this.listGridCache = { width: 0, height: 0, count: -1 };
+    if (el && typeof ResizeObserver !== "undefined") {
+      this.gridResizeObserver = new ResizeObserver(() => {
+        this.updateListGridDimensions();
+      });
+      this.gridResizeObserver.observe(el);
+    }
+    this.updateListGridDimensions();
+  }
 
   visible = input(false);
   title = input<string>();
   items = input<any[]>([]);
   searchTerm = signal("");
-  selectedFolder = signal<string>(ItemSelectorComponent.ALL_FOLDERS);
-  layoutMode = signal<AssetLayoutMode>("medium");
+  currentFolder = signal<string>("");
+  flattenFolders = signal<boolean>(false);
+  foldersCollapsed = signal<boolean>(false);
+  expandedFolders = signal<Set<string>>(new Set());
+  layoutMode = signal<AssetLayoutMode>(loadSavedAssetLayoutMode("medium"));
 
   itemType = input<"image" | "image_set" | "audio" | "audio_set" | string>(
     "image",
@@ -60,6 +101,10 @@ export class ItemSelectorComponent {
 
   isDragging = false;
   dragCounter = 0;
+
+  isSearchingByName = computed(() => Boolean(this.searchTerm().trim()));
+
+  currentFolderName = computed(() => getFolderName(this.currentFolder()));
 
   typeFilteredItems = computed(() => {
     let results = this.items();
@@ -80,34 +125,49 @@ export class ItemSelectorComponent {
     collectAllFolderPaths([], this.typeFilteredItems()),
   );
 
-  hasRootItems = computed(() =>
-    this.typeFilteredItems().some((item) => !normalizeFolderPath(item.folder)),
+  folderTreeNodes = computed<FolderTreeNode[]>(() =>
+    buildFolderTreeNodes([], this.typeFilteredItems(), this.expandedFolders()),
   );
 
-  filteredItems = computed(() => {
-    let results = this.typeFilteredItems();
+  breadcrumbs = computed(() => getBreadcrumbSegments(this.currentFolder()));
 
+  visibleSubfolders = computed<SubfolderCard[]>(() => {
+    if (this.isSearchingByName() || this.flattenFolders()) {
+      return [];
+    }
+    return getDirectSubfolders(
+      this.currentFolder(),
+      [],
+      this.typeFilteredItems(),
+    );
+  });
+
+  filteredItems = computed(() => {
+    const items = this.typeFilteredItems();
     const term = this.searchTerm().trim();
+    let results: any[];
+
     if (term) {
       const lowerTerm = term.toLowerCase();
-      results = results.filter(
+      results = items.filter(
         (item) => item.name && item.name.toLowerCase().includes(lowerTerm),
       );
     } else {
-      const folder = this.selectedFolder();
-      if (folder === ItemSelectorComponent.ROOT_FOLDER) {
-        results = results.filter((item) => !normalizeFolderPath(item.folder));
-      } else if (folder && folder !== ItemSelectorComponent.ALL_FOLDERS) {
-        results = results.filter((item) =>
-          isSameOrDescendantFolder(item.folder, folder),
-        );
-      }
+      const folder = this.currentFolder();
+      const flatten = this.flattenFolders();
+      results = items.filter((item) =>
+        isAssetInFolder(item.folder, folder, flatten),
+      );
     }
 
     return results
       .slice()
       .sort((a, b) => compareAssetsByTypeThenName(a, b, this.itemType()));
   });
+
+  gridItemCount = computed(
+    () => this.visibleSubfolders().length + this.filteredItems().length,
+  );
 
   select = output<any>();
   play = output<any>();
@@ -124,7 +184,104 @@ export class ItemSelectorComponent {
     return "image/*,.png,.jpg,.jpeg,.gif,.webp,.svg";
   });
 
-  constructor(private router: Router) {}
+  constructor() {
+    effect(() => {
+      const current = this.currentFolder();
+      const known = this.availableFolders();
+      if (
+        current &&
+        !known.some((f) => f.toLowerCase() === current.toLowerCase())
+      ) {
+        untracked(() => this.selectFolder(""));
+      }
+    });
+  }
+
+  ngAfterViewChecked(): void {
+    if (this.layoutMode() === "list") {
+      this.updateListGridDimensions();
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.gridResizeObserver) {
+      this.gridResizeObserver.disconnect();
+      this.gridResizeObserver = undefined;
+    }
+  }
+
+  @HostListener("window:resize")
+  onResize(): void {
+    this.updateListGridDimensions();
+  }
+
+  @HostListener("document:keydown.escape", ["$event"])
+  onEscapeKey(event: Event): void {
+    if (!this.visible()) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    this.onClose();
+  }
+
+  selectFolder(folder: string): void {
+    const normalized = normalizeFolderPath(folder);
+    this.currentFolder.set(normalized);
+    if (normalized) {
+      this.expandedFolders.update((prev) => {
+        const next = new Set(prev);
+        for (const seg of getBreadcrumbSegments(normalized)) {
+          next.add(seg.path);
+        }
+        return next;
+      });
+    }
+    this.listGridCache = { width: 0, height: 0, count: -1 };
+    this.updateListGridDimensions();
+  }
+
+  toggleFolderExpanded(folder: string, event?: MouseEvent): void {
+    event?.stopPropagation();
+    const normalized = normalizeFolderPath(folder);
+    this.expandedFolders.update((prev) => {
+      const next = new Set(prev);
+      if (next.has(normalized)) {
+        next.delete(normalized);
+      } else {
+        next.add(normalized);
+      }
+      return next;
+    });
+  }
+
+  toggleFlattenFolders(): void {
+    this.flattenFolders.update((v) => !v);
+    this.listGridCache = { width: 0, height: 0, count: -1 };
+    this.updateListGridDimensions();
+  }
+
+  toggleFoldersCollapsed(): void {
+    this.foldersCollapsed.update((v) => !v);
+  }
+
+  onLayoutModeChange(mode: AssetLayoutMode): void {
+    this.layoutMode.set(mode);
+    this.listGridCache = { width: 0, height: 0, count: -1 };
+    this.updateListGridDimensions();
+  }
+
+  onAssetGridWheel(event: WheelEvent): void {
+    if (this.layoutMode() !== "list") {
+      return;
+    }
+    scrollHorizontalOnWheel(event, this.gridEl);
+  }
+
+  isAudioItem(item: any): boolean {
+    const type = normalizeAssetType(item?.type || this.itemType());
+    return type === AssetType.AUDIO || type === AssetType.AUDIO_SET;
+  }
 
   onSelect(item: any) {
     this.select.emit(item);
@@ -195,6 +352,18 @@ export class ItemSelectorComponent {
   }
 
   onClose() {
+    this.searchTerm.set("");
     this.close.emit();
+  }
+
+  private updateListGridDimensions(): void {
+    if (this.layoutMode() !== "list" || !this.gridEl) {
+      return;
+    }
+    syncListGridDimensions(
+      this.gridEl,
+      this.gridItemCount(),
+      this.listGridCache,
+    );
   }
 }
