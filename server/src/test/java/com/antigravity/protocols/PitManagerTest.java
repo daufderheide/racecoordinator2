@@ -6,6 +6,8 @@ import static org.junit.Assert.assertTrue;
 
 import com.antigravity.mocks.MockProtocolListener;
 import com.antigravity.protocols.arduino.ArduinoConfig.LapPinPitBehavior;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 public class PitManagerTest {
@@ -182,5 +184,35 @@ public class PitManagerTest {
 
     explicitPitManager.updatePitState(0, true);
     assertTrue(explicitPitManager.isLaneInPits(0));
+  }
+
+  @Test
+  public void testCallbacksDoNotHoldPitManagerLock() {
+    AtomicBoolean heldLock = new AtomicBoolean(false);
+    AtomicInteger carDataCount = new AtomicInteger(0);
+    PitManager[] holder = new PitManager[1];
+    MockProtocolListener listener =
+        new MockProtocolListener() {
+          @Override
+          public void onCarData(CarData carData) {
+            if (holder[0] != null && Thread.holdsLock(holder[0])) {
+              heldLock.set(true);
+            }
+            carDataCount.incrementAndGet();
+          }
+        };
+    PitManager pitManager = new PitManager(2, lane -> false, () -> listener);
+    holder[0] = pitManager;
+
+    pitManager.handlePitIn(0, true);
+    pitManager.onRefuelTick();
+    pitManager.handlePitOut(0, false);
+    pitManager.handleLapPinPit(1, LapPinPitBehavior.PIT_IN_OUT, true);
+    pitManager.handleLapPinPit(1, LapPinPitBehavior.PIT_IN_OUT, false);
+    pitManager.updatePitState(0, true);
+    pitManager.updatePitState(0, false);
+
+    assertEquals(7, carDataCount.get());
+    assertFalse("onCarData must not hold PitManager lock", heldLock.get());
   }
 }

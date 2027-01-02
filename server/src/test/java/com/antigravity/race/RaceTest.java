@@ -22,6 +22,7 @@ import com.antigravity.models.Race;
 import com.antigravity.models.Team;
 import com.antigravity.models.Track;
 import com.antigravity.proto.AlertType;
+import com.antigravity.proto.DemoConfig;
 import com.antigravity.proto.HeatPositionUpdate;
 import com.antigravity.proto.InterfaceAlertEvent;
 import com.antigravity.proto.InterfaceEvent;
@@ -6402,6 +6403,75 @@ public class RaceTest {
         assertTrue(race.isAutoAdvanceFired());
         assertEquals(0.0, race.getAutoAdvanceRemaining(), 0.001);
         assertEquals(RaceFlag.CHECKERED, race.getState().getFlagType(race));
+      } finally {
+        race.stop();
+      }
+    }
+
+    @Test
+    public void testTimedDemoRaceHeatFinishDoesNotDeadlock() throws Exception {
+      Track track =
+          new Track.Builder()
+              .name("Demo Track")
+              .lanes(
+                  Arrays.asList(
+                      new Lane("r", "w", 100),
+                      new Lane("w", "b", 101),
+                      new Lane("b", "w", 102),
+                      new Lane("y", "b", 103)))
+              .build();
+      HeatScoring heatScoring =
+          new HeatScoring(
+              HeatScoring.FinishMethod.Timed,
+              1,
+              HeatScoring.HeatRanking.LAP_COUNT,
+              HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+              HeatScoring.AllowFinish.NoneAutoSegments);
+      Race model =
+          new Race.Builder()
+              .withName("Concurrent Demo Timed Race")
+              .withTrackEntityId("t1")
+              .withStartTime(0.0)
+              .withAutoAdvanceTime(10.0)
+              .withHeatScoring(heatScoring)
+              .withOverallScoring(new OverallScoring())
+              .build();
+      List<RaceParticipant> participants =
+          Arrays.asList(
+              new RaceParticipant(new Driver("D1", "D1", "d1", "1")),
+              new RaceParticipant(new Driver("D2", "D2", "d2", "2")),
+              new RaceParticipant(new Driver("D3", "D3", "d3", "3")),
+              new RaceParticipant(new Driver("D4", "D4", "d4", "4")),
+              new RaceParticipant(new Driver("D5", "D5", "d5", "5")));
+      DemoConfig fastDemo =
+          DemoConfig.newBuilder()
+              .setMinLapTimeMs(80)
+              .setMaxLapTimeMs(120)
+              .setMinReactionTimeMs(5)
+              .setMaxReactionTimeMs(15)
+              .setNumSegments(2)
+              .build();
+      com.antigravity.race.Race race =
+          new com.antigravity.race.Race.Builder()
+              .model(model)
+              .drivers(participants)
+              .track(track)
+              .isDemoMode(true)
+              .demoConfig(fastDemo)
+              .build();
+      try {
+        race.startRace();
+        long deadline = System.currentTimeMillis() + 5000;
+        while (!(race.getState() instanceof HeatOver) && System.currentTimeMillis() < deadline) {
+          Thread.sleep(25);
+        }
+        assertTrue(
+            "Timed demo race should transition cleanly to HeatOver without deadlock, state="
+                + race.getState().getClass().getSimpleName(),
+            race.getState() instanceof HeatOver);
+        // Pause should also succeed without blocking on the Race lock
+        race.pauseRace();
+        assertEquals(0.0, race.getAutoAdvanceRemaining(), 0.001);
       } finally {
         race.stop();
       }

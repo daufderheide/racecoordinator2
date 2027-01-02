@@ -9,6 +9,7 @@ import com.antigravity.protocols.CarData;
 import com.antigravity.protocols.CarLocation;
 import com.antigravity.protocols.DefaultProtocol;
 import com.antigravity.protocols.PartialTime;
+import com.antigravity.protocols.ProtocolListener;
 import com.antigravity.protocols.arduino.ArduinoConfig.LapPinPitBehavior;
 import java.util.ArrayList;
 import java.util.List;
@@ -245,48 +246,60 @@ public class Demo extends DefaultProtocol {
     logger.info("Demo: manualMode set to {}", manualMode);
   }
 
-  public synchronized void simulateLap(int laneIndex) {
+  public void simulateLap(int laneIndex) {
     if (laneIndex < 0 || laneIndex >= laneStates.length) {
       return;
     }
-    long nowMs = now();
-    LaneState state = laneStates[laneIndex];
-    boolean wasPaused = !timerRunning && state.lastStopTimeMs > 0;
-    double lapTime;
-    if (timerRunning) {
-      long startMs = state.currentLapStartTime > 0 ? state.currentLapStartTime : nowMs;
-      lapTime = Math.max(0.001, (nowMs - startMs) / 1000.0);
-      state.currentLapStartTime = nowMs;
-      state.currentLapElapsedTime = 0;
-    } else if (state.lastStopTimeMs > 0) {
-      lapTime = Math.max(0.001, (nowMs - state.lastStopTimeMs) / 1000.0);
-      state.lastStopTimeMs = nowMs;
-      state.currentLapElapsedTime = 0;
-    } else {
-      long startMs = state.currentLapStartTime > 0 ? state.currentLapStartTime : nowMs;
-      lapTime = Math.max(0.001, (nowMs - startMs) / 1000.0);
-      state.currentLapStartTime = nowMs;
-    }
-    if (listener != null) {
-      if (timerRunning && !manualMode) {
-        if (!state.manualInPits && state.isPitLap && state.pitEntrySent && !state.pitExitSent) {
-          state.pitExitSent = true;
-          CarData exitData =
-              new CarData(
-                  laneIndex, lapTime, 0.5, 0.5, false, CarLocation.Main, CarLocation.PitRow, 0);
-          listener.onCarData(exitData);
-        }
-        emitClosingSegmentIfNeeded(laneIndex, state, lapTime);
+    List<Runnable> pendingCallbacks = new ArrayList<>();
+    synchronized (this) {
+      long nowMs = now();
+      LaneState state = laneStates[laneIndex];
+      boolean wasPaused = !timerRunning && state.lastStopTimeMs > 0;
+      double lapTime;
+      if (timerRunning) {
+        long startMs = state.currentLapStartTime > 0 ? state.currentLapStartTime : nowMs;
+        lapTime = Math.max(0.001, (nowMs - startMs) / 1000.0);
+        state.currentLapStartTime = nowMs;
+        state.currentLapElapsedTime = 0;
+      } else if (state.lastStopTimeMs > 0) {
+        lapTime = Math.max(0.001, (nowMs - state.lastStopTimeMs) / 1000.0);
+        state.lastStopTimeMs = nowMs;
+        state.currentLapElapsedTime = 0;
+      } else {
+        long startMs = state.currentLapStartTime > 0 ? state.currentLapStartTime : nowMs;
+        lapTime = Math.max(0.001, (nowMs - startMs) / 1000.0);
+        state.currentLapStartTime = nowMs;
       }
-      int laneInterfaceId = DemoPinId.DEMO_PIN_ID_LANE_BASE_VALUE.getNumber() + laneIndex;
-      listener.onLap(laneIndex, lapTime, laneInterfaceId, getInterfaceIndex());
+      ProtocolListener currentListener = this.listener;
+      if (currentListener != null) {
+        if (timerRunning && !manualMode) {
+          if (!state.manualInPits && state.isPitLap && state.pitEntrySent && !state.pitExitSent) {
+            state.pitExitSent = true;
+            CarData exitData =
+                new CarData(
+                    laneIndex, lapTime, 0.5, 0.5, false, CarLocation.Main, CarLocation.PitRow, 0);
+            pendingCallbacks.add(() -> currentListener.onCarData(exitData));
+          }
+          emitClosingSegmentIfNeeded(laneIndex, state, lapTime, currentListener, pendingCallbacks);
+        }
+        int laneInterfaceId = DemoPinId.DEMO_PIN_ID_LANE_BASE_VALUE.getNumber() + laneIndex;
+        int interfaceIdx = getInterfaceIndex();
+        pendingCallbacks.add(
+            () -> currentListener.onLap(laneIndex, lapTime, laneInterfaceId, interfaceIdx));
+      }
+      if ((timerRunning || wasPaused) && !manualMode) {
+        state.setNextTarget();
+      }
     }
-    if ((timerRunning || wasPaused) && !manualMode) {
-      state.setNextTarget();
-    }
+    dispatchCallbacks(pendingCallbacks);
   }
 
-  private void emitClosingSegmentIfNeeded(int laneIndex, LaneState state, double lapTime) {
+  private void emitClosingSegmentIfNeeded(
+      int laneIndex,
+      LaneState state,
+      double lapTime,
+      ProtocolListener currentListener,
+      List<Runnable> pendingCallbacks) {
     int numSegments = config.getNumSegments();
     if (numSegments <= 1) {
       return;
@@ -306,80 +319,91 @@ public class Demo extends DefaultProtocol {
       state.segmentSent[lastSegIdx] = true;
       int segmentId = 101 + laneIndex;
       double segTime = Math.max(0.001, lapTime - (state.segmentOffsets[lastSentIdx] / 1000.0));
-      listener.onSegment(laneIndex, segTime, segmentId, getInterfaceIndex());
+      int interfaceIdx = getInterfaceIndex();
+      pendingCallbacks.add(
+          () -> currentListener.onSegment(laneIndex, segTime, segmentId, interfaceIdx));
     }
   }
 
-  public synchronized void simulateRefueling(int laneIndex, boolean beginRefuel) {
+  public void simulateRefueling(int laneIndex, boolean beginRefuel) {
     if (laneIndex < 0 || laneIndex >= laneStates.length) {
       return;
     }
-    long nowMs = now();
-    LaneState state = laneStates[laneIndex];
-    if (beginRefuel) {
-      if (!state.manualInPits) {
-        state.manualInPits = true;
-        state.manualPitStartTime = nowMs;
-        state.manualPitElapsedTime = 0;
-      }
-      if (state.isPitLap) {
-        if (state.pitEntrySent && !state.pitExitSent) {
-          state.pitExitSent = true;
-        } else if (!state.pitEntrySent) {
-          state.isPitLap = false;
+    CarData carDataToEmit = null;
+    ProtocolListener currentListener;
+    synchronized (this) {
+      long nowMs = now();
+      LaneState state = laneStates[laneIndex];
+      if (beginRefuel) {
+        if (!state.manualInPits) {
+          state.manualInPits = true;
+          state.manualPitStartTime = nowMs;
+          state.manualPitElapsedTime = 0;
         }
-      }
-    } else {
-      boolean wasManualInPits = state.manualInPits;
-      boolean wasAutoInPits =
-          !wasManualInPits && state.isPitLap && state.pitEntrySent && !state.pitExitSent;
-      state.manualInPits = false;
-      if (wasManualInPits) {
-        if (!manualMode && timerRunning) {
-          long pitElapsed =
-              state.manualPitStartTime > 0 ? Math.max(0, nowMs - state.manualPitStartTime) : 0;
-          long totalElapsed =
-              state.currentLapStartTime > 0 ? Math.max(0, nowMs - state.currentLapStartTime) : 0;
-          shiftLaneTargets(state, pitElapsed);
-          if (state.targetLapDuration < totalElapsed + MIN_POST_PIT_REMAINING_MS) {
-            long bump = (totalElapsed + MIN_POST_PIT_REMAINING_MS) - state.targetLapDuration;
-            shiftLaneTargets(state, bump);
+        if (state.isPitLap) {
+          if (state.pitEntrySent && !state.pitExitSent) {
+            state.pitExitSent = true;
+          } else if (!state.pitEntrySent) {
+            state.isPitLap = false;
           }
         }
-        state.manualPitStartTime = 0;
-        state.manualPitElapsedTime = 0;
-      } else if (wasAutoInPits) {
-        state.pitExitSent = true;
-        if (!manualMode && timerRunning) {
-          long totalElapsed =
-              state.currentLapStartTime > 0 ? Math.max(0, nowMs - state.currentLapStartTime) : 0;
-          long remainingAutoPit = Math.max(0, state.pitExitOffset - totalElapsed);
-          long newTarget =
-              Math.max(
-                  totalElapsed + MIN_POST_PIT_REMAINING_MS,
-                  state.targetLapDuration - remainingAutoPit);
-          long delta = state.targetLapDuration - newTarget;
-          state.targetLapDuration = newTarget;
-          for (int j = 0; j < state.segmentOffsets.length; j++) {
-            if (!state.segmentSent[j] && state.segmentOffsets[j] > 0) {
-              if (j == state.segmentOffsets.length - 1 && config.getNumSegments() > 1) {
-                state.segmentOffsets[j] = newTarget;
-              } else {
-                state.segmentOffsets[j] =
-                    Math.max(totalElapsed + MIN_SEGMENT_BUFFER_MS, state.segmentOffsets[j] - delta);
+      } else {
+        boolean wasManualInPits = state.manualInPits;
+        boolean wasAutoInPits =
+            !wasManualInPits && state.isPitLap && state.pitEntrySent && !state.pitExitSent;
+        state.manualInPits = false;
+        if (wasManualInPits) {
+          if (!manualMode && timerRunning) {
+            long pitElapsed =
+                state.manualPitStartTime > 0 ? Math.max(0, nowMs - state.manualPitStartTime) : 0;
+            long totalElapsed =
+                state.currentLapStartTime > 0 ? Math.max(0, nowMs - state.currentLapStartTime) : 0;
+            shiftLaneTargets(state, pitElapsed);
+            if (state.targetLapDuration < totalElapsed + MIN_POST_PIT_REMAINING_MS) {
+              long bump = (totalElapsed + MIN_POST_PIT_REMAINING_MS) - state.targetLapDuration;
+              shiftLaneTargets(state, bump);
+            }
+          }
+          state.manualPitStartTime = 0;
+          state.manualPitElapsedTime = 0;
+        } else if (wasAutoInPits) {
+          state.pitExitSent = true;
+          if (!manualMode && timerRunning) {
+            long totalElapsed =
+                state.currentLapStartTime > 0 ? Math.max(0, nowMs - state.currentLapStartTime) : 0;
+            long remainingAutoPit = Math.max(0, state.pitExitOffset - totalElapsed);
+            long newTarget =
+                Math.max(
+                    totalElapsed + MIN_POST_PIT_REMAINING_MS,
+                    state.targetLapDuration - remainingAutoPit);
+            long delta = state.targetLapDuration - newTarget;
+            state.targetLapDuration = newTarget;
+            for (int j = 0; j < state.segmentOffsets.length; j++) {
+              if (!state.segmentSent[j] && state.segmentOffsets[j] > 0) {
+                if (j == state.segmentOffsets.length - 1 && config.getNumSegments() > 1) {
+                  state.segmentOffsets[j] = newTarget;
+                } else {
+                  state.segmentOffsets[j] =
+                      Math.max(
+                          totalElapsed + MIN_SEGMENT_BUFFER_MS, state.segmentOffsets[j] - delta);
+                }
               }
             }
           }
         }
       }
+      currentListener = this.listener;
+      if (currentListener != null) {
+        carDataToEmit =
+            beginRefuel
+                ? new CarData(
+                    laneIndex, 0.0, 0.0, 0.0, true, CarLocation.PitRow, CarLocation.Main, 0)
+                : new CarData(
+                    laneIndex, 0.0, 0.5, 0.5, false, CarLocation.Main, CarLocation.PitRow, 0);
+      }
     }
-    if (listener != null) {
-      CarData carData =
-          beginRefuel
-              ? new CarData(laneIndex, 0.0, 0.0, 0.0, true, CarLocation.PitRow, CarLocation.Main, 0)
-              : new CarData(
-                  laneIndex, 0.0, 0.5, 0.5, false, CarLocation.Main, CarLocation.PitRow, 0);
-      listener.onCarData(carData);
+    if (currentListener != null && carDataToEmit != null) {
+      currentListener.onCarData(carDataToEmit);
     }
   }
 
@@ -523,15 +547,18 @@ public class Demo extends DefaultProtocol {
       @Override
       public void run() {
         try {
+          List<Runnable> pendingCallbacks = new ArrayList<>();
           synchronized (Demo.this) {
-            if (manualMode) {
+            if (!timerRunning || manualMode) {
               return;
             }
             long nowMs = now();
+            ProtocolListener currentListener = listener;
             for (int i = 0; i < laneStates.length; i++) {
-              generateLapsForLane(i, nowMs);
+              generateLapsForLane(i, nowMs, currentListener, pendingCallbacks);
             }
           }
+          dispatchCallbacks(pendingCallbacks);
         } catch (Exception e) {
           logger.error("Error in demo lap generator", e);
         }
@@ -539,7 +566,14 @@ public class Demo extends DefaultProtocol {
     };
   }
 
-  private void generateLapsForLane(int i, long nowMs) {
+  private void dispatchCallbacks(List<Runnable> pendingCallbacks) {
+    for (Runnable callback : pendingCallbacks) {
+      callback.run();
+    }
+  }
+
+  private void generateLapsForLane(
+      int i, long nowMs, ProtocolListener currentListener, List<Runnable> pendingCallbacks) {
     LaneState state = laneStates[i];
     if (state.manualInPits) {
       return;
@@ -549,7 +583,7 @@ public class Demo extends DefaultProtocol {
     if (state.isPitLap) {
       if (totalElapsed >= state.pitEntryOffset && !state.pitEntrySent) {
         state.pitEntrySent = true;
-        if (listener != null) {
+        if (currentListener != null) {
           CarData carData =
               new CarData(
                   i,
@@ -560,12 +594,12 @@ public class Demo extends DefaultProtocol {
                   CarLocation.PitRow,
                   CarLocation.Main,
                   0);
-          listener.onCarData(carData);
+          pendingCallbacks.add(() -> currentListener.onCarData(carData));
         }
       }
       if (totalElapsed >= state.pitExitOffset && !state.pitExitSent) {
         state.pitExitSent = true;
-        if (listener != null) {
+        if (currentListener != null) {
           CarData carData =
               new CarData(
                   i,
@@ -576,7 +610,7 @@ public class Demo extends DefaultProtocol {
                   CarLocation.Main,
                   CarLocation.PitRow,
                   0);
-          listener.onCarData(carData);
+          pendingCallbacks.add(() -> currentListener.onCarData(carData));
         }
       }
     }
@@ -592,11 +626,13 @@ public class Demo extends DefaultProtocol {
             && totalElapsed >= state.segmentOffsets[j]
             && !state.segmentSent[j]) {
           state.segmentSent[j] = true;
-          if (listener != null) {
+          if (currentListener != null) {
             int segmentId = 101 + i;
             long prevOffset = (j == 0) ? 0 : state.segmentOffsets[j - 1];
-            listener.onSegment(
-                i, (state.segmentOffsets[j] - prevOffset) / 1000.0, segmentId, getInterfaceIndex());
+            double segTime = (state.segmentOffsets[j] - prevOffset) / 1000.0;
+            int interfaceIdx = getInterfaceIndex();
+            pendingCallbacks.add(
+                () -> currentListener.onSegment(i, segTime, segmentId, interfaceIdx));
           }
         }
       }
@@ -605,7 +641,7 @@ public class Demo extends DefaultProtocol {
     if (totalElapsed >= state.targetLapDuration) {
       double lapTime = totalElapsed / 1000.0;
 
-      if (listener != null) {
+      if (currentListener != null) {
         int numSegments = config.getNumSegments();
         if (numSegments > 1) {
           int lastSegIdx = numSegments - 1;
@@ -613,12 +649,17 @@ public class Demo extends DefaultProtocol {
             state.segmentSent[lastSegIdx] = true;
             int segmentId = 101 + i;
             long prevOffset = state.segmentOffsets[lastSegIdx - 1];
-            listener.onSegment(i, lapTime - (prevOffset / 1000.0), segmentId, getInterfaceIndex());
+            double segTime = lapTime - (prevOffset / 1000.0);
+            int interfaceIdx = getInterfaceIndex();
+            pendingCallbacks.add(
+                () -> currentListener.onSegment(i, segTime, segmentId, interfaceIdx));
           }
         }
 
         int laneInterfaceId = DemoPinId.DEMO_PIN_ID_LANE_BASE_VALUE.getNumber() + i;
-        listener.onLap(i, lapTime, laneInterfaceId, getInterfaceIndex());
+        int interfaceIdx = getInterfaceIndex();
+        pendingCallbacks.add(
+            () -> currentListener.onLap(i, lapTime, laneInterfaceId, interfaceIdx));
       }
 
       // Reset for next lap

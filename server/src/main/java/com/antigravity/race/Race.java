@@ -1670,7 +1670,10 @@ public class Race implements ProtocolListener {
   }
 
   @Override
-  public void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {
+  public synchronized void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {
+    if (this.stopped) {
+      return;
+    }
     boolean isWarmup = isWarmupActive();
     if (state.onLap(lane, lapTime, interfaceId, false)) {
       if (hardwareManager != null && hardwareManager.getProtocols() != null) {
@@ -1728,7 +1731,10 @@ public class Race implements ProtocolListener {
   }
 
   @Override
-  public void onSegment(int lane, double time, int id, int idx) {
+  public synchronized void onSegment(int lane, double time, int id, int idx) {
+    if (this.stopped) {
+      return;
+    }
     state.onSegment(lane, time, id);
   }
 
@@ -1782,7 +1788,7 @@ public class Race implements ProtocolListener {
   }
 
   @Override
-  public void onCarData(CarData cd) {
+  public synchronized void onCarData(CarData cd) {
     if (this.stopped) {
       return;
     }
