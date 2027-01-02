@@ -363,4 +363,71 @@ test.describe("Layout Editor Visuals", () => {
       animations: "disabled",
     });
   });
+
+  test("should display image selection modal above editor title and controls bar", async ({
+    page,
+  }) => {
+    const layout = {
+      entity_id: "image-modal-layout",
+      name: "Image Modal Preview",
+      is_default: false,
+      layoutJson: JSON.stringify({
+        baseWidth: 1600,
+        baseHeight: 900,
+        widgets: [
+          {
+            id: "w-image-modal",
+            widgetType: "image",
+            x: 160,
+            y: 120,
+            width: 320,
+            height: 220,
+            customSettings: {
+              imageUrl: "",
+            },
+          },
+        ],
+      }),
+    };
+    await TestSetupHelper.setupCustomUiMocks(page, [layout]);
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/layout-editor?id=image-modal-layout"),
+    );
+    await page.locator("#edit-track-btn").click();
+    await page
+      .locator(".raceday-preview-container .widget-wrapper")
+      .first()
+      .dispatchEvent("pointerdown");
+
+    const imagePreview = page.locator(
+      ".widget-inspector-panel app-image-selector .image-preview",
+    );
+    await imagePreview.waitFor({ state: "visible" });
+    await imagePreview.click();
+
+    const modalContent = page.locator("app-item-selector .modal-content");
+    await modalContent.waitFor({ state: "visible" });
+    await TestSetupHelper.waitForImagesLoaded(
+      page.locator("app-item-selector"),
+    );
+    await TestSetupHelper.blurActiveElement(page);
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await page.mouse.move(0, 0);
+
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      page.locator("app-editor-title"),
+      page.locator(".layout-controls-bar"),
+      modalContent,
+    ]);
+
+    await expect(page).toHaveScreenshot(
+      "layout-editor-image-selector-modal.png",
+      {
+        clip,
+        animations: "disabled",
+      },
+    );
+  });
 });

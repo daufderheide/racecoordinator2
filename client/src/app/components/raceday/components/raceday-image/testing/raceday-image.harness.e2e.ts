@@ -16,4 +16,14 @@ export class RacedayImageHarnessE2e implements RacedayImageHarnessBase {
   async getImageUrl(): Promise<string> {
     return (await this.image.getAttribute("src")) || "";
   }
+
+  async getObjectFit(): Promise<string> {
+    return await this.image.evaluate((el) => getComputedStyle(el).objectFit);
+  }
+
+  async getObjectPosition(): Promise<string> {
+    return await this.image.evaluate(
+      (el) => getComputedStyle(el).objectPosition,
+    );
+  }
 }

@@ -517,4 +517,66 @@ describe("InspectorShellComponent", () => {
     ).some((scrollable) => scrollable.getElementRef().nativeElement === body);
     expect(registered).toBeTrue();
   });
+
+  it("exposes imageFit and independent horizontal/vertical alignment on image schema and hides alignment when stretched", () => {
+    host.schema = WIDGET_SCHEMAS["image"];
+    host.widget = {
+      id: "img-scale",
+      widgetType: "image",
+      x: 0,
+      y: 0,
+      width: 354,
+      height: 350,
+      customSettings: {
+        imageUrl: "/api/assets/download?filename=img1.png",
+      },
+    };
+    fixture.detectChanges();
+
+    const fitButtons = fixture.nativeElement.querySelectorAll(
+      '[data-field="imageFit"] .kit-seg button',
+    ) as NodeListOf<HTMLButtonElement>;
+    expect(fitButtons.length).toBe(4);
+    expect(fitButtons[0].getAttribute("aria-pressed")).toBe("true");
+    expect(q('[data-field="imageHorizontalAlign"]')).not.toBeNull();
+    expect(q('[data-field="imageVerticalAlign"]')).not.toBeNull();
+
+    // Select Contain (index 1) -> both alignment controls remain visible
+    fitButtons[1].click();
+    fixture.detectChanges();
+    expect(host.widget.customSettings.imageFit).toBe("contain");
+    expect(q('[data-field="imageHorizontalAlign"]')).not.toBeNull();
+    expect(q('[data-field="imageVerticalAlign"]')).not.toBeNull();
+
+    const horizButtons = fixture.nativeElement.querySelectorAll(
+      '[data-field="imageHorizontalAlign"] .kit-seg button',
+    ) as NodeListOf<HTMLButtonElement>;
+    const vertButtons = fixture.nativeElement.querySelectorAll(
+      '[data-field="imageVerticalAlign"] .kit-seg button',
+    ) as NodeListOf<HTMLButtonElement>;
+    expect(horizButtons.length).toBe(3);
+    expect(vertButtons.length).toBe(3);
+    expect(horizButtons[1].getAttribute("aria-pressed")).toBe("true");
+    expect(vertButtons[1].getAttribute("aria-pressed")).toBe("true");
+
+    horizButtons[0].click(); // Left
+    vertButtons[2].click(); // Bottom
+    fixture.detectChanges();
+    expect(host.widget.customSettings.imageHorizontalAlign).toBe("left");
+    expect(host.widget.customSettings.imageVerticalAlign).toBe("bottom");
+
+    // Select Stretch (index 2) -> both alignment controls are hidden
+    fitButtons[2].click();
+    fixture.detectChanges();
+    expect(host.widget.customSettings.imageFit).toBe("stretch");
+    expect(q('[data-field="imageHorizontalAlign"]')).toBeNull();
+    expect(q('[data-field="imageVerticalAlign"]')).toBeNull();
+
+    // Select Original (index 3) -> both alignment controls are visible again
+    fitButtons[3].click();
+    fixture.detectChanges();
+    expect(host.widget.customSettings.imageFit).toBe("none");
+    expect(q('[data-field="imageHorizontalAlign"]')).not.toBeNull();
+    expect(q('[data-field="imageVerticalAlign"]')).not.toBeNull();
+  });
 });

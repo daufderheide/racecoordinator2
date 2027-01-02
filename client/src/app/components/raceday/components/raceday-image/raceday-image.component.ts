@@ -3,6 +3,18 @@ import { Component, inject, input, ViewEncapsulation } from "@angular/core";
 import { DataService } from "@app/data.service";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 
+const IMAGE_FIT_CSS: Record<string, string> = {
+  cover: "cover",
+  contain: "contain",
+  stretch: "fill",
+  fill: "fill",
+  none: "none",
+  "scale-down": "scale-down",
+};
+
+const VALID_HORIZONTAL_ALIGN = new Set(["left", "center", "right"]);
+const VALID_VERTICAL_ALIGN = new Set(["top", "center", "bottom"]);
+
 @Component({
   standalone: true,
   selector: "app-raceday-image",
@@ -15,6 +27,32 @@ export class RacedayImageComponent {
   widget = input<AbsoluteWidgetNode | null>(null);
 
   private dataService = inject(DataService);
+
+  get objectFit(): string {
+    const raw = String(
+      this.widget()?.customSettings?.["imageFit"] || "cover",
+    ).trim();
+    return IMAGE_FIT_CSS[raw] || "cover";
+  }
+
+  get objectPosition(): string {
+    const s = this.widget()?.customSettings;
+    const rawHorizontal = String(s?.["imageHorizontalAlign"] || "").trim();
+    const rawVertical = String(s?.["imageVerticalAlign"] || "").trim();
+    const legacyPos = String(s?.["imagePosition"] || "").trim();
+
+    const horizontal = VALID_HORIZONTAL_ALIGN.has(rawHorizontal)
+      ? rawHorizontal
+      : legacyPos === "left" || legacyPos === "right"
+        ? legacyPos
+        : "center";
+    const vertical = VALID_VERTICAL_ALIGN.has(rawVertical)
+      ? rawVertical
+      : legacyPos === "top" || legacyPos === "bottom"
+        ? legacyPos
+        : "center";
+    return `${horizontal} ${vertical}`;
+  }
 
   get resolvedImageUrl(): string {
     const raw = this.widget()?.customSettings?.["imageUrl"] || "";

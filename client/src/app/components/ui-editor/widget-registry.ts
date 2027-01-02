@@ -258,6 +258,9 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   image: {
     defaultSettings: () => ({
       imageUrl: "",
+      imageFit: "cover",
+      imageHorizontalAlign: "center",
+      imageVerticalAlign: "center",
       ...getDefaultBorderConfigForWidget("image"),
     }),
   },
