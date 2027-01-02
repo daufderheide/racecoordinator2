@@ -448,6 +448,54 @@ describe("ui-editor-grid.helper", () => {
       handleEditGridTemplate(mockComp, "unknown-grid", mockUi);
       expect(mockComp.activeGridSession).toBeNull();
     });
+
+    it("should not adopt overlapping standalone widgets when editing an existing template grid", () => {
+      mockWidgets = [
+        {
+          id: "w-top-title",
+          widgetType: "label",
+          x: 40,
+          y: 34,
+          width: 570,
+          height: 54,
+          zIndex: 101,
+          customSettings: { text: "Heat Results" },
+        },
+        {
+          id: "w-card-bg",
+          widgetType: "label",
+          x: 40,
+          y: 30,
+          width: 1840,
+          height: 500,
+          zIndex: 103,
+          customSettings: {
+            gridId: "grid-heat-cards",
+            gridLane: 0,
+            gridTotalLanes: 2,
+            gridDirection: "vertical",
+            cellLayout: "template",
+            gridBounds: { x: 40, y: 30, width: 1840, height: 1000 },
+          },
+        },
+      ];
+      mockComp.getLayout.and.returnValue({
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: mockWidgets,
+      });
+
+      handleEditGridTemplate(mockComp, "grid-heat-cards", mockUi);
+
+      const widgets = mockComp.getLayout().widgets;
+      const title = widgets.find((w: any) => w.id === "w-top-title");
+      expect(title).toBeDefined();
+      expect(title.customSettings?.["gridId"]).toBeUndefined();
+      expect(title.y).toBe(34);
+      expect(
+        widgets.some((w: any) => w.id.startsWith("w-top-title_grid_lane_")),
+      ).toBeFalse();
+    });
   });
 
   describe("handleDetachGrid", () => {
@@ -473,6 +521,11 @@ describe("ui-editor-grid.helper", () => {
 
   describe("handleUpdateGridBounds", () => {
     it("should update bounds on activeGridSession and re-sync mirrored widgets", () => {
+      mockWidgets[0].customSettings = {
+        gridId: "test-grid-update",
+        gridLane: 0,
+        bindingMode: "lane",
+      };
       mockComp.activeGridSession = {
         gridId: "test-grid-update",
         bounds: { x: 100, y: 50, width: 800, height: 400 },
@@ -488,7 +541,181 @@ describe("ui-editor-grid.helper", () => {
       expect(mockComp.activeGridSession.bounds).toEqual(newBounds);
       expect(mockComp.cdr.markForCheck).toHaveBeenCalled();
       const widgets = mockComp.getLayout().widgets;
-      expect(widgets.length).toBeGreaterThanOrEqual(2);
+      expect(widgets.length).toBe(5);
+      expect(
+        widgets.some((w: any) => w.id === "w-lane-1_grid_lane_1"),
+      ).toBeTrue();
+    });
+
+    it("should not adopt, move, or delete standalone top widgets when resizing a template grid up and back down", () => {
+      const topTitle: AbsoluteWidgetNode = {
+        id: "w-hr-title",
+        widgetType: "label",
+        x: 40,
+        y: 34,
+        width: 570,
+        height: 54,
+        zIndex: 101,
+        customSettings: {
+          text: "Heat Results",
+          backgroundColor: "transparent",
+        },
+      };
+      const topSelector: AbsoluteWidgetNode = {
+        id: "w-hr-selector",
+        widgetType: "heat-selector",
+        x: 1404,
+        y: 40,
+        width: 290,
+        height: 48,
+        zIndex: 101,
+        customSettings: {},
+      };
+      const cardBg: AbsoluteWidgetNode = {
+        id: "w-hr-card-bg",
+        widgetType: "label",
+        x: 40,
+        y: 122,
+        width: 1840,
+        height: 670,
+        zIndex: 103,
+        customSettings: {
+          gridId: "grid-heat-cards",
+          gridLane: 0,
+          gridTotalLanes: 4,
+          gridDirection: "vertical",
+          cellLayout: "template",
+          gridBounds: { x: 40, y: 122, width: 1840, height: 2760 },
+          cellWidthRatio: 1,
+          cellHeightRatio: 670 / 690,
+          cellOffsetXRatio: 0,
+          cellOffsetYRatio: 0,
+          backgroundColor: "rgba(8, 14, 24, 0.78)",
+        },
+      };
+
+      const layout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [topTitle, topSelector, cardBg],
+      };
+      mockComp.getLayout.and.returnValue(layout);
+      mockComp.activeGridSession = {
+        gridId: "grid-heat-cards",
+        bounds: { x: 40, y: 122, width: 1840, height: 2760 },
+        totalLanes: 4,
+        direction: "vertical",
+        sourceLaneIndex: 0,
+        bindingMode: "lane",
+        cellLayout: "template",
+        mirrorRows: true,
+      };
+
+      // Pull grid top edge up over the top widgets
+      handleUpdateGridBounds(
+        mockComp,
+        { x: 40, y: 0, width: 1840, height: 2882 },
+        mockUi,
+      );
+
+      // Pull grid top edge back down to original position
+      handleUpdateGridBounds(
+        mockComp,
+        { x: 40, y: 122, width: 1840, height: 2760 },
+        mockUi,
+      );
+
+      const widgets = mockComp.getLayout().widgets;
+      const resultTitle = widgets.find((w: any) => w.id === "w-hr-title");
+      const resultSelector = widgets.find((w: any) => w.id === "w-hr-selector");
+      expect(resultTitle).toBeDefined();
+      expect(resultTitle.x).toBe(40);
+      expect(resultTitle.y).toBe(34);
+      expect(resultTitle.width).toBe(570);
+      expect(resultTitle.height).toBe(54);
+      expect(resultTitle.customSettings?.["gridId"]).toBeUndefined();
+      expect(resultTitle.customSettings?.["backgroundColor"]).toBe(
+        "transparent",
+      );
+
+      expect(resultSelector).toBeDefined();
+      expect(resultSelector.x).toBe(1404);
+      expect(resultSelector.y).toBe(40);
+      expect(resultSelector.customSettings?.["gridId"]).toBeUndefined();
+
+      expect(
+        widgets.some((w: any) => w.id.startsWith("w-hr-title_grid_lane_")),
+      ).toBeFalse();
+      expect(
+        widgets.some((w: any) => w.id.startsWith("w-hr-selector_grid_lane_")),
+      ).toBeFalse();
+      // 2 standalone widgets + 4 cardBg widgets (1 master + 3 lanes)
+      expect(widgets.length).toBe(6);
+    });
+
+    it("should not adopt standalone lane-column or custom widgets when resizing a column grid over them", () => {
+      const standaloneCol: AbsoluteWidgetNode = {
+        id: "w-standalone-col",
+        widgetType: "lane-column",
+        x: 120,
+        y: 20,
+        width: 150,
+        height: 40,
+        zIndex: 100,
+        customSettings: { columnKey: "driver.name" },
+      };
+      const gridCol: AbsoluteWidgetNode = {
+        id: "w-grid-col",
+        widgetType: "lane-column",
+        x: 100,
+        y: 150,
+        width: 200,
+        height: 100,
+        zIndex: 100,
+        customSettings: {
+          gridId: "col-grid-1",
+          gridLane: 0,
+          gridTotalLanes: 2,
+          gridDirection: "vertical",
+          gridBounds: { x: 100, y: 150, width: 200, height: 200 },
+          cellWidthRatio: 1,
+          cellHeightRatio: 1,
+          cellOffsetXRatio: 0,
+          cellOffsetYRatio: 0,
+        },
+      };
+
+      mockComp.getLayout.and.returnValue({
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [standaloneCol, gridCol],
+      });
+      mockComp.activeGridSession = {
+        gridId: "col-grid-1",
+        bounds: { x: 100, y: 150, width: 200, height: 200 },
+        totalLanes: 2,
+        direction: "vertical",
+        sourceLaneIndex: 0,
+        bindingMode: "lane",
+      };
+
+      handleUpdateGridBounds(
+        mockComp,
+        { x: 100, y: 0, width: 200, height: 350 },
+        mockUi,
+      );
+      handleUpdateGridBounds(
+        mockComp,
+        { x: 100, y: 150, width: 200, height: 200 },
+        mockUi,
+      );
+
+      const widgets = mockComp.getLayout().widgets;
+      const col = widgets.find((w: any) => w.id === "w-standalone-col");
+      expect(col).toBeDefined();
+      expect(col.y).toBe(20);
+      expect(col.customSettings?.["gridId"]).toBeUndefined();
+      expect(widgets.length).toBe(3); // standaloneCol + gridCol + gridCol_grid_lane_1
     });
 
     it("should translate master widgets by dx and dy when bounds move", () => {

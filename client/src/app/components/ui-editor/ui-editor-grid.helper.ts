@@ -485,6 +485,7 @@ export function handleEditGridTemplate(
   layout.widgets = LaneGridReplicationHelper.syncAllMasterWidgetsToLanes(
     session,
     layout.widgets,
+    { adoptUnassignedWidgets: false },
   );
 
   updateLayoutOnModel(
@@ -583,6 +584,7 @@ export function handleUpdateGridBounds(
   layout.widgets = LaneGridReplicationHelper.syncAllMasterWidgetsToLanes(
     comp.activeGridSession,
     layout.widgets,
+    { adoptUnassignedWidgets: false },
   );
 
   updateLayoutOnModel(
@@ -848,6 +850,7 @@ export function handleReMirrorGrid(
     const synced = LaneGridReplicationHelper.syncAllMasterWidgetsToLanes(
       comp.activeGridSession,
       layout.widgets,
+      { adoptUnassignedWidgets: false },
     );
     layout.widgets = LaneGridReplicationHelper.bakeGrid(
       synced,
@@ -865,6 +868,7 @@ export function handleReMirrorGrid(
       const synced = LaneGridReplicationHelper.syncAllMasterWidgetsToLanes(
         session,
         layout.widgets,
+        { adoptUnassignedWidgets: false },
       );
       layout.widgets = LaneGridReplicationHelper.bakeGrid(synced, session);
     }

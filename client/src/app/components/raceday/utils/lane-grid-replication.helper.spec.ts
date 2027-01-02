@@ -407,6 +407,79 @@ describe("LaneGridReplicationHelper", () => {
     expect(master?.customSettings?.["gridLane"]).toBe(0);
   });
 
+  it("should not adopt unassigned widgets when grid already has widgets belonging to session.gridId", () => {
+    const masterBounds = LaneGridReplicationHelper.computeMasterBounds(
+      mockHorizontalSession,
+    );
+    const existingGridWidget: AbsoluteWidgetNode = {
+      id: "w-existing",
+      widgetType: "lane-column",
+      x: masterBounds.x,
+      y: masterBounds.y,
+      width: 100,
+      height: masterBounds.height,
+      zIndex: 100,
+      customSettings: {
+        gridId: mockHorizontalSession.gridId,
+        gridLane: 0,
+      },
+    };
+    const overlappingStandalone: AbsoluteWidgetNode = {
+      id: "w-standalone",
+      widgetType: "custom:dopamine:advanced-laps",
+      x: masterBounds.x + 10,
+      y: masterBounds.y + 10,
+      width: 150,
+      height: 50,
+      zIndex: 101,
+      customSettings: {},
+    };
+
+    const synced = LaneGridReplicationHelper.syncAllMasterWidgetsToLanes(
+      mockHorizontalSession,
+      [existingGridWidget, overlappingStandalone],
+    );
+
+    const standaloneAfter = synced.find((w) => w.id === "w-standalone");
+    expect(standaloneAfter).toBeDefined();
+    expect(standaloneAfter?.customSettings?.["gridId"]).toBeUndefined();
+    expect(
+      synced.some((w) => w.id.startsWith("w-standalone_grid_lane_")),
+    ).toBeFalse();
+    expect(synced.length).toBe(5); // 4 lanes of w-existing + w-standalone
+  });
+
+  it("should not adopt unassigned widgets when adoptUnassignedWidgets option is false even if grid has no widgets yet", () => {
+    const masterBounds = LaneGridReplicationHelper.computeMasterBounds(
+      mockHorizontalSession,
+    );
+    const overlappingStandalone: AbsoluteWidgetNode = {
+      id: "w-standalone-only",
+      widgetType: "label",
+      x: masterBounds.x + 10,
+      y: masterBounds.y + 10,
+      width: 150,
+      height: 50,
+      zIndex: 101,
+      customSettings: {},
+    };
+
+    const templateSession: LaneGridSession = {
+      ...mockHorizontalSession,
+      cellLayout: "template",
+    };
+
+    const synced = LaneGridReplicationHelper.syncAllMasterWidgetsToLanes(
+      templateSession,
+      [overlappingStandalone],
+      { adoptUnassignedWidgets: false },
+    );
+
+    expect(synced.length).toBe(1);
+    expect(synced[0].id).toBe("w-standalone-only");
+    expect(synced[0].customSettings?.["gridId"]).toBeUndefined();
+  });
+
   it("should remove master widget and all its mirrored widgets", () => {
     const masterWidget: AbsoluteWidgetNode = {
       id: "w-1",
