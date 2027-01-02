@@ -383,7 +383,11 @@ public class SeasonPointsCalculator {
 
     for (int i = 0; i < sortedParticipants.size(); i++) {
       RaceParticipant rp = sortedParticipants.get(i);
-      if (rp == null || rp.getDriver() == null || Driver.isEmpty(rp.getDriver())) {
+      if (rp == null
+          || rp.getDriver() == null
+          || Driver.isEmpty(rp.getDriver())
+          || Driver.isStepUp(rp.getDriver())
+          || Driver.isLanePlaceholder(rp.getDriver())) {
         continue;
       }
       String driverId = rp.getDriver().getEntityId();
@@ -520,7 +524,10 @@ public class SeasonPointsCalculator {
       DriverHeatData dhd = heatDrivers.get(laneIdx);
       if (dhd.isEmptyParticipant()) continue;
       String driverId = getDriverIdFromDhd(dhd);
-      if (driverId == null || driverId.isEmpty()) continue;
+      if (driverId == null
+          || driverId.isEmpty()
+          || Driver.isStepUpId(driverId)
+          || Driver.isLanePlaceholderId(driverId)) continue;
 
       double heatPoints = 0;
       if (laneIdx < heatPosPointsList.size()) {

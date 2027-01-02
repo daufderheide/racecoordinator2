@@ -154,7 +154,7 @@ public final class EloPeople {
   private void addLocal(List<Driver> localDrivers) {
     if (localDrivers == null) return;
     for (Driver d : localDrivers) {
-      if (d == null || Driver.isEmpty(d)) continue;
+      if (d == null || Driver.isEmpty(d) || Driver.isLanePlaceholder(d)) continue;
       localByPair.putIfAbsent(
           SyncedPerson.canonicalKey(d.getName(), nick(d.getName(), d.getNickname())), d);
       if (!GlobalIds.isValid(d.getEntityId())) continue;

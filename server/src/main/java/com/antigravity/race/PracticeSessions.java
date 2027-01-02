@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
 public final class PracticeSessions {
 
   /** Entity id prefix of the "Lane N" placeholder drivers. */
-  public static final String LANE_PLACEHOLDER_ID_PREFIX = "practice_lane_";
+  public static final String LANE_PLACEHOLDER_ID_PREFIX = Driver.LANE_PLACEHOLDER_ID_PREFIX;
 
   private static final Logger logger = LoggerFactory.getLogger(PracticeSessions.class);
 
@@ -58,9 +58,7 @@ public final class PracticeSessions {
 
   /** True for a "Lane N" placeholder driver. */
   public static boolean isLanePlaceholder(Driver driver) {
-    return driver != null
-        && driver.getEntityId() != null
-        && driver.getEntityId().startsWith(LANE_PLACEHOLDER_ID_PREFIX);
+    return Driver.isLanePlaceholder(driver);
   }
 
   /** A real driver: not a placeholder, an empty lane or a team. */

@@ -124,4 +124,19 @@ public class DriverTest {
     assertTrue(copy.getLabelIds().contains("label-1"));
     assertTrue(copy.getLabelIds().contains("label-2"));
   }
+
+  @Test
+  public void testIsLanePlaceholderIdentification() {
+    Driver lane1 = new Driver("Lane 1", "Lane 1", Driver.LANE_PLACEHOLDER_ID_PREFIX + "1", null);
+    assertTrue(Driver.isLanePlaceholder(lane1));
+    assertTrue(Driver.isLanePlaceholderId(lane1.getEntityId()));
+    assertFalse(lane1.isEmpty());
+    assertFalse(Driver.isEmpty(lane1));
+    assertFalse(Driver.isLanePlaceholder(null));
+    assertFalse(Driver.isLanePlaceholder(Driver.EMPTY_DRIVER));
+    assertFalse(Driver.isLanePlaceholder(new Driver("Alice", "Ali", "d1", null)));
+    assertFalse(Driver.isLanePlaceholderId(null));
+    assertFalse(Driver.isLanePlaceholderId(""));
+    assertFalse(Driver.isLanePlaceholderId(Driver.STEP_UP_DRIVER_ID_PREFIX + "0"));
+  }
 }

@@ -3,6 +3,7 @@ package com.antigravity.service;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.antigravity.models.Driver;
@@ -381,5 +382,73 @@ public class DriverRatingsLiveTest {
     assertEquals("Live Race", ann.getHistory().get(1).getRaceName());
     assertTrue(ann.getHistory().get(1).isLive());
     assertEquals(ann.getLiveRating(), ann.getHistory().get(1).getRating(), 0.001);
+  }
+
+  @Test
+  public void testLaneVirtualDriversExcludedFromCountedPracticeLiveRankings() {
+    Driver lane2 = new Driver("Lane 2", "Lane 2", Driver.LANE_PLACEHOLDER_ID_PREFIX + "2", null);
+    Driver lane3 = new Driver("Lane 3", "Lane 3", Driver.LANE_PLACEHOLDER_ID_PREFIX + "3", null);
+    Driver lane4 = new Driver("Lane 4", "Lane 4", Driver.LANE_PLACEHOLDER_ID_PREFIX + "4", null);
+
+    com.antigravity.models.Race practiceCounted = // fqn-collision
+        new com.antigravity.models.Race.Builder() // fqn-collision
+            .withEntityId("r_prac_counted")
+            .withName("Counted Practice")
+            .withPractice(true)
+            .withExcludeFromRankings(false)
+            .build();
+    RaceParticipant ann = solo(ANN, 1);
+    RaceParticipant bob = solo(BOB, 2);
+    RaceParticipant l3 = solo(lane3, 3);
+    RaceParticipant l4 = solo(lane4, 4);
+    Heat heat1 =
+        new Heat(
+            1,
+            Arrays.asList(
+                new DriverHeatData(ann),
+                new DriverHeatData(bob),
+                new DriverHeatData(l3),
+                new DriverHeatData(l4)),
+            null,
+            null,
+            true);
+    Race activeTwoReal =
+        new Race.Builder()
+            .model(practiceCounted)
+            .track(makeTestTrack())
+            .drivers(new ArrayList<>(Arrays.asList(ann, bob, l3, l4)))
+            .heats(new ArrayList<>(Collections.singletonList(heat1)))
+            .build();
+    activeTwoReal.setCurrentHeat(heat1);
+    createdRaces.add(activeTwoReal);
+    activeTwoReal.changeState(new Racing());
+
+    LiveRatingsResponse resp =
+        DriverRatingsLive.compute(Collections.emptyList(), activeTwoReal, plain());
+    assertTrue(resp.isCountsForRankings());
+    assertEquals(2, resp.getRankings().size());
+    assertNull(findRow(resp, lane3.getEntityId()));
+    assertNull(findRow(resp, lane4.getEntityId()));
+
+    LiveDriverRating annRow = findRow(resp, "d1");
+    assertNotNull(annRow);
+    assertEquals(1, annRow.getMatchups().size());
+    assertNotNull(findMatchup(annRow, "d2"));
+    assertEquals(16.0, annRow.getMaxGain(), 0.001);
+    assertEquals(-16.0, annRow.getMaxLoss(), 0.001);
+
+    // Single real driver alongside Lane # virtual drivers has no opponents and zero stakes.
+    Race activeOneReal =
+        buildActiveRace("r_prac_one", false, false, solo(ANN, 1), solo(lane2, 2), solo(lane3, 3));
+    activeOneReal.changeState(new Racing());
+    LiveRatingsResponse oneRealResp =
+        DriverRatingsLive.compute(Collections.emptyList(), activeOneReal, plain());
+    assertEquals(1, oneRealResp.getRankings().size());
+    LiveDriverRating soloAnn = findRow(oneRealResp, "d1");
+    assertNotNull(soloAnn);
+    assertTrue(soloAnn.getMatchups().isEmpty());
+    assertEquals(0.0, soloAnn.getLiveDelta(), 0.001);
+    assertEquals(0.0, soloAnn.getMaxGain(), 0.001);
+    assertEquals(0.0, soloAnn.getMaxLoss(), 0.001);
   }
 }

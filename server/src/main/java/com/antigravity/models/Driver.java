@@ -10,6 +10,7 @@ public class Driver extends Model {
   public static final String EMPTY_DRIVER_ID = "EMPTY_LANE";
   public static final Driver EMPTY_DRIVER = new Driver("Empty", "Empty", EMPTY_DRIVER_ID, null);
   public static final String STEP_UP_DRIVER_ID_PREFIX = "STEP_UP_";
+  public static final String LANE_PLACEHOLDER_ID_PREFIX = "practice_lane_";
 
   private final String name;
   private final String nickname;
@@ -363,6 +364,14 @@ public class Driver extends Model {
 
   public static boolean isStepUp(Driver driver) {
     return driver != null && isStepUpId(driver.getEntityId());
+  }
+
+  public static boolean isLanePlaceholderId(String id) {
+    return id != null && id.startsWith(LANE_PLACEHOLDER_ID_PREFIX);
+  }
+
+  public static boolean isLanePlaceholder(Driver driver) {
+    return driver != null && isLanePlaceholderId(driver.getEntityId());
   }
 
   public boolean isEmpty() {

@@ -646,6 +646,9 @@ public final class DriverRatings {
         continue;
       }
       String dId = res.getDriverId();
+      if (Driver.isEmptyId(dId) || Driver.isStepUpId(dId) || Driver.isLanePlaceholderId(dId)) {
+        continue;
+      }
       if (dId.startsWith("t_")) {
         String teamId = dId.substring(2);
         if (teamId.isEmpty()) continue;
@@ -875,7 +878,8 @@ public final class DriverRatings {
     return d != null
         && !Driver.isEmpty(d)
         && d.getEntityId() != null
-        && !d.getEntityId().startsWith(Driver.STEP_UP_DRIVER_ID_PREFIX);
+        && !Driver.isStepUp(d)
+        && !Driver.isLanePlaceholder(d);
   }
 
   private static String nameOrId(String name, String id) {

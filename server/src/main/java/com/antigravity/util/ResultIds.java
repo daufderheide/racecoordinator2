@@ -29,13 +29,14 @@ public final class ResultIds {
         : null;
   }
 
-  /** False for empty lanes, step-up places and drivers that only exist in synced club races. */
+  /** False for empty lanes, step-up places, practice lane placeholders and club sync entries. */
   public static boolean isRealEntity(String entityId) {
     if (entityId == null || entityId.trim().isEmpty()) {
       return false;
     }
     return !Driver.EMPTY_DRIVER_ID.equals(entityId)
-        && !entityId.startsWith(Driver.STEP_UP_DRIVER_ID_PREFIX)
+        && !Driver.isStepUpId(entityId)
+        && !Driver.isLanePlaceholderId(entityId)
         && !entityId.startsWith("club-")
         && !entityId.startsWith("sync");
   }

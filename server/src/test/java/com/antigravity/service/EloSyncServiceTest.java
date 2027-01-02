@@ -1236,4 +1236,58 @@ public class EloSyncServiceTest {
     // Room for a big USB file: at about 1.5 s a race, a minute is about 40 races.
     assertTrue(EloSyncService.UPLOAD_READ_TIMEOUT_MS >= 60000);
   }
+
+  @Test
+  public void countedPracticeExportSkipsLaneVirtualDrivers() {
+    Driver alice = new Driver("Alice", "Ally", GlobalIds.newUid(), null);
+    Driver bob = new Driver("Bob", "Bobby", GlobalIds.newUid(), null);
+    Driver lane2 = new Driver("Lane 2", "Lane 2", Driver.LANE_PLACEHOLDER_ID_PREFIX + "2", null);
+    Driver lane3 = new Driver("Lane 3", "Lane 3", Driver.LANE_PLACEHOLDER_ID_PREFIX + "3", null);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(alice);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(bob);
+
+    Race countedPractice =
+        new Race.Builder()
+            .withEntityId("race-prac")
+            .withName("Open Practice")
+            .withPractice(true)
+            .withExcludeFromRankings(false)
+            .build();
+
+    // Only one real driver + Lane # virtual drivers -> not exported at all.
+    RaceHistoryRecord oneReal = new RaceHistoryRecord();
+    oneReal.setId(GlobalIds.newUid());
+    oneReal.setTimestamp(1000L);
+    oneReal.setOriginalEntityId("race-prac");
+    oneReal.setModel(countedPractice);
+    RaceParticipant pAlice1 = new RaceParticipant(alice);
+    pAlice1.setRank(1);
+    RaceParticipant pLane2 = new RaceParticipant(lane2);
+    pLane2.setRank(2);
+    oneReal.setDrivers(Arrays.asList(pAlice1, pLane2));
+    new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class).save(oneReal);
+
+    // Two real drivers + Lane # virtual driver -> only the 2 real drivers are exported.
+    RaceHistoryRecord twoReal = new RaceHistoryRecord();
+    twoReal.setId(GlobalIds.newUid());
+    twoReal.setTimestamp(2000L);
+    twoReal.setOriginalEntityId("race-prac");
+    twoReal.setModel(countedPractice);
+    RaceParticipant pAlice2 = new RaceParticipant(alice);
+    pAlice2.setRank(1);
+    RaceParticipant pBob2 = new RaceParticipant(bob);
+    pBob2.setRank(2);
+    RaceParticipant pLane3 = new RaceParticipant(lane3);
+    pLane3.setRank(3);
+    twoReal.setDrivers(Arrays.asList(pAlice2, pBob2, pLane3));
+    new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class).save(twoReal);
+
+    idsConfigure();
+    EloSyncBundle bundle = idsSvc.buildExportBundle(dbA, false, false);
+    assertEquals(1, bundle.getRaces().size());
+    SyncedRace exported = bundle.getRaces().get(0);
+    assertEquals(2, exported.getEntries().size());
+    assertTrue(exported.getEntries().stream().noneMatch(e -> e.getName().startsWith("Lane ")));
+    assertNull(GlobalIds.uidOf(dbA, "drivers", lane2));
+  }
 }
