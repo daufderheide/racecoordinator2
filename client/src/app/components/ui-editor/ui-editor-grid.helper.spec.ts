@@ -496,6 +496,81 @@ describe("ui-editor-grid.helper", () => {
         widgets.some((w: any) => w.id.startsWith("w-top-title_grid_lane_")),
       ).toBeFalse();
     });
+
+    it("should preserve per-widget showHeader settings on template grids with headerPlacement none", () => {
+      const common = {
+        gridId: "grid-heat-cards",
+        gridLane: 0,
+        targetIndex: 0,
+        gridTotalLanes: 2,
+        gridDirection: "vertical",
+        cellLayout: "template",
+        headerPlacement: "none",
+        mirrorRows: true,
+        gridBounds: { x: 40, y: 122, width: 1840, height: 1380 },
+      };
+      mockWidgets = [
+        {
+          id: "w-hr-card-lane",
+          widgetType: "lane-column",
+          x: 64,
+          y: 134,
+          width: 92,
+          height: 32,
+          zIndex: 106,
+          customSettings: {
+            ...common,
+            columnKey: "laneNumber",
+            showHeader: false,
+          },
+        },
+        {
+          id: "w-hr-card-stat-pos",
+          widgetType: "lane-column",
+          x: 64,
+          y: 188,
+          width: 192,
+          height: 70,
+          zIndex: 105,
+          customSettings: {
+            ...common,
+            columnKey: "rankHeat",
+            showHeader: true,
+          },
+        },
+        {
+          id: "w-hr-card-bar",
+          widgetType: "lap-bar-chart",
+          x: 64,
+          y: 274,
+          width: 1792,
+          height: 210,
+          zIndex: 105,
+          customSettings: { ...common },
+        },
+      ];
+      mockComp.getLayout.and.returnValue({
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: mockWidgets,
+      });
+
+      handleEditGridTemplate(mockComp, "grid-heat-cards", mockUi);
+
+      const widgets = mockComp.getLayout().widgets;
+      const lane0 = widgets.find((w: any) => w.id === "w-hr-card-lane");
+      const lane1 = widgets.find(
+        (w: any) => w.id === "w-hr-card-lane_grid_lane_1",
+      );
+      const stat0 = widgets.find((w: any) => w.id === "w-hr-card-stat-pos");
+      const stat1 = widgets.find(
+        (w: any) => w.id === "w-hr-card-stat-pos_grid_lane_1",
+      );
+      expect(lane0?.customSettings?.["showHeader"]).toBeFalse();
+      expect(lane1?.customSettings?.["showHeader"]).toBeFalse();
+      expect(stat0?.customSettings?.["showHeader"]).toBeTrue();
+      expect(stat1?.customSettings?.["showHeader"]).toBeTrue();
+    });
   });
 
   describe("handleDetachGrid", () => {
@@ -651,6 +726,132 @@ describe("ui-editor-grid.helper", () => {
       ).toBeFalse();
       // 2 standalone widgets + 4 cardBg widgets (1 master + 3 lanes)
       expect(widgets.length).toBe(6);
+    });
+
+    it("should preserve template content widget heights and vertical offsets without squeezing when resizing grid height smaller", () => {
+      const pitch = 690;
+      const gridBounds = { x: 40, y: 122, width: 1840, height: 4 * pitch };
+      const common = {
+        gridId: "grid-heat-cards",
+        gridLane: 0,
+        targetIndex: 0,
+        gridTotalLanes: 4,
+        gridDirection: "vertical",
+        cellLayout: "template",
+        rowGap: 20,
+        mirrorRows: true,
+        gridBounds,
+      };
+      const cardBg: AbsoluteWidgetNode = {
+        id: "w-hr-card-bg",
+        widgetType: "label",
+        x: 40,
+        y: 122,
+        width: 1840,
+        height: 670,
+        zIndex: 103,
+        customSettings: {
+          ...common,
+          decorative: true,
+          cellWidthRatio: 1,
+          cellHeightRatio: 670 / 690,
+          cellOffsetXRatio: 0,
+          cellOffsetYRatio: 0,
+        },
+      };
+      const laneBadge: AbsoluteWidgetNode = {
+        id: "w-hr-card-lane",
+        widgetType: "lane-column",
+        x: 64,
+        y: 134,
+        width: 92,
+        height: 32,
+        zIndex: 106,
+        customSettings: {
+          ...common,
+          columnKey: "laneNumber",
+          cellWidthRatio: 92 / 1840,
+          cellHeightRatio: 32 / 690,
+          cellOffsetXRatio: 24 / 1840,
+          cellOffsetYRatio: 12 / 690,
+        },
+      };
+      const barChart: AbsoluteWidgetNode = {
+        id: "w-hr-card-bar",
+        widgetType: "lap-bar-chart",
+        x: 64,
+        y: 274,
+        width: 1792,
+        height: 210,
+        zIndex: 105,
+        customSettings: {
+          ...common,
+          cellWidthRatio: 1792 / 1840,
+          cellHeightRatio: 210 / 690,
+          cellOffsetXRatio: 24 / 1840,
+          cellOffsetYRatio: 152 / 690,
+        },
+      };
+
+      const layout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [cardBg, laneBadge, barChart],
+      };
+      mockComp.getLayout.and.returnValue(layout);
+      mockComp.activeGridSession = {
+        gridId: "grid-heat-cards",
+        bounds: { ...gridBounds },
+        totalLanes: 4,
+        direction: "vertical",
+        sourceLaneIndex: 0,
+        bindingMode: "lane",
+        cellLayout: "template",
+        rowGap: 20,
+        mirrorRows: true,
+      };
+
+      // Shrink grid height from 2760 (690/row) down to 1600 (400/row)
+      handleUpdateGridBounds(
+        mockComp,
+        { x: 40, y: 122, width: 1840, height: 1600 },
+        mockUi,
+      );
+
+      const widgets = mockComp.getLayout().widgets;
+      const updatedBg = widgets.find((w: any) => w.id === "w-hr-card-bg");
+      const updatedLane = widgets.find((w: any) => w.id === "w-hr-card-lane");
+      const updatedLane2 = widgets.find(
+        (w: any) => w.id === "w-hr-card-lane_grid_lane_1",
+      );
+      const updatedBar = widgets.find((w: any) => w.id === "w-hr-card-bar");
+
+      // Row background shrinks proportionally with the new 400px cell
+      expect(updatedBg.height).toBe(Math.round(400 * (670 / 690)));
+      // Content widgets keep their exact pixel heights and top offsets (not squeezed)
+      expect(updatedLane.y).toBe(134);
+      expect(updatedLane.height).toBe(32);
+      expect(updatedLane2.y).toBe(122 + 400 + 12);
+      expect(updatedLane2.height).toBe(32);
+      expect(updatedBar.y).toBe(274);
+      expect(updatedBar.height).toBe(210);
+
+      // Resize grid top edge down by 40px as well (y: 122 -> 162, height: 1600 -> 1560, cellH: 390)
+      handleUpdateGridBounds(
+        mockComp,
+        { x: 40, y: 162, width: 1840, height: 1560 },
+        mockUi,
+      );
+      const afterTopResizeLane = mockComp
+        .getLayout()
+        .widgets.find((w: any) => w.id === "w-hr-card-lane");
+      const afterTopResizeBar = mockComp
+        .getLayout()
+        .widgets.find((w: any) => w.id === "w-hr-card-bar");
+      expect(afterTopResizeLane.y).toBe(162 + 12);
+      expect(afterTopResizeLane.height).toBe(32);
+      expect(afterTopResizeBar.y).toBe(162 + 152);
+      expect(afterTopResizeBar.height).toBe(210);
     });
 
     it("should not adopt standalone lane-column or custom widgets when resizing a column grid over them", () => {

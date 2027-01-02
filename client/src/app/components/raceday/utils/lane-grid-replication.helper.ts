@@ -363,7 +363,10 @@ export class LaneGridReplicationHelper {
       "lane";
     session.bindingMode = effectiveBindingMode;
 
-    const showHeader = session.headerPlacement === "individual";
+    const showHeader = LaneGridTemplateHelper.isTemplateSession(session)
+      ? (masterWidget.customSettings?.["showHeader"] ??
+        session.headerPlacement === "individual")
+      : session.headerPlacement === "individual";
 
     const updatedMaster = this.buildUpdatedMaster(
       masterWidget,

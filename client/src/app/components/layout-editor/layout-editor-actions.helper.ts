@@ -467,9 +467,13 @@ export function onWidgetWidthChange(
     target.width = val;
     if (widget) widget.width = val;
     if (hasChanged) {
-      saveLayoutConfig(ui, layout);
-      comp.syncRacedayPreview?.(layout);
-      comp.captureState?.();
+      if (target.customSettings?.["gridId"] && comp.onWidgetInspectorChange) {
+        comp.onWidgetInspectorChange(target, ui);
+      } else {
+        saveLayoutConfig(ui, layout);
+        comp.syncRacedayPreview?.(layout);
+        comp.captureState?.();
+      }
     }
     comp.cdr?.markForCheck();
   }
@@ -512,9 +516,13 @@ export function onWidgetHeightChange(
     target.height = val;
     if (widget) widget.height = val;
     if (hasChanged) {
-      saveLayoutConfig(ui, layout);
-      comp.syncRacedayPreview?.(layout);
-      comp.captureState?.();
+      if (target.customSettings?.["gridId"] && comp.onWidgetInspectorChange) {
+        comp.onWidgetInspectorChange(target, ui);
+      } else {
+        saveLayoutConfig(ui, layout);
+        comp.syncRacedayPreview?.(layout);
+        comp.captureState?.();
+      }
     }
     comp.cdr?.markForCheck();
   }

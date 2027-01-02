@@ -310,6 +310,24 @@ describe("RacedayWidgetVisibilityHelper", () => {
       expect(
         RacedayWidgetVisibilityHelper.isWidthAutoCalculated(hWidget, null),
       ).toBeTrue();
+
+      const templateVertWidget = createWidget("label", {
+        gridId: "grid-heat-cards",
+        gridDirection: "vertical",
+        cellLayout: "template",
+      });
+      expect(
+        RacedayWidgetVisibilityHelper.isHeightAutoCalculated(
+          templateVertWidget,
+          null,
+        ),
+      ).toBeFalse();
+      expect(
+        RacedayWidgetVisibilityHelper.isWidthAutoCalculated(
+          templateVertWidget,
+          null,
+        ),
+      ).toBeFalse();
     });
   });
 

@@ -649,11 +649,30 @@ export class LaneGridGeometryHelper {
       const oldW = oldCell.width > 0 ? oldCell.width : cellW;
       const oldH = oldCell.height > 0 ? oldCell.height : cellH;
 
+      // In vertical template grids, keep content widgets at their authored pixel
+      // height and top offset rather than squeezing/stretching them when the
+      // grid box is resized; only full-cell row backgrounds scale with cellH.
+      const preserveTemplateVertical =
+        LaneGridTemplateHelper.isTemplateSession(session) &&
+        session.direction !== "horizontal" &&
+        !LaneGridTemplateHelper.isTemplateRowBackground(
+          masterWidget,
+          oldCell,
+          session,
+        );
+
       return {
         cellWidthRatio: Math.max(0.001, masterWidget.width / oldW),
-        cellHeightRatio: Math.max(0.001, masterWidget.height / oldH),
+        cellHeightRatio: Math.max(
+          0.001,
+          masterWidget.height / (preserveTemplateVertical ? cellH : oldH),
+        ),
         cellOffsetXRatio: Math.max(0, (masterWidget.x - oldCell.x) / oldW),
-        cellOffsetYRatio: Math.max(0, (masterWidget.y - oldCell.y) / oldH),
+        cellOffsetYRatio: Math.max(
+          0,
+          (masterWidget.y - oldCell.y) /
+            (preserveTemplateVertical ? cellH : oldH),
+        ),
       };
     }
 

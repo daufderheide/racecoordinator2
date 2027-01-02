@@ -28,6 +28,14 @@ export function isWidgetHeightAutoCalculated(
   session?: LaneGridSession | null,
 ): boolean {
   if (!widget?.customSettings?.["gridId"]) return false;
+  if (widget.customSettings?.["cellLayout"] === "template") return false;
+  if (
+    session &&
+    session.gridId === widget.customSettings["gridId"] &&
+    session.cellLayout === "template"
+  ) {
+    return false;
+  }
   const isMirrored =
     session && session.gridId === widget.customSettings["gridId"]
       ? session.mirrorRows !== false
@@ -46,6 +54,14 @@ export function isWidgetWidthAutoCalculated(
   session?: LaneGridSession | null,
 ): boolean {
   if (!widget?.customSettings?.["gridId"]) return false;
+  if (widget.customSettings?.["cellLayout"] === "template") return false;
+  if (
+    session &&
+    session.gridId === widget.customSettings["gridId"] &&
+    session.cellLayout === "template"
+  ) {
+    return false;
+  }
   const isMirrored =
     session && session.gridId === widget.customSettings["gridId"]
       ? session.mirrorRows !== false

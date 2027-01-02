@@ -1832,6 +1832,16 @@ describe("ui-editor-widget.helper", () => {
       };
       expect(isWidgetHeightAutoCalculated(vertNoMirror)).toBeFalse();
       expect(isWidgetWidthAutoCalculated(horizNoMirror)).toBeFalse();
+
+      const templateWidget = {
+        customSettings: {
+          gridId: "grid-heat-cards",
+          gridDirection: "vertical",
+          cellLayout: "template",
+        },
+      };
+      expect(isWidgetHeightAutoCalculated(templateWidget)).toBeFalse();
+      expect(isWidgetWidthAutoCalculated(templateWidget)).toBeFalse();
     });
 
     it("should ignore manual height and y changes for vertical grid widgets", () => {
