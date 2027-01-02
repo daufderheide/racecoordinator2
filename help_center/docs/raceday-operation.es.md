@@ -33,6 +33,25 @@ Cuando una tanda llega a su conclusión programada (el tiempo llega a cero o el 
 
 Para fórmulas completas y detalles de configuración, consulte [Editor de carreras: Modos de permitir llegada y cálculo automático de segmentos](race-editor.es.md#allow-finish-options).
 
+## Modificar y regenerar mangas {: #modifying-heats }
+
+Abra **Modificar Mangas** desde el menú **Control de carrera** (o un botón de acción del diseño) en la pantalla de carrera para revisar, reordenar, añadir, eliminar o regenerar mangas y asignaciones de carril.
+
+### Cuándo y por qué se bloquean las mangas iniciadas
+Las mangas que **ya han comenzado, están en curso o ya han terminado** no pueden editarse, reordenarse ni eliminarse, y muestran un icono de candado (`lock`):
+
+- **Cuándo se bloquea una manga**: Una manga queda bloqueada en cuanto comienza su cuenta atrás de salida (`Starting`), mientras está en carrera (`Racing`), en pausa (`Paused`), en fase de llegada (`Heat Over`) o una vez completada o superada. Al finalizar la carrera (`Race Over`), todas las mangas quedan bloqueadas. Además, ningún piloto o equipo que ya haya corrido en una manga iniciada puede eliminarse de la carrera.
+- **Qué mangas siguen siendo editables**: Solo las mangas futuras **aún no iniciadas** —junto con la manga actual mientras siga sin iniciarse (o tras usar **Reiniciar Manga** para borrar sus datos y devolverla al estado **No iniciada**)— permiten intercambiar pilotos, arrastrarlos entre carriles o mangas, añadir, reordenar o eliminar mangas.
+- **Por qué se impide su modificación**: Bloquear las mangas iniciadas y en curso protege la **integridad de la carrera, las vueltas y segmentos registrados, el consumo de combustible, las penalizaciones por accidentes y la clasificación general**. Alterar los carriles o quitar mangas o pilotos después de registrar datos invalidaría los resultados de la manga y corrompería las clasificaciones y estadísticas.
+
+### Cómo funciona Regenerar Mangas con mangas iniciadas
+En **Modificar Mangas** (`Cuadrícula completa`), hacer clic en **Regenerar mangas** (`sync`) recalcula la rotación de mangas a partir de la lista actual de participantes:
+
+- **Conservación de mangas iniciadas y activas**: Regenerar mangas mantiene intactas todas las mangas hasta la **última manga iniciada** y solo recalcula las mangas aún no iniciadas posteriores.
+- **Cuándo tiene éxito**: La regeneración tiene éxito siempre que el nuevo programa asigne **exactamente a los mismos pilotos en los mismos carriles** en cada manga ya iniciada y no elimine ninguna manga iniciada del programa (por ejemplo, al añadir un piloto tardío o quitar a alguien que solo aparecía en mangas futuras aún no iniciadas).
+- **Cuándo se bloquea**: Si recalcular la rotación cambiara algún piloto o carril en una manga ya iniciada —o eliminara una manga iniciada del programa—, el servidor rechaza la operación (`Fallo al regenerar mangas`) para proteger esas mangas. El cuadro de diálogo enumera cada manga iniciada afectada (indicando cuántos carriles cambian o si sería eliminada) y ofrece el botón **Más información** para comparar carril por carril la alineación bloqueada actual frente a la propuesta generada.
+- **Ajustar mangas futuras tras un conflicto**: Si la rotación automática no puede conservar las mangas anteriores, ajuste manualmente las mangas **no iniciadas** restantes en la **Cuadrícula completa** (intercambiando pilotos, arrastrando pilotos entre mangas futuras o añadiendo/eliminando mangas sin iniciar) o reinicie la carrera para generar un programa nuevo desde la Manga 1.
+
 ## Ajustes de Vueltas y Tiempo
 
 Los directores de carrera pueden ajustar manualmente el recuento de vueltas y los tiempos de manga de los pilotos directamente desde la pantalla de carrera para resolver incidentes en pista, fallos de detección de sensores o penalizaciones:

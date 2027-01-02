@@ -9,8 +9,10 @@ import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.Team;
 import com.antigravity.proto.ModifyHeatsRequest;
 import com.antigravity.proto.ModifyHeatsResponse;
+import com.antigravity.proto.RegenerateHeatConflict;
 import com.antigravity.proto.RegenerateHeatsRequest;
 import com.antigravity.proto.RegenerateHeatsResponse;
+import com.antigravity.proto.RegenerateLaneConflict;
 import com.antigravity.race.states.Common;
 import com.antigravity.race.states.NotStarted;
 import com.antigravity.race.states.RaceOver;
@@ -487,24 +489,14 @@ public class RaceHeatManager {
     }
 
     if (lastStartedIdx >= 0) {
-      if (regeneratedHeats.size() < lastStartedIdx + 1) {
+      List<RegenerateHeatConflict> conflicts =
+          collectStartedHeatConflicts(this.race.getHeats(), regeneratedHeats, lastStartedIdx);
+      if (!conflicts.isEmpty()) {
         return RegenerateHeatsResponse.newBuilder()
             .setSuccess(false)
             .setErrorMessage("RD_ERR_REGENERATE_STARTED_HEATS")
+            .addAllConflicts(conflicts)
             .build();
-      }
-
-      for (int i = 0; i <= lastStartedIdx; i++) {
-        com.antigravity.race.Heat existingHeat = this.race.getHeats().get(i); // fqn-collision
-        if (existingHeat.isStarted()) {
-          com.antigravity.race.Heat genHeat = regeneratedHeats.get(i); // fqn-collision
-          if (!doesGeneratedHeatMatchStartedHeat(genHeat, existingHeat)) {
-            return RegenerateHeatsResponse.newBuilder()
-                .setSuccess(false)
-                .setErrorMessage("RD_ERR_REGENERATE_STARTED_HEATS")
-                .build();
-          }
-        }
       }
 
       for (int i = 0; i <= lastStartedIdx; i++) {
@@ -542,23 +534,83 @@ public class RaceHeatManager {
     return rp.getStableId();
   }
 
-  private boolean doesGeneratedHeatMatchStartedHeat(
-      com.antigravity.race.Heat genHeat, com.antigravity.race.Heat startedHeat) { // fqn-collision
-    if (genHeat.getDrivers().size() != startedHeat.getDrivers().size()) {
-      return false;
-    }
-    for (int j = 0; j < genHeat.getDrivers().size(); j++) {
-      DriverHeatData genDhd = genHeat.getDrivers().get(j);
-      DriverHeatData startedDhd = startedHeat.getDrivers().get(j);
-
-      String genStableId = getDriverStableId(genDhd);
-      String startedStableId = getDriverStableId(startedDhd);
-
-      if (!genStableId.equals(startedStableId)) {
-        return false;
+  private List<RegenerateHeatConflict> collectStartedHeatConflicts(
+      List<com.antigravity.race.Heat> existingHeats, // fqn-collision
+      List<com.antigravity.race.Heat> regeneratedHeats, // fqn-collision
+      int lastStartedIdx) {
+    List<RegenerateHeatConflict> conflicts = new ArrayList<>();
+    for (int i = 0; i <= lastStartedIdx; i++) {
+      com.antigravity.race.Heat existingHeat = existingHeats.get(i); // fqn-collision
+      if (!existingHeat.isStarted()) {
+        continue;
+      }
+      int heatNumber = existingHeat.getHeatNumber() > 0 ? existingHeat.getHeatNumber() : (i + 1);
+      if (i >= regeneratedHeats.size()) {
+        conflicts.add(
+            RegenerateHeatConflict.newBuilder()
+                .setHeatNumber(heatNumber)
+                .setHeatRemoved(true)
+                .build());
+        continue;
+      }
+      RegenerateHeatConflict conflict =
+          buildHeatConflict(existingHeat, regeneratedHeats.get(i), heatNumber);
+      if (conflict != null) {
+        conflicts.add(conflict);
       }
     }
-    return true;
+    return conflicts;
+  }
+
+  private RegenerateHeatConflict buildHeatConflict(
+      com.antigravity.race.Heat startedHeat, // fqn-collision
+      com.antigravity.race.Heat genHeat, // fqn-collision
+      int heatNumber) {
+    List<DriverHeatData> startedDrivers = startedHeat.getDrivers();
+    List<DriverHeatData> genDrivers = genHeat.getDrivers();
+    int maxLanes = Math.max(startedDrivers.size(), genDrivers.size());
+    List<RegenerateLaneConflict> laneConflicts = new ArrayList<>();
+    for (int j = 0; j < maxLanes; j++) {
+      DriverHeatData startedDhd = j < startedDrivers.size() ? startedDrivers.get(j) : null;
+      DriverHeatData genDhd = j < genDrivers.size() ? genDrivers.get(j) : null;
+      String startedStableId = getDriverStableId(startedDhd);
+      String genStableId = getDriverStableId(genDhd);
+      if (!genStableId.equals(startedStableId) || startedDrivers.size() != genDrivers.size()) {
+        laneConflicts.add(
+            RegenerateLaneConflict.newBuilder()
+                .setLane(j + 1)
+                .setCurrentDriver(getParticipantDisplayName(startedDhd))
+                .setRegeneratedDriver(getParticipantDisplayName(genDhd))
+                .build());
+      }
+    }
+    if (laneConflicts.isEmpty()) {
+      return null;
+    }
+    return RegenerateHeatConflict.newBuilder()
+        .setHeatNumber(heatNumber)
+        .setHeatRemoved(false)
+        .addAllLaneConflicts(laneConflicts)
+        .build();
+  }
+
+  private String getParticipantDisplayName(DriverHeatData dhd) {
+    if (dhd == null) {
+      return "";
+    }
+    RaceParticipant rp = dhd.getDriver();
+    if (rp == null) {
+      return "";
+    }
+    if (rp.getTeam() != null && rp.getTeam().getName() != null) {
+      return rp.getTeam().getName();
+    }
+    Driver d = rp.getDriver();
+    if (d == null || d.isEmpty()) {
+      return "";
+    }
+    String displayName = d.getDisplayName();
+    return displayName != null ? displayName : "";
   }
 
   private RaceParticipant findParticipantByObjectId(String objectId) {

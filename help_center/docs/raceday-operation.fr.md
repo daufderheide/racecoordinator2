@@ -33,6 +33,25 @@ Lorsqu'une manche atteint sa conclusion normale (temps écoulé ou quota de tour
 
 Pour les formules complètes et les détails de paramétrage, reportez-vous à [Éditeur de course : Modes d'autorisation d'arrivée et calcul automatique des segments](race-editor.fr.md#allow-finish-options).
 
+## Modifier et régénérer les manches {: #modifying-heats }
+
+Ouvrez **Modifier Manches** depuis le menu **Contrôle de course** (ou un bouton d'action de la disposition) sur l'écran de course pour examiner, réorganiser, ajouter, supprimer ou régénérer les manches et les attributions de voies.
+
+### Quand et pourquoi les manches démarrées sont verrouillées
+Les manches qui **ont déjà démarré, sont en cours ou sont terminées** ne peuvent plus être modifiées, déplacées ni supprimées et affichent une icône de cadenas (`lock`) :
+
+- **Quand une manche se verrouille** : Une manche est verrouillée dès le lancement de son compte à rebours (`Starting`), pendant la course (`Racing`), en pause (`Paused`), en phase d'arrivée (`Heat Over`) ou une fois terminée ou dépassée. Une fois la course terminée (`Race Over`), toutes les manches sont verrouillées. De plus, tout pilote ou équipe ayant déjà couru dans une manche démarrée ne peut pas être retiré de la course.
+- **Quelles manches restent modifiables** : Seules les manches futures **non démarrées** — ainsi que la manche active tant qu'elle n'a pas encore commencé (ou après avoir utilisé **Recommencer Manche** pour réinitialiser ses données et la remettre à l'état **Non démarrée**) — permettent d'échanger des pilotes, de les faire glisser entre voies/manches, d'ajouter, de réordonner ou de supprimer des manches.
+- **Pourquoi la modification est bloquée** : Verrouiller les manches démarrées et en cours préserve l'**intégrité de la course, les tours et temps de secteur enregistrés, le carburant, les pénalités de crash et le classement général**. Modifier les voies ou supprimer des manches ou pilotes après l'enregistrement de résultats fausserait les manches courues, le classement et les statistiques.
+
+### Comment fonctionne Régénérer les séries avec des manches démarrées
+Dans **Modifier Manches** (`Grille complète`), cliquer sur **Régénérer les séries** (`sync`) recalcule la rotation des manches à partir de la liste actuelle des participants :
+
+- **Préservation des manches démarrées et en cours** : La régénération conserve intactes toutes les manches jusqu'à la **dernière manche démarrée** et ne régénère que les manches suivantes non encore démarrées.
+- **Quand la régénération réussit** : Elle réussit lorsque le nouveau programme place **exactement les mêmes pilotes sur les mêmes voies** dans chaque manche déjà démarrée et ne supprime aucune manche démarrée (par exemple lors de l'ajout d'un retardataire ou du retrait d'un pilote prévu uniquement dans des manches futures non démarrées).
+- **Quand la régénération est bloquée** : Si recalculer la rotation devait modifier un pilote ou une voie dans une manche déjà démarrée — ou supprimer une manche démarrée — le serveur rejette l'opération (`Échec de la régénération des séries`) pour protéger ces manches. La fenêtre liste chaque manche démarrée affectée (avec le nombre de voies modifiées ou son retrait éventuel) et propose le bouton **Plus d'infos** pour comparer voie par voie la grille verrouillée actuelle et la proposition régénérée.
+- **Ajuster les manches suivantes en cas de conflit** : Si la rotation automatique ne peut préserver les manches déjà lancées, modifiez manuellement les manches **non démarrées** restantes dans la **Grille complète** (échangez ou glissez les pilotes entre les manches à venir, ou ajoutez/supprimez des manches non démarrées) ou recommencez la course pour tout régénérer depuis la Manche 1.
+
 ## Ajustements de Tours et de Temps
 
 Les directeurs de course peuvent ajuster manuellement le nombre de tours et les temps de manche des pilotes directement depuis l'écran de course pour résoudre les incidents de piste, déclenchements manqués ou pénalités :

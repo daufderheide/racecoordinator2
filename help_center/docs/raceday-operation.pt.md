@@ -33,6 +33,25 @@ Quando uma bateria atinge o encerramento programado (tempo esgotado ou voltas co
 
 Para obter as fórmulas completas e detalhes de configuração, consulte [Editor de corrida: Modos de permitir chegada e cálculo automático de segmentos](race-editor.pt.md#allow-finish-options).
 
+## Modificar e regenerar baterias {: #modifying-heats }
+
+Abra **Modificar Baterias** no menu **Controle da corrida** (ou em um botão de ação do layout) na tela da corrida para revisar, reorganizar, adicionar, remover ou regenerar baterias e alocações de fendas.
+
+### Quando e por que baterias iniciadas ficam bloqueadas
+As baterias que **já começaram, estão em andamento ou já foram concluídas** não podem ser editadas, reordenadas nem removidas, e exibem um ícone de cadeado (`lock`):
+
+- **Quando uma bateria é bloqueada**: A bateria é bloqueada assim que a contagem regressiva começa (`Starting`), enquanto está em corrida (`Racing`), em pausa (`Paused`), na fase de chegada (`Heat Over`) ou depois de concluída ou avançada. Quando a corrida termina (`Race Over`), todas as baterias ficam bloqueadas. Além disso, nenhum piloto ou equipe que já tenha corrido em uma bateria iniciada pode ser removido da corrida.
+- **Quais baterias continuam editáveis**: Apenas as baterias futuras **ainda não iniciadas** — além da bateria atual enquanto ainda aguarda o início (ou após usar **Reiniciar Bateria** para limpar os dados da bateria atual e retorná-la a **Não iniciada**) — permitem trocar pilotos, arrastá-los entre fendas ou baterias, ou adicionar, reordenar e excluir baterias.
+- **Por que a alteração é impedida**: Bloquear baterias iniciadas e em andamento protege a **integridade da prova, as voltas e segmentos registrados, o nível de combustível, as penalidades de batidas e a classificação geral**. Alterar as fendas ou remover baterias e pilotos após o registro de tempos invalidaria os resultados da bateria e corromperia classificações e estatísticas.
+
+### Como funciona Regenerar baterias com baterias já iniciadas
+Em **Modificar Baterias** (`Grade completa`), clicar em **Regenerar baterias** (`sync`) recalcula a rotação das baterias a partir da lista atual de participantes:
+
+- **Preservação de baterias iniciadas e ativas**: Todas as baterias até a **última bateria iniciada** permanecem intactas, regenerando apenas as baterias seguintes ainda não iniciadas.
+- **Quando a regeneração funciona**: A operação é concluída quando a nova programação mantém **exatamente os mesmos pilotos nas mesmas fendas** em todas as baterias já iniciadas e não remove nenhuma bateria iniciada do cronograma (por exemplo, ao adicionar um participante atrasado ou remover alguém escalado apenas em baterias futuras não iniciadas).
+- **Quando a regeneração é bloqueada**: Se recalcular a rotação alterar qualquer piloto ou fenda em uma bateria já iniciada — ou remover uma bateria iniciada do cronograma — o servidor rejeita a ação (`Falha ao regenerar baterias`) para proteger essas baterias. A janela lista cada bateria iniciada afetada (informando quantas fendas mudam ou se ela seria removida) e disponibiliza o botão **Mais informações** para comparar fenda por fenda a escalação bloqueada atual com o resultado da regeneração.
+- **Ajustar baterias futuras após um conflito**: Se a rotação automática não puder preservar as baterias anteriores, edite manualmente as baterias **não iniciadas** restantes na **Grade completa** (trocando ou arrastando pilotos para as próximas baterias, ou adicionando/removendo baterias não iniciadas) ou reinicie a corrida para gerar uma programação limpa desde a Bateria 1.
+
 ## Ajustes de Voltas e Tempo
 
 Os diretores de prova podem ajustar manualmente a contagem de voltas e os tempos de bateria dos pilotos diretamente na tela de corrida para resolver problemas de pista, falhas de sensores ou penalidades:

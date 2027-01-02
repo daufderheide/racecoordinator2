@@ -67,7 +67,8 @@ Voici la description complète de chaque icône d'action de la barre d'outils :
 
 ### Régénérer Séries {: #regenerate }
 - **Icône** : `sync` (flèches circulaires)
-- **Description** : Recalcule la rotation des séries et l'attribution des voies.
+- **Description** : Disponible dans la barre d'outils de **Modifier Manches** (`Grille complète`). Recalcule la rotation et l'attribution des voies pour les manches non démarrées à partir de la liste actuelle des participants tout en **préservant toutes les manches jusqu'à la dernière manche démarrée**.
+    - **Protection des manches démarrées ou en cours** : Toute manche déjà courue, en cours de compte à rebours, en course, en pause ou terminée est verrouillée afin de préserver les tours enregistrés, les résultats et les classements. La régénération ne réussit que si chaque manche déjà démarrée conserve exactement les mêmes affectations pilote/voie et reste au programme. Si la régénération devait modifier ou supprimer une manche démarrée, RC2 l'annule et affiche les manches concernées avec un bouton **Plus d'infos** détaillant les changements voie par voie. Voir [Modifier et régénérer les manches](raceday-operation.fr.md#modifying-heats).
 
 ### Vérification de l'Équité des Voies {: #lane-check }
 - **Icône** : `check` (coche / balance)

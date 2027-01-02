@@ -12,6 +12,7 @@ export abstract class ModifyHeatsModalHarnessBase {
     undoBtn: "#undo-btn",
     redoBtn: "#redo-btn",
     loaderOverlay: ".loader-overlay",
+    regenerateBtn: "#regenerate-btn",
     laneCheckBtn: "#lane-check-btn",
     equalityReportModal: ".equality-report-modal",
   };
@@ -23,6 +24,7 @@ export abstract class ModifyHeatsModalHarnessBase {
   abstract isDriverVisibleInPool(name: string): Promise<boolean>;
   abstract clickUndo(): Promise<void>;
   abstract clickRedo(): Promise<void>;
+  abstract clickRegenerate(): Promise<void>;
   abstract clickLaneCheck(): Promise<void>;
   abstract isEqualityReportVisible(): Promise<boolean>;
   abstract waitForLoaderToBeHidden(): Promise<void>;

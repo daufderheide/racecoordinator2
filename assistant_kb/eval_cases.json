@@ -694,5 +694,14 @@
     "topKbChunksInclude": ["20 ms", "Call Button"],
     "answerMustContainAny": ["20 ms", "hold", "cooldown", "Debounce"],
     "expectedNavigateTo": null
+  },
+  {
+    "id": "raceday-modify-regenerate-started-heats",
+    "page": "raceday",
+    "locale": "en",
+    "question": "Why can't I modify a heat that has already run or is in progress, and how does Regenerate Heats handle started heats?",
+    "topKbChunksInclude": ["Regenerate Heats", "started"],
+    "answerMustContainAny": ["integrity", "started", "Regenerate Heats", "More Info", "lock"],
+    "expectedNavigateTo": null
   }
 ]

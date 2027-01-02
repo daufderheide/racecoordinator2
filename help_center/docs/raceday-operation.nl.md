@@ -33,6 +33,25 @@ Wanneer een heat het geplande einde bereikt (timer op nul of vereiste ronden ger
 
 Voor volledige wiskundige formules en configuratiedetails, zie [Race-editor: Finish-opties en automatische segmentberekeningen](race-editor.nl.md#allow-finish-options).
 
+## Heats wijzigen en opnieuw genereren {: #modifying-heats }
+
+Open **Heats Wijzigen** via het menu **Racebesturing** (of een actieknop in de lay-out) op de racedag om heats en baantoewijzingen te bekijken, aan te passen, toe te voegen, te verwijderen of opnieuw te genereren.
+
+### Wanneer en waarom gestarte heats vergrendeld zijn
+Heats die **al zijn gestart, momenteel bezig zijn of al zijn verreden**, kunnen niet worden bewerkt, verplaatst of verwijderd en tonen een slotpictogram (`lock`):
+
+- **Wanneer een heat wordt vergrendeld**: Een heat wordt vergrendeld zodra het aftellen begint (`Starting`), tijdens het racen (`Racing`), tijdens een pauze (`Paused`), in de finishfase (`Heat Over`) of nadat deze is afgerond of gepasseerd. Zodra de race voorbij is (`Race Over`), zijn alle heats vergrendeld. Daarnaast kan geen enkele coureur of ploeg die al in een gestarte heat heeft gereden uit de race worden verwijderd.
+- **Welke heats bewerkbaar blijven**: Alleen toekomstige, **nog niet gestarte** heats — plus de huidige heat zolang deze nog niet gestart is (of nadat **Heat Herstarten** de gegevens van die heat heeft gewist en de status weer op **Niet gestart** staat) — maken het mogelijk om coureurs te wisselen, tussen banen of heats te slepen, of heats toe te voegen, te herschikken of te verwijderen.
+- **Waarom aanpassingen worden geblokkeerd**: Het vergrendelen van gestarte en lopende heats beschermt de **integriteit van de race, geregistreerde ronden en sectortijden, brandstofstanden, crashstraffen en de totaalstand**. Het achteraf wijzigen van baantoewijzingen of verwijderen van gereden heats of coureurs zou vastgelegde resultaten ongeldig maken en klassementen en statistieken verstoren.
+
+### Hoe Heats hergenereren werkt bij gestarte heats
+Klikken op **Heats hergenereren** (`sync`) in **Heats Wijzigen** (`Volledig raster`) berekent het heatschema opnieuw op basis van de huidige deelnemerslijst:
+
+- **Behoud van gestarte en actieve heats**: Alle heats tot en met de **laatst gestarte heat** blijven intact en alleen de daaropvolgende nog niet gestarte heats worden opnieuw gegenereerd.
+- **Wanneer het hergenereren slaagt**: Het hergenereren slaagt wanneer het nieuwe schema voor elke al gestarte heat **exact dezelfde coureurs op dezelfde banen** plaatst en geen enkele gestarte heat uit het schema verwijdert (bijvoorbeeld wanneer u een latere deelnemer toevoegt of iemand verwijdert die alleen in toekomstige, nog niet gestarte heats stond).
+- **Wanneer het hergenereren wordt geblokkeerd**: Als opnieuw genereren een coureur of baan in een al gestarte heat zou veranderen — of een gestarte heat zou verwijderen — weigert de server de actie (`Hergenereren heats mislukt`) om die heats te beschermen. Het dialoogvenster somt elke getroffen gestarte heat op (met het aantal baanwijzigingen of verwijderingsmelding) en biedt de knop **Meer info** om per baan de huidige vergrendelde indeling te vergelijken met het voorgestelde schema.
+- **Toekomstige heats aanpassen na een conflict**: Als een automatische rotatie eerdere heats niet ongewijzigd kan laten, past u de resterende **niet-gestarte** heats handmatig aan in het **Volledig raster** (coureurs wisselen, verslepen naar komende heats of niet-gestarte heats toevoegen/verwijderen), of start u de race opnieuw om vanaf Heat 1 een nieuw schema te genereren.
+
 ## Ronde- en Tijdaanpassingen
 
 Wedstrijdleiders kunnen handmatig het aantal ronden en de heattijden van coureurs aanpassen rechtstreeks vanaf het racedag-scherm om baanincidenten, gemiste sensordoorkomsten of straffen op te lossen:

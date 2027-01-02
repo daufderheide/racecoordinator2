@@ -33,6 +33,25 @@ Quando una manche raggiunge la conclusione prevista (tempo scaduto o giri comple
 
 Per formule complete e dettagli di configurazione, consultare [Editor di gara: Modalità di arrivo e calcolo automatico dei segmenti](race-editor.it.md#allow-finish-options).
 
+## Modifica e rigenerazione delle manche {: #modifying-heats }
+
+Aprire **Modifica Manches** dal menu **Controllo gara** (o da un pulsante azione del layout) nella schermata di gara per consultare, riordinare, aggiungere, rimuovere o rigenerare manche e assegnazioni di corsia.
+
+### Quando e perché le manche iniziate sono bloccate
+Le manche **già iniziate, attualmente in corso o già concluse** non possono essere modificate, riordinate o eliminate e mostrano l'icona di un lucchetto (`lock`):
+
+- **Quando una manche si blocca**: Una manche viene bloccata non appena parte il conto alla rovescia (`Starting`), mentre è attiva (`Racing`), in pausa (`Paused`), durante la fase di arrivo (`Heat Over`) o dopo essere stata completata o superata. Al termine della gara (`Race Over`), tutte le manche risultano bloccate. Inoltre, qualsiasi pilota o squadra che abbia già corso in una manche iniziata non può essere rimosso dalla gara.
+- **Quali manche restano modificabili**: Solo le manche future **non ancora iniziate** — oltre alla manche corrente finché non è ancora stata avviata (o dopo aver usato **Riavvia Manche** per azzerarne i dati e riportarla allo stato **Non iniziata**) — consentono di scambiare piloti, trascinarli tra corsie o manche, oppure aggiungere, riordinare o eliminare manche.
+- **Perché la modifica è bloccata**: Bloccare le manche iniziate e in corso protegge l'**integrità della gara, i giri e i settori registrati, i consumi di carburante, le penalità per uscite di pista e la classifica generale**. Cambiare le corsie o rimuovere manche e piloti dopo aver acquisito dati invaliderebbe i risultati della manche e altererebbe classifiche e statistiche.
+
+### Come funziona Rigenera manche con manche già iniziate
+In **Modifica Manches** (`Griglia completa`), facendo clic su **Rigenera manche** (`sync`) si ricalcola la rotazione delle manche in base all'elenco attuale dei partecipanti:
+
+- **Salvaguardia delle manche iniziate e attive**: Tutte le manche fino all'**ultima manche iniziata** vengono mantenute intatte e vengono rigenerate soltanto le manche successive non ancora avviate.
+- **Quando la rigenerazione riesce**: La rigenerazione ha successo quando il nuovo programma assegna **esattamente gli stessi piloti alle stesse corsie** in ogni manche già iniziata e non elimina alcuna manche iniziata dal programma (ad esempio aggiungendo un partecipante ritardatario o rimuovendo chi era previsto solo in manche future non iniziate).
+- **Quando la rigenerazione viene bloccata**: Se il ricalcolo dovesse cambiare un pilota o una corsia in una manche già iniziata — o rimuovere una manche iniziata — il server rifiuta l'operazione (`Rigenerazione manche fallita`) per proteggere tali manche. La finestra elenca ogni manche iniziata interessata (indicando quante corsie cambiano o l'eventuale rimozione) e offre il pulsante **Maggiori informazioni** per confrontare corsia per corsia lo schieramento bloccato attuale con quello proposto.
+- **Modificare le manche successive in caso di conflitto**: Se la rotazione automatica non può preservare le manche precedenti, modificare manualmente le manche **non iniziate** rimanenti nella **Griglia completa** (scambiando o trascinando i piloti nelle manche future, oppure aggiungendo/rimuovendo manche non iniziate) o riavviare la gara per rigenerare tutto da Manche 1.
+
 ## Regolazioni dei Giri e del Tempo
 
 I direttori di gara possono regolare manualmente il conteggio dei giri e i tempi di manche dei piloti direttamente dalla schermata di gara per risolvere problemi sul tracciato, mancate letture dei sensori o penalità:

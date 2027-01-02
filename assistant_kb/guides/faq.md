@@ -593,3 +593,13 @@ To check your exact version, open **Help > About** (which shows both **Client Ve
 Community testing across **Alpha**, **Beta**, and **Official** helps find issues before Official releases ship, and bug fixes are generally prioritized ahead of new feature work across all release tiers.
 
 Page: `raceday-setup`
+
+### Why can't I modify a heat that has already run or is in progress? Why did Regenerate Heats fail?
+
+In **Race Control > Modify Heats**, any heat that has **already run, already started, or is currently in progress** is locked (`lock` icon) and cannot be edited, reordered, or deleted:
+
+- **When a heat locks:** A heat locks as soon as its countdown starts (`Starting`), while racing (`Racing`), while paused (`Paused`), during finishing (`Heat Over`), or once completed or advanced past. After the race ends (`Race Over`), all heats are locked. Also, any driver or team who has already run in a started heat cannot be removed from the race. Only upcoming **Not Started** heats (plus the current heat before starting it, or after **Restart Heat** clears its data back to Not Started) can be modified.
+- **Why it is locked:** To preserve **race integrity, recorded lap and segment times, fuel usage, crash/penalty totals, heat results, and overall standings**. Changing drivers or lanes after laps or times have been recorded would invalidate recorded heat results and corrupt championship standings and driver statistics.
+- **How Regenerate Heats works with started heats:** Clicking **Regenerate Heats** (`sync` button in **Full Heat Grid**) rebuilds the rotation from the current **Racing** list while **preserving all heats up through the last started heat**. It succeeds only if every already-started heat keeps the exact same driver-to-lane assignments and remains in the schedule (for instance, adding a late participant or removing someone scheduled only in future unstarted heats). If regenerating would change or remove any started heat, RC2 cancels regeneration (`Regenerate Heats Failed`) and lists every conflicting started heat with a **More Info** button showing lane-by-lane comparisons (`Hide Info` to collapse). Edit future unstarted heats manually in **Full Heat Grid** or restart the race if you need to regenerate from Heat 1.
+
+Page: `raceday`

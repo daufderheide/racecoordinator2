@@ -67,7 +67,8 @@ A continuación se detalla cada icono de acción disponible en la barra de herra
 
 ### Regenerar Mangas {: #regenerate }
 - **Icono**: `sync` (flechas circulares)
-- **Descripción**: Vuelve a calcular y generar las rotaciones de mangas y asignación de pistas.
+- **Descripción**: Disponible en la barra de herramientas de **Modificar Mangas** (`Cuadrícula completa`). Vuelve a calcular las rotaciones y asignaciones de carril para las mangas aún no iniciadas a partir de los participantes actuales, **conservando intactas todas las mangas hasta la última manga iniciada**.
+    - **Protección de mangas iniciadas o en curso**: Cualquier manga que ya haya corrido, iniciado la cuenta atrás, esté en marcha, en pausa o finalizada queda bloqueada para proteger las vueltas registradas, los resultados y la clasificación. Regenerar Mangas solo tiene éxito si todas las mangas ya iniciadas mantienen exactamente las mismas asignaciones de piloto por carril y permanecen en el programa. Si la regeneración modificara o eliminara alguna manga iniciada, RC2 la bloquea y muestra la lista de mangas en conflicto con un botón **Más información** para ver los cambios carril por carril. Consulte [Modificar y regenerar mangas](raceday-operation.es.md#modifying-heats).
 
 ### Verificación de Carriles {: #lane-check }
 - **Icono**: `check` (marca / balanza)

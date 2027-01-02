@@ -284,11 +284,23 @@ export function getModifyHeatsValidationError(
   return null;
 }
 
+export interface RegenerateLaneConflictDetail {
+  lane: number;
+  currentDriver: string;
+  regeneratedDriver: string;
+}
+
+export interface RegenerateHeatConflictDetail {
+  heatNumber: number;
+  heatRemoved: boolean;
+  laneConflicts: RegenerateLaneConflictDetail[];
+}
+
 export function executeRegenerateHeats(
   localParticipants: RaceParticipant[],
   dataService: DataService,
   onSuccess: (heats: Heat[]) => void,
-  onError: (msg: string) => void,
+  onError: (msg: string, conflicts?: RegenerateHeatConflictDetail[]) => void,
   onComplete: () => void,
 ): Subscription | null {
   try {
@@ -302,9 +314,22 @@ export function executeRegenerateHeats(
           if (res.success && res.heats) {
             onSuccess(mapRegeneratedHeatsFromProto(res.heats));
           } else {
+            const conflicts: RegenerateHeatConflictDetail[] | undefined =
+              res.conflicts && res.conflicts.length > 0
+                ? res.conflicts.map((c) => ({
+                    heatNumber: c.heatNumber ?? 0,
+                    heatRemoved: !!c.heatRemoved,
+                    laneConflicts: (c.laneConflicts ?? []).map((lc) => ({
+                      lane: lc.lane ?? 0,
+                      currentDriver: lc.currentDriver ?? "",
+                      regeneratedDriver: lc.regeneratedDriver ?? "",
+                    })),
+                  }))
+                : undefined;
             onError(
               res.errorMessage ||
                 "Failed to regenerate heats. Please try again.",
+              conflicts,
             );
           }
         },

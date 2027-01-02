@@ -40,6 +40,25 @@ When a heat reaches its scheduled end (timer reaching zero or leader completing 
 
 For complete mathematical formulas, median lap pacing explanations, and configuration details, see [Race Editor: Allow Finish Modes & Automatic Segment Calculations](race-editor.md#allow-finish-options).
 
+## Modifying & Regenerating Heats {: #modifying-heats }
+
+Open **Modify Heats** from the **Race Control** menu (or layout action button) on Race Day to inspect, rearrange, add, remove, or regenerate heats and lane assignments.
+
+### When & Why Started Heats Are Locked
+Heats that have **already started, are currently in progress, or have finished** cannot be edited, reordered, or deleted and are marked with a lock icon (`lock`):
+
+- **When a heat locks**: A heat becomes locked as soon as its starting countdown begins (`Starting`), while active (`Racing`), while paused (`Paused`), during finishing (`Heat Over`), or once completed or advanced past. Once the race ends (`Race Over`), every heat is locked. In addition, any driver or team who has already run in a started heat cannot be removed from the race.
+- **Which heats remain editable**: Only upcoming **Not Started** heats—plus the active heat while it is still waiting to start (or after using **Restart Heat** to clear that heat's recorded run and return it to **Not Started**)—can have drivers swapped, dragged between lanes/heats, added, reordered, or deleted.
+- **Why modification is blocked**: Locking started and in-progress heats preserves **race integrity, recorded lap and segment times, fuel usage, crash/penalty totals, and overall standings**. Changing lane lineups or removing heats/drivers after timing data has been recorded would invalidate heat results and corrupt championship standings and driver statistics.
+
+### How Regenerate Heats Works With Started Heats
+In **Modify Heats** (`Full Heat Grid`), clicking **Regenerate Heats** (`sync`) rebuilds the heat rotation schedule from the current **Racing** list:
+
+- **Preserving completed and active heats**: Regenerate Heats always keeps all heats up through the **last started heat** intact and regenerates only the unstarted heats that follow.
+- **When regeneration succeeds**: Regeneration succeeds whenever the newly generated schedule assigns the **exact same drivers to the exact same lanes** in every heat that has already started and does not shorten the schedule past any started heat (for example, adding a late participant or removing a participant who only appears in upcoming unstarted heats).
+- **When regeneration is blocked**: If regenerating the rotation would change any driver or lane in an already-started heat—or remove a started heat from the schedule—the server rejects the change (`Regenerate Heats Failed`) to protect those heats. The error dialog lists each affected started heat (showing how many lanes changed or whether the heat would be removed) and provides a **More Info** button (`Hide Info` to collapse) to compare the current locked lineup against what regeneration would assign lane by lane.
+- **Adjusting future heats after a conflict**: If an automatic rotation cannot preserve earlier heats, modify the remaining **unstarted** heats manually in **Full Heat Grid** (swap drivers, drag drivers across upcoming heats, or add/delete unstarted heats), or restart the race if you want to generate a clean schedule from Heat 1.
+
 ## Lap & Time Adjustments
 
 Race directors can manually adjust driver lap counts and elapsed heat times directly from the race day screen to resolve track marshaling issues, missed sensor triggers, or penalties:

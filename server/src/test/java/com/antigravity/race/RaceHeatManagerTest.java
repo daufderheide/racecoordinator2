@@ -25,8 +25,10 @@ import com.antigravity.models.Team;
 import com.antigravity.models.Track;
 import com.antigravity.proto.ModifyHeatsRequest;
 import com.antigravity.proto.ModifyHeatsResponse;
+import com.antigravity.proto.RegenerateHeatConflict;
 import com.antigravity.proto.RegenerateHeatsRequest;
 import com.antigravity.proto.RegenerateHeatsResponse;
+import com.antigravity.proto.RegenerateLaneConflict;
 import com.antigravity.protocols.ProtocolDelegate;
 import com.antigravity.protocols.arduino.ArduinoConfig;
 import com.antigravity.race.states.Racing;
@@ -928,6 +930,63 @@ public class RaceHeatManagerTest {
         "RegenerateHeats should fail if generated heats mismatch started heats",
         response.getSuccess());
     assertEquals("RD_ERR_REGENERATE_STARTED_HEATS", response.getErrorMessage());
+    assertEquals(1, response.getConflictsCount());
+    RegenerateHeatConflict conflict = response.getConflicts(0);
+    assertEquals(1, conflict.getHeatNumber());
+    assertFalse(conflict.getHeatRemoved());
+    assertTrue(conflict.getLaneConflictsCount() > 0);
+    RegenerateLaneConflict laneConflict = conflict.getLaneConflicts(0);
+    assertEquals(1, laneConflict.getLane());
+    assertFalse(laneConflict.getCurrentDriver().isEmpty());
+    assertFalse(laneConflict.getRegeneratedDriver().isEmpty());
+  }
+
+  @Test
+  public void testRegenerateHeatsCollectsAllConflictingStartedHeatsAndRemovedHeats() {
+    List<RaceParticipant> fourParticipants = createParticipantList(4);
+    com.antigravity.race.Race multiHeatRace =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(fourParticipants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    try {
+      // 4 drivers on 2-lane RoundRobin builds 4 heats; start Heats 1, 2, and 4 (skipping Heat 3).
+      assertTrue(multiHeatRace.getHeats().size() >= 4);
+      multiHeatRace.getHeats().get(0).setStarted(true);
+      multiHeatRace.getHeats().get(1).setStarted(true);
+      multiHeatRace.getHeats().get(3).setStarted(true);
+
+      // Regenerating with only drivers 3 and 4 produces 2 heats, so Heat 1 & 2 change and Heat 4
+      // is removed.
+      List<RaceParticipant> reducedParticipants =
+          Arrays.asList(fourParticipants.get(2), fourParticipants.get(3));
+      RegenerateHeatsRequest.Builder requestBuilder = RegenerateHeatsRequest.newBuilder();
+      for (RaceParticipant p : reducedParticipants) {
+        requestBuilder.addParticipants(RaceParticipantConverter.toProto(p, new HashSet<>()));
+      }
+
+      RegenerateHeatsResponse response =
+          new RaceHeatManager(multiHeatRace).regenerateHeats(requestBuilder.build());
+      assertFalse(response.getSuccess());
+      assertEquals("RD_ERR_REGENERATE_STARTED_HEATS", response.getErrorMessage());
+      assertEquals(3, response.getConflictsCount());
+
+      assertEquals(1, response.getConflicts(0).getHeatNumber());
+      assertFalse(response.getConflicts(0).getHeatRemoved());
+      assertTrue(response.getConflicts(0).getLaneConflictsCount() > 0);
+
+      assertEquals(2, response.getConflicts(1).getHeatNumber());
+      assertFalse(response.getConflicts(1).getHeatRemoved());
+      assertTrue(response.getConflicts(1).getLaneConflictsCount() > 0);
+
+      assertEquals(4, response.getConflicts(2).getHeatNumber());
+      assertTrue(response.getConflicts(2).getHeatRemoved());
+      assertEquals(0, response.getConflicts(2).getLaneConflictsCount());
+    } finally {
+      multiHeatRace.stop();
+    }
   }
 
   @Test

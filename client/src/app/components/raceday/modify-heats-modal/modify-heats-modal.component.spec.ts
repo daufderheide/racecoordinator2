@@ -4539,4 +4539,137 @@ describe("ModifyHeatsModalComponent", () => {
       });
     });
   });
+
+  describe("Regenerate heats conflict modal", () => {
+    it("should list affected started heats and toggle expandable lane details", () => {
+      mockDataService.regenerateHeats.and.returnValue(
+        of({
+          success: false,
+          errorMessage: "RD_ERR_REGENERATE_STARTED_HEATS",
+          conflicts: [
+            {
+              heatNumber: 1,
+              heatRemoved: false,
+              laneConflicts: [
+                {
+                  lane: 1,
+                  currentDriver: "Driver 1",
+                  regeneratedDriver: "Driver 2",
+                },
+                {
+                  lane: 2,
+                  currentDriver: "",
+                  regeneratedDriver: "Driver 3",
+                },
+              ],
+            },
+            {
+              heatNumber: 2,
+              heatRemoved: true,
+              laneConflicts: [],
+            },
+          ],
+        }),
+      );
+
+      component["onRegenerateHeats"]();
+      fixture.detectChanges();
+
+      expect(component["showAckModal"]).toBeFalse();
+      expect(component["errorMessage"]()).toBe(
+        "RD_ERR_REGENERATE_STARTED_HEATS",
+      );
+
+      const modal = fixture.nativeElement.querySelector(
+        ".regenerate-conflicts-modal",
+      );
+      expect(modal).toBeTruthy();
+
+      const heatItems = modal.querySelectorAll(".conflict-heat-item");
+      expect(heatItems.length).toBe(2);
+      expect(heatItems[0].textContent).toContain("RD_HEAT");
+      expect(heatItems[0].textContent).toContain("1");
+      expect(heatItems[0].textContent).toContain("MH_REGEN_LANE_CHANGE_MANY");
+      expect(heatItems[1].textContent).toContain("2");
+      expect(heatItems[1].textContent).toContain("MH_REGEN_HEAT_REMOVED");
+
+      // Lane details collapsed initially
+      expect(modal.querySelectorAll(".conflict-lane-item").length).toBe(0);
+
+      const toggleBtn = modal.querySelector(".btn-details-toggle");
+      expect(toggleBtn).toBeTruthy();
+      expect(toggleBtn.textContent).toContain("MH_REGEN_MORE_INFO");
+
+      // Expand More Info
+      toggleBtn.click();
+      fixture.detectChanges();
+
+      expect(toggleBtn.textContent).toContain("MH_REGEN_HIDE_INFO");
+      const laneItems = modal.querySelectorAll(".conflict-lane-item");
+      expect(laneItems.length).toBe(2);
+      expect(laneItems[0].textContent).toContain("Driver 1");
+      expect(laneItems[0].textContent).toContain("Driver 2");
+      expect(laneItems[1].textContent).toContain("RD_EMPTY_LANE");
+      expect(laneItems[1].textContent).toContain("Driver 3");
+
+      // Close modal keeps summary toast error
+      const okBtn = modal.querySelector(".btn-conflict-ok");
+      okBtn.click();
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector(".regenerate-conflicts-modal"),
+      ).toBeNull();
+      expect(component["errorMessage"]()).toBe(
+        "RD_ERR_REGENERATE_STARTED_HEATS",
+      );
+    });
+
+    it("should hide More Info button when conflicts have no lane details", () => {
+      mockDataService.regenerateHeats.and.returnValue(
+        of({
+          success: false,
+          errorMessage: "RD_ERR_REGENERATE_STARTED_HEATS",
+          conflicts: [
+            {
+              heatNumber: 3,
+              heatRemoved: true,
+              laneConflicts: [],
+            },
+          ],
+        }),
+      );
+
+      component["onRegenerateHeats"]();
+      fixture.detectChanges();
+
+      const modal = fixture.nativeElement.querySelector(
+        ".regenerate-conflicts-modal",
+      );
+      expect(modal).toBeTruthy();
+      expect(modal.querySelector(".btn-details-toggle")).toBeNull();
+    });
+
+    it("should fall back to ack modal when regenerate fails without conflicts", () => {
+      mockDataService.regenerateHeats.and.returnValue(
+        of({
+          success: false,
+          errorMessage: "Cannot regenerate heats when the race is over.",
+          conflicts: [],
+        }),
+      );
+
+      component["onRegenerateHeats"]();
+      fixture.detectChanges();
+
+      expect(component["showAckModal"]).toBeTrue();
+      expect(component["ackModalTitle"]).toBe("RD_REGENERATE_HEATS_FAILED");
+      expect(component["ackModalMessage"]).toBe(
+        "Cannot regenerate heats when the race is over.",
+      );
+      expect(
+        fixture.nativeElement.querySelector(".regenerate-conflicts-modal"),
+      ).toBeNull();
+    });
+  });
 });

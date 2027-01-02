@@ -33,6 +33,25 @@ Erreicht ein Lauf sein geplantes Ende (Zeitablauf oder Zieldistanz des Führende
 
 Vollständige mathematische Formeln und Konfigurationsdetails finden Sie unter [Rennen-Editor: Zielerlaubnis-Modi & Automatische Segmentberechnungen](race-editor.de.md#allow-finish-options).
 
+## Heats ändern & neu generieren {: #modifying-heats }
+
+Öffnen Sie **Heats ändern** über das Menü **Rennsteuerung** (oder eine entsprechende Layout-Schaltfläche) am Renntag, um Heats und Spurzuteilungen zu prüfen, anzupassen, hinzuzufügen, zu entfernen oder neu zu generieren.
+
+### Wann und warum gestartete Heats gesperrt sind
+Heats, die **bereits gestartet wurden, gerade laufen oder bereits beendet sind**, können nicht mehr bearbeitet, verschoben oder gelöscht werden und sind mit einem Schloss-Symbol (`lock`) markiert:
+
+- **Wann ein Heat gesperrt wird**: Ein Heat wird gesperrt, sobald sein Start-Countdown beginnt (`Starting`), während er aktiv läuft (`Racing`), während einer Pause (`Paused`), in der Zieldurchfahrt (`Heat Over`) oder sobald er abgeschlossen bzw. übersprungen wurde. Nach Rennende (`Race Over`) sind alle Heats gesperrt. Außerdem kann kein Fahrer oder Team, der/das bereits in einem gestarteten Heat gefahren ist, aus dem Rennen entfernt werden.
+- **Welche Heats bearbeitbar bleiben**: Nur zukünftige, **noch nicht gestartete** Heats – sowie der aktuelle Heat, solange er noch nicht gestartet wurde (oder nachdem **Heat neustarten** die Daten dieses Heats zurückgesetzt und ihn wieder in den Zustand **Nicht gestartet** versetzt hat) – lassen sich per Fahrerwechsel, Drag-and-Drop, Hinzufügen, Umsortieren oder Löschen anpassen.
+- **Warum Änderungen blockiert sind**: Das Sperren gestarteter und laufender Heats schützt die **Rennintegrität, erfasste Runden- und Sektorzeiten, Kraftstoffstände, Crash- und Zeitstrafen sowie die Gesamtwertung**. Das nachträgliche Ändern von Spurbelegungen oder Entfernen bereits gefahrener Heats oder Fahrer würde aufgezeichnete Ergebnisse ungültig machen und Ranglisten sowie Fahrerstatistiken verfälschen.
+
+### So arbeitet „Läufe neu generieren“ mit gestarteten Heats
+Ein Klick auf **Läufe neu generieren** (`sync`) in **Heats ändern** (`Komplettes Raster`) berechnet die Heat-Rotation aus der aktuellen Starterliste neu:
+
+- **Erhalt gestarteter und laufender Heats**: Alle Heats bis einschließlich des **zuletzt gestarteten Heats** bleiben unverändert erhalten; neu generiert werden nur die darauf folgenden noch nicht gestarteten Heats.
+- **Wann die Neugenerierung gelingt**: Die Neugenerierung ist erfolgreich, sofern der neu berechnete Zeitplan in jedem bereits gestarteten Heat **exakt dieselben Fahrer denselben Spuren** zuordnet und keinen gestarteten Heat aus dem Zeitplan entfernt (z. B. beim Hinzufügen eines Nachzüglers oder Entfernen eines Fahrers, der erst in zukünftigen Heats eingesetzt wird).
+- **Wann die Neugenerierung blockiert wird**: Würde die neue Rotation in einem bereits gestarteten Heat eine Fahrer- oder Spurzuteilung verändern oder einen gestarteten Heat aus dem Zeitplan entfernen, lehnt der Server dies ab (`Regenerierung der Läufe fehlgeschlagen`), um diese Heats zu schützen. Der Dialog listet alle betroffenen gestarteten Heats auf (mit Anzahl der Spuränderungen oder Hinweis auf eine Entfernung) und bietet über **Mehr Infos** einen Spur-für-Spur-Vergleich zwischen der gesperrten Aufstellung und dem neu berechneten Vorschlag.
+- **Zukünftige Heats bei Konflikten anpassen**: Lässt sich eine automatische Rotation nicht ohne Änderung früherer Heats neu berechnen, passen Sie die verbleibenden **noch nicht gestarteten** Heats manuell im **Kompletten Raster** an (Fahrer tauschen, in zukünftige Heats ziehen oder ungestartete Heats hinzufügen/löschen) oder starten Sie das Rennen neu, um ab Heat 1 komplett neu zu generieren.
+
 ## Runden- und Zeitanpassungen
 
 Rennleiter können Rundenanzahlen und Laufzeiten von Fahrern direkt am Renntag-Bildschirm manuell anpassen, um Bahnprobleme, verpasste Sensorauslösungen oder Strafen zu korrigieren:

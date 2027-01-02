@@ -1841,6 +1841,12 @@
   >
   </app-acknowledgement-modal>
 
+  <app-regenerate-conflicts-modal
+    [conflicts]="regenerateConflicts()"
+    (close)="closeRegenerateConflictsModal()"
+  >
+  </app-regenerate-conflicts-modal>
+
   @if (equalityReport) {
     <div class="equality-report-overlay" (click)="closeReport()">
       <div class="equality-report-modal" (click)="$event.stopPropagation()">
