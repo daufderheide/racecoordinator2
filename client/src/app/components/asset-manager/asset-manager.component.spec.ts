@@ -2052,4 +2052,301 @@ describe("AssetManagerComponent", () => {
       }
     });
   });
+
+  describe("Explorer-style inline rename", () => {
+    it("should keep asset in its original position while typing and only re-order on Save", fakeAsync(() => {
+      const serverAssets = [
+        {
+          model: { entityId: "a1" },
+          name: "Alpha",
+          type: "image",
+          size: "10 KB",
+          url: "/a.png",
+        },
+        {
+          model: { entityId: "a2" },
+          name: "Beta",
+          type: "image",
+          size: "10 KB",
+          url: "/b.png",
+        },
+        {
+          model: { entityId: "a3" },
+          name: "Gamma",
+          type: "image",
+          size: "10 KB",
+          url: "/g.png",
+        },
+      ];
+      mockDataService.listAssets.and.returnValue(of(serverAssets));
+      component.loadAssets();
+      fixture.detectChanges();
+
+      expect(component.filteredAssets.map((a) => a.id)).toEqual([
+        "a1",
+        "a2",
+        "a3",
+      ]);
+
+      // Start renaming "Alpha" to "Zulu"
+      component.startEditing("a1");
+      fixture.detectChanges();
+      tick();
+
+      const input = fixture.nativeElement.querySelector(
+        ".name-input",
+      ) as HTMLInputElement;
+      expect(input).toBeTruthy();
+      expect(input.value).toBe("Alpha");
+
+      // Simulate typing character-by-character via ngModel
+      input.value = "Z";
+      input.dispatchEvent(new Event("input"));
+      fixture.detectChanges();
+
+      // Card order MUST NOT jump while editing
+      expect(component.filteredAssets.map((a) => a.id)).toEqual([
+        "a1",
+        "a2",
+        "a3",
+      ]);
+      const domIdsDuringEdit = Array.from(
+        fixture.nativeElement.querySelectorAll(".asset-card[data-asset-id]"),
+      ).map((el: any) => el.getAttribute("data-asset-id"));
+      expect(domIdsDuringEdit).toEqual(["a1", "a2", "a3"]);
+      expect(component.assets.find((a) => a.id === "a1")?.name).toBe("Alpha");
+
+      // Now save the new name
+      input.value = "Zulu";
+      input.dispatchEvent(new Event("input"));
+      fixture.detectChanges();
+
+      serverAssets[0].name = "Zulu";
+      const saveBtn = fixture.nativeElement.querySelector(
+        ".btn-save",
+      ) as HTMLButtonElement;
+      saveBtn.click();
+      fixture.detectChanges();
+
+      expect(mockDataService.renameAsset).toHaveBeenCalledWith("a1", "Zulu");
+      // After Save, the list re-orders and keeps the renamed asset selected
+      expect(component.filteredAssets.map((a) => a.id)).toEqual([
+        "a2",
+        "a3",
+        "a1",
+      ]);
+      const renamed = component.assets.find((a) => a.id === "a1")!;
+      expect(renamed.selected).toBeTrue();
+      expect(component.selectedAssets.map((a) => a.id)).toEqual(["a1"]);
+      expect(component.lastSelectedIndex).toBe(2);
+    }));
+
+    it("should keep renamed asset visible under active search filter until saved", () => {
+      component.assets = [
+        {
+          id: "a1",
+          name: "RedCar",
+          type: "image",
+          size: "10 KB",
+          url: "/red.png",
+        },
+        {
+          id: "a2",
+          name: "BlueCar",
+          type: "image",
+          size: "10 KB",
+          url: "/blue.png",
+        },
+      ];
+      component.filterName = "Red";
+      fixture.detectChanges();
+
+      expect(component.filteredAssets.map((a) => a.id)).toEqual(["a1"]);
+
+      component.startEditing("a1");
+      fixture.detectChanges();
+
+      const input = fixture.nativeElement.querySelector(
+        ".name-input",
+      ) as HTMLInputElement;
+      input.value = "GreenCar";
+      input.dispatchEvent(new Event("input"));
+      fixture.detectChanges();
+
+      // Still visible in search results while editing
+      expect(component.filteredAssets.map((a) => a.id)).toEqual(["a1"]);
+      expect(component.assets.find((a) => a.id === "a1")?.editingName).toBe(
+        "GreenCar",
+      );
+    });
+
+    it("should discard draft name cleanly on cancel or when switching to edit another asset", () => {
+      component.assets = [
+        {
+          id: "a1",
+          name: "Alpha",
+          type: "image",
+          size: "10 KB",
+          url: "/a.png",
+        },
+        {
+          id: "a2",
+          name: "Beta",
+          type: "image",
+          size: "10 KB",
+          url: "/b.png",
+        },
+      ];
+      fixture.detectChanges();
+      mockDataService.listAssets.calls.reset();
+
+      component.startEditing("a1");
+      component.assets[0].editingName = "TempName";
+      component.cancelEditing("a1");
+
+      expect(component.assets[0].editMode).toBeFalse();
+      expect(component.assets[0].editingName).toBeUndefined();
+      expect(component.assets[0].name).toBe("Alpha");
+      expect(mockDataService.listAssets).not.toHaveBeenCalled();
+
+      // Switching to another asset discards draft on the first asset
+      component.startEditing("a1");
+      component.assets[0].editingName = "Abandoned";
+      component.startEditing("a2");
+
+      expect(component.assets[0].editMode).toBeFalse();
+      expect(component.assets[0].editingName).toBeUndefined();
+      expect(component.assets[0].name).toBe("Alpha");
+      expect(component.assets[1].editMode).toBeTrue();
+      expect(component.assets[1].editingName).toBe("Beta");
+    });
+
+    it("should focus input and select filename stem without extension like Windows Explorer", fakeAsync(() => {
+      component.assets = [
+        {
+          id: "a1",
+          name: "car_red.png",
+          type: "image",
+          size: "10 KB",
+          url: "/car_red.png",
+        },
+      ];
+      fixture.detectChanges();
+
+      component.startEditing("a1");
+      fixture.detectChanges();
+      tick();
+
+      const input = fixture.nativeElement.querySelector(
+        ".name-input",
+      ) as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+      expect(input.selectionStart).toBe(0);
+      expect(input.selectionEnd).toBe(7); // "car_red" before ".png"
+    }));
+
+    it("should select entire name when no extension is present", fakeAsync(() => {
+      component.assets = [
+        {
+          id: "a1",
+          name: "RedCar",
+          type: "image",
+          size: "10 KB",
+          url: "/car_red.png",
+        },
+      ];
+      fixture.detectChanges();
+
+      component.startEditing("a1");
+      fixture.detectChanges();
+      tick();
+
+      const input = fixture.nativeElement.querySelector(
+        ".name-input",
+      ) as HTMLInputElement;
+      expect(input.selectionStart).toBe(0);
+      expect(input.selectionEnd).toBe(6);
+    }));
+
+    it("should exit edit mode without calling renameAsset when saved name is unchanged", () => {
+      component.assets = [
+        {
+          id: "a1",
+          name: "Alpha",
+          type: "image",
+          size: "10 KB",
+          url: "/a.png",
+          selected: false,
+        },
+      ];
+      mockDataService.renameAsset.calls.reset();
+
+      component.startEditing("a1");
+      component.saveName("a1", "  Alpha  ");
+
+      expect(mockDataService.renameAsset).not.toHaveBeenCalled();
+      expect(component.assets[0].editMode).toBeFalse();
+      expect(component.assets[0].editingName).toBeUndefined();
+      expect(component.assets[0].selected).toBeTrue();
+    });
+
+    it("should trigger rename on F2 when a single asset is selected", () => {
+      component.assets = [
+        {
+          id: "a1",
+          name: "Alpha",
+          type: "image",
+          size: "10 KB",
+          url: "/a.png",
+          selected: true,
+        },
+      ];
+      fixture.detectChanges();
+
+      const f2Event = new KeyboardEvent("keydown", {
+        key: "F2",
+        bubbles: true,
+        cancelable: true,
+      });
+      document.dispatchEvent(f2Event);
+
+      expect(f2Event.defaultPrevented).toBeTrue();
+      expect(component.assets[0].editMode).toBeTrue();
+    });
+
+    it("should ignore F2 when typing in filter input or when a modal is open", () => {
+      component.assets = [
+        {
+          id: "a1",
+          name: "Alpha",
+          type: "image",
+          size: "10 KB",
+          url: "/a.png",
+          editMode: false,
+          selected: true,
+        },
+      ];
+      fixture.detectChanges();
+
+      const filterInput = fixture.nativeElement.querySelector(
+        "#asset-filter-input",
+      ) as HTMLInputElement;
+      const inputF2 = new KeyboardEvent("keydown", {
+        key: "F2",
+        bubbles: true,
+        cancelable: true,
+      });
+      filterInput.dispatchEvent(inputF2);
+      expect(component.assets[0].editMode).toBeFalse();
+
+      component.showDeleteConfirm = true;
+      const modalF2 = new KeyboardEvent("keydown", {
+        key: "F2",
+        bubbles: true,
+        cancelable: true,
+      });
+      document.dispatchEvent(modalF2);
+      expect(component.assets[0].editMode).toBeFalse();
+    });
+  });
 });

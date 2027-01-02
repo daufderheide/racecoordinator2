@@ -550,6 +550,7 @@
           @for (asset of filteredAssets; track asset.id) {
             <div
               class="asset-card"
+              [attr.data-asset-id]="asset.id"
               [class.layout-list]="layoutMode === 'list'"
               [class.layout-small]="layoutMode === 'small'"
               [class.layout-medium]="layoutMode === 'medium'"
@@ -625,12 +626,14 @@
                     (dragstart)="$event.stopPropagation()"
                   >
                     <input
+                      #renameInput
                       type="text"
                       class="name-input"
-                      [(ngModel)]="asset.name"
-                      (keyup.enter)="saveName(asset.id, asset.name)"
+                      [(ngModel)]="asset.editingName"
+                      (keyup.enter)="
+                        saveName(asset.id, asset.editingName ?? asset.name)
+                      "
                       (keydown.escape)="cancelEditing(asset.id)"
-                      autoFocus
                       autocomplete="one-time-code"
                       data-dashlane-ignore="true"
                       data-1p-ignore="true"
@@ -647,7 +650,9 @@
                       <button
                         type="button"
                         class="btn-save"
-                        (click)="saveName(asset.id, asset.name)"
+                        (click)="
+                          saveName(asset.id, asset.editingName ?? asset.name)
+                        "
                       >
                         {{ "AM_BTN_SAVE" | translate }}
                       </button>

@@ -24,6 +24,7 @@ export interface AssetView {
   url: string;
   folder?: string;
   editMode?: boolean;
+  editingName?: string;
   selected?: boolean;
   images?: IImageSetEntry[];
   audioEntries?: IAudioSetEntry[];
@@ -339,6 +340,20 @@ export function syncListGridDimensions(
     count,
   );
   grid.style.setProperty("--list-row-count", rows.toString());
+}
+
+export function getRenameSelectionEnd(name: string): number {
+  if (!name) {
+    return 0;
+  }
+  const lastDot = name.lastIndexOf(".");
+  if (lastDot > 0) {
+    const ext = name.slice(lastDot + 1);
+    if (ext.length > 0 && !/\s/.test(ext)) {
+      return lastDot;
+    }
+  }
+  return name.length;
 }
 
 export function scrollHorizontalOnWheel(

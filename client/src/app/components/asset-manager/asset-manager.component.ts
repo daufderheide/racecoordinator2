@@ -90,6 +90,7 @@ import {
   LIBRARY_FILTERS,
   libraryFilterId,
 } from "./asset-manager-library.helper";
+import { AssetManagerRenameController } from "./asset-manager-rename.helper";
 import {
   AssetFilterType,
   loadSavedAssetFilterType,
@@ -138,6 +139,7 @@ export class AssetManagerComponent
 {
   @ViewChild(ManagerHeaderComponent) header!: ManagerHeaderComponent;
   @ViewChild("assetGrid") assetGridRef?: ElementRef<HTMLDivElement>;
+  @ViewChild("renameInput") renameInputRef?: ElementRef<HTMLInputElement>;
   private listGridCache: ListGridCache = { width: 0, height: 0, count: -1 };
   private gridResizeObserver?: ResizeObserver;
   // Data
@@ -160,6 +162,8 @@ export class AssetManagerComponent
   private foldersSubscription: Subscription | null = null;
   private readonly folderCtrl: AssetManagerFolderController =
     new AssetManagerFolderController(this, this.dataService, this.logger);
+  private readonly renameCtrl: AssetManagerRenameController =
+    new AssetManagerRenameController(this, this.dataService, this.logger);
 
   isUploading: boolean = false;
   isLoading: boolean = true;
@@ -316,6 +320,16 @@ export class AssetManagerComponent
     this.updateListGridDimensions();
   }
 
+  @HostListener("document:keydown", ["$event"])
+  onDocumentKeyDown(event: KeyboardEvent): void {
+    const hasOpenModal =
+      this.showImageSetEditor ||
+      this.showAudioSetEditor ||
+      this.showDeleteConfirm ||
+      this.folderModalMode !== "none";
+    this.renameCtrl.handleF2Shortcut(event, hasOpenModal);
+  }
+
   private updateScale() {
     const targetWidth = 1600;
     const targetHeight = 900;
@@ -362,6 +376,7 @@ export class AssetManagerComponent
     if (this.errorTimeout) {
       clearTimeout(this.errorTimeout);
     }
+    this.renameCtrl.destroy();
   }
 
   isDestroyed = false;
@@ -625,6 +640,11 @@ export class AssetManagerComponent
   }
   markForCheck(): void {
     this.cdr.markForCheck();
+  }
+  detectChanges(): void {
+    if (!this.isDestroyed) {
+      this.cdr.detectChanges();
+    }
   }
 
   openCreateFolderModal(parentFolder: string = this.currentFolder) {
@@ -1016,41 +1036,15 @@ export class AssetManagerComponent
   }
 
   startEditing(id: string) {
-    this.assets.forEach((a) => {
-      if (a.id !== id && a.editMode) {
-        a.editMode = false;
-      }
-    });
-    const asset = this.assets.find((a) => a.id === id);
-    if (asset) {
-      asset.editMode = true;
-    }
+    this.renameCtrl.startEditing(id);
   }
 
   cancelEditing(id: string) {
-    const asset = this.assets.find((a) => a.id === id);
-    if (asset) {
-      asset.editMode = false;
-      this.loadAssets(); // Revert changes
-    }
+    this.renameCtrl.cancelEditing(id);
   }
 
   saveName(id: string, newName: string) {
-    const trimmedName = (newName || "").trim();
-    if (!trimmedName) {
-      return;
-    }
-    const asset = this.assets.find((a) => a.id === id);
-    if (asset) {
-      this.dataService.renameAsset(id, trimmedName).subscribe({
-        next: () => {
-          asset.editMode = false;
-          asset.name = trimmedName; // Optimistic update or reload
-          this.loadAssets();
-        },
-        error: (err) => this.logger.error("Rename failed", err),
-      });
-    }
+    this.renameCtrl.saveName(id, newName);
   }
 
   // Image Set Editor Methods

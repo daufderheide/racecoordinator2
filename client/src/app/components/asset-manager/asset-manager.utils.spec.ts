@@ -8,6 +8,7 @@ import {
   formatTotalAssetSize,
   getAssetBytesByType,
   getAssetCountByType,
+  getRenameSelectionEnd,
   isCsvAsset,
   mapServerAssetsToViews,
   parseAssetSize,
@@ -337,6 +338,22 @@ describe("asset-manager.utils", () => {
 
     it("should return empty array for null/empty input", () => {
       expect(mapServerAssetsToViews(null as any, () => "")).toEqual([]);
+    });
+  });
+
+  describe("getRenameSelectionEnd", () => {
+    it("should select only the stem before a file extension", () => {
+      expect(getRenameSelectionEnd("car.png")).toBe(3);
+      expect(getRenameSelectionEnd("my.fast.car.png")).toBe(11);
+      expect(getRenameSelectionEnd("01_basic_drivers.csv")).toBe(16);
+    });
+
+    it("should select the full name when there is no extension", () => {
+      expect(getRenameSelectionEnd("RedCar")).toBe(6);
+      expect(getRenameSelectionEnd(".hidden")).toBe(7);
+      expect(getRenameSelectionEnd("Dr. Smith")).toBe(9);
+      expect(getRenameSelectionEnd("file.")).toBe(5);
+      expect(getRenameSelectionEnd("")).toBe(0);
     });
   });
 });
