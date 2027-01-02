@@ -3906,5 +3906,98 @@ describe("LayoutEditorComponent", () => {
         mockDataService.updateCustomUI.calls.mostRecent().args[1].name,
       ).toBe("Custom UI");
     });
+
+    it("stacks the image selection dialog above the editor title and controls bar", () => {
+      mockDataService.listAssets = jasmine
+        .createSpy("listAssets")
+        .and.returnValue(
+          of([
+            {
+              entity_id: "img1",
+              name: "Banner",
+              type: "image",
+              url: "/api/assets/download?filename=banner.png",
+            },
+          ]),
+        );
+
+      const layout = {
+        widgets: [
+          {
+            id: "w-img",
+            widgetType: "image",
+            x: 100,
+            y: 100,
+            width: 300,
+            height: 200,
+            customSettings: {
+              imageUrl: "",
+            },
+          },
+        ],
+      };
+
+      component.editingLayout!.layoutJson = JSON.stringify(layout);
+      component.syncRacedayPreview(layout as any);
+      if (!component.isEditMode) {
+        component.onToggleEditMode();
+      }
+      component.onWidgetSelected("w-img");
+      fixture.detectChanges();
+
+      const preview = fixture.nativeElement.querySelector(
+        "app-image-selector .image-preview",
+      ) as HTMLElement;
+      expect(preview).not.toBeNull();
+      preview.click();
+      fixture.detectChanges();
+
+      const workspace = fixture.nativeElement.querySelector(
+        ".raceday-editor-workspace",
+      ) as HTMLElement;
+      const editorTitle = fixture.nativeElement.querySelector(
+        "app-editor-title",
+      ) as HTMLElement;
+      const controlsBar = fixture.nativeElement.querySelector(
+        ".layout-controls-bar",
+      ) as HTMLElement;
+      const backdrop = fixture.nativeElement.querySelector(
+        ".modal-backdrop",
+      ) as HTMLElement;
+
+      expect(workspace).not.toBeNull();
+      expect(editorTitle).not.toBeNull();
+      expect(controlsBar).not.toBeNull();
+      expect(backdrop).not.toBeNull();
+
+      expect(getComputedStyle(workspace).zIndex).toBe("200000");
+      expect(Number(getComputedStyle(workspace).zIndex)).toBeGreaterThan(
+        Number(getComputedStyle(editorTitle).zIndex),
+      );
+      expect(Number(getComputedStyle(workspace).zIndex)).toBeGreaterThan(
+        Number(getComputedStyle(controlsBar).zIndex),
+      );
+
+      // Hit-test over the header & controls bar region: the fixed modal backdrop must intercept it.
+      const titleRect = editorTitle.getBoundingClientRect();
+      if (titleRect.width > 0 && titleRect.height > 0) {
+        const hitAtTitle = document.elementFromPoint(
+          titleRect.left + titleRect.width / 2,
+          titleRect.top + titleRect.height / 2,
+        );
+        expect(hitAtTitle).not.toBeNull();
+        expect(backdrop.contains(hitAtTitle)).toBeTrue();
+      }
+
+      const controlsRect = controlsBar.getBoundingClientRect();
+      if (controlsRect.width > 0 && controlsRect.height > 0) {
+        const hitAtControls = document.elementFromPoint(
+          controlsRect.left + controlsRect.width / 2,
+          controlsRect.top + controlsRect.height / 2,
+        );
+        expect(hitAtControls).not.toBeNull();
+        expect(backdrop.contains(hitAtControls)).toBeTrue();
+      }
+    });
   });
 });

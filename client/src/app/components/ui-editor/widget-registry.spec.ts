@@ -268,6 +268,14 @@ describe("WIDGET_REGISTRY", () => {
     expect(flagSettings["backgroundColor"]).toBe("");
   });
 
+  it("should configure image default settings to preserve cover and center defaults", () => {
+    const imageSettings = WIDGET_REGISTRY["image"].defaultSettings!();
+    expect(imageSettings["imageUrl"]).toBe("");
+    expect(imageSettings["imageFit"]).toBe("cover");
+    expect(imageSettings["imageHorizontalAlign"]).toBe("center");
+    expect(imageSettings["imageVerticalAlign"]).toBe("center");
+  });
+
   it("should configure role-badge default settings with showForAdmin false", () => {
     const roleSettings = WIDGET_REGISTRY["role-badge"].defaultSettings!();
     expect(roleSettings["showForAdmin"]).toBe(false);

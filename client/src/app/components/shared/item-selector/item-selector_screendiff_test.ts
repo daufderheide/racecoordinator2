@@ -198,7 +198,11 @@ test.describe("Item Selector Visuals", () => {
 
     const selector = page.locator("app-item-selector");
     await selector
-      .locator("#item-selector-folder-filter")
+      .locator("#item-selector-folder-tree")
+      .waitFor({ state: "visible" });
+    await selector.locator(".folder-card", { hasText: "Defaults" }).click();
+    await selector
+      .locator("#item-selector-breadcrumbs")
       .waitFor({ state: "visible" });
 
     await expect(selector.locator(".modal-content")).toHaveScreenshot(

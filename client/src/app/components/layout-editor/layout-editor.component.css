@@ -314,6 +314,10 @@ app-editor-title:has(.custom-select-container.open) {
   overflow: hidden;
 }
 
+.raceday-editor-workspace:has(.modal-backdrop, .kit-i18n-backdrop) {
+  z-index: 200000;
+}
+
 .raceday-canvas-viewport {
   overflow-y: auto;
   overflow-x: auto;
@@ -385,7 +389,7 @@ app-editor-title:has(.custom-select-container.open) {
   flex-direction: column;
 }
 
-.widget-inspector-panel:has(.modal-backdrop) {
+.widget-inspector-panel:has(.modal-backdrop, .kit-i18n-backdrop) {
   z-index: 200000;
   animation: none;
 }

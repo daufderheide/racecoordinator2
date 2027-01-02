@@ -198,9 +198,9 @@ app-inspector-multi {
   pointer-events: none;
 }
 
-app-inspector-shell:has(.modal-backdrop),
-app-inspector-multi:has(.modal-backdrop),
-.widget-inspector-panel.kit-panel:has(.modal-backdrop) {
+app-inspector-shell:has(.modal-backdrop, .kit-i18n-backdrop),
+app-inspector-multi:has(.modal-backdrop, .kit-i18n-backdrop),
+.widget-inspector-panel.kit-panel:has(.modal-backdrop, .kit-i18n-backdrop) {
   z-index: 200000;
   animation: none;
 }

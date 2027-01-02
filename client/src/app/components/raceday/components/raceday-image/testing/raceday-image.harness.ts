@@ -16,4 +16,14 @@ export class RacedayImageHarness
     const img = await this.getImageLocator();
     return (await img.getAttribute("src")) || "";
   }
+
+  async getObjectFit(): Promise<string> {
+    const img = await this.getImageLocator();
+    return await img.getCssValue("object-fit");
+  }
+
+  async getObjectPosition(): Promise<string> {
+    const img = await this.getImageLocator();
+    return await img.getCssValue("object-position");
+  }
 }

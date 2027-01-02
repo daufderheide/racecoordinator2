@@ -655,6 +655,75 @@ const imageSchema: InspectorSchema = {
               labelKey: "UE_KIT_IMAGE",
               searchTerms: "image picture logo asset file",
             },
+            {
+              id: "imageFit",
+              type: "segment",
+              key: "imageFit",
+              labelKey: "LE_BG_IMAGE_FIT",
+              default: "cover",
+              searchTerms:
+                "fit scale scaling cover contain stretch original size crop",
+              options: [
+                { value: "cover", labelKey: "LE_BG_FIT_COVER" },
+                { value: "contain", labelKey: "LE_BG_FIT_CONTAIN" },
+                { value: "stretch", labelKey: "LE_BG_FIT_STRETCH" },
+                { value: "none", labelKey: "UE_KIT_IMAGE_FIT_ORIGINAL" },
+              ],
+            },
+            {
+              id: "imageHorizontalAlign",
+              type: "segment",
+              key: "imageHorizontalAlign",
+              labelKey: "UE_KIT_HORIZONTAL_ALIGN",
+              default: "center",
+              searchTerms:
+                "horizontal align alignment position left center centre right",
+              options: [
+                {
+                  value: "left",
+                  labelKey: "UE_KIT_ALIGN_LEFT",
+                  icon: "align_horizontal_left",
+                },
+                {
+                  value: "center",
+                  labelKey: "UE_KIT_ALIGN_CENTRE",
+                  icon: "align_horizontal_center",
+                },
+                {
+                  value: "right",
+                  labelKey: "UE_KIT_ALIGN_RIGHT",
+                  icon: "align_horizontal_right",
+                },
+              ],
+              visibleWhen: (s) => (s["imageFit"] || "cover") !== "stretch",
+            },
+            {
+              id: "imageVerticalAlign",
+              type: "segment",
+              key: "imageVerticalAlign",
+              labelKey: "UE_KIT_VERTICAL_ALIGN",
+              default: "center",
+              searchTerms:
+                "vertical align alignment position top middle center bottom",
+              options: [
+                {
+                  value: "top",
+                  labelKey: "UE_KIT_ALIGN_TOP",
+                  icon: "align_vertical_top",
+                },
+                {
+                  value: "center",
+                  labelKey: "UE_KIT_ALIGN_MIDDLE",
+                  icon: "align_vertical_center",
+                },
+                {
+                  value: "bottom",
+                  labelKey: "UE_KIT_ALIGN_BOTTOM",
+                  icon: "align_vertical_bottom",
+                },
+              ],
+              visibleWhen: (s) => (s["imageFit"] || "cover") !== "stretch",
+            },
           ],
         },
       ],

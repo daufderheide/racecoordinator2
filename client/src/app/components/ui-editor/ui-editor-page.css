@@ -206,3 +206,12 @@
 .ue-sections .tts-preview-container {
   align-items: flex-start;
 }
+
+.raceday-editor-workspace:has(.modal-backdrop, .kit-i18n-backdrop) {
+  z-index: 200000;
+}
+
+.widget-inspector-panel:has(.modal-backdrop, .kit-i18n-backdrop) {
+  z-index: 200000;
+  animation: none;
+}

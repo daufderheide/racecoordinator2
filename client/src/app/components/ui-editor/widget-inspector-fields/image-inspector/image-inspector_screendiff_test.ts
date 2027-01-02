@@ -78,4 +78,39 @@ test.describe("Image Inspector Visuals", () => {
       },
     );
   });
+
+  test("should hide alignment controls when stretch fit mode is selected", async ({
+    page,
+  }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/layout-editor?edit=true"),
+    );
+    await page.locator(".layout-editor-content").waitFor({ state: "visible" });
+
+    const imageWidget = page
+      .locator(".widget-wrapper")
+      .filter({ hasText: "image" })
+      .first();
+    await imageWidget.dispatchEvent("pointerdown");
+
+    const inspectorPanel = page.locator(".widget-inspector-panel");
+    await inspectorPanel.waitFor({ state: "visible" });
+
+    const kit = new InspectorKitHarnessE2e(page);
+    await kit.waitForForm();
+    await kit.pickOption("imageFit", "Stretch");
+    await kit.settle('[data-folder="content"]');
+    await TestSetupHelper.waitForImagesLoaded(inspectorPanel);
+    await TestSetupHelper.blurActiveElement(page);
+    await page.mouse.move(0, 0);
+
+    await expect(inspectorPanel).toHaveScreenshot(
+      "image-inspector-stretch.png",
+      {
+        animations: "disabled",
+      },
+    );
+  });
 });
